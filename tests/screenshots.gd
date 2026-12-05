@@ -28,8 +28,11 @@ func _ready() -> void:
 		e.grace = 999.0
 	await _settle(3.0)
 	await _shot("field_start")
-	GameState.door_open = true
-	field.leader.position = Vector3(0, 0, -30)
+	# Stand near the gates without triggering the boss scene.
+	GameState.boss_defeated = true
+	GameState.flags["epilogue"] = true
+	field.door.position.y = -3.6
+	field.leader.position = Vector3(0, 0, -40)
 	field.leader.seed_trail(Vector3(0, 0, 1))
 	field._place_camera(true)
 	await _settle(1.5)
