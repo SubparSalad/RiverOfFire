@@ -1,6 +1,6 @@
 # Requiem: The Ten Kings
 
-A real-time action JRPG in the Star Ocean tradition: low-res pixel sprites in lit 3D scenes, a party that fights together in real time, and a descent through seven realms of hell named in scripture. Built with **Godot 4.7** for Linux and Windows (Steam), with full controller and Steam Deck support.
+A real-time action JRPG in the Star Ocean tradition: low-res pixel sprites in lit 3D scenes, a party that fights together in real time, and a descent through seven realms of hell named in scripture. Built with **Godot 4.7** for Linux and Windows (Steam), with full controller and Steam Deck support. Design sources: the story bible, the combat design spec, and the art and audio style guide.
 
 This branch holds the **vertical slice**: one area (I. The Gates of Hades), the 2.5D sprite look, party movement, and a real-time boss battle against Taddeus Gall, the Porter.
 
@@ -13,54 +13,82 @@ Or from a terminal: `godot --path .`
 
 ## Controls
 
-| Action | Keyboard | Controller / Steam Deck |
-|---|---|---|
-| Move | WASD / arrows | Left stick / D-pad |
-| Attack (combo) | J | A |
-| Gift 1 | K | X |
-| Gift 2 | L | Y |
-| Dodge | Space | B |
-| Switch party member | Tab | RB |
-| Talk / interact | E | A |
+Controller first (combat spec), keyboard as fallback. Xbox / Steam Deck labels:
 
-Button hints on screen switch to controller glyphs as soon as a pad is used. On a Steam Deck (Steam sets `SteamDeck=1`) the game goes fullscreen and turns off volumetric fog and SSAO; `-- --low-spec` does the same anywhere. The UI is laid out at 1920x1080 and scales to 1280x800.
+| Action | Controller / Steam Deck | Keyboard |
+|---|---|---|
+| Move | Left stick / D-pad | WASD / arrows |
+| Attack (runs to target, 3-hit chain) | A | J |
+| Backstep / Stand Firm | B | K |
+| Prayer ring (gifts) | X | Space |
+| Art slot 1 / 2 (close or far by range) | LB / RB | U / I |
+| Switch party member | RT + LB / RB | Q / E |
+| Change target / nearest | Right stick flick / R3 | F / R |
+| Talk / interact (field) | A | E |
+| Retro filter / graphics preset | | F2 / F3 |
+
+On-screen hints use controller labels as soon as a pad is used. UI text is sized for the Steam Deck's 1280x800 screen.
+
+## Graphics presets
+
+| Preset | What it does |
+|---|---|
+| Ultra (PC default) | Native resolution, 4x MSAA, SSAO and SSIL, high-res volumetric fog, 8K shadow atlases |
+| High | 2x MSAA, no SSIL, medium fog and shadows |
+| Steam Deck (auto when `SteamDeck=1`) | Same look (fog, glow, AO, shadows) at 77% resolution with AMD FSR upscaling and FXAA, smaller shadow maps |
+| Low | 67% resolution, no volumetric fog or AO |
+
+Pick one with `godot --path . -- --preset=high`, or press F3 in game. F2 or `-- --retro` turns on an optional PS1 filter (240-line point sampling, dither, 15-bit colour).
 
 ## What is in the slice
 
 **Field: the approach to the Gates of Hades.** A cavern under the Dry River, lit by braziers and the glow of the Concord's drill. Rhys leads and Ilka follows on his trail. Enemy groups wander in plain sight and touching one starts a battle. A waystone heals the party and raises Resolve. A Concord bulkhead blocks the way and opens only when the party *stands firm* (Resolve check), never by force.
 
-**Battle: real time.** You control one member and the other fights on their own (Tab switches). Gifts draw on a shared **Prayer** meter that fills as the party endures hits and lands blows.
+**Battle**, following the combat spec:
 
-- **Rhys Kade**: phase-blade 3-hit combo. *Shield of Faith* (30 Prayer) halves party damage for 6 seconds. *Arc Lunge* is a Concord combat art (no Prayer, short cooldown).
-- **Ilka Venn**: staff combo up close, sling at range. *Healing* (35) and *Discernment* (40). Her prophecy warns the party before the boss's big attack.
+- **Attack**: run to the target, then a 3-hit chain at 100 / 100 / 150 power. Ilka slings at targets past 6 m. Hits 1 and 2 cancel into an Art or a Backstep.
+- **Stand Firm**: every counterable enemy attack flashes red 12 ticks before it lands, with a metallic scrape. Backstep so the hit arrives on ticks 1 to 10 of the hop: no damage, a blink behind the attacker, one Ward pip struck off, +20% Vigor and +8 Prayer, with the anvil ring. Arriving late (ticks 11 to 22) is a failed Stand and you stagger. Purple flashes cannot be countered.
+- **Ward and Break**: iron-shield pips over every enemy. Empty them to Break the enemy, which stuns it, ignores its DEF and makes every hit critical. Ward regenerates after 5 s without being hit.
+- **Arts** on LB / RB pick a close or far variant at 6 m. Rhys's are Concord techniques that run on his battery. Ilka's run on Vigor.
+- **Prayer**: 0 to 300 in three Petitions. It fills only by enduring: losing HP, Stand Firm, Breaks, and staying on your feet. Gains scale with Resolve. Gifts are cast from the **Prayer ring**: the member kneels and channels, and a hit interrupts with a 50% refund unless the gift is Steadfast. A ring holding a 2-Petition gift pauses the battle; otherwise it slows time to 10%.
+  - Rhys: *Wisdom* (Stand Firm window +6 ticks for 15 s).
+  - Ilka: *Healing*, *Laying on of Hands*, *Discernment*. She also has passive prophecy warnings.
+- **AI allies** follow a tactic (Rhys: Attack Nearest, Ilka: Stay Back and Support). They sometimes Stand Firm, and they always leave you the last Petition.
+- **Defeat** offers Retry from the battle's start, or waking at the waystone.
 
-**Boss: Taddeus Gall, the Porter.**
+**King: Taddeus Gall, the Porter.** Three phases.
 
-- The **seraph veil** absorbs 90% of damage until Ilka's Discernment exposes the projector rig and the man underneath.
-- **Hook Swing** (red ground telegraph) and **Chain Hook** (drags a distant member in).
-- **Shut the Gates**: he hauls on the rig to slam the gates on the party. Land enough hits during the channel to hold the gates open and break him. Otherwise the whole party takes a crushing blow.
-- Below half HP the projector reboots (the veil returns) and two rig drones join.
+- **Radiance** (the seraph disguise, the only clean white in the game) cuts damage to 10% and blocks Ward damage until Discernment exposes him for 20 s. It returns at each phase change.
+- 10 Ward pips. A Break lasts 2.5 s and is followed by 6 s of immunity.
+- **Hook Swing** and **Chain Hook** are red-flash attacks you can Stand Firm.
+- **Shut the Gates**: land enough hits while he hauls on the rig to hold the gates open and Break him. If you don't, the gates slam on the whole party (purple, unblockable).
+- Drones join in phase 2. Phase 3 is faster and brings an unclean spirit.
+
+**Placeholder audio**: synthesized cues for the Stand Firm ring, the red-flash scrape, Break, the Petition bell, hits, gifts and the gate slam (`scripts/autoload/sfx.gd`).
+
+Not in the slice yet (later steps of the spec's build order): Hymn Gauge and music stems, Called to Aid, formations, the Command ring (Duet Arts), status effects, Armor of God equipment.
 
 ## Project layout
 
 ```
 project.godot, export_presets.cfg   engine config; "Linux" and "Windows" export presets
 scenes/                              main (title), field, battle
-scripts/autoload/                    GameState (party, Prayer, Resolve, flow, dialogue), InputSetup
+scripts/autoload/                    GameState (party, gift and Art data, flow, dialogue), InputSetup,
+                                     Graphics (presets, retro filter), Sfx (placeholder sounds)
 scripts/visual/                      pixel_art (procedural placeholder sprites + normal maps),
                                      sprite_rig (lit camera-facing sprite), env_builder (set dressing),
                                      seraph_veil
 shaders/pixel_sprite.gdshader        nearest-filtered, normal-mapped, rim-lit sprite shader
 scripts/field/                       field level, party walker and followers, field enemies
 scripts/battle/                      battle manager, combatant base, party AI, enemies, boss
-scripts/ui/battle_hud.gd             battle HUD
+scripts/ui/                          battle HUD, Prayer ring
 tests/                               headless smoke test, screenshot renderer
 .github/workflows/build.yml          CI: import, smoke test, export Linux + Windows, screenshots
 ```
 
 ### Placeholder art
 
-Every sprite is drawn procedurally in `scripts/visual/pixel_art.gd`, and its normal map is built from the silhouette, so lighting and rim light already behave the way final art will. To drop in real sprite sheets, build the same dictionary (`albedo`, `normal`, `hframes`, `vframes`, `cell`) from imported textures and pass it to `SpriteRig.setup()`. Character sheets are 4x4 cells: walk toward camera, walk away, walk sideways, then windup / strike / hurt / cast.
+Every sprite is drawn procedurally in `scripts/visual/pixel_art.gd`, and its normal map is built from the silhouette, so lighting and rim light already behave the way final art will. To drop in real sprite sheets, build the same dictionary (`albedo`, `normal`, `hframes`, `vframes`, `cell`) from imported textures and pass it to `SpriteRig.setup()`. Every sprite is snapped to the style guide's 40-colour master palette. Character sheets are 4x4 cells of 64x64 px (48 px tall characters): walk toward camera, walk away, walk sideways, then windup / strike / hurt / cast.
 
 ## Exports
 
@@ -78,4 +106,4 @@ godot --headless --path . --import
 godot --headless --path . res://tests/smoke.tscn
 ```
 
-The smoke test checks that every script loads, the input map covers keyboard and pad, the field walk, follower, waystone and Resolve door work, and the full boss fight runs: veil, Discernment, phase two, Shut the Gates, gifts and victory. It also runs an AI-only battle to completion.
+The smoke test (88 checks) covers script loading, the input map, palette and frame sizes, and the field: walking, the follower, the waystone and the Resolve door. In combat it checks Prayer gain rules, Stand Firm (success, failed, uncounterable), Ward and Break, Arts costs, gift channel and interrupt, Wisdom, and the Prayer ring pause. For the king it checks Radiance, Discernment, Break and immunity, all three phases, Shut the Gates, and victory. It also runs an AI-only battle to completion.

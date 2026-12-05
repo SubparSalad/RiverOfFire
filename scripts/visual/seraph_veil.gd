@@ -24,7 +24,7 @@ func setup(width: float = 7.0, center_height: float = 3.0) -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_color = Color(1.4, 1.2, 0.8, 1.0)
+	material.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	quad = MeshInstance3D.new()
 	quad.mesh = q
@@ -33,7 +33,7 @@ func setup(width: float = 7.0, center_height: float = 3.0) -> void:
 	quad.position = Vector3(0, center_height, -0.3)
 	add_child(quad)
 	light = OmniLight3D.new()
-	light.light_color = Color(1.0, 0.88, 0.6)
+	light.light_color = Color(1.0, 0.97, 0.9)
 	light.light_energy = 3.0
 	light.omni_range = 9.0
 	light.position = Vector3(0, center_height, 1.2)

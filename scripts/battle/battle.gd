@@ -429,7 +429,7 @@ func _process(delta: float) -> void:
 		if not ring.is_slowing():
 			Engine.time_scale = _base_time_scale
 	for i in _braziers.size():
-		_braziers[i].light_energy = 2.4 + sin(_time * 9.0 + i * 1.7) * 0.25
+		_braziers[i].light_energy = 3.0 + sin(_time * 9.0 + i * 1.7) * 0.25
 	_update_markers()
 	_update_camera(false)
 	_check_end()

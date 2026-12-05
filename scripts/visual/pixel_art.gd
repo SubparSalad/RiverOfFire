@@ -121,10 +121,11 @@ static func quantize(img: Image) -> void:
 			img.set_pixel(x, y, Color(q.r, q.g, q.b, c.a))
 
 
-static func _finish(img: Image, cols: int, rows: int, cell: Vector2i, outline := true) -> Dictionary:
+static func _finish(img: Image, cols: int, rows: int, cell: Vector2i, outline := true, palette_lock := true) -> Dictionary:
 	if outline:
 		_outline(img, OUTLINE)
-	quantize(img)
+	if palette_lock:
+		quantize(img)
 	return {
 		"albedo": ImageTexture.create_from_image(img),
 		"normal": ImageTexture.create_from_image(normal_map(img)),
@@ -511,19 +512,25 @@ static func _veil_sheet() -> Dictionary:
 	var h := 128
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var gold := Color(1.0, 0.85, 0.45, 0.55)
-	var pale := Color(1.0, 0.97, 0.85, 0.8)
-	# Six wings: two above, two spread, two below (Isaiah 6:2 imagery).
+	# The only clean, bright white in the game (style guide): soft layered
+	# light, six wings (Isaiah 6:2), feathers picked out in pure white.
+	var pale := Color(1.0, 1.0, 1.0, 0.85)
 	for side: int in [-1, 1]:
-		_ellipse(img, 80 + side * 34, 30, 34, 12, gold)
-		_ellipse(img, 80 + side * 46, 62, 40, 14, gold)
-		_ellipse(img, 80 + side * 30, 96, 30, 11, gold)
+		for layer in 3:
+			var a := 0.12 + layer * 0.1
+			var k := 1.0 - layer * 0.22
+			var c := Color(1.0, 0.98, 0.92, a)
+			_ellipse(img, 80 + side * 34, 30, 34 * k, 12 * k, c)
+			_ellipse(img, 80 + side * 46, 62, 40 * k, 14 * k, c)
+			_ellipse(img, 80 + side * 30, 96, 30 * k, 11 * k, c)
 		for f in 7:
 			var fx := 80 + side * (14 + f * 9)
 			_line(img, Vector2i(80 + side * 8, 62), Vector2i(fx, 50 + (f % 2) * 6), pale)
-	_ellipse(img, 80, 64, 18, 40, Color(1.0, 0.95, 0.7, 0.35))
+			_line(img, Vector2i(80 + side * 8, 34), Vector2i(80 + side * (12 + f * 8), 24 + (f % 2) * 4), pale)
+	for layer in 3:
+		_ellipse(img, 80, 64, 18 - layer * 5, 40 - layer * 10, Color(1.0, 1.0, 0.95, 0.12 + layer * 0.1))
 	_ellipse(img, 80, 22, 14, 4, pale)
-	return _finish(img, 1, 1, Vector2i(w, h), false)
+	return _finish(img, 1, 1, Vector2i(w, h), false, false)
 
 
 # --- field and battle enemies -------------------------------------------------

@@ -13,8 +13,8 @@ static func make_environment() -> WorldEnvironment:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.018, 0.012, 0.016)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.34, 0.46)
-	env.ambient_light_energy = 0.32
+	env.ambient_light_color = Color(0.55, 0.46, 0.42)
+	env.ambient_light_energy = 0.6
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.05
 	env.glow_enabled = true
@@ -290,8 +290,8 @@ static func brazier(parent: Node3D, pos: Vector3, shadows: bool = false) -> Omni
 	parent.add_child(coal)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1.0, 0.55, 0.25)
-	light.light_energy = 2.6
-	light.omni_range = 11.0
+	light.light_energy = 3.2
+	light.omni_range = 13.0
 	light.omni_attenuation = 1.4
 	light.shadow_enabled = shadows
 	light.position = pos + Vector3(0, 2.0, 0)
@@ -335,7 +335,7 @@ static func embers(pos: Vector3, extents: Vector3, amount: int) -> GPUParticles3
 static func sun(parent: Node3D) -> DirectionalLight3D:
 	var d := DirectionalLight3D.new()
 	d.light_color = Color(0.55, 0.62, 0.9)
-	d.light_energy = 0.35
+	d.light_energy = 0.7
 	d.shadow_enabled = true
 	d.rotation_degrees = Vector3(-58, 28, 0)
 	parent.add_child(d)

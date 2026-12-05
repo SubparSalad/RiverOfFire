@@ -197,7 +197,7 @@ func _process(delta: float) -> void:
 	_place_camera(false)
 	# Torch flicker and blinking rig warnings.
 	for i in braziers.size():
-		braziers[i].light_energy = 2.4 + sin(_time * 9.0 + i * 1.7) * 0.25 + sin(_time * 23.0 + i) * 0.12
+		braziers[i].light_energy = 3.0 + sin(_time * 9.0 + i * 1.7) * 0.25 + sin(_time * 23.0 + i) * 0.12
 	if warning_lights:
 		warning_lights.visible = fmod(_time, 1.2) < 0.7
 	_update_hud()
@@ -212,7 +212,7 @@ func _place_camera(snap: bool) -> void:
 		camera.attributes = EnvBuilder.make_camera_attributes()
 		add_child(camera)
 	var focus := leader.position + Vector3(0, 1.0, -1.0)
-	var want := focus + Vector3(0, 11.0, 9.5)
+	var want := focus + Vector3(0, 9.5, 12.5)
 	if snap:
 		camera.position = want
 	else:

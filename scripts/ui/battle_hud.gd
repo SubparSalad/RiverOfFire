@@ -236,6 +236,7 @@ func _process(_delta: float) -> void:
 			_gate_bar.value = gp * 100.0
 			_gate_text.text = "THE GATES ARE CLOSING   hold them: %d / %d hits" % [b.gate_hits, battle.gate_hits_needed]
 	_update_pips()
+	_bark.visible = not battle.ring.is_open()
 
 
 ## Ward pips over every enemy (iron shields), Broken countdown.
