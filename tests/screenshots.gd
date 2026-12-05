@@ -1,0 +1,63 @@
+extends Node
+## Renders a few frames of the slice to PNG so the look can be reviewed
+## without opening the editor. Needs a real renderer (not --headless):
+##   godot --path . res://tests/screenshots.tscn -- --out=/tmp/shots --prefix=hd
+## CI runs it under Xvfb with Mesa's software Vulkan driver.
+
+const FieldScene := preload("res://scenes/field.tscn")
+const BattleScene := preload("res://scenes/battle.tscn")
+
+var out_dir := "user://screenshots"
+var prefix := "shot"
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.substr(6)
+		elif a.begins_with("--prefix="):
+			prefix = a.substr(9)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	GameState.auto_advance = true
+
+	GameState.new_game()
+	GameState.flags["intro"] = true
+	var field = FieldScene.instantiate()
+	add_child(field)
+	for e in field.enemies:
+		e.grace = 999.0
+	await _settle(3.0)
+	await _shot("field_start")
+	GameState.door_open = true
+	field.leader.position = Vector3(0, 0, -30)
+	field.leader.seed_trail(Vector3(0, 0, 1))
+	field._place_camera(true)
+	await _settle(1.5)
+	await _shot("field_gates")
+	field.queue_free()
+	await get_tree().process_frame
+
+	GameState.new_game()
+	var battle = BattleScene.instantiate()
+	battle.encounter = "boss_gall"
+	battle.auto_return = false
+	add_child(battle)
+	await _settle(2.5)
+	await _shot("boss_veiled")
+	battle.boss.expose_disguise(battle._party_by_id("ilka"))
+	await _settle(1.5)
+	await _shot("boss_exposed")
+	get_tree().quit(0)
+
+
+func _settle(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+	await RenderingServer.frame_post_draw
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var path := "%s/%s_%s.png" % [out_dir, prefix, name]
+	var err := img.save_png(path)
+	print("screenshot %s -> %s (%s)" % [name, path, error_string(err)])
