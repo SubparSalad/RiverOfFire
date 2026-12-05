@@ -35,10 +35,11 @@ static func make_environment() -> WorldEnvironment:
 	env.adjustment_enabled = true
 	env.adjustment_contrast = 1.08
 	env.adjustment_saturation = 1.08
-	if GameState.low_spec:
-		# Steam Deck profile: drop the two most expensive effects.
-		env.volumetric_fog_enabled = false
-		env.ssao_enabled = false
+	# Graphics presets (Graphics autoload) decide the expensive effects.
+	env.ssao_enabled = Graphics.want("ssao")
+	env.ssil_enabled = Graphics.want("ssil")
+	env.volumetric_fog_enabled = Graphics.want("volumetric_fog")
+	if not env.volumetric_fog_enabled:
 		env.fog_density = 0.02
 	var we := WorldEnvironment.new()
 	we.environment = env

@@ -152,7 +152,9 @@ func _process(delta: float) -> void:
 		quad_mesh.position.y = _hover + sin(_hover_time * 3.0) * 0.12
 	var cam := get_viewport().get_camera_3d()
 	if cam:
-		quad_mesh.global_rotation = Vector3(0.0, cam.global_rotation.y, 0.0)
+		# Upright like HD-2D sprites, leaning back halfway toward a steep
+		# camera so 48 px characters keep their height on screen.
+		quad_mesh.global_rotation = Vector3(cam.global_rotation.x * 0.5, cam.global_rotation.y, 0.0)
 
 
 ## Picks the walk row for a ground-plane direction and sets flip.

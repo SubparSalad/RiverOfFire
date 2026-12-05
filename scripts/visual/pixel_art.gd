@@ -13,8 +13,26 @@ extends RefCounted
 ##   row 2: walk sideways, right (frames 8-11; left is the same row flipped)
 ##   row 3: windup 12, strike 13, hurt 14, cast 15
 
-const CELL_W := 32
-const CELL_H := 48
+const CELL_W := 64
+const CELL_H := 64
+## Characters are drawn on a 32 x 48 grid and centred in the 64 x 64 frame
+## (style guide: 48 px tall characters on 64 x 64 frames).
+const DRAW_OX := 16
+const DRAW_OY := 17
+
+## Style guide master palette: eight ramps of five steps, dark to light.
+## Every sprite is snapped to it after drawing.
+const PALETTE_HEX := [
+	"0E0D0F", "1F1C1F", "37322F", "5A524A", "8A7F72",
+	"3B2E25", "6B5543", "9C8468", "C7B08E", "E8DCC0",
+	"1E0708", "3E0E10", "6B1A17", "9A2A20", "C4492F",
+	"3A1404", "7A2C06", "C2560D", "EE8A25", "FFD27A",
+	"20170C", "4A361A", "7D5E2D", "B08A45", "DDBE7A",
+	"1D1C06", "45420E", "7C7419", "B9AE2D", "EAE278",
+	"08141C", "12303F", "1F5D70", "3FA3B5", "B8F1F5",
+	"2A2410", "5E5226", "A8954F", "E6D9A0", "FFFBEA",
+]
+static var _palette: PackedColorArray
 
 const FRONT_WALK := [0, 1, 2, 3]
 const BACK_WALK := [4, 5, 6, 7]
@@ -69,9 +87,44 @@ static func sheet(id: String) -> Dictionary:
 	return result
 
 
+static func palette() -> PackedColorArray:
+	if _palette.is_empty():
+		for h: String in PALETTE_HEX:
+			_palette.append(Color.html(h))
+	return _palette
+
+
+## Snaps every opaque pixel to the nearest master-palette colour
+## (perceptual-ish weighting), keeping its alpha.
+static func quantize(img: Image) -> void:
+	var pal := palette()
+	var cache := {}
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a <= 0.01:
+				continue
+			var key := c.to_rgba32() | 0xFF
+			if not cache.has(key):
+				var best := pal[0]
+				var best_d := INF
+				for p: Color in pal:
+					var dr := (c.r - p.r) * 0.30
+					var dg := (c.g - p.g) * 0.59
+					var db := (c.b - p.b) * 0.11
+					var d := dr * dr + dg * dg + db * db
+					if d < best_d:
+						best_d = d
+						best = p
+				cache[key] = best
+			var q: Color = cache[key]
+			img.set_pixel(x, y, Color(q.r, q.g, q.b, c.a))
+
+
 static func _finish(img: Image, cols: int, rows: int, cell: Vector2i, outline := true) -> Dictionary:
 	if outline:
 		_outline(img, OUTLINE)
+	quantize(img)
 	return {
 		"albedo": ImageTexture.create_from_image(img),
 		"normal": ImageTexture.create_from_image(normal_map(img)),
@@ -200,15 +253,17 @@ static func _character_sheet(s: Dictionary) -> Dictionary:
 	var img := Image.create(CELL_W * 4, CELL_H * 4, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var steps := [0, 1, 0, -1]
+	var dx := DRAW_OX
+	var dy := DRAW_OY
 	for col in 4:
 		var step: int = steps[col]
-		_humanoid(img, col * CELL_W, 0, s, "front", step, "")
-		_humanoid(img, col * CELL_W, CELL_H, s, "back", step, "")
-		_humanoid(img, col * CELL_W, CELL_H * 2, s, "side", step, "")
-	_humanoid(img, 0, CELL_H * 3, s, "side", 0, "windup")
-	_humanoid(img, CELL_W, CELL_H * 3, s, "side", 1, "strike")
-	_humanoid(img, CELL_W * 2, CELL_H * 3, s, "side", 0, "hurt")
-	_humanoid(img, CELL_W * 3, CELL_H * 3, s, "front", 0, "cast")
+		_humanoid(img, col * CELL_W + dx, dy, s, "front", step, "")
+		_humanoid(img, col * CELL_W + dx, CELL_H + dy, s, "back", step, "")
+		_humanoid(img, col * CELL_W + dx, CELL_H * 2 + dy, s, "side", step, "")
+	_humanoid(img, dx, CELL_H * 3 + dy, s, "side", 0, "windup")
+	_humanoid(img, CELL_W + dx, CELL_H * 3 + dy, s, "side", 1, "strike")
+	_humanoid(img, CELL_W * 2 + dx, CELL_H * 3 + dy, s, "side", 0, "hurt")
+	_humanoid(img, CELL_W * 3 + dx, CELL_H * 3 + dy, s, "front", 0, "cast")
 	return _finish(img, 4, 4, Vector2i(CELL_W, CELL_H))
 
 

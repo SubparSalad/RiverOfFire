@@ -9,6 +9,8 @@ var power := 1.0
 var knockback := 1.5
 var stun := 0.2
 var hit_radius := 0.45
+var ward_damage := 15.0
+var counterable := true
 var lifetime := 2.0
 ## Optional callable(target) run after a hit lands (the chain hook pulls).
 var on_hit: Callable
@@ -48,7 +50,7 @@ func _physics_process(delta: float) -> void:
 		var d: Vector3 = t.position + Vector3(0, position.y, 0) - position
 		if d.length() <= hit_radius + t.radius:
 			var src = source if is_instance_valid(source) else t
-			if t.take_hit(src, power, knockback, stun) > 0 and on_hit.is_valid():
+			if t.take_hit(src, power, knockback, stun, ward_damage, counterable) > 0 and on_hit.is_valid():
 				on_hit.call(t)
 			queue_free()
 			return

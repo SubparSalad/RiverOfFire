@@ -1,15 +1,34 @@
 extends CanvasLayer
-## Battle HUD: party panels, Prayer meter, boss bar with veil state and the
-## gate-pressure meter, barks, announcements, skill names and results.
+## Battle HUD (combat spec, "Battle UI"; style guide, "UI style"):
+## - controlled member: large HP (red) and Vigor / Battery (blue-grey) bars
+## - other members: small HP and Vigor bars
+## - Prayer: a thin gold bar in three Petition segments
+## - king bar: name, HP, Ward pips, Radiance state, gate pressure
+## - Ward pips (iron shields) float over every enemy; Broken shows a countdown
+## - barks, announcements, skill names, results, and the Retry menu
+## Sizes are set for the 1920 x 1080 layout so they stay legible at 1280 x 800.
+
+signal defeat_choice(choice: String)
+
+const RED := Color(0.77, 0.29, 0.18)
+const BLUE := Color(0.25, 0.64, 0.71)
+const GOLD := Color(0.87, 0.75, 0.48)
+const BONE := Color(0.91, 0.86, 0.75)
 
 var battle
 
-var _party_rows: Array = []
-var _prayer_bar: ProgressBar
+var _main_name: Label
+var _main_hp: ProgressBar
+var _main_hp_text: Label
+var _main_vg: ProgressBar
+var _main_vg_text: Label
+var _ally_rows: Array = []
+var _prayer_bars: Array[ProgressBar] = []
 var _prayer_text: Label
-var _gift_text: Label
+var _help: Label
 var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
+var _boss_pips: Label
 var _boss_state: Label
 var _gate_box: VBoxContainer
 var _gate_bar: ProgressBar
@@ -18,81 +37,118 @@ var _bark: Label
 var _announce: Label
 var _skill: Label
 var _flash: ColorRect
-var _result: PanelContainer
+var _pip_labels := {}
 var _bark_tween: Tween
 var _announce_tween: Tween
 var _skill_tween: Tween
+var _menu_open := false
+var _menu_index := 0
+var _menu_rows: Array[Label] = []
 
 
 func setup(b) -> void:
 	battle = b
 	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
-	# Party panels, bottom left.
-	var party_panel := PanelContainer.new()
-	party_panel.add_theme_stylebox_override("panel", GameState.panel_style())
-	party_panel.anchor_top = 1.0
-	party_panel.anchor_bottom = 1.0
-	party_panel.offset_left = 28
-	party_panel.offset_top = -250
-	party_panel.offset_bottom = -28
-	party_panel.offset_right = 560
-	add_child(party_panel)
-	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override("separation", 6)
-	party_panel.add_child(pv)
+	# Controlled member, bottom left.
+	var main := PanelContainer.new()
+	main.add_theme_stylebox_override("panel", GameState.panel_style())
+	main.anchor_top = 1.0
+	main.anchor_bottom = 1.0
+	main.offset_left = 28
+	main.offset_top = -330
+	main.offset_bottom = -28
+	main.offset_right = 640
+	add_child(main)
+	var mv := VBoxContainer.new()
+	mv.add_theme_constant_override("separation", 4)
+	main.add_child(mv)
+	_main_name = GameState.label("", 36, GOLD)
+	mv.add_child(_main_name)
+	_main_hp_text = GameState.label("", 30, BONE)
+	mv.add_child(_main_hp_text)
+	_main_hp = GameState.bar(RED, Vector2(580, 26))
+	mv.add_child(_main_hp)
+	_main_vg_text = GameState.label("", 28, BONE)
+	mv.add_child(_main_vg_text)
+	_main_vg = GameState.bar(BLUE, Vector2(580, 16))
+	mv.add_child(_main_vg)
+	_prayer_text = GameState.label("PRAYER", 28, GOLD)
+	mv.add_child(_prayer_text)
+	var ph := HBoxContainer.new()
+	ph.add_theme_constant_override("separation", 6)
+	mv.add_child(ph)
+	for i in 3:
+		var pb := GameState.bar(GOLD, Vector2(189, 14))
+		pb.max_value = 100
+		ph.add_child(pb)
+		_prayer_bars.append(pb)
+
+	# Other members, bottom centre.
+	var allies := VBoxContainer.new()
+	allies.anchor_left = 0.36
+	allies.anchor_right = 0.62
+	allies.anchor_top = 1.0
+	allies.anchor_bottom = 1.0
+	allies.offset_top = -150
+	allies.offset_bottom = -28
+	allies.alignment = BoxContainer.ALIGNMENT_END
+	add_child(allies)
 	for f in battle.party:
-		var name_l := GameState.label("", 24)
-		pv.add_child(name_l)
-		var hp := GameState.bar(Color(0.35, 0.8, 0.45), Vector2(480, 18))
-		pv.add_child(hp)
-		_party_rows.append({"fighter": f, "label": name_l, "bar": hp})
-	_prayer_text = GameState.label("PRAYER", 24, Color(1.0, 0.85, 0.5))
-	pv.add_child(_prayer_text)
-	_prayer_bar = GameState.bar(Color(1.0, 0.78, 0.3), Vector2(480, 14))
-	pv.add_child(_prayer_bar)
+		var l := GameState.label("", 26, BONE)
+		allies.add_child(l)
+		var hp := GameState.bar(RED, Vector2(0, 10))
+		allies.add_child(hp)
+		var vg := GameState.bar(BLUE, Vector2(0, 6))
+		allies.add_child(vg)
+		_ally_rows.append({"fighter": f, "label": l, "hp": hp, "vg": vg})
 
-	# Gift list for the controlled member, bottom right.
-	_gift_text = GameState.label("", 26, Color(0.92, 0.88, 0.8))
-	_gift_text.anchor_left = 1.0
-	_gift_text.anchor_right = 1.0
-	_gift_text.anchor_top = 1.0
-	_gift_text.anchor_bottom = 1.0
-	_gift_text.offset_left = -640
-	_gift_text.offset_right = -32
-	_gift_text.offset_top = -170
-	_gift_text.offset_bottom = -28
-	_gift_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_gift_text.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	add_child(_gift_text)
+	# Controls help, bottom right.
+	_help = GameState.label("", 26, Color(0.78, 0.69, 0.56))
+	_help.anchor_left = 1.0
+	_help.anchor_right = 1.0
+	_help.anchor_top = 1.0
+	_help.anchor_bottom = 1.0
+	_help.offset_left = -700
+	_help.offset_right = -32
+	_help.offset_top = -230
+	_help.offset_bottom = -28
+	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_help.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	add_child(_help)
 
-	# Boss bar, top centre.
+	# King bar, top centre.
 	_boss_box = VBoxContainer.new()
-	_boss_box.anchor_left = 0.25
-	_boss_box.anchor_right = 0.75
+	_boss_box.anchor_left = 0.22
+	_boss_box.anchor_right = 0.78
 	_boss_box.offset_top = 24
 	_boss_box.visible = battle.boss != null
 	add_child(_boss_box)
-	var bn := GameState.label("TADDEUS GALL  ·  The Porter", 30, Color(1.0, 0.8, 0.45))
+	var bn := GameState.label("TADDEUS GALL  ·  The Porter", 36, GOLD)
 	bn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_box.add_child(bn)
-	_boss_bar = GameState.bar(Color(0.85, 0.25, 0.2), Vector2(0, 22))
+	_boss_bar = GameState.bar(RED, Vector2(0, 24))
 	_boss_box.add_child(_boss_bar)
-	_boss_state = GameState.label("", 26)
+	_boss_pips = GameState.label("", 30, Color(0.65, 0.62, 0.58))
+	_boss_pips.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_box.add_child(_boss_pips)
+	_boss_state = GameState.label("", 28, BONE)
 	_boss_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_boss_box.add_child(_boss_state)
 	_gate_box = VBoxContainer.new()
 	_gate_box.visible = false
 	_boss_box.add_child(_gate_box)
-	_gate_text = GameState.label("", 24, Color(1.0, 0.5, 0.35))
+	_gate_text = GameState.label("", 30, Color(0.93, 0.54, 0.15))
 	_gate_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_gate_box.add_child(_gate_text)
-	_gate_bar = GameState.bar(Color(1.0, 0.45, 0.15), Vector2(0, 16))
+	_gate_bar = GameState.bar(Color(0.76, 0.34, 0.05), Vector2(0, 18))
 	_gate_box.add_child(_gate_bar)
 
-	_bark = _centered_label(32, 0.2, 0.26, Color(1.0, 0.95, 0.85))
-	_announce = _centered_label(64, 0.36, 0.46, Color(1.0, 0.82, 0.5))
-	_skill = _centered_label(36, 0.29, 0.34, Color(0.75, 0.9, 1.0))
+	_bark = _centered_label(36, 0.3, 0.37, BONE)
+	_announce = _centered_label(72, 0.42, 0.52, GOLD)
+	_skill = _centered_label(40, 0.37, 0.42, Color(0.72, 0.95, 0.96))
 
 	_flash = ColorRect.new()
 	_flash.color = Color(1, 1, 1, 0)
@@ -115,53 +171,105 @@ func _centered_label(size: int, top: float, bottom: float, color: Color) -> Labe
 	return l
 
 
+static func pips_text(who) -> String:
+	var n: int = who.ward_pips()
+	return "◆".repeat(n) + "◇".repeat(maxi(0, who.ward_pips_max - n))
+
+
 func _process(_delta: float) -> void:
 	if battle == null:
 		return
-	for row: Dictionary in _party_rows:
-		var f = row["fighter"]
-		var mark := "▶ " if f == battle.controlled and not battle.all_ai else "   "
-		var shield := "  [Shield]" if battle.party_shield > 0.0 and f.is_alive() else ""
-		var down := "  (down)" if not f.is_alive() else ""
-		row["label"].text = "%s%s   %d / %d%s%s" % [mark, f.display_name, f.hp, f.max_hp, shield, down]
-		row["bar"].max_value = f.max_hp
-		row["bar"].value = f.hp
-	_prayer_bar.value = battle.prayer
-	_prayer_text.text = "PRAYER  %d" % int(battle.prayer)
-
 	var c = battle.controlled
-	if c and is_instance_valid(c) and not battle.all_ai:
-		var lines: Array[String] = ["%s" % c.display_name]
-		var keys := [GameState.btn("gift_1"), GameState.btn("gift_2")]
-		for slot in [1, 2]:
-			var g: Dictionary = c.gift_info(slot)
-			if g.is_empty():
-				continue
-			var cost := "  (%d)" % g["cost"] if g["cost"] > 0 else ""
-			var avail := "" if c.can_use_gift(slot) else "  ·"
-			lines.append("%s  %s%s%s" % [keys[slot - 1], g["name"], cost, avail])
-		lines.append("%s attack   %s dodge   %s switch" % [GameState.btn("attack"), GameState.btn("dodge"), GameState.btn("switch_member")])
-		_gift_text.text = "\n".join(lines)
+	if c and is_instance_valid(c):
+		_main_name.text = c.display_name + ("" if c.is_alive() else "  (down)")
+		_main_hp_text.text = "HP  %d / %d      Ward  %s" % [c.hp, c.max_hp, pips_text(c)]
+		_main_hp.max_value = c.max_hp
+		_main_hp.value = c.hp
+		_main_vg_text.text = "%s  %d / %d" % [c.resource_name(), int(c.vigor), c.max_vigor]
+		_main_vg.max_value = c.max_vigor
+		_main_vg.value = c.vigor
+	for row: Dictionary in _ally_rows:
+		var f = row["fighter"]
+		var lab: Label = row["label"]
+		lab.visible = f != c
+		row["hp"].visible = f != c
+		row["vg"].visible = f != c
+		lab.text = "%s   %d / %d%s" % [f.display_name, f.hp, f.max_hp, "" if f.is_alive() else "  (down)"]
+		row["hp"].max_value = f.max_hp
+		row["hp"].value = f.hp
+		row["vg"].max_value = f.max_vigor
+		row["vg"].value = f.vigor
+	for i in 3:
+		_prayer_bars[i].value = clampf(battle.prayer - i * 100.0, 0.0, 100.0)
+	var wis := "   Wisdom %ds" % ceil(battle.wisdom_time) if battle.wisdom_time > 0.0 else ""
+	_prayer_text.text = "PRAYER   %d / 300   (%d Petitions)%s" % [int(battle.prayer), battle.petitions(), wis]
+
+	if not battle.all_ai:
+		var lines: Array[String] = []
+		if c and is_instance_valid(c):
+			for slot in [1, 2]:
+				var art: Dictionary = c.art_for(slot)
+				if not art.is_empty():
+					lines.append("%s  %s  (%d)" % [GameState.btn("art_%d" % slot), art["name"], art["cost"]])
+		lines.append("%s attack   %s backstep / Stand Firm" % [GameState.btn("attack"), GameState.btn("backstep")])
+		lines.append("%s Prayer ring   %s switch" % [GameState.btn("prayer_ring"), GameState.btn("switch")])
+		_help.text = "\n".join(lines)
 	else:
-		_gift_text.text = ""
+		_help.text = ""
 
 	var b = battle.boss
 	if b and is_instance_valid(b):
 		_boss_bar.max_value = b.max_hp
 		_boss_bar.value = b.hp
+		_boss_pips.text = "Ward  " + pips_text(b) + ("   PHASE %d" % b.phase)
 		if not b.is_alive():
 			_boss_state.text = "Defeated"
+		elif b.is_broken():
+			_boss_state.text = "BROKEN  %.1f s   every hit is critical" % b.broken_time
 		elif b.disguised:
-			_boss_state.text = "Seraph veil: damage absorbed.  Ilka's Discernment can expose him."
-		elif b.state == "broken":
-			_boss_state.text = "Broken: taking extra damage!"
+			_boss_state.text = "Radiance: damage absorbed. Ilka's Discernment can expose him."
 		else:
-			_boss_state.text = "Exposed"
+			_boss_state.text = "Exposed  %d s" % ceil(b.exposed_time)
 		var gp: float = battle.gate_pressure
 		_gate_box.visible = gp >= 0.0
 		if gp >= 0.0:
 			_gate_bar.value = gp * 100.0
 			_gate_text.text = "THE GATES ARE CLOSING   hold them: %d / %d hits" % [b.gate_hits, battle.gate_hits_needed]
+	_update_pips()
+
+
+## Ward pips over every enemy (iron shields), Broken countdown.
+func _update_pips() -> void:
+	for e in battle.enemies:
+		if not is_instance_valid(e):
+			continue
+		if e == battle.boss:
+			continue
+		var l: Label3D = _pip_labels.get(e)
+		if l == null:
+			l = Label3D.new()
+			l.font_size = 44
+			l.outline_size = 10
+			l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			l.no_depth_test = true
+			l.pixel_size = 0.008
+			l.position = Vector3(0, (e.sprite.height if e.sprite else 2.0) + 0.9, 0)
+			e.add_child(l)
+			_pip_labels[e] = l
+		l.visible = e.is_alive()
+		if e.is_broken():
+			l.text = "BROKEN %.1f" % e.broken_time
+			l.modulate = GOLD
+		else:
+			l.text = pips_text(e)
+			l.modulate = Color(0.65, 0.62, 0.58)
+
+
+func petition_filled(_count: int) -> void:
+	for pb in _prayer_bars:
+		var t := create_tween()
+		t.tween_property(pb, "modulate", Color(2.0, 1.8, 1.2), 0.1)
+		t.tween_property(pb, "modulate", Color(1, 1, 1), 0.5)
 
 
 func bark(speaker: String, text: String) -> void:
@@ -201,21 +309,69 @@ func flash(color: Color, time: float) -> void:
 	t.tween_property(_flash, "color:a", 0.0, time)
 
 
-func show_result(title: String, lines: Array) -> void:
-	_result = PanelContainer.new()
-	_result.add_theme_stylebox_override("panel", GameState.panel_style())
-	_result.anchor_left = 0.32
-	_result.anchor_right = 0.68
-	_result.anchor_top = 0.3
-	_result.anchor_bottom = 0.6
-	add_child(_result)
+func _result_panel(title: String, lines: Array) -> VBoxContainer:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", GameState.panel_style())
+	panel.anchor_left = 0.3
+	panel.anchor_right = 0.7
+	panel.anchor_top = 0.3
+	panel.anchor_bottom = 0.62
+	add_child(panel)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	_result.add_child(v)
-	var t := GameState.label(title, 56, Color(1.0, 0.82, 0.5))
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	var t := GameState.label(title, 60, GOLD)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
 	for line in lines:
-		var l := GameState.label(line, 28)
+		var l := GameState.label(line, 32, BONE)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
+	return v
+
+
+func show_result(title: String, lines: Array) -> void:
+	_result_panel(title, lines)
+
+
+## Defeat: Retry from the battle's start, or wake at the waystone.
+## Returns "retry" or "waystone".
+func show_defeat_menu() -> String:
+	if battle.all_ai:
+		show_result("THE PARTY HAS FALLEN", [])
+		await get_tree().create_timer(1.0).timeout
+		return "waystone"
+	var v := _result_panel("THE PARTY HAS FALLEN", [])
+	_menu_rows.clear()
+	for text in ["Retry the battle", "Wake at the waystone  (Resolve -10)"]:
+		var l := GameState.label(text, 34, BONE)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(l)
+		_menu_rows.append(l)
+	_menu_index = 0
+	_menu_open = true
+	_refresh_menu()
+	var choice: String = await defeat_choice
+	return choice
+
+
+func _refresh_menu() -> void:
+	for i in _menu_rows.size():
+		_menu_rows[i].modulate = Color(1, 1, 1) if i == _menu_index else Color(0.6, 0.56, 0.5)
+		_menu_rows[i].text = ("▶ " if i == _menu_index else "") + _menu_rows[i].text.trim_prefix("▶ ")
+
+
+func _input(event: InputEvent) -> void:
+	if not _menu_open:
+		return
+	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down") \
+			or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+		_menu_index = 1 - _menu_index
+		_refresh_menu()
+	elif event.is_action_pressed("attack") or event.is_action_pressed("ui_accept") or event.is_action_pressed("interact"):
+		_menu_open = false
+		defeat_choice.emit("retry" if _menu_index == 0 else "waystone")
+	else:
+		return
+	get_viewport().set_input_as_handled()

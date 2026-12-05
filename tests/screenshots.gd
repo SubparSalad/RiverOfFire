@@ -44,9 +44,14 @@ func _ready() -> void:
 	add_child(battle)
 	await _settle(2.5)
 	await _shot("boss_veiled")
-	battle.boss.expose_disguise(battle._party_by_id("ilka"))
+	battle.boss.expose_disguise(battle.party_member("ilka"))
 	await _settle(1.5)
 	await _shot("boss_exposed")
+	battle.prayer = 300.0
+	battle.ring.open()
+	await RenderingServer.frame_post_draw
+	await _shot("prayer_ring")
+	battle.ring.close()
 	get_tree().quit(0)
 
 

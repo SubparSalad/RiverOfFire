@@ -34,16 +34,16 @@ var current_encounter := ""
 var leader_id := "rhys"
 ## Story flags (intro seen, epilogue played, ...).
 var flags := {}
+var _snapshot := {}
 
 ## True after the last input came from a gamepad; button hints follow it.
 var using_pad := false
-## Lighter rendering on Steam Deck (Steam sets SteamDeck=1) or via --low-spec.
-var low_spec := false
 
 const BUTTONS := {
-	"interact": ["E", "(A)"], "attack": ["J", "(A)"], "gift_1": ["K", "(X)"],
-	"gift_2": ["L", "(Y)"], "dodge": ["Space", "(B)"], "switch_member": ["Tab", "(RB)"],
-	"move": ["WASD", "Stick"],
+	"interact": ["E", "(A)"], "attack": ["J", "(A)"], "backstep": ["K", "(B)"],
+	"prayer_ring": ["Space", "(X)"], "art_1": ["U", "(LB)"], "art_2": ["I", "(RB)"],
+	"switch": ["Q / E", "RT + LB/RB"], "target": ["F / R", "R-stick / R3"],
+	"move": ["WASD", "Stick"], "confirm": ["J / Enter", "(A)"], "cancel": ["K / Esc", "(B)"],
 }
 
 ## Tests set this so dialogue advances by itself.
@@ -63,26 +63,49 @@ var _transitioning := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	low_spec = OS.get_environment("SteamDeck") == "1" or OS.get_cmdline_user_args().has("--low-spec")
 	using_pad = Input.get_connected_joypads().size() > 0
-	if low_spec and DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	_build_ui()
 	new_game()
 
 
+## Gift data (combat spec, "Gift list"): cost in Petitions (100 Prayer each),
+## channel and cooldown in seconds. Steadfast gifts are not interrupted by hits.
+const GIFTS := {
+	"healing": {"name": "Healing", "cost": 1, "channel": 0.8, "cooldown": 8.0, "steadfast": false,
+		"desc": "Heal one ally"},
+	"laying_on_hands": {"name": "Laying on of Hands", "cost": 2, "channel": 1.2, "cooldown": 20.0, "steadfast": false,
+		"desc": "Heal allies within 8 m"},
+	"discernment": {"name": "Discernment", "cost": 1, "channel": 1.0, "cooldown": 15.0, "steadfast": false,
+		"desc": "Expose a king's seraph disguise"},
+	"wisdom": {"name": "Wisdom", "cost": 1, "channel": 0.6, "cooldown": 20.0, "steadfast": true,
+		"desc": "Stand Firm window +6 frames for 15 s"},
+}
+
+## Arts on LB / RB. Each slot has a close and a far Art (6 m threshold).
+## Rhys's are Concord techniques that run on his battery; Ilka's use Vigor.
+const ARTS := {
+	"rhys": [
+		{"close": {"name": "Arc Lunge", "kind": "dash", "cost": 12, "power": 2.0, "ward": 50.0},
+		 "far": {"name": "Arc Lunge", "kind": "dash", "cost": 12, "power": 2.0, "ward": 50.0}},
+		{"close": {"name": "Breaker", "kind": "heavy", "cost": 18, "power": 2.6, "ward": 140.0},
+		 "far": {"name": "Phase Wave", "kind": "projectile", "cost": 14, "power": 1.6, "ward": 40.0}},
+	],
+	"ilka": [
+		{"close": {"name": "Shepherd's Sweep", "kind": "spin", "cost": 12, "power": 1.6, "ward": 40.0},
+		 "far": {"name": "Slingstorm", "kind": "fan", "cost": 14, "power": 1.0, "ward": 20.0}},
+		{"close": {"name": "Crook Crush", "kind": "heavy", "cost": 16, "power": 2.0, "ward": 100.0},
+		 "far": {"name": "Millstone", "kind": "projectile", "cost": 16, "power": 2.2, "ward": 90.0}},
+	],
+}
+
+
 func new_game() -> void:
 	party = {
-		"rhys": _member("Rhys Kade", "Concord Ensign", 320, 24, 12, 5.0, [
-			{"id": "shield_of_faith", "name": "Shield of Faith", "cost": 30},
-			{"id": "arc_lunge", "name": "Arc Lunge", "cost": 0},
-		]),
-		"ilka": _member("Ilka Venn", "Shepherd of Harrowmere", 260, 17, 9, 4.8, [
-			{"id": "healing", "name": "Healing", "cost": 35},
-			{"id": "discernment", "name": "Discernment", "cost": 40},
-		]),
+		"rhys": _member("Rhys Kade", "Concord Ensign", 320, 24, 12, 14, 6.0, 80, ["wisdom"], "battery", "attack_nearest"),
+		"ilka": _member("Ilka Venn", "Shepherd of Harrowmere", 260, 17, 9, 32, 5.6, 100,
+			["healing", "laying_on_hands", "discernment"], "vigor", "stay_back_support"),
 	}
-	prayer = 20.0
+	prayer = 60.0
 	resolve = 60
 	swallowed_rescued = 0
 	defeated = {}
@@ -92,17 +115,21 @@ func new_game() -> void:
 	current_encounter = ""
 	leader_id = "rhys"
 	flags = {}
+	_snapshot = {}
 
 
-func _member(display: String, title: String, hp: int, atk: int, def: int, speed: float, gifts: Array) -> Dictionary:
+func _member(display: String, title: String, hp: int, atk: int, def: int, fth: int, speed: float,
+		art_pool: int, gifts: Array, art_resource: String, tactic: String) -> Dictionary:
 	return {
 		"name": display, "title": title, "max_hp": hp, "hp": hp, "atk": atk,
-		"def": def, "speed": speed, "level": 12, "exp": 0, "gifts": gifts,
+		"def": def, "faith": fth, "speed": speed, "level": 12, "exp": 0, "gifts": gifts,
+		"max_vigor": art_pool, "vigor": art_pool, "art_resource": art_resource,
+		"tactic": tactic, "ward_pips": 3,
 	}
 
 
 func add_prayer(amount: float) -> void:
-	prayer = clampf(prayer + amount, 0.0, 100.0)
+	prayer = clampf(prayer + amount, 0.0, 300.0)
 
 
 func change_resolve(amount: int) -> void:
@@ -112,6 +139,7 @@ func change_resolve(amount: int) -> void:
 func restore_party() -> void:
 	for id: String in party:
 		party[id]["hp"] = party[id]["max_hp"]
+		party[id]["vigor"] = party[id]["max_vigor"]
 
 
 ## Awards experience; returns the names of members who levelled up.
@@ -146,7 +174,17 @@ func start_battle(encounter: String, from_pos: Vector3) -> void:
 		return
 	current_encounter = encounter
 	leader_pos = from_pos
+	_snapshot = {"party": party.duplicate(true), "prayer": prayer, "leader_id": leader_id}
 	await change_scene(BATTLE_SCENE, Color(1, 1, 1))
+
+
+## Retry (combat spec): restart the same battle from the state it began in.
+func retry_battle() -> void:
+	if not _snapshot.is_empty():
+		party = _snapshot["party"].duplicate(true)
+		prayer = _snapshot["prayer"]
+		leader_id = _snapshot["leader_id"]
+	await change_scene(BATTLE_SCENE)
 
 
 ## Called by the battle when it ends. result is "victory" or "defeat".
@@ -291,6 +329,9 @@ static func bar(fill: Color, size: Vector2) -> ProgressBar:
 
 
 static func label(text: String, size: int = 28, color: Color = Color(0.95, 0.9, 0.82)) -> Label:
+	# Steam Deck legibility (style guide): nothing under 16 px at 800p,
+	# which is 24 px in the 1080p layout.
+	size = maxi(size, 24)
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_size_override("font_size", size)
@@ -315,13 +356,13 @@ func _build_ui() -> void:
 	_ui.add_child(_dlg_panel)
 	var vb := VBoxContainer.new()
 	_dlg_panel.add_child(vb)
-	_dlg_speaker = label("", 30, Color(1.0, 0.78, 0.42))
+	_dlg_speaker = label("", 36, Color(0.87, 0.75, 0.48))
 	vb.add_child(_dlg_speaker)
-	_dlg_text = label("", 30)
+	_dlg_text = label("", 36)
 	_dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dlg_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(_dlg_text)
-	_dlg_hint = label(_continue_hint(), 22, Color(0.7, 0.65, 0.6))
+	_dlg_hint = label(_continue_hint(), 26, Color(0.7, 0.65, 0.6))
 	_dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	vb.add_child(_dlg_hint)
 

@@ -208,11 +208,11 @@ func _process(delta: float) -> void:
 func _place_camera(snap: bool) -> void:
 	if camera == null:
 		camera = Camera3D.new()
-		camera.fov = 38.0
+		camera.fov = 40.0
 		camera.attributes = EnvBuilder.make_camera_attributes()
 		add_child(camera)
 	var focus := leader.position + Vector3(0, 1.0, -1.0)
-	var want := focus + Vector3(0, 7.5, 11.5)
+	var want := focus + Vector3(0, 11.0, 9.5)
 	if snap:
 		camera.position = want
 	else:
@@ -266,7 +266,7 @@ func _pray() -> void:
 	])
 	GameState.restore_party()
 	GameState.change_resolve(10)
-	GameState.add_prayer(15)
+	GameState.add_prayer(40)
 	_busy = false
 
 
@@ -337,7 +337,7 @@ func _build_hud() -> void:
 	panel.add_theme_stylebox_override("panel", GameState.panel_style())
 	panel.position = Vector2(28, 24)
 	_hud.add_child(panel)
-	_status = GameState.label("", 26)
+	_status = GameState.label("", 30)
 	panel.add_child(_status)
 	_prompt = GameState.label("", 28, Color(1.0, 0.88, 0.6))
 	_prompt.anchor_left = 0.0
@@ -353,7 +353,7 @@ func _update_hud() -> void:
 	for id: String in GameState.party_order:
 		var m: Dictionary = GameState.party[id]
 		lines.append("%s  Lv %d   HP %d / %d" % [m["name"], m["level"], m["hp"], m["max_hp"]])
-	lines.append("Resolve %d    Prayer %d" % [GameState.resolve, int(GameState.prayer)])
+	lines.append("Resolve %d    Prayer %d / 300" % [GameState.resolve, int(GameState.prayer)])
 	lines.append("Swallowed rescued  %d / 412" % GameState.swallowed_rescued)
 	_status.text = "\n".join(lines)
 	var near := "" if _busy or not GameState.can_interact() else _nearby_interaction()

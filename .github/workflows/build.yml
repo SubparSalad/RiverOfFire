@@ -121,6 +121,14 @@ jobs:
           SteamDeck=1 xvfb-run -a -s "-screen 0 1280x800x24" godot --path . --rendering-driver vulkan --resolution 1280x800 res://tests/screenshots.tscn -- --out=$PWD/shots --prefix=deck 2>&1 | tee shots_deck.log
           ls -la shots
           if grep -E "SCRIPT ERROR|SHADER ERROR" shots_hd.log shots_deck.log; then exit 1; fi
+      - name: Print small previews to the log
+        run: |
+          for f in shots/*.png; do
+            echo "PREVIEW_BEGIN $(basename "$f")"
+            convert "$f" -resize 960x -quality 72 jpg:- | base64 -w0
+            echo
+            echo "PREVIEW_END"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: screenshots

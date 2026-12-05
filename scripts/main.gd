@@ -49,8 +49,9 @@ func _ready() -> void:
 	t.tween_property(start, "modulate:a", 0.35, 0.9)
 	t.tween_property(start, "modulate:a", 1.0, 0.9)
 	var controls := GameState.label(
-		"Keyboard:  Move WASD   Attack J   Gifts K, L   Dodge Space   Switch Tab   Talk E\n"
-		+ "Controller / Steam Deck:  Move stick   Attack (A)   Gifts (X), (Y)   Dodge (B)   Switch (RB)", 26, Color(0.7, 0.66, 0.62))
+		"Controller / Steam Deck:  Attack (A)   Backstep (B)   Prayer ring (X)   Arts LB, RB   Switch RT + LB/RB\n"
+		+ "Keyboard:  Move WASD   Attack J   Backstep K   Prayer ring Space   Arts U, I   Switch Q, E   Talk E\n"
+		+ "F2 retro filter    F3 graphics preset", 28, Color(0.7, 0.66, 0.62))
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(controls)
 

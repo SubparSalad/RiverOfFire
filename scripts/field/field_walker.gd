@@ -50,6 +50,12 @@ func setup(id: String, lead: bool, leader_body: CharacterBody3D = null, slot: in
 	add_child(sprite)
 	sprite.setup(PixelArt.sheet(id))
 	sprite.play(PixelArt.FRONT_WALK.slice(0, 1))
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.78, 0.5)
+	lamp.light_energy = 0.6
+	lamp.omni_range = 3.5
+	lamp.position = Vector3(0.4, 1.8, 0.6)
+	add_child(lamp)
 
 
 func _physics_process(delta: float) -> void:
