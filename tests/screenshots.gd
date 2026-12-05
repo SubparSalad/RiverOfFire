@@ -65,4 +65,8 @@ func _shot(name: String) -> void:
 	var img := get_viewport().get_texture().get_image()
 	var path := "%s/%s_%s.png" % [out_dir, prefix, name]
 	var err := img.save_png(path)
+	# Small JPEG preview alongside, for quick review in CI logs.
+	var small: Image = img.duplicate()
+	small.resize(960, int(960.0 * img.get_height() / img.get_width()), Image.INTERPOLATE_BILINEAR)
+	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.72)
 	print("screenshot %s -> %s (%s)" % [name, path, error_string(err)])
