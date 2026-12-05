@@ -211,8 +211,10 @@ func _place_camera(snap: bool) -> void:
 		camera.fov = 40.0
 		camera.attributes = EnvBuilder.make_camera_attributes()
 		add_child(camera)
-	var focus := leader.position + Vector3(0, 1.0, -1.0)
-	var want := focus + Vector3(0, 9.5, 12.5)
+	# Look a few metres ahead of the party so the way forward (and the gates,
+	# 30 m tall) stays in frame.
+	var focus := leader.position + Vector3(0, 2.0, -5.0)
+	var want := leader.position + Vector3(0, 10.0, 11.0)
 	if snap:
 		camera.position = want
 	else:
