@@ -1,0 +1,14 @@
+# Godot
+.godot/
+/build/
+/android/
+*.translation
+export_credentials.cfg
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.env
+settings.cfg

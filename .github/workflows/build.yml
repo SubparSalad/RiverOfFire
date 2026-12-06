@@ -1,0 +1,136 @@
+name: Build
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  test-and-export:
+    name: Smoke test and export (Linux, Windows)
+    runs-on: ubuntu-24.04
+    steps:
+      # The repository uses SHA-256 object IDs, which actions/checkout cannot fetch.
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Cache Godot and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-templates
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          if [ ! -x ~/godot/godot ]; then
+            mkdir -p ~/godot
+            curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q /tmp/godot.zip -d ~/godot
+            mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          fi
+          tdir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          if [ ! -f "$tdir/linux_release.x86_64" ]; then
+            curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q /tmp/templates.tpz -d /tmp/tpl
+            mkdir -p "$tdir"
+            mv /tmp/tpl/templates/* "$tdir/"
+          fi
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+
+      - name: Import project
+        run: |
+          godot --headless --path . --import 2>&1 | tee import.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log; then exit 1; fi
+
+      - name: Smoke test
+        run: |
+          timeout 900 godot --headless --path . res://tests/smoke.tscn 2>&1 | tee smoke.log
+          if grep -E "SCRIPT ERROR|Parse Error" smoke.log; then echo "Runtime script errors found"; exit 1; fi
+          grep -qE "^SMOKE: [0-9]+ checks, 0 failed" smoke.log || { echo "Smoke checks failed"; exit 1; }
+
+      - name: Export Linux and Windows
+        run: |
+          mkdir -p build/linux build/windows
+          godot --headless --path . --export-release "Linux" build/linux/RequiemTheTenKings.x86_64 2>&1 | tee export_linux.log
+          godot --headless --path . --export-release "Windows" build/windows/RequiemTheTenKings.exe 2>&1 | tee export_windows.log
+          test -s build/linux/RequiemTheTenKings.x86_64
+          test -s build/windows/RequiemTheTenKings.exe
+          ls -la build/*
+
+      - name: Launch the Linux export headless
+        run: timeout 20 ./build/linux/RequiemTheTenKings.x86_64 --headless --quit-after 120 2>&1 | tee run.log; grep -E "SCRIPT ERROR" run.log && exit 1 || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: requiem-linux
+          path: build/linux
+      - uses: actions/upload-artifact@v4
+        with:
+          name: requiem-windows
+          path: build/windows
+
+  screenshots:
+    name: Rendered screenshots (software Vulkan)
+    runs-on: ubuntu-24.04
+    steps:
+      # The repository uses SHA-256 object IDs, which actions/checkout cannot fetch.
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-editor
+      - name: Install Godot and Mesa software Vulkan
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq mesa-vulkan-drivers xvfb > /dev/null
+          if [ ! -x ~/godot/godot ]; then
+            mkdir -p ~/godot
+            curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q /tmp/godot.zip -d ~/godot
+            mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          fi
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+      - name: Import project
+        run: godot --headless --path . --import
+      - name: Render (1080p and Steam Deck 1280x800)
+        run: |
+          mkdir -p shots
+          xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-driver vulkan --resolution 1920x1080 res://tests/screenshots.tscn -- --out=$PWD/shots --prefix=hd 2>&1 | tee shots_hd.log
+          SteamDeck=1 xvfb-run -a -s "-screen 0 1280x800x24" godot --path . --rendering-driver vulkan --resolution 1280x800 res://tests/screenshots.tscn -- --out=$PWD/shots --prefix=deck 2>&1 | tee shots_deck.log
+          ls -la shots
+          if grep -E "SCRIPT ERROR|SHADER ERROR" shots_hd.log shots_deck.log; then exit 1; fi
+      - name: Print small previews to the log
+        run: |
+          for f in shots/*_preview.jpg; do
+            echo "PREVIEW_BEGIN $(basename "$f")"
+            base64 -w0 "$f"
+            echo
+            echo "PREVIEW_END"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
