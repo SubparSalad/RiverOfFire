@@ -36,9 +36,11 @@ void fragment() {
 	vec4 t = texture(blade_tex, UV);
 	ALPHA = t.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
-	vec3 c = COLOR.rgb * mix(root_dark, 1.08, v_tip) * mix(0.82, 1.0, t.r);
+	// Instance colours are authored in sRGB; light in linear space.
+	vec3 base = pow(COLOR.rgb, vec3(2.2));
+	vec3 c = base * mix(root_dark, 1.08, v_tip) * mix(0.82, 1.0, t.r);
 	if (v_flower.a > 0.5 && t.g > 0.5) {
-		c = v_flower.rgb;
+		c = pow(v_flower.rgb, vec3(2.2));
 	}
 	ALBEDO = c;
 	ROUGHNESS = 0.85;

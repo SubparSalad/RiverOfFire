@@ -145,6 +145,7 @@ func _build_terrain() -> void:
 	mesh.mesh = st.commit()
 	var mat := StandardMaterial3D.new()
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	mat.roughness = 0.92
 	var tex := NoiseTexture2D.new()
 	tex.seamless = true
@@ -400,6 +401,7 @@ func _scrub() -> void:
 		mm.set_instance_transform(i, xf[i])
 		mm.set_instance_color(i, cols[i])
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
 	add_child(mmi)
