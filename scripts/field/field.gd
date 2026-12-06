@@ -16,6 +16,8 @@ const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const SeraphVeil := preload("res://scripts/visual/seraph_veil.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Minimap := preload("res://scripts/ui/minimap.gd")
+const Chatter := preload("res://scripts/ui/chatter.gd")
 
 const GATES_Z := -50.0
 const DOOR_Z := -22.0
@@ -319,7 +321,7 @@ func _intro() -> void:
 		["Ilka", "Smell that? Iron and smoke. Harrowmere went down this way. Tobin went down this way."],
 		["Rhys", "Those are Concord work lights. And that hum is a rig generator. Someone has been drilling down here for months."],
 		["Ilka", "Months. So the Concord knew where the ground would open before it opened."],
-		["Rhys", "...I don't know. Let's find out. Stay close."],
+		["Rhys", "We know they did. Joss welded the bracing. ...Stay close."],
 	])
 	_busy = false
 
@@ -332,13 +334,14 @@ func _pray() -> void:
 		lines.append_array([
 			["", "A pilgrim's waystone, its top worn smooth by hands. Someone has scratched fresh letters into the side: TOBIN V."],
 			["Ilka", "He was here. He was alive when he wrote that. He was alive, Rhys."],
-			["Ilka", "\"Even though I walk through the valley of the shadow of death, I will fear no evil.\" Say it with me."],
-			["Rhys", "I don't know the words."],
+			# [S] Ps 23:4, KJV (script 21(j); continuity B4).
+			["Ilka", "\"Yea, though I walk through the valley of the shadow of death, I will fear no evil.\" Say it with me."],
+			["Rhys", "\"...For thou art with me.\" I know that one now. You read it to me enough times."],
 			["Ilka", "Then say the ones you know. He hears those too."],
 		])
 	else:
 		lines.append(["", "The waystone is warm under their hands."])
-		lines.append(["Ilka", "\"The Lord is my shepherd; I shall not want.\""])
+		lines.append(["Ilka", "\"The LORD is my shepherd; I shall not want.\""])
 	lines.append(["", "The party prays. HP and Vigor restored. Resolve +10. Prayer +40."])
 	await GameState.say(lines)
 	GameState.restore_party()
@@ -404,10 +407,16 @@ func _epilogue() -> void:
 		["Taddeus Gall", "Why won't they close? They were built to hold the dead. Why won't they close on you?"],
 		["", "The rig shrieks and gives way. Gall tears himself out of the harness and flees upward on the crane line, toward the surface."],
 		["Ilka", "Rhys, behind the gates! People! Those are our people!"],
-		["", "Twelve of the swallowed stumble out of the dark: thin, filthy, and alive."],
+		["", "Twelve of the swallowed stumble out of the dark: thin, filthy, and alive. Among them, a woman in a torn red shawl."],
 		["Rhys", "Twelve. That leaves four hundred."],
 		["Ilka", "Then we keep going. Not one lost, Rhys. Not one."],
 		["", "Rescued 12 of the Swallowed.  (12 / 412)"],
+		["Hannah", "Ilka Venn? Ilka? Is it day up there? Is it still... my boy. Bram. Is my boy..."],
+		["Ilka", "He fed the goats. Every day. He told me to tell you."],
+		["", "Hannah sits down on the stone floor and laughs and cries at the same time."],
+		["Widow Ada", "I held on to the bucket rope all the way down. ...Couldn't think what else to do."],
+		["Ilka", "Tobin. Tobin Venn. Did you see him?"],
+		["Widow Ada", "He went on ahead. Down. They herded the little ones first. ...He was carving marks on the walls. Clever boy. So you'd find the way."],
 	])
 	await _show_end_card()
 
@@ -424,6 +433,11 @@ func _build_hud() -> void:
 	_hud.add_child(panel)
 	_status = UiTheme.label("", 26)
 	panel.add_child(_status)
+	var obj := GameState.objective_label()
+	obj.position = Vector2(36, 0)
+	obj.anchor_top = 0.9
+	obj.anchor_bottom = 0.9
+	_hud.add_child(obj)
 	_prompt = UiTheme.label("", 30, Color(1.0, 0.88, 0.6), "bold")
 	_prompt.anchor_left = 0.0
 	_prompt.anchor_right = 1.0
@@ -431,13 +445,33 @@ func _build_hud() -> void:
 	_prompt.anchor_bottom = 0.7
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(_prompt)
-	var hint := UiTheme.label("%s  Camp menu" % GameState.btn("menu"), 24, UiTheme.DIM)
+	var mm := Minimap.new()
+	_hud.add_child(mm)
+	mm.setup(leader, 48.0)
+	mm.markers_fn = _minimap_markers
+	var chatter := Chatter.new()
+	add_child(chatter)
+	chatter.setup("gates", leader, _walkers, {})
+	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
 	hint.anchor_bottom = 0.99
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hud.add_child(hint)
+
+
+## Minimap markers: the waystone, the sealed door, the gates and the way out.
+func _minimap_markers() -> Array:
+	var out: Array = [[GameState.WAYSTONE_POS, UiTheme.GOLD, "dot"], [Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"]]
+	if not GameState.door_open:
+		out.append([Vector3(0, 0, DOOR_Z), Color(0.6, 0.6, 0.66), "door"])
+	if not GameState.boss_defeated:
+		out.append([Vector3(0, 0, GATES_Z), Color(0.93, 0.45, 0.2), "star"])
+	for e in enemies:
+		if is_instance_valid(e):
+			out.append([(e as Node3D).global_position, Color(0.9, 0.25, 0.2), "dot"])
+	return out
 
 
 func _update_hud() -> void:
@@ -495,3 +529,14 @@ func _show_end_card() -> void:
 	while not (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact")):
 		await get_tree().process_frame
 	GameState.go_to("town")
+
+
+## Who is walking for which party member, for chatter bubbles.
+func _walkers() -> Dictionary:
+	var d := {}
+	if is_instance_valid(leader):
+		d[leader.member_id] = leader
+	for f in followers:
+		if is_instance_valid(f):
+			d[(f as FieldWalker).member_id] = f
+	return d

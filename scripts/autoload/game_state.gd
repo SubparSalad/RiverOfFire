@@ -11,6 +11,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
 const Encounters := preload("res://scripts/data/encounters.gd")
+const Portraits := preload("res://scripts/visual/portraits.gd")
 
 const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
@@ -168,12 +169,15 @@ const BUTTONS := {
 	"prayer_ring": ["Space", "(X)"], "art_1": ["U", "(LB)"], "art_2": ["I", "(RB)"],
 	"switch": ["Q / E", "RT + LB/RB"], "target": ["F / R", "R-stick / R3"],
 	"move": ["WASD", "Stick"], "confirm": ["J / Enter", "(A)"], "cancel": ["K / Esc", "(B)"],
-	"menu": ["Tab / Esc", "(Start)"], "flee": ["Hold L", "Hold (Back)"],
+	"menu": ["Tab / Esc", "(Start)"], "flee": ["Hold L", "Hold (Back)"], "minimap": ["M", "(Back)"],
 }
 
 ## Tests set this so dialogue advances by itself.
 var auto_advance := false
 var dialogue_active := false
+## Every line said this session, newest last (the camp menu's Log page).
+var dialogue_log: Array = []
+const LOG_MAX := 200
 ## True while a menu that owns input is open (camp menu, shop).
 var menu_open := false
 
@@ -185,6 +189,8 @@ var _dlg_speaker: Label
 var _dlg_text: Label
 var _dlg_hint: Label
 var _dlg_choices: HBoxContainer
+var _dlg_portrait: TextureRect
+var _dlg_gap: Control
 var _dlg_waiting := false
 var _dlg_closed_ms := 0
 var _transitioning := false
@@ -463,6 +469,34 @@ func quest_objective(id: String) -> String:
 	return st[clampi(quest_stage(id), 0, st.size() - 1)]
 
 
+## What to do next: the objective of the first unfinished Main quest.
+func current_objective() -> String:
+	for qid: String in Quests.QUESTS:
+		if Quests.QUESTS[qid]["kind"] == "main" and quests.has(qid) and not quest_done(qid):
+			return quest_objective(qid)
+	return ""
+
+
+## A small objective line for a field HUD, kept up to date (objective marker).
+func objective_label() -> Label:
+	var l := UiTheme.label("", 24, UiTheme.PARCHMENT)
+	l.name = "Objective"
+	l.add_to_group("objective")
+	l.position = Vector2(36, 66)
+	l.custom_minimum_size = Vector2(760, 0)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var refresh := func() -> void:
+		var o := current_objective()
+		l.text = ("◆  " + o) if o != "" else ""
+	refresh.call()
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(refresh)
+	l.add_child(timer)
+	return l
+
+
 ## The area-name banner shown on arrival: the name between two thin gold rules.
 func area_banner(text: String) -> void:
 	if _ui == null:
@@ -492,9 +526,14 @@ func area_banner(text: String) -> void:
 
 func _quest_toast(text: String) -> void:
 	var l := UiTheme.label(text, 30, UiTheme.GOLD, "bold")
-	l.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	l.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 300, 90)
-	l.custom_minimum_size = Vector2(600, 0)
+	# Full width and centred (it was anchored at the centre and then offset
+	# by half the screen again, which pushed it off the right edge).
+	l.name = "QuestToast"
+	l.add_to_group("quest_toast")
+	l.anchor_left = 0.0
+	l.anchor_right = 1.0
+	l.offset_top = 90
+	l.offset_bottom = 140
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ui.add_child(l)
 	Sfx.play("bell", 1.3, -8.0)
@@ -908,9 +947,13 @@ func say(lines: Array) -> void:
 	_dlg_panel.visible = true
 	for line: Array in lines:
 		var speaker: String = line[0]
+		dialogue_log.append([speaker, String(line[1])])
+		if dialogue_log.size() > LOG_MAX:
+			dialogue_log.pop_front()
 		_dlg_plate.visible = speaker != ""
 		_dlg_speaker.text = speaker
 		_dlg_speaker.add_theme_color_override("font_color", UiTheme.speaker_color(speaker))
+		_show_portrait(speaker)
 		_dlg_text.text = line[1]
 		var narration := speaker == ""
 		_dlg_text.add_theme_font_override("font", UiTheme.font("italic" if narration else "regular"))
@@ -930,6 +973,25 @@ func say(lines: Array) -> void:
 	_dlg_closed_ms = Time.get_ticks_msec()
 
 
+## The speaker's painted portrait stands at the left of the box, SO2-style;
+## the text moves over to make room. Narration and unknown speakers get none.
+func _show_portrait(speaker: String) -> void:
+	var tex: Texture2D = Portraits.for_speaker(speaker)
+	var changed: bool = _dlg_portrait.texture != tex
+	_dlg_portrait.texture = tex
+	_dlg_portrait.visible = tex != null
+	_dlg_gap.visible = tex != null
+	_dlg_plate.offset_left = 300.0 if tex != null else 0.0
+	if tex != null and changed:
+		_dlg_portrait.modulate.a = 0.0
+		create_tween().tween_property(_dlg_portrait, "modulate:a", 1.0, 0.18)
+
+
+## The name of the portrait showing now ("" when none), for tests.
+func dialogue_portrait_speaker() -> String:
+	return _dlg_speaker.text if _dlg_portrait.visible else ""
+
+
 ## Asks a question in the dialogue box; returns the chosen option's index.
 func choose(question: String, options: Array, speaker: String = "") -> int:
 	if auto_advance:
@@ -938,6 +1000,7 @@ func choose(question: String, options: Array, speaker: String = "") -> int:
 	_dlg_panel.visible = true
 	_dlg_plate.visible = speaker != ""
 	_dlg_speaker.text = speaker
+	_show_portrait(speaker)
 	_dlg_text.text = question
 	_dlg_text.visible_ratio = 1.0
 	_dlg_hint.visible = false
@@ -1099,8 +1162,15 @@ func _build_ui() -> void:
 	_dlg_panel.anchor_bottom = 0.96
 	_dlg_panel.visible = false
 	_ui.add_child(_dlg_panel)
+	var row := HBoxContainer.new()
+	_dlg_panel.add_child(row)
+	_dlg_gap = Control.new()
+	_dlg_gap.custom_minimum_size = Vector2(280, 0)
+	_dlg_gap.visible = false
+	row.add_child(_dlg_gap)
 	var vb := VBoxContainer.new()
-	_dlg_panel.add_child(vb)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(vb)
 	_dlg_text = UiTheme.label("", 34)
 	_dlg_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dlg_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1123,9 +1193,27 @@ func _build_ui() -> void:
 	_ui.add_child(_dlg_plate)
 	_dlg_speaker = UiTheme.label("", 32, UiTheme.GOLD, "bold")
 	_dlg_plate.add_child(_dlg_speaker)
+	# The portrait: 128x160 painted at 2.25x, its feet on the box's bottom
+	# edge and its head rising above the box.
+	_dlg_portrait = TextureRect.new()
+	_dlg_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_dlg_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dlg_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_dlg_portrait.anchor_left = 0.14
+	_dlg_portrait.anchor_right = 0.14
+	_dlg_portrait.anchor_top = 0.96
+	_dlg_portrait.anchor_bottom = 0.96
+	_dlg_portrait.offset_left = 8
+	_dlg_portrait.offset_right = 8 + 288
+	_dlg_portrait.offset_top = -12 - 360
+	_dlg_portrait.offset_bottom = -12
+	_dlg_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dlg_portrait.visible = false
+	_ui.add_child(_dlg_portrait)
 	_dlg_panel.visibility_changed.connect(func() -> void:
 		if not _dlg_panel.visible:
-			_dlg_plate.visible = false)
+			_dlg_plate.visible = false
+			_dlg_portrait.visible = false)
 
 	_card_layer = Control.new()
 	_card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)

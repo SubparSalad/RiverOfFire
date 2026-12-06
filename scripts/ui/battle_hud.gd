@@ -14,10 +14,12 @@ const RED := Color(0.77, 0.29, 0.18)
 const BLUE := Color(0.25, 0.64, 0.71)
 const GOLD := Color(0.87, 0.75, 0.48)
 const BONE := Color(0.91, 0.86, 0.75)
+const Portraits := preload("res://scripts/visual/portraits.gd")
 
 var battle
 
 var _main_name: Label
+var _main_face: TextureRect
 var _main_hp: ProgressBar
 var _main_hp_text: Label
 var _main_vg: ProgressBar
@@ -59,11 +61,16 @@ func setup(b) -> void:
 	main.offset_left = 28
 	main.offset_top = -330
 	main.offset_bottom = -28
-	main.offset_right = 640
+	main.offset_right = 770
 	add_child(main)
+	var mrow := HBoxContainer.new()
+	mrow.add_theme_constant_override("separation", 14)
+	main.add_child(mrow)
+	_main_face = _face_rect(Vector2(112, 112))
+	mrow.add_child(_main_face)
 	var mv := VBoxContainer.new()
 	mv.add_theme_constant_override("separation", 4)
-	main.add_child(mv)
+	mrow.add_child(mv)
 	_main_name = GameState.label("", 36, GOLD)
 	mv.add_child(_main_name)
 	_main_hp_text = GameState.label("", 30, BONE)
@@ -85,24 +92,39 @@ func setup(b) -> void:
 		ph.add_child(pb)
 		_prayer_bars.append(pb)
 
-	# Other members, bottom centre.
+	# The rest of the party: a column of cards on the right, each with the
+	# member's face, name and bars (SO2-style party HUD).
 	var allies := VBoxContainer.new()
-	allies.anchor_left = 0.36
-	allies.anchor_right = 0.62
-	allies.anchor_top = 1.0
-	allies.anchor_bottom = 1.0
-	allies.offset_top = -40 - 54 * battle.party.size()
-	allies.offset_bottom = -28
-	allies.alignment = BoxContainer.ALIGNMENT_END
+	allies.anchor_left = 1.0
+	allies.anchor_right = 1.0
+	allies.anchor_top = 0.24
+	allies.anchor_bottom = 0.24
+	allies.offset_left = -470
+	allies.offset_right = -28
+	allies.add_theme_constant_override("separation", 10)
 	add_child(allies)
 	for f in battle.party:
+		var card := PanelContainer.new()
+		card.add_theme_stylebox_override("panel", GameState.panel_style())
+		card.add_to_group("ally_card")
+		allies.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		card.add_child(row)
+		var face := _face_rect(Vector2(72, 72))
+		face.texture = Portraits.face(String(f.member_id))
+		row.add_child(face)
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 3)
+		row.add_child(col)
 		var l := GameState.label("", 26, BONE)
-		allies.add_child(l)
-		var hp := GameState.bar(RED, Vector2(0, 10))
-		allies.add_child(hp)
-		var vg := GameState.bar(BLUE, Vector2(0, 6))
-		allies.add_child(vg)
-		_ally_rows.append({"fighter": f, "label": l, "hp": hp, "vg": vg})
+		col.add_child(l)
+		var hp := GameState.bar(RED, Vector2(0, 12))
+		col.add_child(hp)
+		var vg := GameState.bar(BLUE, Vector2(0, 7))
+		col.add_child(vg)
+		_ally_rows.append({"fighter": f, "label": l, "hp": hp, "vg": vg, "card": card})
 
 	# Controls help, bottom right.
 	_help = GameState.label("", 26, Color(0.78, 0.69, 0.56))
@@ -157,6 +179,16 @@ func setup(b) -> void:
 	add_child(_flash)
 
 
+func _face_rect(size: Vector2) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = size
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return r
+
+
 func _centered_label(size: int, top: float, bottom: float, color: Color) -> Label:
 	var l := GameState.label("", size, color)
 	l.anchor_left = 0.1
@@ -188,12 +220,12 @@ func _process(_delta: float) -> void:
 		_main_vg_text.text = "%s  %d / %d" % [c.resource_name(), int(c.vigor), c.max_vigor]
 		_main_vg.max_value = c.max_vigor
 		_main_vg.value = c.vigor
+		_main_face.texture = Portraits.face(String(c.member_id)) if "member_id" in c else null
 	for row: Dictionary in _ally_rows:
 		var f = row["fighter"]
 		var lab: Label = row["label"]
-		lab.visible = f != c
-		row["hp"].visible = f != c
-		row["vg"].visible = f != c
+		row["card"].visible = f != c
+		row["card"].modulate = Color(1, 1, 1) if f.is_alive() else Color(0.55, 0.45, 0.45)
 		lab.text = "%s   %d / %d%s" % [f.display_name, f.hp, f.max_hp, "" if f.is_alive() else "  (down)"]
 		row["hp"].max_value = f.max_hp
 		row["hp"].value = f.hp

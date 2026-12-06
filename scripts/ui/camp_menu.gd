@@ -16,10 +16,11 @@ extends CanvasLayer
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
+const Portraits := preload("res://scripts/visual/portraits.gd")
 
 signal closed
 
-const PAGES := ["Items", "Equip", "Craft", "Quests", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+const PAGES := ["Items", "Equip", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
 
 var _root: Control
 var _commands: VBoxContainer
@@ -187,8 +188,14 @@ func _refresh_party() -> void:
 	var w := mini(520, int(1240.0 / maxf(1.0, GameState.party_order.size())) - 40)
 	for id: String in GameState.party_order:
 		var m: Dictionary = GameState.party[id]
+		# Each member's painted face beside their bars, as in SO2's menus.
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 12)
+		cell.add_child(_portrait_rect(Portraits.face(id), Vector2(84, 84), "face_" + id))
 		var col := VBoxContainer.new()
-		col.custom_minimum_size = Vector2(w, 0)
+		col.custom_minimum_size = Vector2(w - 96, 0)
+		cell.add_child(col)
+		w -= 96
 		var lead := "   (leader)" if id == GameState.leader_id else ""
 		col.add_child(UiTheme.label("%s%s" % [m["name"], lead], 32, UiTheme.speaker_color(m["name"]), "bold"))
 		col.add_child(UiTheme.label("Lv %d   %s" % [m["level"], m["title"]], 24, UiTheme.DIM))
@@ -203,7 +210,8 @@ func _refresh_party() -> void:
 		v_bar.value = m["vigor"]
 		col.add_child(UiTheme.label("%s  %d / %d" % [res, m["vigor"], m["max_vigor"]], 24))
 		col.add_child(v_bar)
-		_party_box.add_child(col)
+		_party_box.add_child(cell)
+		w += 96
 	var t := int(GameState.play_time)
 	var where: String = {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(GameState.location, "")
 	_info.text = "%s\nDenarii  %d\nTime  %d:%02d\nSwallowed  %d / 412" % [where, GameState.denarii, t / 3600, (t / 60) % 60, GameState.swallowed_rescued]
@@ -249,6 +257,8 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_craft()
 		"Quests":
 			_page_quests()
+		"Log":
+			_page_log()
 		"Status":
 			_page_status()
 		"Tactics":
@@ -259,7 +269,7 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_options()
 		"Save":
 			_page_save()
-	if focus:
+	if focus and p != "Log":
 		_focus_first.call_deferred()
 
 
@@ -341,6 +351,7 @@ func _page_status() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 60)
 	_content.add_child(cols)
+	cols.add_child(_portrait_rect(Portraits.portrait(id), Vector2(256, 320), "portrait_" + id))
 	var left := VBoxContainer.new()
 	cols.add_child(left)
 	var need: int = m["level"] * 40
@@ -368,6 +379,20 @@ func _page_status() -> void:
 		_status_member += 1
 		_show_page("Status", true))
 	_content.add_child(nav)
+
+
+## A palette-snapped portrait or face, scaled with hard pixel edges.
+func _portrait_rect(tex: Texture2D, size: Vector2, node_name: String) -> TextureRect:
+	var r := TextureRect.new()
+	r.name = node_name
+	r.add_to_group("portrait")
+	r.texture = tex
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = size
+	r.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	return r
 
 
 func _gear_bonus_text(gid: String) -> String:
@@ -496,6 +521,41 @@ func _page_quests() -> void:
 				_content.add_child(b)
 		if not any:
 			_content.add_child(UiTheme.label("      None yet.", 24, UiTheme.DIM))
+
+
+## The dialogue log: the last lines said, newest at the bottom. Each line
+## takes focus so a pad scrolls through them.
+func _page_log() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 540)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_content.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var lines: Array = GameState.dialogue_log.slice(maxi(0, GameState.dialogue_log.size() - 80))
+	if lines.is_empty():
+		list.add_child(UiTheme.label("Nothing said yet.", 24, UiTheme.DIM))
+		return
+	var last: Button = null
+	for line: Array in lines:
+		var speaker: String = line[0]
+		var b := Button.new()
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.text = (speaker + ":  " if speaker != "" else "") + String(line[1])
+		b.add_theme_font_size_override("font_size", 24)
+		b.add_theme_font_override("font", UiTheme.font("italic" if speaker == "" else "regular"))
+		b.add_theme_color_override("font_color", UiTheme.speaker_color(speaker) if speaker != "" else UiTheme.DIM)
+		b.add_theme_color_override("font_focus_color", UiTheme.GOLD)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(b)
+		last = b
+	# Open at the newest line.
+	last.grab_focus.call_deferred()
+	scroll.set_deferred("scroll_vertical", 1 << 20)
 
 
 func _page_tactics() -> void:

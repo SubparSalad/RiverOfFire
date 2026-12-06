@@ -73,9 +73,26 @@ func _ready() -> void:
 	await _settle(0.3)
 	await _shot("camp_craft")
 	town.menu.close()
+	# Hold the dialogue box open (auto_advance would close it at once).
+	GameState.auto_advance = false
 	GameState.say([["Elder Miriam", "You're going down after them. I can see it on you, child."]])
-	await _settle(0.6)
+	await _settle(0.8)
 	await _shot("town_dialogue")
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await get_tree().process_frame
+	GameState.say([["Ilka", "...You have my mother's name."]])
+	await _settle(0.8)
+	await _shot("town_dialogue_ilka")
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await get_tree().process_frame
+	GameState.auto_advance = true
+	var chat = town.get_node("Chatter")
+	chat.bubble(town.leader, "Fig trees. I'd forgotten what they smell like.", Color(1.0, 0.75, 0.55))
+	chat.bubble(town.followers[0], "Like something that isn't burning.", Color(0.6, 0.8, 1.0))
+	await _settle(0.5)
+	await _shot("town_chatter")
 	town.queue_free()
 	await get_tree().process_frame
 

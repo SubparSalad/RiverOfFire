@@ -19,6 +19,8 @@ const EnemyKinds := preload("res://scripts/battle/enemy_fighter.gd")
 const Encounters := preload("res://scripts/data/encounters.gd")
 const SpriteRig := preload("res://scripts/visual/sprite_rig.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
+const Minimap := preload("res://scripts/ui/minimap.gd")
+const Chatter := preload("res://scripts/ui/chatter.gd")
 
 const HALF := 70.0
 const GRID := 140
@@ -754,7 +756,7 @@ func _tamsin_talk() -> void:
 		await GameState.say([
 			["Tamsin", "Torn ear. That's him. Clean work."],
 			["Ilka", "Come with us. There are four hundred people under that crater, and we could use someone who can find a track in the dark."],
-			["Tamsin", "...I lost a village once. I didn't get anyone back."],
+			["Tamsin", "...I lost a village once. Reedwater. I didn't get anyone back."],
 			["Tamsin", "All right. I'll come. Don't make me count how many times I forgive you."],
 			["", "Tamsin Reed joins the party."],
 		])
@@ -842,6 +844,18 @@ func enter(id: String) -> void:
 
 # --- HUD ----------------------------------------------------------------------------
 
+## Minimap markers: Bethabara and the crater, quest spots, and anything
+## standing in the valley that wants a word (Uniques, the pack leader).
+func _minimap_markers() -> Array:
+	var out: Array = [[TOWN_POS, Color(0.55, 0.8, 0.95), "door"], [CRATER_POS, Color(0.93, 0.45, 0.2), "door"]]
+	for id: String in spots:
+		out.append([spots[id][1], UiTheme.GOLD, "star"])
+	for e in enemies:
+		if is_instance_valid(e):
+			out.append([(e as Node3D).global_position, Color(0.9, 0.25, 0.2), "star"])
+	return out
+
+
 func _build_hud() -> void:
 	_hud = CanvasLayer.new()
 	_hud.layer = 5
@@ -850,6 +864,7 @@ func _build_hud() -> void:
 	var title := UiTheme.label("Valley of the Dry River", 30, UiTheme.GOLD, "bold")
 	title.position = Vector2(36, 24)
 	_hud.add_child(title)
+	_hud.add_child(GameState.objective_label())
 	_place_label = UiTheme.label("", 36, UiTheme.PARCHMENT, "bold")
 	_place_label.anchor_left = 0.0
 	_place_label.anchor_right = 1.0
@@ -864,10 +879,28 @@ func _build_hud() -> void:
 	_prompt.anchor_bottom = 0.7
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(_prompt)
-	var hint := UiTheme.label("%s  Camp menu" % GameState.btn("menu"), 24, UiTheme.DIM)
+	var mm := Minimap.new()
+	_hud.add_child(mm)
+	mm.setup(leader, 70.0)
+	mm.markers_fn = _minimap_markers
+	var chatter := Chatter.new()
+	add_child(chatter)
+	chatter.setup("world", leader, _walkers, {})
+	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
 	hint.anchor_bottom = 0.99
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hud.add_child(hint)
+
+
+## Who is walking for which party member, for chatter bubbles.
+func _walkers() -> Dictionary:
+	var d := {}
+	if is_instance_valid(leader):
+		d[leader.member_id] = leader
+	for f in followers:
+		if is_instance_valid(f):
+			d[(f as FieldWalker).member_id] = f
+	return d

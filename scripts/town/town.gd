@@ -14,6 +14,8 @@ const FieldWalker := preload("res://scripts/field/field_walker.gd")
 const Npc := preload("res://scripts/town/npc.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Minimap := preload("res://scripts/ui/minimap.gd")
+const Chatter := preload("res://scripts/ui/chatter.gd")
 
 const EXIT_Z := -25.0
 const INN_COST := 10
@@ -459,8 +461,9 @@ func _prologue() -> void:
 	await GameState.say([
 		["Ilka", "Bethabara. Smell that? Bread and fig trees. Half of Harrowmere's farm folk are sleeping in its barns."],
 		["Rhys", "It's green. I didn't think anything on the Cradle was still green."],
+		["Ilka", "The locusts didn't touch it. \"Not any green thing.\" ...It's the last place before the crater. Everyone who's run from the dark has run here."],
 		["Rhys", "Then someone here has seen the crater up close. We ask before we climb down into it."],
-		["Ilka", "Lydia at the market will sell us bread. Elder Miriam knows the old roads. And the man by the inn is wearing a Concord coat."],
+		["Ilka", "Lydia's here. She moved her stall from Ebenhold when the siege started. Elder Miriam keeps the chapel. And there's a man by the inn wearing a Concord coat."],
 		["", "Talk to the townsfolk. When you are ready, leave by the north gate and follow the Dry River to the crater."],
 	])
 	_busy = false
@@ -518,8 +521,13 @@ func _miriam_lines() -> Array:
 			["Elder Miriam", "Rest. Then go back down for the rest of them."]]
 	return [
 		["Elder Miriam", "You're going down after them. I can see it on you, child."],
+		["Ilka", "...You have my mother's name."],
+		["Elder Miriam", "Do I? ...Miriam Venn. The healer. Harrowmere. I knew her. She stitched my husband's hand once and wouldn't take a coin for it."],
+		["Elder Miriam", "Then I'll pray for you twice. Once for me and once for her."],
 		["Elder Miriam", "The old pilgrims set waystones on every road, even that one. Pray at them. A frightened heart can't open a door that fear has shut."],
 		["Elder Miriam", "And if something shining asks you to kneel, remember what the angel told John: \"Do not do that. Worship God.\""],
+		["Ilka", "I've met one. An angel. ...He said exactly that."],
+		["Elder Miriam", "Did he. ...Then you don't need me to tell you anything. I'll tell you anyway. I'm old."],
 	]
 
 
@@ -548,7 +556,7 @@ func _pell_talk() -> void:
 	var have := GameState.item_count("iron_scrap")
 	if not GameState.quests.has("pells_junk_run"):
 		await _say("pell", [
-			["Pell", "You're the Concord one. Your drones out in the valley drop the best plate. I need three bits of iron scrap."],
+			["Pell", "Ilka! You got out! ...And you're the Concord one. Your drones out in the valley drop the best plate. I need three bits of iron scrap."],
 			["Rhys", "They're not my drones."],
 			["Pell", "They fall apart the same whoever owns them. Three scrap. Then I show you what I make."],
 		])
@@ -563,7 +571,7 @@ func _pell_talk() -> void:
 			["", "She packs the scrap with nails and powder from a tin, twists a fuse, and grins."],
 			["Pell", "That's a bomb. I can make them all day. You're going down the hole after the Harrowmere people, aren't you?"],
 			["Ilka", "We are. It's dangerous, Pell."],
-			["Pell", "Mam's down there. So it's dangerous for me if I stay, too."],
+			["Pell", "Half my street's down there. And Calder. So it's dangerous for me if I stay, too."],
 			["Rhys", "...She's got a point."],
 			["", "Pell Ashgrove joins the party."],
 		])
@@ -692,6 +700,22 @@ func _open_shop() -> void:
 
 # --- HUD -------------------------------------------------------------------------------
 
+## Minimap markers: townsfolk, a star on anyone with a quest for you, the
+## stall and the inn, and the north gate.
+func _minimap_markers() -> Array:
+	var out: Array = []
+	for id: String in people:
+		if not is_instance_valid(people[id]):
+			continue
+		var n: Node3D = people[id]
+		var quest: bool = (id == "bram" and (not GameState.quests.has("lost_ewe") or GameState.quest_active("lost_ewe", 1))) \
+			or (id == "pell" and not GameState.quest_done("pells_junk_run"))
+		var col := UiTheme.GOLD if quest else (Color(0.62, 0.42, 0.85) if id == "lydia" else UiTheme.PARCHMENT)
+		out.append([n.global_position, col, "star" if quest else "dot"])
+	out.append([Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"])
+	return out
+
+
 func _build_hud() -> void:
 	_hud = CanvasLayer.new()
 	_hud.layer = 5
@@ -700,6 +724,7 @@ func _build_hud() -> void:
 	var title := UiTheme.label("Bethabara", 30, UiTheme.GOLD, "bold")
 	title.position = Vector2(36, 24)
 	_hud.add_child(title)
+	_hud.add_child(GameState.objective_label())
 	_prompt = UiTheme.label("", 30, Color(1.0, 0.88, 0.6), "bold")
 	_prompt.anchor_left = 0.0
 	_prompt.anchor_right = 1.0
@@ -707,10 +732,28 @@ func _build_hud() -> void:
 	_prompt.anchor_bottom = 0.7
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(_prompt)
-	var hint := UiTheme.label("%s  Camp menu     North gate: the Dry River" % GameState.btn("menu"), 24, UiTheme.DIM)
+	var mm := Minimap.new()
+	_hud.add_child(mm)
+	mm.setup(leader, 56.0)
+	mm.markers_fn = _minimap_markers
+	var chatter := Chatter.new()
+	add_child(chatter)
+	chatter.setup("town", leader, _walkers, people)
+	var hint := UiTheme.label("%s  Camp menu     %s  Map     North gate: the Dry River" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
 	hint.anchor_bottom = 0.99
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hud.add_child(hint)
+
+
+## Who is walking for which party member, for chatter bubbles.
+func _walkers() -> Dictionary:
+	var d := {}
+	if is_instance_valid(leader):
+		d[leader.member_id] = leader
+	for f in followers:
+		if is_instance_valid(f):
+			d[(f as FieldWalker).member_id] = f
+	return d
