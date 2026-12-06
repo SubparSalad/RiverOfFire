@@ -6,7 +6,7 @@ Dec 5, 2026 · @d
 
 **Logline:** When a starship falls on an abandoned Earth carrying the key to the Abyss, a Concord ensign and a shepherd's daughter must go down through seven realms named in scripture. They are there to pull the living back out, while ten kings who pose as angels of light open hell's prisons for the last war.
 
-*Requiem: The Ten Kings* is a real-time action JRPG in the Star Ocean tradition. It has two selectable leads, a large cast with mutually exclusive recruits, campfire scenes that shape dozens of endings, and a council of ten bosses who start the game as untouchable saviors. Its cosmology and its adversaries follow the Bible. Each element is labeled **\[S\]** for scripture, **\[T\]** for later tradition, or **\[G\]** for invented by the game, with references in the last section.
+*Requiem: The Ten Kings* is a real-time action JRPG in the classic PS1-era tradition. It has two selectable leads, a large cast with mutually exclusive recruits, campfire scenes that shape dozens of endings, and a council of ten bosses who start the game as untouchable saviors. Its cosmology and its adversaries follow the Bible. Each element is labeled **\[S\]** for scripture, **\[T\]** for later tradition, or **\[G\]** for invented by the game, with references in the last section.
 
 ### Tone pillars
 
@@ -320,20 +320,20 @@ Some pairs clash by design so their Fellowship scenes have friction: Juno and Sa
 
 ## Systems that serve the story
 
-The Star Ocean-style systems stay, but each one is reshaped so the mechanics say what the story says. New systems are marked as new.
+The genre's familiar systems stay, but each one is reshaped so the mechanics say what the story says. New systems are marked as new.
 
 | Familiar system | Becomes | What changes |
 | --- | --- | --- |
-| Private Actions | **Fellowship** | Campfire and town scenes, "breaking bread" together (Acts 2:42) |
+| Party scenes | **Fellowship** | Campfire and town scenes, "breaking bread" together (Acts 2:42) |
 | Affection | **Affection** and **Resolve** | Affection decides who ends up close. Resolve decides who stands firm. |
-| Symbology and magic | **Gifts** (party) and **Sorcery** (enemies) | The party's powers are gifts and prayer. Spellcasting is what the enemy does. |
+| Magic | **Gifts** (party) and **Sorcery** (enemies) | The party's powers are gifts and prayer. Spellcasting is what the enemy does. |
 | Equipment slots | **The Armor of God** | Six slots named for Ephesians 6:13-17 |
 | Item creation | **Bezalel's Craft** | Crafting skills named for the craftsman filled with skill in Exodus 31:1-5 |
 | (new) | **The Mark and the Seal** | An economy and a point of no return |
 | (new) | **The Swallowed** | A rescue count that drives the endings |
 | (new) | **Discernment** | How you hurt a disguised king |
 
-### Fellowship (Private Actions)
+### Fellowship
 
 In towns and at campfires in the realms, the player splits the party and walks around to find two-person scenes. Each scene offers two or three responses that change affection, and some change Resolve. Fellowship scenes are where the story is warm: arguments about recipes in the Pit, Pell teaching Grael to whistle, Juno and Sable keeping score of who saved whom. About 120 scenes are planned, a third of them lead-specific.
 
@@ -521,21 +521,21 @@ Every lesson has a gold standard, such as a flawless sparring bout or a perfect 
 
 ## Size and world structure
 
-The game is built at the scale of *Star Ocean: The Second Story R*. That game is not open-world in the modern sense. It has a large world map you roam freely, which opens up region by region, with towns and dungeons set into it. This game follows the same model, with three layers instead of two continents.
+The game is built at the scale of a large classic action JRPG in its modern remaster. Such a game is not open-world in the modern sense. It has a large world map you roam freely, which opens up region by region, with towns and dungeons set into it. This game follows the same model, with three layers instead of two continents.
 
 ### Scale targets
 
-| Measure | Target | Second Story R, for comparison |
+| Measure | Target | Genre benchmark, for comparison |
 | --- | --- | --- |
 | Main story | 45 to 55 hours | About 35 to 45 hours |
 | Full completion (all hidden sets, optional dungeons, every ending type for one lead) | 110 to 130 hours | About 80 to 100 hours |
 | World regions | 9 on the Cradle, 2 in orbit, 7 realms below | 2 continents |
 | Towns and settlements | 13 | About 15 |
 | Story dungeons | 16 | About 15 |
-| Optional dungeons | 4 | Several, plus the Cave of Trials |
+| Optional dungeons | 4 | Several, plus a bonus dungeon |
 | Recruitable characters | 2 leads and 11 companions (9 per run, 8 in the party) | 2 leads and 11 others (8 per run) |
-| Fellowship scenes | About 150, 7 of them secret | About 160 Private Actions |
-| Named endings and combinations | 10 named lead endings, more than 120 combinations | 99 in R |
+| Fellowship scenes | About 150, 7 of them secret | About 160 party scenes |
+| Named endings and combinations | 10 named lead endings, more than 120 combinations | About 99 |
 | Bosses | 26 story bosses, 10 optional | About 23 story bosses |
 | Items | About 900 | Similar |
 | Crafting recipes | About 400, 7 of them secret | Similar |
@@ -570,24 +570,24 @@ The game is built at the scale of *Star Ocean: The Second Story R*. That game is
 
 **Optional dungeons (4):**
 
-- **The Cave of Adullam.** The bonus dungeon in the Cave of Trials tradition: twenty floors where "everyone who was in distress, in debt, or discontented" gathered around David (1 Sam 22:1-2) **\[S\]**. Each floor has an outlaw chief, top-tier crafting ores, and secret arts. Its last floor holds the hardest superboss in the game.
+- **The Cave of Adullam.** The bonus dungeon, in the genre's tradition of a deep optional gauntlet: twenty floors where "everyone who was in distress, in debt, or discontented" gathered around David (1 Sam 22:1-2) **\[S\]**. Each floor has an outlaw chief, top-tier crafting ores, and secret arts. Its last floor holds the hardest superboss in the game.
 - **The Tower of Babel ruin.** A puzzle dungeon built around confused languages (Gen 11:1-9) **\[S\]**. Its doors and NPCs speak in scrambled tongues, and only a character with the gift of tongues or interpretation can read them (1 Cor 12:10).
 - **The Valley of Dry Bones.** The dungeon of hope, with Leviathan as its superboss (see The seven realms).
 - **Naioth.** The optional tutorial world.
 
-### World map features (from Second Story R)
+### World map features
 
 - **Visible enemies** on the world map and in dungeons, with back attacks both ways. No random battles.
 - **Raid enemies:** the **Anakim**, giants who roam the Cradle (Num 13:33) **\[S\]**. They are far stronger than normal enemies and drop rare ores. Ilka's Five Smooth Stones are made for them.
-- **Memorials:** 36 landmarks like R's Unique Spots, such as Jacob's well, the pillar of salt, and a stone altar on a hill. Each gives EXP, an item, or a codex entry when examined. Two are missable and return in New Game+.
+- **Memorials:** 36 landmarks, such as Jacob's well, the pillar of salt, and a stone altar on a hill. Each gives EXP, an item, or a codex entry when examined. Two are missable and return in New Game+.
 - **Fishing:** 40 species, with rewards from the Kinneret Landing fisherman at set milestones. A secret count tracks the moment someone in the party lands 153 fish in a single cast (John 21:11), which unlocks a unique rod.
-- **Mount:** a donkey summoned on the world map through the Beast of Burden super specialty. It is the counterpart to Second Story R's bunny mount, and it is also how kings came in peace (Zech 9:9).
+- **Mount:** a donkey summoned on the world map through the Beast of Burden super specialty. It is how kings came in peace (Zech 9:9).
 - **Quality of life:** fast travel between waystones, an objective marker, a dialogue log, fast-forward and skip, retry after defeat, an ending list, and New Game+.
 - **Missables:** declined recruits are gone for that run, Harrowmere vanishes in Act I, and Aurelion's shops close forever when it burns. New Game+ is the safety net.
 
 ## Skills, specialties and arts
 
-Progression follows Second Story R's layered skill system, renamed and reshaped to fit the story. All crafting sits under **Bezalel's Craft** (see Systems).
+Progression follows the genre's classic layered skill system, renamed and reshaped to fit the story. All crafting sits under **Bezalel's Craft** (see Systems).
 
 ### Layer 1: Skills
 
@@ -595,7 +595,7 @@ Characters earn **SP** from battles, Memorials, and Vows. They spend it on skill
 
 ### Layer 2: Specialties (Bezalel's Crafts)
 
-A specialty's level is the average of its skills. Each one has an optional tool and enhancer items, as in R.
+A specialty's level is the average of its skills. Each one has an optional tool and enhancer items.
 
 | Specialty | What it does | Field or battle use |
 | --- | --- | --- |
@@ -616,43 +616,43 @@ A specialty's level is the average of its skills. Each one has an optional tool 
 
 ### Layer 3: Super specialties
 
-These unlock when a character has two specific specialties at a set level, as in R.
+These unlock when a character has two specific specialties at a set level.
 
 | Super specialty | Made from | Result |
 | --- | --- | --- |
 | Master Smith | Smithing + Appraise | Forge top-tier gear in stages. Failure makes slag. |
 | Feast Maker | Cooking + Compounding | Banquet food. Feeding each character their favorite food fully heals them. |
-| Psalmody | Music + Writing | The party sings, which raises crafting success and restores Resolve. The counterpart to R's Orchestra. |
-| Scribe's Press | Writing + Engineering | Print and distribute books to towns. A book shifts affection between its reader and its author, as in R's Publishing. |
-| Forgery | Pickpocket + Engraving | Forge Mark-passes and money. Lowers Harvest, and Amos and Juno dislike it. The counterpart to R's Reverse Side. |
+| Psalmody | Music + Writing | The party sings, which raises crafting success and restores Resolve. |
+| Scribe's Press | Writing + Engineering | Print and distribute books to towns. A book shifts affection between its reader and its author. |
+| Forgery | Pickpocket + Engraving | Forge Mark-passes and money. Lowers Harvest, and Amos and Juno dislike it. |
 | Discerning Eye | Appraise + Scouting | Shop discounts and better resale |
 | Beast of Burden | Husbandry + Scouting | Summon the donkey mount on the world map |
-| Armor-bearer | Husbandry + Music | A companion shields the lead from hits, after Jonathan's armor-bearer (1 Sam 14:6-14). The counterpart to R's Bodyguard. |
-| Restoration | Engineering + Smithing | Rebuild broken relic tech into new gear. The counterpart to R's Remaking. |
+| Armor-bearer | Husbandry + Music | A companion shields the lead from hits, after Jonathan's armor-bearer (1 Sam 14:6-14). |
+| Restoration | Engineering + Smithing | Rebuild broken relic tech into new gear. |
 
 ### Talents
 
-Each character has hidden talents, as in R. Repeating a specialty that a character is bad at can reveal the matching talent and grant bonus SP. Talents raise crafting success and decide who is best at what. For example, Pell has a talent for Engineering, Calder for Music, Grael for Husbandry, and Sable for Engraving and Pickpocket.
+Each character has hidden talents. Repeating a specialty that a character is bad at can reveal the matching talent and grant bonus SP. Talents raise crafting success and decide who is best at what. For example, Pell has a talent for Engineering, Calder for Music, Grael for Husbandry, and Sable for Engraving and Pickpocket.
 
 ### Favorite foods
 
-Each character's favorite food fully restores their HP, and it stays unknown until they're fed it, as in R. Amos loves lentil stew, and the party makes the Esau joke every time (Gen 25:29-34). Pell's is honey cakes, and Grael's is plain barley bread. Feeding Ys anything gets a polite note that it does not eat.
+Each character's favorite food fully restores their HP, and it stays unknown until they're fed it. Amos loves lentil stew, and the party makes the Esau joke every time (Gen 25:29-34). Pell's is honey cakes, and Grael's is plain barley bread. Feeding Ys anything gets a polite note that it does not eat.
 
 ### Arts (special moves)
 
-Every character has 8 to 12 **arts**: two-button special moves, assigned to shortcuts as in R.
+Every character has 8 to 12 **arts**: two-button special moves, assigned to shortcuts.
 
 - **Learned** by level, from hidden scrolls, by clearing Vows, and on Adullam's floors.
-- **Proficiency:** each art grows stronger and changes shape after enough uses, as R's Killer Moves do at roughly 200 to 270 uses.
+- **Proficiency:** each art grows stronger and changes shape after enough uses (roughly 200 to 270).
 - **Link Arts:** an accessory lets one character chain two arts back to back.
 - **Joint prayers:** two characters with high affection combine their gifts into one stronger effect (see the battle design).
-- **Allies of the Way:** rescued Harrowmere townspeople can be called into battle for one action, after R's Assault Actions. The more of the swallowed you save, the more allies you have.
+- **Allies of the Way:** rescued Harrowmere townspeople can be called into battle for one action, like Called to Aid. The more of the swallowed you save, the more allies you have.
 - **Rhys's tech arts** run on the Concord battery until his gifts unlock in Act II. After that he can mix both.
 
 ### Vows and Guild Commissions
 
-- **Vows** are hundreds of self-chosen challenges, such as "win a fight without healing" or "rescue ten captives in one realm." They are named after the vows of Numbers 30 and the Nazirite vow of Numbers 6, and they work like R's Challenge Missions. Some unlock secret arts.
-- **Guild Commissions** from the Guild of Bezalel in Ebenhold are crafting requests that double as tutorials, like R's Guild Missions.
+- **Vows** are hundreds of self-chosen challenges, such as "win a fight without healing" or "rescue ten captives in one realm." They are named after the vows of Numbers 30 and the Nazirite vow of Numbers 6, and they work as optional challenge goals. Some unlock secret arts.
+- **Guild Commissions** from the Guild of Bezalel in Ebenhold are crafting requests that double as tutorials.
 
 ### New Game+: the Second Harvest
 
@@ -965,4 +965,4 @@ Every major element of the game, sorted by where it comes from. **\[S\]** means 
 
 - **Translation:** in-game scripture text should come from a public-domain translation, such as the World English Bible or the King James Version, unless the studio licenses a modern one.
 - **Theology review:** the plan follows a broadly mainstream Protestant reading of Revelation without choosing between millennial views. A short review by a pastor or theology adviser before the script is locked would be cheap insurance, especially for the Two Witnesses, the Mark scenes, and the endings.
-- **Not borrowed from any other game:** no names, characters, places, or plot beats are taken from Star Ocean, Diablo, or Dante. The shared DNA is structural only: two leads, exclusive recruits, campfire scenes, and a council of bosses.
+- **Not borrowed from any other game:** no names, characters, places, or plot beats are taken from any other game, or from Dante. The shared DNA with the genre is structural only: two leads, exclusive recruits, campfire scenes, and a council of bosses.

@@ -1,0 +1,132 @@
+# World atlas
+
+The world has three layers: **the Cradle** (Earth's surface, nine regions plus the Gathering Field), **orbit** (Aurelion and Vesper), and **below** (seven realms, entered through the Gates of Hades). There are no random battles: every enemy is visible on the map.
+
+## In the current build ✅
+
+| Place | Type | What is there |
+|---|---|---|
+| **Bethabara** | Town of the Way | Elder Miriam, Hosea's inn (rest 10 d, save), Lydia's stall, Bram, Joss, Ezra; Hannah after the boss. The north gate leads to the world map |
+| **The Dry River** | World map | The green river country between Bethabara (south west, on its plateau) and the crater; a roaming band of warders; the Concord's sky city on the horizon |
+| **Harrowmere Crater** | Dungeon entrance | Walk into its ring and press A to descend |
+| **I. The Gates of Hades** | Dungeon | A hall under the Dry River: three enemy groups, the waystone, the Resolve bulkhead, the bronze gates and the Porter |
+
+Bethabara is the slice's town and isn't in the original town list. The [content scope](../design/content-scope.md#changes-the-slice-needs) adds it as a fourteenth town, a town of the Way where the lead rests before the Gates in Act III. Bethabara is where John baptized (John 1:28) **[S]**.
+
+---
+
+## The Cradle 🗺️
+
+The surface opens in steps: 3 regions in Act I, 6 by Act II, 9 in Act III, and the Gathering Field in Act IV. Every region changes with each act.
+
+| Region | Towns and sites | Opens | Scripture geography |
+|---|---|---|---|
+| **The Dry River basin** | Harrowmere (swallowed in Act I), Ashgate | Act I | The Euphrates, dried (Rev 16:12) |
+| **The Lake** | Kinneret Landing | Act I | Galilee |
+| **The Wilderness of Tombs** | The Tombs | Act I | Gerasa (Mark 5) |
+| **The Hill Country** | Naioth, Ebenhold | Act II | |
+| **The Coast** | Port Cassia | Act II | |
+| **The Ash Wastes** | Tamsin's camp | Act II | |
+| **The Wheat Plains** | Mirrowfield | Act III | |
+| **The Salt Sea** | Saltmarch | Act III | The Dead Sea |
+| **The Burning Valley** | Topheth Works | Act III | The valley of Hinnom (Jer 7:31) |
+| **The Gathering Field** | Megiddo's Edge | Act IV | Megiddo (Rev 16:16) |
+
+### Towns
+
+| Town | Shops and services | Mini-games | How it changes |
+|---|---|---|---|
+| Harrowmere | Healer, weaver, inn | Shepherd's Count, Sling Gallery | Swallowed in Act I; ruins in Sheol; rebuilt in the epilogue |
+| Ashgate | Barter stalls, Widow Hanna | Ledger tables | Grows from 5 tents to a town as the swallowed come up |
+| Kinneret Landing | Fishmonger, boatwright | Cast on the Right Side | Fishermen thin out under the locusts, return in Act III |
+| Naioth | Teacher Selah's lessons | All lesson halls | Lessons unlock as systems appear |
+| Ebenhold | Skill books, smith, scriptorium | The Scriptorium, Guild Commissions | Besieged in late Act II; holds out |
+| Mirrowfield | Grain, livestock | Gleaning, cooking contest | Landowner's kindness tracks reputation |
+| Saltmarch | Salt, ores, apothecary | Salt-mine cart run | Mines close to the unmarked in Act II |
+| Port Cassia | Concord shops, black market, shuttle port | Ledger hall | First Mark checkpoint |
+| Tamsin's camp | Hunters' trade, bowyer | Tracking hunt | Burned in the raid, or rebuilt |
+| The Tombs | None until Grael is freed | | A quiet shrine after his deliverance |
+| Topheth Works | Foundry stores, smelter | | Shut after Gehenna's king falls |
+| Megiddo's Edge | Last full shop and inn | Final Ledger match | The only town in Act IV |
+
+## Orbit 🗺️
+
+| City | What is there | Fate |
+|---|---|---|
+| **Aurelion** | The Concord capital: skill books, luxury goods, the Exchange, Starball | Burns in one hour at the end of Act II; ruins explorable with new enemies |
+| **Vesper** | The pleasure-city: the Concord Arena, grav-chariot races | Survives and decays |
+
+## Below: the seven realms 🗺️
+
+A vertical world map with a waystone camp in each realm and a return route once its king falls. The stacking order is the game's **[G]**; each realm is named in scripture **[S]**.
+
+| # | Realm | Rule | King | Scripture |
+|---|---|---|---|---|
+| I | **The Gates of Hades** ✅ | Doors open to Resolve, never force | Taddeus Gall | Matt 16:18 |
+| II | **Sheol** | The map redraws; skills drop off the hotbar | Seren Valloux | Ps 88:12, Job 10:21–22 |
+| III | **The Great Chasm** | Nothing crosses | Damaris Holt | Luke 16:19–31 |
+| IV | **Gehenna** | Heat builds while you stand still | Ignatius Corr | Jer 7:31, Mark 9:43–48 |
+| V | **The Abyss** | Freefall; the Seal protects from locusts | Lucan Rusk | Rev 9:1–11 |
+| VI | **Tartarus** | Lamps burn down; the dark does damage | Ysolde Marr | 2 Pet 2:4, Jude 6 |
+| VII | **The Shore of the Lake of Fire** | Sulfur ground; captives slow the party | Halloran Crane | Rev 19:20, 20:10 |
+
+## Dungeons 🗺️
+
+16 story dungeons, 4 optional ones from the story bible, and 4 proposed. See the [bestiary](bestiary.md#planned-bosses) for bosses.
+
+| Optional dungeon | Opens | Gimmick | Reward |
+|---|---|---|---|
+| **Naioth** | After the Prelude | Lessons and gold standards | Lamp of Naioth |
+| **The Tower of Babel ruin** | Act II | Scrambled text; tongues or interpretation reads it | Interpreter's Ring, a lost-language codex |
+| **The Valley of Dry Bones** | Act III | Bones rise as allies as you go deeper | The best Resolve gear |
+| **The Cave of Adullam** | Act III, in steps | 20 named floors | Every character's final Art |
+| Cave of Endor (proposed) | Act II | Burn sorcery relics to clear the way | Harvest restored |
+| Jericho's Walls (proposed) | Act II | March seven circuits, then shout | Ram's-horn trumpet |
+| The *Daystar* deep decks (proposed) | After Act II | Ys's memory core | Ys's ultimate frame |
+| The Mines of Ophir (proposed) | Act III | Mining, cart chases | Gold of Ophir |
+
+### The twenty floors of Adullam
+Named for David's outlaw years (1 Sam 22 to 2 Sam 23); each name tells you the gimmick.
+
+| # | Floor | Gimmick |
+|---|---|---|
+| 1 | The Distressed | Weak enemies, many of them |
+| 2 | The Indebted | Every fight costs money unless you win fast |
+| 3 | The Discontented | Allies argue and ignore tactics |
+| 4 | Keilah's Gate | Defend a gate in waves |
+| 5 | The Wilderness of Ziph | Enemies hide and betray your position |
+| 6 | The Rock of Escape | A chase where the floor splits |
+| 7 | The Wild Goats' Rocks of En Gedi | Vertical climbing |
+| 8 | Saul's Robe | Spare a sleeping boss to open the way |
+| 9 | Nabal's Feast | A fool's banquet with poisoned food |
+| 10 | Abigail's Gift | Rest floor: a merchant and a waystone |
+| 11 | Ziklag Burned | Rescue captives before time runs out |
+| 12 | The Brook Besor | Half the party stays behind and still shares the reward |
+| 13 | The Court of Gath | Controls scramble |
+| 14 | Bethlehem's Well | Carry water through a guarded line, then pour it out |
+| 15 | The Mighty Three | Three duels in a row |
+| 16 | Benaiah's Pit on a Snowy Day | A lion in a pit, on ice |
+| 17 | Ishbi-benob's Spear | An Anakim gauntlet |
+| 18 | The Valley of Rephaim | Two waves of giants |
+| 19 | The Stronghold | Every earlier gimmick at once |
+| 20 | The Champion of Gath | A cloned Goliath. Bring Five Smooth Stones |
+
+## The 36 Memorials 🗺️
+
+Four per Cradle region, like R's Unique Spots. Each gives SP, an item or a codex entry. Two (*missable*) vanish with the river and Harrowmere, and return in New Game+.
+
+| Region | Memorials |
+|---|---|
+| The Dry River basin | The last reeds (*missable*), Harrowmere's well (*missable*), the *Daystar*'s scar, the old ford crossed dry (Josh 3:17) |
+| The Lake | The charcoal fire shore (John 21:9), the hill of the Beatitudes (Matt 5), the calmed-storm rock (Mark 4:39), the fishers' mooring stones |
+| The Wilderness of Tombs | The swine cliff (Mark 5:13), the broken chains, the cave of Machpelah (Gen 23:19), the grape cluster of Eshcol (Num 13:23) |
+| The Hill Country | Ebenezer stone (1 Sam 7:12), Bethel's stone pillow (Gen 28:18), Jacob's well (John 4:6), the oak of Mamre (Gen 18:1) |
+| The Wheat Plains | Boaz's threshing floor (Ruth 3), Gideon's winepress (Judg 6:11), the fleece field (Judg 6:37), Rachel's roadside tomb (Gen 35:19) |
+| The Salt Sea | The pillar of salt (Gen 19:26), the En Gedi spring (1 Sam 24:1), the scroll caves, the shore Ezekiel saw healed (Ezek 47:8) |
+| The Coast | Jonah's beach (Jonah 2:10), Carmel's altar (1 Kgs 18:38), the Tarshish pier (Jonah 1:3), the Concord's first landing beacon |
+| The Ash Wastes | The bronze serpent's pole (Num 21:9), the struck rock (Exod 17:6), the pyre of burned books (Acts 19:19), Elijah's broom tree (1 Kgs 19:4) |
+| The Burning Valley | Topheth's cold altar (Jer 7:31), the potter's field (Matt 27:7), the old city's valley gate, an empty tomb in a garden |
+
+## Getting around 🗺️
+
+Fast travel between waystones, an objective marker, a dialogue log, and later the **donkey mount** (the Beast of Burden super specialty, Zech 9:9). From Act III you can return to the surface from the Gates between descents, so the whole Cradle stays open.

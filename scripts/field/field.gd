@@ -273,7 +273,7 @@ func _place_camera(snap: bool) -> void:
 		camera.fov = 42.0
 		camera.attributes = EnvBuilder.make_camera_attributes(18.0)
 		add_child(camera)
-	# Close on the party like Star Ocean's field camera; pull back as the
+	# Close on the party like a classic action JRPG's field camera; pull back as the
 	# gates (30 m tall) come into view.
 	var near_gates := clampf((-leader.position.z - 22.0) / 14.0, 0.0, 1.0)
 	var focus := leader.position + Vector3(0, 1.6, -3.5).lerp(Vector3(0, 6.0, -10.0), near_gates)

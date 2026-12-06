@@ -1,0 +1,48 @@
+name: Bug report
+description: Something in the game is broken, wrong, or crashes.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Build
+      description: Version from the title screen or the CI run / commit you played.
+      placeholder: "0.3.0, or commit 0f3a05f"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Linux, Windows, Steam Deck, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: input
+    attributes:
+      label: Input device
+      options: [Controller, Steam Deck controls, Keyboard and mouse]
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where it happened
+      options: [Title screen, Bethabara, World map, Gates of Hades (field), Battle, Boss (the Porter), Camp menu, Saves, AI dialogue, Other]
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start a new game
+        2. ...
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots, video or log
+      description: Godot logs are in the game's user data folder, under logs/ (see docs/guides/faq.md for where that is).

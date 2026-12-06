@@ -93,7 +93,7 @@ func setup(b) -> void:
 		_prayer_bars.append(pb)
 
 	# The rest of the party: a column of cards on the right, each with the
-	# member's face, name and bars (SO2-style party HUD).
+	# member's face, name and bars (classic JRPG party HUD).
 	var allies := VBoxContainer.new()
 	allies.anchor_left = 1.0
 	allies.anchor_right = 1.0

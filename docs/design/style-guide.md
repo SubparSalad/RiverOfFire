@@ -4,26 +4,26 @@ Dec 5, 2026 · @d
 
 ## Style pillars
 
-Requiem opens in a green, sunlit, living world and gets darker with every step toward hell. By the deep realms it looks like an illuminated manuscript left out in the dark: hand-pixeled characters walking through low-lit 3D ruins, where every light source is warm, scarce and worth fighting toward. The structure comes from Star Ocean: The Second Story R (pixel sprites fused into lit 3D scenes, painted portraits for dialogue). The mood of the descent comes from Diablo II: Resurrected (heavy shadow, torchlight, grime, dread, and quiet acoustic music that turns menacing).
+Requiem opens in a green, sunlit, living world and gets darker with every step toward hell. By the deep realms it looks like an illuminated manuscript left out in the dark: hand-pixeled characters walking through low-lit 3D ruins, where every light source is warm, scarce and worth fighting toward. The structure comes from the classic PS1-era action JRPG as modern remasters present it (pixel sprites fused into lit 3D scenes, painted portraits for dialogue). The mood of the descent comes from dark gothic action RPGs (heavy shadow, torchlight, grime, dread, and quiet acoustic music that turns menacing).
 
 1. **The world dies as you descend.** The Prelude is green, sunlit and full of life, so the player knows exactly what is being lost. Each act then takes away sunlight, color and green, until Tartarus is almost black. Green comes back only at the very end. The full arc is in "The descent: from green to dark" below.
 2. **Light is hope.** From the Gates of Hades down, darkness is the default state of every realm. Torches, lamps, embers and holy light are the only saturated warm colors, so the eye always goes to them. This matches the story: the party carries light into places scripture calls "gloom" and "deep darkness."
 3. **Worn, not shiny.** After the Prelude, stone is cracked, iron is rusted, cloth is frayed. Even the Concord's high tech is scorched and grimed by the time it is underground. Only the false seraphs are clean, and that cleanliness should feel wrong.
 4. **Two worlds, two materials.** Above ground, Concord tech is cold white, chrome and cyan. Below ground, everything is scripture: bronze, ash, sulfur, bone, tar-black. When the two meet (a drilling rig welded to the Gates of Hades), the clash should be visible in one glance.
 5. **Readable at handheld size.** The game must read clearly on a 7-inch Steam Deck screen at 1280×800. Silhouettes, rim lights and UI sizes are set for that screen first.
-6. **Restraint in sound.** Like D2's best tracks, music sits under the world. Long silences, single instruments, then a swell when danger arrives. The score is at its fullest and warmest in the Prelude and thins as the party descends.
+6. **Restraint in sound.** As in the best gothic action RPG scores, music sits under the world. Long silences, single instruments, then a swell when danger arrives. The score is at its fullest and warmest in the Prelude and thins as the party descends.
 
-### What we take from D2R, and what we leave
+### What we take from gothic action RPGs, and what we leave
 
 | Take (technique) | Leave (anything recognizable) |
 | --- | --- |
-| Desaturated base palette with warm point lights | Any D2 asset, UI frame, font, icon, or traced shape |
-| Ambient occlusion and grime on every surface | Names: Sanctuary, Tristram, Lut Gholein, Prime Evils, and so on |
-| Grim fantasy materials: wrought iron, carved stone, bone | The red/blue orb health and mana globes and the stone belt bar |
+| Desaturated base palette with warm point lights | Any other game's asset, UI frame, font, icon, or traced shape |
+| Ambient occlusion and grime on every surface | Any other game's names: worlds, towns, villains, items |
+| Grim fantasy materials: wrought iron, carved stone, bone | Signature HUD shapes such as twin health and mana orbs or a stone belt bar |
 | Ambient-first music: solo guitar, drones, sampled textures | Melodies, chord progressions or sound effects from the soundtrack |
 | Dense, physical hit and loot sounds | Horned devils, pentagrams, and demon lords (the story bible bans them too) |
 
-Originality rule for AI tools: never put "Diablo", "Blizzard", "Star Ocean", "Square Enix" or any artist's name in a prompt. Describe the qualities instead ("dark gothic fantasy, torchlit, grimy"). The prompt kit below follows this rule.
+Originality rule for AI tools: never put another game's title, a studio or publisher name, or any artist's name in a prompt. Describe the qualities instead ("dark gothic fantasy, torchlit, grimy"). The prompt kit below follows this rule.
 
 ## Global palette, lighting and rendering
 
@@ -55,9 +55,9 @@ One color is reserved: pure #FFFFFF appears only in the eyes of true angels and 
 
 ### Rendering in Godot 4
 
-- **Sprites in 3D.** Characters are Sprite3D or quad meshes with nearest-neighbor filtering, Y-axis billboarding and the shaded flag on, so scene lights color them. SO2 R's team built a custom shader so sprites matched their 3D surroundings ([Inverse interview](https://www.inverse.com/gaming/star-ocean-second-story-r-interview-developers-square-enix)); we should do the same: a hand-drawn normal map per sprite sheet (Aseprite or Laigter) lets torchlight wrap around the pixels.
+- **Sprites in 3D.** Characters are Sprite3D or quad meshes with nearest-neighbor filtering, Y-axis billboarding and the shaded flag on, so scene lights color them. Modern remasters that mix pixel sprites with 3D use a custom shader so sprites match their 3D surroundings; we should do the same: a hand-drawn normal map per sprite sheet (Aseprite or Laigter) lets torchlight wrap around the pixels.
 - **Pixel scale.** Render sprites at a fixed ratio (1 sprite pixel = 3 screen pixels at 1080p) so pixels never shimmer. Camera zoom snaps between two preset distances rather than zooming freely.
-- **Camera.** Fixed three-quarter view at about 45 degrees down, like SO2 R towns and dungeons, with a slight perspective (FOV about 30) rather than full orthographic, so 3D depth still reads.
+- **Camera.** Fixed three-quarter view at about 45 degrees down, like classic action JRPG towns and dungeons, with a slight perspective (FOV about 30) rather than full orthographic, so 3D depth still reads.
 - **3D environments.** Low to mid poly with 512 to 1024 px textures and baked lightmaps (LightmapGI) for static light, plus a small number of dynamic lights for torches and combat. Avoid shiny PBR; roughness stays high (0.7 to 1.0) except on wet stone and Concord metal.
 - **Steam Deck budget.** Target 60 fps at 1280×800, with a 40 fps fallback mode. At most 8 dynamic shadowed lights on screen, SDFGI off, volumetric fog off, and the Deck uses the same art at lower shadow resolution.
 
@@ -175,7 +175,7 @@ With 5 drawn directions, one party member needs roughly 350 to 450 frames. Battl
 
 ### Portraits
 
-- Dialogue uses painted half-body portraits, not pixel art, as SO2 R does. Size 768×1024, shown at about 40 percent of screen height.
+- Dialogue uses painted half-body portraits, not pixel art, as modern remasters of the genre do. Size 768×1024, shown at about 40 percent of screen height.
 - Style: painterly, dark background, strong single warm key light from one side and a cool rim from the other, visible brushwork, muted Ash and Bone skin tones. Faces are realistic and weathered, not anime-smooth.
 - Each main character gets 6 expressions: neutral, angry, sorrowful, afraid, resolved, and one personal one (Ilka laughing, Amos ashamed, Rhys forcing a smile).
 - The ten kings get two portraits each: seraph disguise (cold, luminous, too symmetrical) and true human face (tired, greedy, ordinary).
@@ -240,11 +240,11 @@ Effects are pixel art too: sprite-sheet flipbooks on billboarded quads, at the s
 | Seraph disguise glitches | Concord bleeding into Holy | Hologram tear, chromatic split, scanline flicker | Yes, cold |
 | True angel presence | Holy and pure white | Eyes, wheels within wheels, wings; the screen briefly overexposes | Yes, strongest in game |
 
-Rules: the attack telegraph (Ember 5 flash) always wins over other effects, so effects never hide a dodge cue. Screen shake and flashes have a reduce-effects setting. Hit-stop of 3 to 5 frames on heavy hits gives D2-style weight.
+Rules: the attack telegraph (Ember 5 flash) always wins over other effects, so effects never hide a dodge cue. Screen shake and flashes have a reduce-effects setting. Hit-stop of 3 to 5 frames on heavy hits gives heavy, physical weight.
 
 ## Music
 
-The score is mostly quiet: ambient, acoustic and sparse in exploration, then loud and percussive in battle. That contrast is what made D2's music work. For "Tristram" its composer recorded guitar, flute and ocarina bar by bar into a sampler and stitched the phrases together, with finger-picked guitar inspired by Peruvian waltzes ([liner notes](https://classic.battle.net/diablo2exp/mp3/000719.shtml)). We borrow that approach (real or realistic solo instruments, sampled textures, long reverb), not its melodies.
+The score is mostly quiet: ambient, acoustic and sparse in exploration, then loud and percussive in battle. That contrast is what makes the best gothic action RPG scores work: guitar, flute and ocarina recorded phrase by phrase into a sampler and stitched together, with finger-picked guitar. We borrow that approach (real or realistic solo instruments, sampled textures, long reverb), never anyone's melodies.
 
 ### Musical identity
 
@@ -453,21 +453,20 @@ Avoid for this project: **Udio** (downloads were removed after its 2025 label se
 
 Two cautions. First, purely AI-generated images may not be protected by copyright in the US, so the hand cleanup pass matters. Second, never prompt with a living artist's name or another game's title; it is the main way AI art ends up looking copied.
 
-## Story ideas from Diablo II
+## Story ideas from gothic action RPGs
 
-The story bible is already complete, so these are structural ideas drawn from how D2 tells its story, offered as options rather than changes. They come from general knowledge of D2's plot rather than a source opened for this guide.
+The story bible is already complete, so these are structural ideas drawn from how gothic action RPGs tell their stories, offered as options rather than changes. They are common genre techniques, not any one game's plot.
 
-- **The pursuit structure.** D2's heroes spend the whole game one step behind a wanderer, arriving at each act just after the damage is done. Requiem can use this in Act III: the party always reaches a realm just after the kings have herded the swallowed deeper, finding traces (dropped belongings, scratched names, a prayer written in dust) that pull the player down.
-- **A narrator between acts.** D2 frames its acts with cutscenes told by a broken survivor recounting what he saw. Requiem could give this role to one of the Harrowmere swallowed, recounting the descent from below while the party fights toward them. It gives the player a face for the 412 people.
-- **The fallen hero.** D2's antagonist is a former hero corrupted by what he carried. Requiem already has the stronger version in Ilsabet Kade; the art can echo it by giving her the same heroic silhouette as her old propaganda posters, slightly bent.
-- **An act hub with a caravan.** Each D2 act has a small safe camp with a few merchants and a healer. Requiem can do the same with a campfire camp in each realm (the Fellowship system), always lit by the party's own light, as the one warm place in the dark.
-- **Ambient lore objects.** D2 used books and tomes found in dungeons to tell history. Requiem can place carved scripture verses and Concord survey logs in each realm, read on parchment UI panels.
+- **The pursuit structure.** The heroes spend the whole game one step behind a wanderer, arriving at each act just after the damage is done. Requiem can use this in Act III: the party always reaches a realm just after the kings have herded the swallowed deeper, finding traces (dropped belongings, scratched names, a prayer written in dust) that pull the player down.
+- **A narrator between acts.** Acts are framed with cutscenes told by a broken survivor recounting what he saw. Requiem could give this role to one of the Harrowmere swallowed, recounting the descent from below while the party fights toward them. It gives the player a face for the 412 people.
+- **The fallen hero.** The antagonist is a former hero corrupted by what he carried. Requiem already has the stronger version in Ilsabet Kade; the art can echo it by giving her the same heroic silhouette as her old propaganda posters, slightly bent.
+- **An act hub with a caravan.** Each act has a small safe camp with a few merchants and a healer. Requiem can do the same with a campfire camp in each realm (the Fellowship system), always lit by the party's own light, as the one warm place in the dark.
+- **Ambient lore objects.** Books and tomes found in dungeons tell history. Requiem can place carved scripture verses and Concord survey logs in each realm, read on parchment UI panels.
 
 ## Sources
 
-- [Inverse: SO2 R developer interview](https://www.inverse.com/gaming/star-ocean-second-story-r-interview-developers-square-enix)
-- [GDC Vault: Diablo 2 Resurrected art talk overview](https://gdcvault.com/play/1027883/-Diablo-2-Resurrected-The)
-- [Battle.net: "Tristram" liner notes](https://classic.battle.net/diablo2exp/mp3/000719.shtml)
+>>>
+
 - [PC Gamer: Steam AI disclosure update, Jan 2026](https://www.pcgamer.com/software/ai/steam-updates-ai-disclosure-form-to-specify-that-its-focused-on-ai-generated-content-that-is-consumed-by-players-not-efficiency-tools-used-behind-the-scenes/)
 - [Suno: terms of service update, Aug 2026](https://about.suno.com/blog/suno-updates-tos)
 - [LicenseOrg: AI music licensing in 2026](https://licenseorg.com/blog/ai-music-licensing-suno-elevenlabs)
