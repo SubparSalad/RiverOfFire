@@ -724,6 +724,7 @@ func _build_hud() -> void:
 	var title := UiTheme.label("Bethabara", 30, UiTheme.GOLD, "bold")
 	title.position = Vector2(36, 24)
 	_hud.add_child(title)
+	_hud.add_child(GameState.objective_label())
 	_prompt = UiTheme.label("", 30, Color(1.0, 0.88, 0.6), "bold")
 	_prompt.anchor_left = 0.0
 	_prompt.anchor_right = 1.0

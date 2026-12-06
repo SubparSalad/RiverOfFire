@@ -20,7 +20,7 @@ const Portraits := preload("res://scripts/visual/portraits.gd")
 
 signal closed
 
-const PAGES := ["Items", "Equip", "Craft", "Quests", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+const PAGES := ["Items", "Equip", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
 
 var _root: Control
 var _commands: VBoxContainer
@@ -257,6 +257,8 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_craft()
 		"Quests":
 			_page_quests()
+		"Log":
+			_page_log()
 		"Status":
 			_page_status()
 		"Tactics":
@@ -267,7 +269,7 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_options()
 		"Save":
 			_page_save()
-	if focus:
+	if focus and p != "Log":
 		_focus_first.call_deferred()
 
 
@@ -519,6 +521,41 @@ func _page_quests() -> void:
 				_content.add_child(b)
 		if not any:
 			_content.add_child(UiTheme.label("      None yet.", 24, UiTheme.DIM))
+
+
+## The dialogue log: the last lines said, newest at the bottom. Each line
+## takes focus so a pad scrolls through them.
+func _page_log() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 540)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_content.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var lines: Array = GameState.dialogue_log.slice(maxi(0, GameState.dialogue_log.size() - 80))
+	if lines.is_empty():
+		list.add_child(UiTheme.label("Nothing said yet.", 24, UiTheme.DIM))
+		return
+	var last: Button = null
+	for line: Array in lines:
+		var speaker: String = line[0]
+		var b := Button.new()
+		b.flat = true
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.text = (speaker + ":  " if speaker != "" else "") + String(line[1])
+		b.add_theme_font_size_override("font_size", 24)
+		b.add_theme_font_override("font", UiTheme.font("italic" if speaker == "" else "regular"))
+		b.add_theme_color_override("font_color", UiTheme.speaker_color(speaker) if speaker != "" else UiTheme.DIM)
+		b.add_theme_color_override("font_focus_color", UiTheme.GOLD)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(b)
+		last = b
+	# Open at the newest line.
+	last.grab_focus.call_deferred()
+	scroll.set_deferred("scroll_vertical", 1 << 20)
 
 
 func _page_tactics() -> void:

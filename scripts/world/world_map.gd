@@ -864,6 +864,7 @@ func _build_hud() -> void:
 	var title := UiTheme.label("Valley of the Dry River", 30, UiTheme.GOLD, "bold")
 	title.position = Vector2(36, 24)
 	_hud.add_child(title)
+	_hud.add_child(GameState.objective_label())
 	_place_label = UiTheme.label("", 36, UiTheme.PARCHMENT, "bold")
 	_place_label.anchor_left = 0.0
 	_place_label.anchor_right = 1.0

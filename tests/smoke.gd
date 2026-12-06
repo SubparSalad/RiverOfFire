@@ -191,7 +191,10 @@ func _test_camp_menu() -> void:
 	menu.open()
 	await get_tree().process_frame
 	check(menu.is_open() and get_tree().paused, "camp menu opens and pauses")
-	for p: String in ["Items", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
+	GameState.say([["Ilka", "A line for the log."]])
+	await get_tree().create_timer(0.2).timeout
+	check(GameState.dialogue_log.size() >= 1 and GameState.dialogue_log[-1][1] == "A line for the log.", "dialogue goes into the log")
+	for p: String in ["Items", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
 		menu._show_page(p, false)
 		await get_tree().process_frame
 		check(menu._content.get_child_count() > 0, "camp menu page " + p)
@@ -225,6 +228,10 @@ func _test_town() -> void:
 	check(GameState.flags.get("fellowship_inn", false), "first night at the inn plays the Fellowship scene")
 	_check_open_world_dressing(town, "Bethabara", 8, 20)
 	_check_minimap(town, 6)
+	GameState.quest_start("expedition")
+	check(GameState.current_objective() != "", "there is a current objective")
+	var objs := get_tree().get_nodes_in_group("objective").filter(func(n: Node) -> bool: return town.is_ancestor_of(n))
+	check(objs.size() == 1, "Bethabara shows the objective on screen")
 	var chatter = town.get_node_or_null("Chatter")
 	check(chatter != null, "Bethabara has field chatter")
 	if chatter:

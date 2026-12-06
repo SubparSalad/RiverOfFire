@@ -433,6 +433,11 @@ func _build_hud() -> void:
 	_hud.add_child(panel)
 	_status = UiTheme.label("", 26)
 	panel.add_child(_status)
+	var obj := GameState.objective_label()
+	obj.position = Vector2(36, 0)
+	obj.anchor_top = 0.9
+	obj.anchor_bottom = 0.9
+	_hud.add_child(obj)
 	_prompt = UiTheme.label("", 30, Color(1.0, 0.88, 0.6), "bold")
 	_prompt.anchor_left = 0.0
 	_prompt.anchor_right = 1.0

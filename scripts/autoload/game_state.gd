@@ -175,6 +175,9 @@ const BUTTONS := {
 ## Tests set this so dialogue advances by itself.
 var auto_advance := false
 var dialogue_active := false
+## Every line said this session, newest last (the camp menu's Log page).
+var dialogue_log: Array = []
+const LOG_MAX := 200
 ## True while a menu that owns input is open (camp menu, shop).
 var menu_open := false
 
@@ -464,6 +467,34 @@ func quest_objective(id: String) -> String:
 	if quest_done(id):
 		return "Done."
 	return st[clampi(quest_stage(id), 0, st.size() - 1)]
+
+
+## What to do next: the objective of the first unfinished Main quest.
+func current_objective() -> String:
+	for qid: String in Quests.QUESTS:
+		if Quests.QUESTS[qid]["kind"] == "main" and quests.has(qid) and not quest_done(qid):
+			return quest_objective(qid)
+	return ""
+
+
+## A small objective line for a field HUD, kept up to date (objective marker).
+func objective_label() -> Label:
+	var l := UiTheme.label("", 24, UiTheme.PARCHMENT)
+	l.name = "Objective"
+	l.add_to_group("objective")
+	l.position = Vector2(36, 66)
+	l.custom_minimum_size = Vector2(760, 0)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var refresh := func() -> void:
+		var o := current_objective()
+		l.text = ("◆  " + o) if o != "" else ""
+	refresh.call()
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.autostart = true
+	timer.timeout.connect(refresh)
+	l.add_child(timer)
+	return l
 
 
 ## The area-name banner shown on arrival: the name between two thin gold rules.
@@ -916,6 +947,9 @@ func say(lines: Array) -> void:
 	_dlg_panel.visible = true
 	for line: Array in lines:
 		var speaker: String = line[0]
+		dialogue_log.append([speaker, String(line[1])])
+		if dialogue_log.size() > LOG_MAX:
+			dialogue_log.pop_front()
 		_dlg_plate.visible = speaker != ""
 		_dlg_speaker.text = speaker
 		_dlg_speaker.add_theme_color_override("font_color", UiTheme.speaker_color(speaker))
