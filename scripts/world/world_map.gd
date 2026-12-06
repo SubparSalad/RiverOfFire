@@ -162,7 +162,7 @@ func _build_terrain() -> void:
 func _build_world() -> void:
 	add_child(EnvBuilder.make_environment("world"))
 	var sun := EnvBuilder.sun(self, 1.5, Color(1.0, 0.86, 0.66))
-	sun.rotation_degrees = Vector3(-34, 140, 0)
+	sun.rotation_degrees = Vector3(-52, 140, 0)
 	_build_terrain()
 	_stream()
 	_bethabara_model()
@@ -413,8 +413,8 @@ func _stream() -> void:
 	var first := true
 	while z <= HALF:
 		var cx := river_x(z)
-		var y := height(cx, z) + 0.28
-		var half_w := 1.6 + sin(z * 0.17) * 0.5
+		var y := maxf(height(cx, z), height(cx - 1.5, z)) + 0.4
+		var half_w := 2.3 + sin(z * 0.17) * 0.5
 		var l := Vector3(cx - half_w, y, z)
 		var r := Vector3(cx + half_w, y, z)
 		if not first:

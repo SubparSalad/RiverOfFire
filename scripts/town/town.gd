@@ -275,7 +275,10 @@ func _well(pos: Vector3) -> void:
 	for k: int in [-1, 1]:
 		EnvBuilder.box(root, Vector3(0.2, 2.6, 0.2), Vector3(k * 1.2, 1.8, 0), "planks")
 	EnvBuilder.box(root, Vector3(2.8, 0.2, 0.2), Vector3(0, 3.0, 0), "planks")
-	EnvBuilder.roof(root, Vector3(0, 3.0, 0), 2.6, 2.0, 1.0)
+	# A little pitched roof of two plank boards.
+	for k: int in [-1, 1]:
+		var board := EnvBuilder.box(root, Vector3(3.0, 0.12, 1.5), Vector3(0, 3.45, k * 0.55), "planks")
+		board.rotation.x = k * 0.62
 	EnvBuilder.solid(root, Vector3(2.6, 2, 2.6), Vector3(0, 1, 0))
 
 

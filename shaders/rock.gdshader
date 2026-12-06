@@ -71,6 +71,11 @@ void fragment() {
 	c = mix(c, c * 0.5, clamp(-up, 0.0, 1.0) * 0.6);
 	// Faceted shading: the face normal from screen derivatives, mixed in.
 	vec3 fn = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+	// The derivative cross product's sign depends on the rasterizer: make
+	// the face normal point toward the camera, or lit faces render black.
+	if (dot(fn, VIEW) < 0.0) {
+		fn = -fn;
+	}
 	NORMAL = normalize(mix(NORMAL, fn, 0.65));
 	ALBEDO = c;
 	ROUGHNESS = 0.88 - fine * 0.1;
