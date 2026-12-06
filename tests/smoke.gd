@@ -14,6 +14,8 @@ const WorldScript := preload("res://scripts/world/world_map.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
+const Gear := preload("res://scripts/data/gear.gd")
+const EnemyFighter := preload("res://scripts/battle/enemy_fighter.gd")
 
 const SCRIPTS := [
 	"res://scripts/main.gd",
@@ -42,6 +44,10 @@ const SCRIPTS := [
 	"res://scripts/town/town.gd",
 	"res://scripts/town/npc.gd",
 	"res://scripts/world/world_map.gd",
+	"res://scripts/data/gear.gd",
+	"res://scripts/data/quests.gd",
+	"res://scripts/data/encounters.gd",
+	"res://scripts/visual/fx.gd",
 ]
 
 var failures: Array[String] = []
@@ -51,6 +57,8 @@ var checks := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameState.auto_advance = true
+	# Random encounters are tested on their own; walks elsewhere stay calm.
+	GameState.encounters_enabled = false
 	await get_tree().process_frame
 	_test_scripts_load()
 	_test_input_map()
@@ -60,6 +68,12 @@ func _ready() -> void:
 	await _test_town()
 	await _test_world_map()
 	await _test_field()
+	_test_gear_and_crafting()
+	await _test_quests_and_recruits()
+	await _test_random_encounters()
+	await _test_enemy_classes()
+	await _test_uniques()
+	await _test_recruits_in_battle()
 	await _test_core_combat()
 	await _test_party_ai()
 	await _test_boss_battle()
@@ -311,6 +325,315 @@ func _test_field() -> void:
 	await field._try_door()
 	check(GameState.door_open, "door opens when the party stands firm")
 	field.queue_free()
+	await get_tree().process_frame
+
+
+func _test_gear_and_crafting() -> void:
+	print("[gear and crafting]")
+	GameState.new_game()
+	var base: int = GameState.stats("rhys")["atk"]
+	GameState.add_item("tempered_blade")
+	check(GameState.equip("rhys", "weapon", "tempered_blade"), "Rhys equips a Fine phase-blade")
+	check(GameState.stats("rhys")["atk"] == base + 7, "the blade adds Attack (%d -> %d)" % [base, GameState.stats("rhys")["atk"]])
+	check(GameState.item_count("phase_blade") == 1, "the old blade goes back in the pack")
+	GameState.add_item("olive_staff")
+	check(not GameState.equip("rhys", "weapon", "olive_staff"), "Rhys can't wield Ilka's staff")
+	var def0: int = GameState.stats("ilka")["def"]
+	GameState.add_item("scale_coat")
+	GameState.equip("ilka", "breastplate", "scale_coat")
+	check(GameState.stats("ilka")["def"] == def0 + 7, "armor adds Defense")
+	check(not GameState.can_craft("barbed_arrows"), "no recipe without materials")
+	GameState.add_item("reed_bundle")
+	GameState.add_item("iron_scrap")
+	check(GameState.craft("barbed_arrows") and GameState.item_count("barbed_arrow") == 20, "crafting makes 20 barbed arrows")
+	check(GameState.item_count("reed_bundle") == 0 and GameState.item_count("iron_scrap") == 0, "crafting spends its materials")
+	GameState.add_item("flint_stone", 2)
+	GameState.party["ilka"]["ammo"] = "flint_stone"
+	check(GameState.spend_ammo("ilka") == "flint_stone" and GameState.item_count("flint_stone") == 1, "a shot spends special ammo")
+	GameState.spend_ammo("ilka")
+	check(GameState.party["ilka"]["ammo"] == "river_stone", "an empty stack falls back to river stones")
+	check(GameState.spend_ammo("ilka") == "river_stone", "river stones never run out")
+	var bad := 0
+	for gid: String in Gear.GEAR:
+		if not Gear.SLOTS.has(Gear.GEAR[gid]["slot"]) or not Gear.TIERS.has(Gear.GEAR[gid]["tier"]):
+			bad += 1
+	check(bad == 0, "every gear entry has a valid slot and tier")
+	var missing := 0
+	for rid: String in Gear.RECIPES:
+		for k: String in Gear.RECIPES[rid]["needs"]:
+			if GameState.item_name(k) == k:
+				missing += 1
+		if GameState.item_name(String(Gear.RECIPES[rid]["makes"][0])) == String(Gear.RECIPES[rid]["makes"][0]):
+			missing += 1
+	check(missing == 0, "every recipe names real items")
+
+
+func _test_quests_and_recruits() -> void:
+	print("[quests and recruits]")
+	GameState.new_game()
+	check(GameState.quest_active("expedition", 0), "a new game starts the main quest")
+	# The Lost Ewe: Bram asks, the ewe is by the stream, Bram rewards.
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	await town.talk("bram")
+	check(GameState.quest_active("lost_ewe", 0), "Bram asks the party to find his ewe")
+	await town.talk("pell")
+	check(GameState.quest_active("pells_junk_run", 0), "Pell asks for iron scrap")
+	GameState.add_item("iron_scrap", 3)
+	await town.talk("pell")
+	check(GameState.party.has("pell") and GameState.party_order.size() == 3, "Pell joins through her side quest")
+	check(GameState.quest_done("pells_junk_run"), "Pell's Junk Run is complete")
+	check(GameState.party["pell"]["level"] == GameState.party["rhys"]["level"], "a recruit joins at the party's level")
+	check(GameState.party["pell"]["equip"].get("weapon", "") == "scrap_satchel", "Pell brings her own satchel")
+	await town._inn_talk()
+	check(GameState.quest_stage("expedition") == 1, "resting at the inn moves the main quest on")
+	town.queue_free()
+	await get_tree().process_frame
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	check(world.spots.has("ewe"), "the lost ewe waits by the stream")
+	check(not world.spots.has("tamsin"), "Tamsin's camp is not there before the Porter falls")
+	await world.use_spot("ewe")
+	check(GameState.quest_active("lost_ewe", 1), "the ewe is carried home")
+	world.queue_free()
+	await get_tree().process_frame
+	town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	var money := GameState.denarii
+	await town.talk("bram")
+	check(GameState.quest_done("lost_ewe") and GameState.denarii == money + 60, "Bram rewards the party")
+	check(GameState.item_count("olive_token") == 1, "...with an Olive-Leaf Token")
+	town.queue_free()
+	await get_tree().process_frame
+	# Tamsin's Trail opens later, after the Porter.
+	GameState.current_encounter = "boss_gall"
+	GameState.boss_defeated = true
+	GameState.quest_start("tamsins_trail")
+	world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	check(world.spots.has("tamsin"), "after the Porter, a huntress camps in the north woods")
+	await world.use_spot("tamsin")
+	check(GameState.quest_active("tamsins_trail", 1), "Tamsin sends the party after the pack leader")
+	world.queue_free()
+	await get_tree().process_frame
+	world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var pack: Array = world.enemies.filter(func(e) -> bool: return e.encounter == "quest_pack_leader")
+	check(pack.size() == 1, "the pack leader prowls the eastern scrub")
+	GameState.quest_set("tamsins_trail", 2)
+	await world.use_spot("tamsin")
+	check(GameState.party.has("tamsin") and GameState.party_order.size() == 4, "Tamsin joins through her side quest")
+	world.queue_free()
+	await get_tree().process_frame
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	for page: String in ["Equip", "Craft", "Quests"]:
+		menu._show_page(page, true)
+		await get_tree().process_frame
+		check(menu._content.get_child_count() > 1, "camp menu shows the %s page" % page)
+	menu.close()
+	menu.queue_free()
+	await get_tree().process_frame
+
+
+func _test_random_encounters() -> void:
+	print("[random encounters]")
+	GameState.new_game()
+	GameState.encounters_enabled = true
+	check(not GameState.walk_steps("valley", "open", 30.0), "no fight inside the grace steps")
+	check(not GameState.walk_steps("valley", "safe", 500.0), "no fight in a safe zone")
+	var fought := false
+	for i in 400:
+		if GameState.walk_steps("valley", "open", 1.0):
+			fought = true
+			break
+	check(fought, "walking the valley starts a random encounter")
+	check(GameState.current_formation.size() >= 2, "a formation of %d enemies" % GameState.current_formation.size())
+	# Roads are half the rate of open country: count fights over the same distance.
+	var counts := {}
+	for t: String in ["road", "forest"]:
+		GameState.grace_steps = 0.0
+		var n := 0
+		for i in 4000:
+			if GameState.walk_steps("valley", t, 1.0):
+				n += 1
+		counts[t] = n
+	check(counts["forest"] > counts["road"] * 1.6, "forests draw more fights than roads (%d vs %d)" % [counts["forest"], counts["road"]])
+	GameState.encounters_enabled = false
+	# A random battle spawns its formation and grants loot on victory.
+	GameState.current_formation = ["jackal", "warder", "locust"]
+	GameState.encounter_opening = "first_strike"
+	var battle = BattleScene.instantiate()
+	battle.encounter = "random"
+	battle.auto_return = false
+	battle.all_ai = true
+	add_child(battle)
+	await wait(0.2)
+	check(battle.enemies.size() == 3, "the random formation fights (%d)" % battle.enemies.size())
+	check(battle.enemies[0].hitstun > 1.0, "first strike leaves the enemies reeling")
+	check(battle.can_flee(), "a random encounter can be fled")
+	var money0 := GameState.denarii
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	for e in battle.enemies.duplicate():
+		e.invuln = 0.0
+		e.take_hit(battle.party[0], 200.0, 0.0, 0.0, 0.0)
+	await wait_until(func() -> bool: return battle.phase == "victory", 3.0)
+	check(battle.phase == "victory", "beating the formation wins")
+	await wait(0.2)
+	check(GameState.denarii > money0, "enemies drop money (%d)" % (GameState.denarii - money0))
+	battle.queue_free()
+	await get_tree().process_frame
+	# Fleeing costs 5% of the purse.
+	GameState.denarii = 200
+	battle = BattleScene.instantiate()
+	battle.encounter = "random"
+	battle.auto_return = false
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	battle.flee()
+	check(battle.phase == "fled", "the party flees")
+	battle.queue_free()
+	await get_tree().process_frame
+	GameState.denarii = 200
+	check(GameState.pay_flee_cost() == 10 and GameState.denarii == 190, "fleeing drops 5%% of the money (%d)" % GameState.denarii)
+
+
+func _test_enemy_classes() -> void:
+	print("[enemy classes]")
+	GameState.new_game()
+	GameState.current_formation = ["warder@leader", "inquisitor", "jackal@veteran", "locust"]
+	var battle = BattleScene.instantiate()
+	battle.encounter = "random"
+	battle.auto_return = false
+	battle.all_ai = true
+	add_child(battle)
+	await wait(0.2)
+	var leader = battle.enemies[0]
+	check(leader.tier == "leader" and leader.display_name.ends_with("Leader"), "a Leader tier enemy (%s)" % leader.display_name)
+	check(leader.max_hp == 520 and leader.ward_pips_max == 4, "Leaders have double HP and an extra Ward pip")
+	check(battle.incoming_multiplier(battle.party[0]) > 1.1, "a standing Leader makes its allies hit harder")
+	leader.apply_break()
+	check(battle.incoming_multiplier(battle.party[0]) == 1.0, "Breaking the Leader ends its aura")
+	var vet = battle.enemies[2]
+	check(vet.display_name.begins_with("Veteran") and vet.max_hp == 165, "Veterans have +50% HP")
+	var families := {}
+	for k: String in ["drone", "spirit", "jackal", "warder", "locust", "inquisitor"]:
+		families[EnemyFighter.KINDS[k]["family"]] = true
+		check(PixelArt.sheet(EnemyFighter.KINDS[k].get("sheet", k)).has("albedo"), "%s has a sprite" % k)
+	check(families.size() == 4, "four enemy families in the slice (%d)" % families.size())
+	# The Marked can yield, and sparing them is mercy.
+	var inq = battle.enemies[1]
+	var res0 := GameState.resolve
+	battle.phase = "fight"
+	inq._yield()
+	check(inq.spared and not battle.enemies.has(inq), "a beaten inquisitor yields and is spared")
+	check(GameState.resolve == res0 + 1, "mercy raises Resolve")
+	check(inq.roll_loot()["money"] >= 0, "loot rolls")
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+func _test_uniques() -> void:
+	print("[uniques]")
+	GameState.new_game()
+	GameState.steps_total = 10000.0
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var tally: Array = world.enemies.filter(func(e) -> bool: return e.encounter == "u_tally")
+	check(tally.size() == 1, "after 10,000 steps, Tally appears on the map")
+	check(GameState.quests.has("u_tally"), "the Unique enters the optional quest log")
+	check(not world.enemies.any(func(e) -> bool: return e.encounter == "u_waited"), "The One Who Waited stays hidden until the player idles")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.current_encounter = "u_tally"
+	GameState.current_formation = ["u_tally"]
+	var battle = BattleScene.instantiate()
+	battle.encounter = "u_tally"
+	battle.auto_return = false
+	battle.all_ai = true
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	var u = battle.enemies[0]
+	check(u.tier == "unique" and u.display_name == "Tally", "Tally fights as a Unique")
+	check(not battle.can_flee(), "Uniques can't be fled")
+	u.invuln = 0.0
+	u.take_hit(battle.party[0], 500.0, 0.0, 0.0, 0.0)
+	await wait_until(func() -> bool: return battle.phase == "victory", 3.0)
+	await wait(0.2)
+	check(GameState.item_count("pedometer_charm") == 1, "Tally drops the Pedometer Charm")
+	GameState.record_battle_result("victory")
+	check(GameState.uniques.get("u_tally", "") == "defeated", "the Unique is marked defeated")
+	GameState.equip("rhys", "charm", "pedometer_charm")
+	check(GameState.party_effect("encounter_rate") == 0.5, "the Pedometer Charm halves the encounter rate")
+	battle.queue_free()
+	await get_tree().process_frame
+	# Again: the third retry of one boss brings it.
+	GameState.new_game()
+	GameState.flags["retries_boss_gall"] = 3
+	battle = BattleScene.instantiate()
+	battle.encounter = "boss_gall"
+	battle.auto_return = false
+	battle.all_ai = true
+	add_child(battle)
+	await wait(0.2)
+	check(battle.enemies.any(func(e) -> bool: return e.get("kind") == "u_again"), "after three retries, Again joins the boss fight")
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+func _test_recruits_in_battle() -> void:
+	print("[recruits in battle]")
+	GameState.new_game()
+	GameState.recruit("tamsin")
+	GameState.recruit("pell")
+	GameState.add_item("fire_arrow", 5)
+	GameState.party["tamsin"]["ammo"] = "fire_arrow"
+	var battle = BattleScene.instantiate()
+	battle.encounter = "spirits_a"
+	battle.auto_return = false
+	battle.all_ai = true
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	check(battle.party.size() == 4, "four members fight")
+	var tamsin = battle.party_member("tamsin")
+	var pell = battle.party_member("pell")
+	check(tamsin.is_ranged() and pell.is_ranged(), "Tamsin and Pell fight from range")
+	battle.phase = "test"
+	tamsin.target = battle.enemies[0]
+	tamsin.set_state("idle")
+	tamsin.start_attack()
+	check(tamsin.state == "shoot", "Tamsin draws her bow")
+	for i in 12:
+		tamsin._run_shoot()
+		tamsin.ticks += 1
+	check(GameState.item_count("fire_arrow") == 4, "a fire arrow is spent")
+	var arrows: Array = battle.get_children().filter(func(c) -> bool: return c.get("style") == "arrow")
+	check(arrows.size() >= 1 and arrows[0].effect == "burn", "the arrow flies, burning")
+	var e = battle.enemies[0]
+	e.ignite(tamsin, 3.0)
+	var hp0: int = e.hp
+	battle.phase = "fight"
+	await wait(1.2)
+	check(e.hp < hp0, "burning hurts over time")
+	pell.target = battle.enemies[0]
+	battle.phase = "test"
+	pell.set_state("idle")
+	pell.start_attack()
+	for i in 12:
+		pell._run_shoot()
+		pell.ticks += 1
+	var bombs: Array = battle.get_children().filter(func(c) -> bool: return c.get("style") == "bomb")
+	check(bombs.size() >= 1 and bombs[0].effect == "blast", "Pell lobs a bomb")
+	battle.queue_free()
 	await get_tree().process_frame
 
 

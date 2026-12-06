@@ -68,6 +68,45 @@ const CHARACTERS := {
 		"mantle": Color8(150, 40, 34), "belt": Color8(96, 60, 32), "weapon": "crook",
 		"staff": Color8(120, 82, 46), "eyes": Color8(60, 90, 60),
 	},
+	# Tamsin Reed [G], huntress of the Ash Wastes: longbow, dun leathers,
+	# a green hood. Arc on "seventy-seven times" (Matt 18:21-22) [S].
+	"tamsin": {
+		"skin": Color8(200, 150, 110), "hair": Color8(40, 30, 26), "hair_long": true,
+		"coat": Color8(96, 84, 60), "coat_len": 12, "under": Color8(124, 104, 72),
+		"trim": Color8(170, 140, 90), "legs": Color8(70, 58, 44), "boots": Color8(60, 42, 30),
+		"mantle": Color8(64, 92, 52), "belt": Color8(90, 60, 34), "weapon": "bow",
+		"staff": Color8(130, 90, 50), "eyes": Color8(70, 60, 40),
+	},
+	# Pell Ashgrove [G], twelve, a salvage scavenger: patched jacket, goggles
+	# pushed up, a satchel of bombs made from Concord wreckage.
+	"pell": {
+		"skin": Color8(226, 180, 146), "hair": Color8(200, 120, 60), "hair_long": false,
+		"coat": Color8(150, 96, 52), "coat_len": 10, "under": Color8(190, 176, 150),
+		"trim": Color8(160, 200, 210), "legs": Color8(70, 74, 90), "boots": Color8(56, 44, 36),
+		"mantle": Color(), "belt": Color8(96, 70, 40), "weapon": "bomb",
+		"eyes": Color8(70, 100, 120),
+	},
+}
+
+## Humanoid enemies, painted with the party's rig.
+const FOES := {
+	# Concord warder [G]: prison guard in grey plate with a shock baton.
+	"warder": {
+		"skin": Color8(190, 150, 120), "hair": Color8(50, 50, 56), "hair_long": false,
+		"coat": Color8(86, 90, 100), "coat_len": 14, "under": Color8(120, 124, 132),
+		"trim": Color8(200, 60, 40), "legs": Color8(56, 58, 66), "boots": Color8(30, 30, 34),
+		"mantle": Color(), "belt": Color8(40, 40, 46), "weapon": "blade",
+		"blade": Color8(255, 120, 70), "eyes": Color8(30, 30, 30),
+	},
+	# Inquisitor of the Marked [G]: black robe, red sash, a sorcerer's rod.
+	# Sorcery belongs to the enemy (Deut 18:10-12) [S].
+	"inquisitor": {
+		"skin": Color8(200, 170, 150), "hair": Color8(30, 26, 30), "hair_long": false,
+		"coat": Color8(36, 30, 40), "coat_len": 34, "under": Color8(36, 30, 40),
+		"trim": Color8(170, 40, 40), "legs": Color8(30, 26, 32), "boots": Color8(20, 18, 20),
+		"mantle": Color8(120, 30, 34), "belt": Color8(170, 40, 40), "weapon": "crook",
+		"staff": Color8(60, 56, 64), "eyes": Color8(200, 60, 60),
+	},
 }
 
 static var _cache := {}
@@ -79,8 +118,18 @@ static func sheet(id: String) -> Dictionary:
 		return _cache[id]
 	var result: Dictionary
 	match id:
-		"rhys", "ilka":
+		"rhys", "ilka", "tamsin":
 			result = _character_sheet(CHARACTERS[id])
+		"pell":
+			result = _character_sheet(CHARACTERS[id], 0.82)
+		"warder", "inquisitor":
+			result = _character_sheet(FOES[id])
+		"jackal":
+			result = _jackal_sheet()
+		"ewe":
+			result = _ewe_sheet()
+		"locust":
+			result = _locust_sheet()
 		"gall":
 			result = _gall_sheet()
 		"drone":
@@ -384,7 +433,7 @@ static func _arm_pt(o: Vector2, ang: float, length: float) -> Vector2:
 
 # --- characters ---------------------------------------------------------------------
 
-static func _character_sheet(s: Dictionary) -> Dictionary:
+static func _character_sheet(s: Dictionary, scale_k: float = 1.0) -> Dictionary:
 	var p := Painter.new(CELL_W * 4, CELL_H * 4)
 	for f in 4:
 		_humanoid(p, f * CELL_W, 0, s, "front", f, "walk")
@@ -394,7 +443,7 @@ static func _character_sheet(s: Dictionary) -> Dictionary:
 	_humanoid(p, CELL_W, CELL_H * 3, s, "side", 0, "strike")
 	_humanoid(p, CELL_W * 2, CELL_H * 3, s, "side", 0, "hurt")
 	_humanoid(p, CELL_W * 3, CELL_H * 3, s, "front", 0, "cast")
-	return _finish(p, 4, 4, Vector2i(CELL_W, CELL_H), PIXEL_SIZE)
+	return _finish(p, 4, 4, Vector2i(CELL_W, CELL_H), PIXEL_SIZE * scale_k)
 
 
 ## One frame of a party member. (ox, oy) is the cell's top-left; the feet
@@ -686,6 +735,45 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 		var tip := hilt + dir * 24.0
 		p.fill(Painter.capsule(hilt + dir * 2.0, tip, 3.0, 1.6), blade_c, 0.8, 0.4, 1.6)
 		p.line(hilt + dir * 3.0, tip - dir * 1.0, Color8(240, 255, 255), 2.0)
+	elif s["weapon"] == "bow":
+		# A longbow: a curved stave and its string, held out in front when
+		# drawing, at the side when walking.
+		var wood: Color = s["staff"]
+		var up := Vector2(0, -1)
+		var fwd := Vector2(1, 0)
+		var half := 20.0
+		var drawn := side and (pose == "windup" or pose == "strike")
+		if not side:
+			fwd = Vector2(0.4, 0.2)
+		var grip := weapon_hand
+		var top_pt := grip + up * half - fwd * 3.0
+		var bot_pt := grip - up * half - fwd * 3.0
+		var mid := grip + fwd * 4.0
+		var pts: Array[Vector2] = []
+		for i in 9:
+			var t := float(i) / 8.0
+			var a := top_pt.lerp(bot_pt, t)
+			pts.append(a + fwd * 7.0 * sin(t * PI))
+		for i in 8:
+			p.fill(Painter.capsule(pts[i], pts[i + 1], 2.4, 2.4), wood, 0.2 if behind else 0.9)
+		var nock := grip - fwd * (9.0 if drawn else 1.0)
+		p.line(top_pt, nock, Color8(220, 214, 190))
+		p.line(nock, bot_pt, Color8(220, 214, 190))
+		if drawn:
+			p.line(nock, mid + fwd * 10.0, Color8(160, 120, 70))
+			p.dot(mid.x + 10.0, mid.y, Color8(200, 200, 200))
+		# Quiver on the back.
+		p.fill(Painter.capsule(neck + Vector2(-8.0, 2.0), neck + Vector2(-4.0, 22.0), 3.5, 3.0), Color8(90, 60, 34), -0.25)
+		for k in 3:
+			p.line(neck + Vector2(-9.0 + k * 2.0, 0.0), neck + Vector2(-10.0 + k * 2.0, -5.0), Color8(200, 60, 40))
+	elif s["weapon"] == "bomb":
+		# A satchel at the hip and a round bomb with a lit fuse in the hand.
+		p.fill(PackedVector2Array([hip + Vector2(-9, -2), hip + Vector2(-1, -2), hip + Vector2(-1, 8), hip + Vector2(-9, 8)]), Color8(110, 84, 50), 0.6)
+		var bc := weapon_hand + Vector2(1.0, -3.0)
+		p.ellipse(bc.x, bc.y, 4.5, 4.5, Color8(50, 54, 60), 0.95)
+		p.dot(bc.x - 1.5, bc.y - 1.5, Color8(150, 160, 170))
+		p.line(bc + Vector2(2, -4), bc + Vector2(4, -7), Color8(140, 110, 70))
+		p.dot(bc.x + 4.0, bc.y - 8.0, Color8(255, 200, 80), 2.5)
 	else:
 		# The shepherd's crook: a tall staff with a hook at the top.
 		var staff_c: Color = s["staff"]
@@ -938,6 +1026,98 @@ static func _spirit_sheet() -> Dictionary:
 		# A faint inner ember where a heart would be.
 		p.ellipse(cx, 34.0, 3.0, 4.0, Color8(160, 60, 110), 0.2, 0.0, 1.2)
 	return _finish(p, 2, 1, Vector2i(cw, ch), 0.028)
+
+
+## Jackal [S: jackals haunt ruined places, Isa 13:22; the beast itself is
+## [G]]: a lean dun dog, two frames (stand, lunge), drawn facing right.
+static func _jackal_sheet() -> Dictionary:
+	var cw := 80
+	var ch := 56
+	var p := Painter.new(cw * 2, ch)
+	for f in 2:
+		var ox := f * cw
+		var stretch := 6.0 if f == 1 else 0.0
+		var fur := Color8(168, 128, 80)
+		var dark := Color8(96, 70, 44)
+		var by := 30.0
+		# Tail.
+		p.fill(Painter.capsule(Vector2(ox + 16, by - 2), Vector2(ox + 6, by + 8 - stretch), 4.0, 2.5), dark, -0.2)
+		# Far legs.
+		for k in 2:
+			var lx := ox + 22.0 + k * 26.0 + (stretch if k == 1 else -stretch * 0.5)
+			p.limb(Vector2(lx, by + 4), Vector2(lx - 2.0 + stretch * 0.5, ch - 6.0), 4.0, 3.0, dark, -0.1)
+		# Body.
+		p.fill(Painter.capsule(Vector2(ox + 20, by), Vector2(ox + 50 + stretch, by - 3), 9.0, 10.0), fur, 0.2)
+		p.fill(Painter.capsule(Vector2(ox + 24, by + 4), Vector2(ox + 46 + stretch, by + 3), 4.0, 4.0), Color8(214, 190, 150), 0.25)
+		# Near legs.
+		for k in 2:
+			var lx := ox + 25.0 + k * 24.0 + (stretch if k == 1 else -stretch)
+			p.limb(Vector2(lx, by + 4), Vector2(lx + 1.0, ch - 5.0), 4.5, 3.5, fur.darkened(0.08), 0.4)
+		# Head, snout, ears, eye.
+		var hx := ox + 58.0 + stretch
+		var hy := by - 9.0 + (2.0 if f == 1 else 0.0)
+		p.fill(Painter.capsule(Vector2(ox + 50 + stretch, by - 3), Vector2(hx, hy), 7.0, 6.0), fur, 0.4)
+		p.fill(Painter.capsule(Vector2(hx, hy), Vector2(hx + 10.0, hy + 3.0), 6.0, 3.0), fur, 0.5)
+		p.fill(PackedVector2Array([Vector2(hx - 4, hy - 4), Vector2(hx - 1, hy - 14), Vector2(hx + 2, hy - 4)]), dark, 0.45)
+		p.dot(hx + 2.0, hy - 1.0, Color8(255, 190, 80), 1.5)
+		p.dot(hx + 10.0, hy + 2.0, Color8(30, 24, 20))
+		if f == 1:
+			p.line(Vector2(hx + 4, hy + 5), Vector2(hx + 9, hy + 5), Color8(240, 236, 220))
+	return _finish(p, 2, 1, Vector2i(cw, ch), 0.026)
+
+
+## A ewe (Luke 15:4-6) [S]: a woolly sheep, two grazing frames.
+static func _ewe_sheet() -> Dictionary:
+	var cw := 64
+	var ch := 48
+	var p := Painter.new(cw * 2, ch)
+	for f in 2:
+		var ox := f * cw
+		var wool := Color8(232, 226, 210)
+		var face := Color8(70, 56, 48)
+		for k in 2:
+			p.limb(Vector2(ox + 22 + k * 18, 30), Vector2(ox + 22 + k * 18, 44), 3.5, 3.0, face, -0.1)
+		for b in 6:
+			p.ellipse(ox + 20.0 + b * 4.5, 24.0 + float((b * 5) % 3), 8.0, 8.0, wool.darkened(0.04 * (b % 2)), 0.3)
+		for k in 2:
+			p.limb(Vector2(ox + 26 + k * 16, 30), Vector2(ox + 27 + k * 16, 45), 3.5, 3.0, face.darkened(0.1), 0.5)
+		var hy := 22.0 + (6.0 if f == 1 else 0.0)
+		p.ellipse(ox + 48.0, hy, 5.5, 6.5, face, 0.6)
+		p.ellipse(ox + 45.0, hy - 5.0, 3.0, 2.0, face.darkened(0.2), 0.55)
+		p.dot(ox + 50.0, hy - 1.0, Color8(240, 230, 200))
+	return _finish(p, 2, 1, Vector2i(cw, ch), 0.026)
+
+
+## Locust of the pit [S: Rev 9:3-10, "like horses prepared for battle",
+## crowned, with faces like men's and hair like women's]: two wing frames.
+static func _locust_sheet() -> Dictionary:
+	var cw := 64
+	var ch := 48
+	var p := Painter.new(cw * 2, ch)
+	for f in 2:
+		var cx := f * cw + 30.0
+		var cy := 26.0
+		var shell := Color8(120, 104, 52)
+		var dark := Color8(60, 50, 30)
+		var wing := Color8(200, 190, 150)
+		var wy := -10.0 if f == 0 else 2.0
+		p.fill(PackedVector2Array([Vector2(cx - 4, cy - 4), Vector2(cx - 22, cy - 6 + wy), Vector2(cx - 18, cy + 2 + wy * 0.5), Vector2(cx - 2, cy + 2)]), wing, -0.3, 0.6)
+		# Abdomen with a scorpion's tail (Rev 9:10).
+		p.fill(Painter.capsule(Vector2(cx - 14, cy + 2), Vector2(cx + 2, cy), 4.0, 7.0), shell.darkened(0.1), 0.1)
+		p.fill(Painter.capsule(Vector2(cx - 14, cy + 2), Vector2(cx - 22, cy - 6), 2.5, 2.0), dark, 0.15)
+		p.line(Vector2(cx - 22, cy - 6), Vector2(cx - 19, cy - 9), Color8(220, 60, 40))
+		# Breastplate of iron (Rev 9:9).
+		p.ellipse(cx + 6.0, cy - 1.0, 8.0, 7.0, Color8(110, 112, 118), 0.3)
+		# Head with a golden crown and long hair (Rev 9:7-8).
+		p.fill(Painter.capsule(Vector2(cx + 14, cy - 2), Vector2(cx + 8, cy + 10), 3.5, 2.0), Color8(80, 50, 30), 0.2)
+		p.ellipse(cx + 15.0, cy - 4.0, 5.5, 5.5, Color8(190, 150, 110), 0.5)
+		p.fill(PackedVector2Array([Vector2(cx + 10, cy - 9), Vector2(cx + 12, cy - 14), Vector2(cx + 15, cy - 10), Vector2(cx + 18, cy - 14), Vector2(cx + 20, cy - 9)]), Color8(230, 190, 60), 0.6, 0.0, 1.0)
+		p.dot(cx + 17.0, cy - 4.0, Color8(255, 80, 50), 2.0)
+		for k in 3:
+			var lx := cx - 2.0 + k * 6.0
+			p.line(Vector2(lx, cy + 4), Vector2(lx - 3.0, cy + 12), dark)
+		p.fill(PackedVector2Array([Vector2(cx - 2, cy - 4), Vector2(cx - 20, cy - 10 + wy), Vector2(cx - 14, cy + wy * 0.5), Vector2(cx, cy)]), wing.lightened(0.1), 0.7, 0.5)
+	return _finish(p, 2, 1, Vector2i(cw, ch), 0.026)
 
 
 # --- seraph veil: the projected "angel of light" around a disguised king --------

@@ -15,6 +15,11 @@ extends "res://scripts/battle/combatant.gd"
 ##                   interrupts (50% refund, 3 s cooldown) unless Steadfast.
 
 const Projectile := preload("res://scripts/battle/projectile.gd")
+const Fx := preload("res://scripts/visual/fx.gd")
+const Gear := preload("res://scripts/data/gear.gd")
+## Members who fight from range at every distance: Tamsin's bow, Pell's bombs.
+const RANGED := ["tamsin", "pell"]
+const SHOT_COOLDOWN := {"ilka": 0.5, "tamsin": 0.42, "pell": 0.85}
 
 const CHAIN_POWER := [1.0, 1.0, 1.5]
 const ART_RANGE := 6.0
@@ -58,18 +63,24 @@ var _ai_offset := 0
 var _ai_strafe := 1.0
 var _pending_backstep := -1
 var _move_facing := "side"
+var _stand_bonus := 0
 
 
 func setup_member(id: String, data: Dictionary) -> void:
 	member_id = id
 	display_name = data["name"]
 	team = 0
-	max_hp = data["max_hp"]
-	hp = maxi(1, data["hp"])
-	atk = data["atk"]
-	defense = data["def"]
-	faith = data["faith"]
-	move_speed = data["speed"]
+	# Gear adds to the member's own stats (scripts/data/gear.gd).
+	var st: Dictionary = GameState.stats(id) if GameState.party.has(id) else {
+		"max_hp": data["max_hp"], "atk": data["atk"], "def": data["def"], "faith": data["faith"],
+		"speed": data["speed"], "stand_window": 0}
+	max_hp = st["max_hp"]
+	hp = clampi(data["hp"], 1, max_hp)
+	atk = st["atk"]
+	defense = st["def"]
+	faith = st["faith"]
+	move_speed = st["speed"]
+	_stand_bonus = int(st["stand_window"])
 	gifts = data["gifts"]
 	tactic = data["tactic"]
 	max_vigor = data["max_vigor"]
@@ -77,7 +88,7 @@ func setup_member(id: String, data: Dictionary) -> void:
 	art_resource = data["art_resource"]
 	set_ward_pips(data["ward_pips"])
 	radius = 0.45
-	reach = 2.2 if id == "rhys" else 2.6
+	reach = 2.2 if id == "rhys" else (2.6 if id == "ilka" else 2.0)
 	ward_per_hit = 20.0 if id == "rhys" else 15.0
 	_ai_offset = randi() % 15
 	make_sprite(id)
@@ -219,8 +230,14 @@ func _walk_anim(move: Vector3) -> void:
 
 # --- attack chain ---------------------------------------------------------------
 
+func is_ranged() -> bool:
+	return member_id in RANGED
+
+
 func _uses_sling() -> bool:
-	return member_id == "ilka" and target != null and distance_to_node(target) > ART_RANGE
+	if target == null:
+		return false
+	return is_ranged() or (member_id == "ilka" and distance_to_node(target) > ART_RANGE)
 
 
 func start_attack() -> void:
@@ -229,7 +246,7 @@ func start_attack() -> void:
 	if _uses_sling():
 		if cooldown("sling") > 0.0:
 			return
-		_cooldowns["sling"] = 0.5
+		_cooldowns["sling"] = SHOT_COOLDOWN.get(member_id, 0.5)
 		face_toward(target.position)
 		set_state("shoot")
 		_hit_done = false
@@ -305,15 +322,67 @@ func _run_attack() -> void:
 
 func _run_shoot() -> void:
 	velocity = Vector3.ZERO
-	if ticks >= 10 and not _hit_done:
+	var draw := 8 if member_id == "tamsin" else 10
+	if ticks >= draw and not _hit_done:
 		_hit_done = true
 		sprite.hold(PixelArt.F_STRIKE)
-		_fire(0.0, 0.8, 15.0, 16.0, Color(0.93, 0.86, 0.63), 0.1)
-	if ticks >= 26:
+		_shoot_ammo()
+	if ticks >= draw + (14 if member_id == "tamsin" else 16):
 		set_state("idle")
 
 
-func _fire(angle_deg: float, power: float, ward_dmg: float, speed: float, color: Color, size: float) -> void:
+## One basic shot with the member's loaded ammunition (sling stone, arrow
+## or bomb); special ammo is spent from the pack.
+func _shoot_ammo() -> void:
+	var aid := GameState.spend_ammo(member_id)
+	var a: Dictionary = Gear.AMMO.get(aid, {"power": 1.0, "ward": 1.0})
+	var pw: float = 0.8 * float(a["power"])
+	var wd: float = 15.0 * float(a["ward"])
+	var fx: String = a.get("effect", "")
+	match member_id:
+		"tamsin":
+			var head := Color(1.0, 0.55, 0.25) if fx == "burn" else Color(0.85, 0.88, 0.9)
+			var p := _fire(0.0, pw * 1.1, wd, 24.0, head, 0.08, "arrow")
+			p.effect = fx
+			if fx == "burn":
+				p.add_child(Fx.trail(Color(1.0, 0.5, 0.2), 0.1, 20))
+		"pell":
+			var p := _lob(target.position if target else position + facing * 6.0, pw * 1.2, wd)
+			p.effect = "blast"
+			p.blast_radius = 2.0 if aid == "scrap_bomb" else 2.8
+		_:
+			var col := Color(0.93, 0.86, 0.63)
+			if aid == "iron_stone":
+				col = Color(0.7, 0.72, 0.78)
+			elif aid == "flint_stone":
+				col = Color(0.95, 0.8, 0.6)
+			var p := _fire(0.0, pw, wd, 16.0, col, 0.1)
+			p.effect = fx
+
+
+## A bomb thrown in an arc to land at `at`.
+func _lob(at: Vector3, power: float, ward_dmg: float) -> Projectile:
+	var p := Projectile.new()
+	p.battle = battle
+	p.source = self
+	p.team = team
+	p.power = power
+	p.ward_damage = ward_dmg
+	p.style = "bomb"
+	p.gravity = 18.0
+	p.lifetime = 3.0
+	var flat := at - position
+	flat.y = 0.0
+	var t := clampf(flat.length() / 10.0, 0.35, 1.1)
+	p.velocity = flat / t
+	p.velocity.y = 18.0 * t * 0.5 - 0.85 / t
+	p.position = position + Vector3(0, 1.1, 0)
+	battle.add_child(p)
+	p.setup(Color(1.0, 0.6, 0.3), 0.16)
+	return p
+
+
+func _fire(angle_deg: float, power: float, ward_dmg: float, speed: float, color: Color, size: float, style := "orb") -> Projectile:
 	var aim := facing
 	if target and is_instance_valid(target):
 		aim = target.position - position
@@ -327,9 +396,11 @@ func _fire(angle_deg: float, power: float, ward_dmg: float, speed: float, color:
 	p.power = power
 	p.ward_damage = ward_dmg
 	p.velocity = aim * speed
+	p.style = style
 	p.position = position + Vector3(0, 1.1, 0) + aim * 0.5
 	battle.add_child(p)
 	p.setup(color, size)
+	return p
 
 
 # --- arts --------------------------------------------------------------------------
@@ -386,12 +457,75 @@ func _run_art() -> void:
 				_hit_done = true
 				sprite.hold(PixelArt.F_STRIKE)
 				var col := Color(0.72, 0.95, 0.96) if member_id == "rhys" else Color(0.9, 0.82, 0.6)
+				var st := "arrow" if member_id == "tamsin" else "orb"
 				if kind == "fan":
 					for a: float in [-15.0, 0.0, 15.0]:
-						_fire(a, power, ward_dmg, 16.0, col, 0.1)
+						_fire(a, power, ward_dmg, 16.0 if st == "orb" else 22.0, col, 0.1, st)
 				else:
-					_fire(0.0, power, ward_dmg, 18.0, col, 0.2)
+					var p := _fire(0.0, power, ward_dmg, 18.0 if st == "orb" else 26.0, col, 0.2, st)
+					if st == "arrow":
+						p.knockback = 4.0
+						p.stun = 0.7
 			if ticks >= 10 + 22:
+				set_state("idle")
+		"rain":
+			# Hail of Arrows: a fistful loosed high, falling across the target.
+			velocity = Vector3.ZERO
+			if ticks >= 12 and not _hit_done and target:
+				_hit_done = true
+				sprite.hold(PixelArt.F_STRIKE)
+				for i in 7:
+					var land: Vector3 = target.position + Vector3(randf_range(-2.0, 2.0), 0, randf_range(-1.6, 1.6))
+					var p := Projectile.new()
+					p.battle = battle
+					p.source = self
+					p.team = team
+					p.power = power
+					p.ward_damage = ward_dmg
+					p.style = "arrow"
+					p.lifetime = 1.6
+					p.position = land + Vector3(-2.0, 9.0 + i * 0.6, 0.0)
+					p.velocity = (land + Vector3(0, 0.6, 0) - p.position).normalized() * 18.0
+					battle.add_child(p)
+					p.setup(Color(0.9, 0.9, 0.95), 0.08)
+			if ticks >= 12 + 24:
+				set_state("idle")
+		"volley":
+			# Seventy-Seven: arrow after arrow, as fast as she can nock them.
+			velocity = Vector3.ZERO
+			sprite.hold(PixelArt.F_STRIKE if ticks % 6 < 3 else PixelArt.F_WINDUP)
+			if ticks >= 8 and ticks <= 38 and ticks % 5 == 3:
+				_fire(randf_range(-6.0, 6.0), power, ward_dmg, 26.0, Color(0.9, 0.9, 0.95), 0.08, "arrow")
+			if ticks >= 50:
+				set_state("idle")
+		"bomb", "cluster":
+			velocity = Vector3.ZERO
+			if ticks >= 12 and not _hit_done:
+				_hit_done = true
+				sprite.hold(PixelArt.F_STRIKE)
+				var at: Vector3 = target.position if target else position + facing * 6.0
+				var spots: Array = [Vector3.ZERO] if kind == "bomb" else [Vector3(-1.6, 0, 0), Vector3(1.4, 0, 1.0), Vector3(0.6, 0, -1.4)]
+				for o: Vector3 in spots:
+					var p := _lob(at + o, power, ward_dmg)
+					p.effect = "blast"
+					p.blast_radius = 2.8 if kind == "bomb" else 1.8
+			if ticks >= 12 + 26:
+				set_state("idle")
+		"decoy":
+			# Decoy Smoke: a canister of rig smoke that blinds and stuns foes near it.
+			velocity = Vector3.ZERO
+			if ticks >= 10 and not _hit_done:
+				_hit_done = true
+				sprite.hold(PixelArt.F_STRIKE)
+				var at: Vector3 = target.position if target else position + facing * 4.0
+				battle.add_child(Fx.explosion(at, 3.0))
+				for e in battle.opponents_of(team):
+					if e.position.distance_to(at) < 4.0 and not e.get("is_king"):
+						e.hitstun = maxf(e.hitstun, 1.8)
+						e.damage_ward(30.0)
+						if "target" in e:
+							e.target = null
+			if ticks >= 10 + 20:
 				set_state("idle")
 
 
@@ -420,7 +554,7 @@ func _run_backstep() -> void:
 
 
 func stand_window() -> int:
-	return STAND_WINDOW + (6 if battle.wisdom_time > 0.0 else 0)
+	return STAND_WINDOW + _stand_bonus + (6 if battle.wisdom_time > 0.0 else 0)
 
 
 func _try_stand_firm(attacker, counterable: bool) -> bool:
@@ -490,6 +624,7 @@ func _resolve_gift(id: String) -> void:
 		"discernment":
 			var e = battle.first_disguised_enemy()
 			if e:
+				battle.add_child(Fx.white_flare(e.position))
 				e.expose_disguise(self)
 		"wisdom":
 			battle.wisdom_time = 15.0
@@ -652,7 +787,7 @@ func _ai_free() -> void:
 			elif dist > hi:
 				move += dir
 			if decide and dist >= lo - 1.0:
-				if member_id == "ilka" or dist <= reach + target.radius:
+				if member_id == "ilka" or is_ranged() or dist <= reach + target.radius:
 					if can_art and (open or randf() < 0.2):
 						start_art(1 if randf() < 0.6 else 2)
 					else:

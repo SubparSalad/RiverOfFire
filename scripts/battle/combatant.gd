@@ -242,6 +242,7 @@ func heal(amount: int) -> void:
 		return
 	var real := mini(amount, max_hp - hp)
 	hp += real
+	battle.add_child(preload("res://scripts/visual/fx.gd").holy_light(position))
 	if sprite:
 		sprite.flash(Color(1.0, 0.85, 0.4), 0.8, 3.0)
 	battle.popup_number(self, "+%d" % real, Color(0.55, 1.0, 0.6))

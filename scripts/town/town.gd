@@ -30,6 +30,8 @@ const PEOPLE := {
 		"Bram, a boy of nine from one of Harrowmere's outlying farms. His mother Hannah, who wears a red shawl, was at the Harrowmere market when the ground opened. He has been feeding the family goats alone. Brave, hopeful, frightened underneath."],
 	"joss": ["npc_deserter", "Joss", Vector3(-7.0, 0, 3.5),
 		"Joss, a Concord rig welder who deserted the drilling crew at the crater. Nervous, cynical, decent. He knows the bright one at the gates calls himself the Porter, runs the Concord prisons and the rig, and that his light hums because projectors hum: someone who looks straight through it will see a man in a harness. He also knows the rig drones flash red before they fire, and that stepping back right at the flash makes the shot miss."],
+	"pell": ["pell", "Pell", Vector3(14.5, 0, 4.0),
+		"Pell Ashgrove, twelve, a salvage scavenger from Harrowmere's outskirts who builds bombs out of Concord wreckage. Blunt, curious, fearless, asks the questions adults avoid. Wants Concord iron scrap and wants to come along."],
 	"ezra": ["npc_kneeler", "Ezra", Vector3(6.5, 0, -18.5),
 		"Ezra, a townsman kneeling in the street toward the seraph light on the horizon. He believes the shining angels will heal the land; he saw a neighbour's sight restored. Defensive, sincere, a little ashamed."],
 }
@@ -347,8 +349,8 @@ func _lamp_post(p: Vector3) -> void:
 
 func _spawn_people() -> void:
 	for id: String in PEOPLE:
-		if id == "ezra" and GameState.flags.get("reunion", false):
-			pass
+		if id == "pell" and GameState.party.has("pell"):
+			continue
 		var d: Array = PEOPLE[id]
 		var n := Npc.new()
 		add_child(n)
@@ -475,7 +477,9 @@ func talk(id: String) -> void:
 			await _say(id, [["Lydia", "Purple cloth won't help you where you're going. Bread and balm will. Have a look."]])
 			await _open_shop()
 		"bram":
-			await _say(id, _bram_lines())
+			await _bram_talk()
+		"pell":
+			await _pell_talk()
 		"joss":
 			await _say(id, [
 				["Joss", "Keep your voice down, Ensign. I welded on that rig for a year before I ran."],
@@ -517,6 +521,56 @@ func _miriam_lines() -> Array:
 	]
 
 
+func _bram_talk() -> void:
+	await _say("bram", _bram_lines())
+	if GameState.quest_active("lost_ewe", 1):
+		GameState.quest_complete("lost_ewe")
+		GameState.denarii += 60
+		GameState.add_item("olive_token")
+		await GameState.say([
+			["Bram", "Dulcie! You found Dulcie! She always goes to the water."],
+			["Bram", "Mam keeps this for luck. She'd want you to have it. And the egg money."],
+			["", "Received an Olive-Leaf Token and 60 denarii."],
+		])
+	elif not GameState.quests.has("lost_ewe"):
+		await GameState.say([
+			["Bram", "And... one of the ewes got out. Dulcie. She's got a black face. I counted ninety-nine this morning."],
+			["Ilka", "Then we'll go after the one. Where does she wander?"],
+			["Bram", "Down to the stream, north of the road. Always the water."],
+		])
+		GameState.quest_start("lost_ewe")
+
+
+## Pell's Junk Run (content scope): she wants Concord scrap, then wants in.
+func _pell_talk() -> void:
+	var have := GameState.item_count("iron_scrap")
+	if not GameState.quests.has("pells_junk_run"):
+		await _say("pell", [
+			["Pell", "You're the Concord one. Your drones out in the valley drop the best plate. I need three bits of iron scrap."],
+			["Rhys", "They're not my drones."],
+			["Pell", "They fall apart the same whoever owns them. Three scrap. Then I show you what I make."],
+		])
+		GameState.quest_start("pells_junk_run")
+	elif have >= 3:
+		GameState.add_item("iron_scrap", -3)
+		GameState.quest_set("pells_junk_run", 1)
+		GameState.quest_complete("pells_junk_run")
+		GameState.recruit("pell")
+		await GameState.say([
+			["Pell", "Three! Good plate, too. Watch."],
+			["", "She packs the scrap with nails and powder from a tin, twists a fuse, and grins."],
+			["Pell", "That's a bomb. I can make them all day. You're going down the hole after the Harrowmere people, aren't you?"],
+			["Ilka", "We are. It's dangerous, Pell."],
+			["Pell", "Mam's down there. So it's dangerous for me if I stay, too."],
+			["Rhys", "...She's got a point."],
+			["", "Pell Ashgrove joins the party."],
+		])
+		people["pell"].queue_free()
+		people.erase("pell")
+	else:
+		await _say("pell", [["Pell", "Still need iron scrap. You've got %d. Drones and warders drop it out in the valley." % have]])
+
+
 func _bram_lines() -> Array:
 	if GameState.flags.get("reunion", false):
 		return [["Bram", "Mam's home! I told her about the goats. She said I did everything right."]]
@@ -537,6 +591,7 @@ func _inn_talk() -> void:
 	else:
 		GameState.denarii -= INN_COST
 	await GameState.fade_out(0.6)
+	GameState.quest_set("expedition", 1)
 	GameState.restore_party()
 	GameState.add_prayer(30)
 	await GameState.fade_in(0.6)
@@ -563,6 +618,7 @@ func _inn_talk() -> void:
 func _reunion() -> void:
 	_busy = true
 	GameState.flags["reunion"] = true
+	GameState.quest_complete("the_seal")
 	await GameState.say([
 		["Bram", "Mam! MAM!"],
 		["Hannah", "Bram! Oh, my boy. My boy."],

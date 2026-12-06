@@ -2,6 +2,9 @@ extends CanvasLayer
 ## The camp menu (Star Ocean's main menu), opened with Start / Tab / Esc in
 ## town, on the world map and in the field. It pauses the game.
 ##   Items        use consumables on a party member
+##   Equip        weapon, the Armor of God slots, a charm, and ammunition
+##   Craft        arrows, sling shot, bombs and gear from materials
+##   Quests       the Main and Optional quest log
 ##   Status       stats, gifts, Arts and the Armor of God slots
 ##   Tactics      how each AI-driven member fights, and who leads
 ##   Gifts & Arts what each member can do in battle
@@ -11,10 +14,12 @@ extends CanvasLayer
 ## The title screen reuses the Options page through open_options_only().
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Gear := preload("res://scripts/data/gear.gd")
+const Quests := preload("res://scripts/data/quests.gd")
 
 signal closed
 
-const PAGES := ["Items", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+const PAGES := ["Items", "Equip", "Craft", "Quests", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
 
 var _root: Control
 var _commands: VBoxContainer
@@ -86,13 +91,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		elif _last_command:
 			_last_command.grab_focus()
-	elif _page == "Status" and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
+	elif (_page == "Status" or _page == "Equip") and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
 		var f := get_viewport().gui_get_focus_owner()
 		if f != null and f.get_parent() == _commands:
 			return
 		var n := GameState.party_order.size()
 		_status_member = (_status_member + (1 if event.is_action_pressed("ui_right") else -1) + n) % n
-		_show_page("Status", true)
+		_show_page(_page, true)
 		get_viewport().set_input_as_handled()
 
 
@@ -115,10 +120,10 @@ func _build() -> void:
 	cmd_panel.anchor_bottom = 0.72
 	_root.add_child(cmd_panel)
 	_commands = VBoxContainer.new()
-	_commands.add_theme_constant_override("separation", 10)
+	_commands.add_theme_constant_override("separation", 6)
 	cmd_panel.add_child(_commands)
 	for p: String in PAGES:
-		var b := UiTheme.button(p, 32)
+		var b := UiTheme.button(p, 28)
 		b.pressed.connect(_on_command.bind(p, b))
 		b.focus_entered.connect(func() -> void:
 			Sfx.play("tick", 1.0, -10.0)
@@ -179,20 +184,21 @@ func _build() -> void:
 func _refresh_party() -> void:
 	for c in _party_box.get_children():
 		c.queue_free()
+	var w := mini(520, int(1240.0 / maxf(1.0, GameState.party_order.size())) - 40)
 	for id: String in GameState.party_order:
 		var m: Dictionary = GameState.party[id]
 		var col := VBoxContainer.new()
-		col.custom_minimum_size = Vector2(520, 0)
+		col.custom_minimum_size = Vector2(w, 0)
 		var lead := "   (leader)" if id == GameState.leader_id else ""
 		col.add_child(UiTheme.label("%s%s" % [m["name"], lead], 32, UiTheme.speaker_color(m["name"]), "bold"))
 		col.add_child(UiTheme.label("Lv %d   %s" % [m["level"], m["title"]], 24, UiTheme.DIM))
-		var hp_bar := UiTheme.bar(Color(0.72, 0.16, 0.1), Vector2(480, 18))
-		hp_bar.max_value = m["max_hp"]
+		var hp_bar := UiTheme.bar(Color(0.72, 0.16, 0.1), Vector2(w - 40, 18))
+		hp_bar.max_value = GameState.stats(id)["max_hp"]
 		hp_bar.value = m["hp"]
-		col.add_child(UiTheme.label("HP  %d / %d" % [m["hp"], m["max_hp"]], 24))
+		col.add_child(UiTheme.label("HP  %d / %d" % [m["hp"], GameState.stats(id)["max_hp"]], 24))
 		col.add_child(hp_bar)
 		var res := "Battery" if m["art_resource"] == "battery" else "Vigor"
-		var v_bar := UiTheme.bar(Color(0.25, 0.6, 0.72) if res == "Battery" else Color(0.75, 0.6, 0.25), Vector2(480, 12))
+		var v_bar := UiTheme.bar(Color(0.25, 0.6, 0.72) if res == "Battery" else Color(0.75, 0.6, 0.25), Vector2(w - 40, 12))
 		v_bar.max_value = m["max_vigor"]
 		v_bar.value = m["vigor"]
 		col.add_child(UiTheme.label("%s  %d / %d" % [res, m["vigor"], m["max_vigor"]], 24))
@@ -237,6 +243,12 @@ func _show_page(p: String, focus: bool) -> void:
 	match p:
 		"Items":
 			_page_items()
+		"Equip":
+			_page_equip()
+		"Craft":
+			_page_craft()
+		"Quests":
+			_page_quests()
 		"Status":
 			_page_status()
 		"Tactics":
@@ -287,6 +299,21 @@ func _page_items() -> void:
 		row.add_child(b)
 		row.add_child(UiTheme.label(it["desc"], 26, UiTheme.DIM))
 		_content.add_child(row)
+	_page_items_pack()
+
+
+## Materials and spare ammunition, listed under the consumables.
+func _page_items_pack() -> void:
+	var rows: Array[String] = []
+	for id: String in GameState.inventory:
+		if GameState.ITEMS.has(id) or Gear.GEAR.has(id):
+			continue
+		rows.append("%s   x%d" % [GameState.item_name(id), GameState.item_count(id)])
+	if rows.is_empty():
+		return
+	_content.add_child(UiTheme.label("Materials and ammunition", 28, UiTheme.GOLD, "bold"))
+	for r in rows:
+		_content.add_child(UiTheme.label(r, 26, UiTheme.DIM))
 
 
 func _choose_item_target(id: String) -> void:
@@ -321,9 +348,9 @@ func _page_status() -> void:
 	for line: String in [
 		m["title"],
 		"Level  %d      EXP to next  %d" % [m["level"], need - int(m["exp"])],
-		"HP  %d / %d" % [m["hp"], m["max_hp"]],
+		"HP  %d / %d" % [m["hp"], GameState.stats(id)["max_hp"]],
 		"%s  %d / %d" % [res, m["vigor"], m["max_vigor"]],
-		"Attack  %d      Defense  %d      Faith  %d" % [m["atk"], m["def"], m["faith"]],
+		"Attack  %d      Defense  %d      Faith  %d" % [GameState.stats(id)["atk"], GameState.stats(id)["def"], GameState.stats(id)["faith"]],
 		"Ward  %s" % "◆".repeat(int(m["ward_pips"])),
 		"Tactic  %s" % GameState.TACTICS[m["tactic"]]["name"],
 	]:
@@ -331,13 +358,144 @@ func _page_status() -> void:
 	var right := VBoxContainer.new()
 	cols.add_child(right)
 	right.add_child(UiTheme.label("The Armor of God", 30, UiTheme.GOLD, "bold"))
-	for slot: String in GameState.ARMOR_SLOTS:
-		right.add_child(UiTheme.label("%s   —" % slot, 24, UiTheme.DIM))
+	for slot: String in Gear.SLOTS:
+		var gid: String = m.get("equip", {}).get(slot, "")
+		var l := UiTheme.label("%s   %s" % [Gear.SLOT_NAMES[slot], Gear.name_of(gid) if gid != "" else "—"], 24,
+			Gear.tier_color(gid) if gid != "" else UiTheme.DIM)
+		right.add_child(l)
 	var nav := UiTheme.button("◀  Next member  ▶", 26)
 	nav.pressed.connect(func() -> void:
 		_status_member += 1
 		_show_page("Status", true))
 	_content.add_child(nav)
+
+
+func _gear_bonus_text(gid: String) -> String:
+	if not Gear.GEAR.has(gid):
+		return ""
+	var g: Dictionary = Gear.GEAR[gid]
+	var parts: Array[String] = []
+	for k: String in ["atk", "def", "hp", "faith"]:
+		if g.has(k):
+			parts.append("%s +%d" % [{"atk": "Atk", "def": "Def", "hp": "HP", "faith": "Faith"}[k], g[k]])
+	if g.has("speed"):
+		parts.append("Speed +%.1f" % g["speed"])
+	return "  ".join(parts)
+
+
+func _page_equip() -> void:
+	var id: String = GameState.party_order[_status_member % GameState.party_order.size()]
+	var m: Dictionary = GameState.party[id]
+	_content_title.text = "Equip  ·  %s" % m["name"]
+	var st := GameState.stats(id)
+	_content.add_child(UiTheme.label("Attack %d    Defense %d    Faith %d    HP %d" % [st["atk"], st["def"], st["faith"], st["max_hp"]], 26, UiTheme.DIM))
+	for slot: String in Gear.SLOTS:
+		var gid: String = m["equip"].get(slot, "")
+		var b := UiTheme.button("%s:   %s" % [Gear.SLOT_NAMES[slot], Gear.name_of(gid) if gid != "" else "—"], 26)
+		if gid != "":
+			b.add_theme_color_override("font_color", Gear.tier_color(gid))
+		b.pressed.connect(_choose_gear.bind(id, slot))
+		b.focus_entered.connect(func() -> void:
+			_info.text = Gear.GEAR[gid]["desc"] if gid != "" else "Nothing worn.")
+		_content.add_child(b)
+	var ammo := GameState.ammo_choices(id)
+	if not ammo.is_empty():
+		var cur: String = m.get("ammo", "")
+		var label := "%s   (%s)" % [Gear.name_of(cur), "unlimited" if Gear.AMMO.get(cur, {}).get("infinite", false) else "x%d" % GameState.item_count(cur)]
+		var ab := UiTheme.button("Ammunition:   " + label, 26)
+		ab.pressed.connect(func() -> void:
+			var i := ammo.find(cur)
+			m["ammo"] = ammo[(i + 1) % ammo.size()]
+			_show_page("Equip", true))
+		_content.add_child(ab)
+	var nav := UiTheme.button("◀  Next member  ▶", 24)
+	nav.pressed.connect(func() -> void:
+		_status_member += 1
+		_show_page("Equip", true))
+	_content.add_child(nav)
+
+
+func _choose_gear(id: String, slot: String) -> void:
+	_clear()
+	_content_title.text = "%s  ·  %s" % [GameState.party[id]["name"], Gear.SLOT_NAMES[slot]]
+	var cur: String = GameState.party[id]["equip"].get(slot, "")
+	for gid: String in GameState.gear_choices(id, slot):
+		var g: Dictionary = Gear.GEAR[gid]
+		var worn := "   (worn)" if gid == cur else ("   x%d" % GameState.item_count(gid))
+		var b := UiTheme.button("%s%s     %s" % [g["name"], worn, _gear_bonus_text(gid)], 26)
+		b.add_theme_color_override("font_color", Gear.tier_color(gid))
+		b.focus_entered.connect(func() -> void: _info.text = "%s  ·  %s" % [Gear.TIERS[g["tier"]]["name"], g["desc"]])
+		b.pressed.connect(func() -> void:
+			GameState.equip(id, slot, gid)
+			Sfx.play("coin", 0.8, -6.0)
+			_refresh_party()
+			_show_page("Equip", true))
+		_content.add_child(b)
+	if slot != "weapon" and cur != "":
+		var off := UiTheme.button("Take it off", 26)
+		off.pressed.connect(func() -> void:
+			GameState.equip(id, slot, "")
+			_refresh_party()
+			_show_page("Equip", true))
+		_content.add_child(off)
+	var back := UiTheme.button("Back", 26)
+	back.pressed.connect(func() -> void: _show_page("Equip", true))
+	_content.add_child(back)
+	_focus_first.call_deferred()
+
+
+func _page_craft() -> void:
+	_content.add_child(UiTheme.label("Smithing, Weaving and Engineering at the campfire.", 26, UiTheme.DIM))
+	for rid: String in Gear.RECIPES:
+		var r: Dictionary = Gear.RECIPES[rid]
+		var needs: Array[String] = []
+		for k: String in r["needs"]:
+			needs.append("%s %d/%d" % [GameState.item_name(k), GameState.item_count(k), r["needs"][k]])
+		var makes := "%s x%d" % [GameState.item_name(r["makes"][0]), r["makes"][1]]
+		var b := UiTheme.button("%s  ·  %s     %s" % [r["craft"], makes, ",  ".join(needs)], 24)
+		if not GameState.can_craft(rid):
+			b.modulate = Color(1, 1, 1, 0.5)
+		b.pressed.connect(func() -> void:
+			if GameState.craft(rid):
+				Sfx.play("bell", 1.2, -6.0)
+				_toast_text("Made %s." % makes)
+				_show_page("Craft", true)
+			else:
+				Sfx.play("scrape", 1.0, -6.0)
+				_toast_text("Missing materials."))
+		_content.add_child(b)
+
+
+func _page_quests() -> void:
+	for kind: String in ["main", "optional"]:
+		_content.add_child(UiTheme.label("Main" if kind == "main" else "Optional", 30, UiTheme.GOLD, "bold"))
+		var any := false
+		for qid: String in Quests.QUESTS:
+			var q: Dictionary = Quests.QUESTS[qid]
+			if q["kind"] != kind or not GameState.quests.has(qid):
+				continue
+			any = true
+			var done := GameState.quest_done(qid)
+			var b := UiTheme.button(("✓  " if done else "◆  ") + q["title"], 26)
+			if done:
+				b.modulate = Color(1, 1, 1, 0.55)
+			b.focus_entered.connect(func() -> void: _info.text = q["desc"])
+			_content.add_child(b)
+			if not done:
+				_content.add_child(UiTheme.label("      " + GameState.quest_objective(qid), 24, UiTheme.PARCHMENT))
+		if kind == "optional":
+			for uid: String in Quests.UNIQUE_QUESTS:
+				if not GameState.uniques.has(uid):
+					continue
+				any = true
+				var done := GameState.uniques[uid] == "defeated"
+				var u: Dictionary = Quests.UNIQUE_QUESTS[uid]
+				var b := UiTheme.button(("✓  " if done else "★  ") + u["title"], 26)
+				b.add_theme_color_override("font_color", Gear.TIERS["unique"]["color"])
+				b.focus_entered.connect(func() -> void: _info.text = u["hint"])
+				_content.add_child(b)
+		if not any:
+			_content.add_child(UiTheme.label("      None yet.", 24, UiTheme.DIM))
 
 
 func _page_tactics() -> void:

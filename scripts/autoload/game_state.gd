@@ -8,6 +8,9 @@ signal dialogue_finished
 signal choice_made(index: int)
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Gear := preload("res://scripts/data/gear.gd")
+const Quests := preload("res://scripts/data/quests.gd")
+const Encounters := preload("res://scripts/data/encounters.gd")
 
 const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
@@ -80,6 +83,27 @@ const ARTS := {
 		{"close": {"name": "Crook Crush", "kind": "heavy", "cost": 13, "power": 2.0, "ward": 100.0},
 		 "far": {"name": "Millstone", "kind": "projectile", "cost": 13, "power": 2.2, "ward": 90.0}},
 	],
+	# Tamsin [G]: a longbow archer who fights from range at both distances.
+	"tamsin": [
+		{"close": {"name": "Point-Blank", "kind": "fan", "cost": 10, "power": 1.2, "ward": 30.0},
+		 "far": {"name": "Hail of Arrows", "kind": "rain", "cost": 12, "power": 1.0, "ward": 25.0}},
+		{"close": {"name": "Pinning Shot", "kind": "projectile", "cost": 12, "power": 2.4, "ward": 120.0},
+		 "far": {"name": "Seventy-Seven", "kind": "volley", "cost": 14, "power": 0.6, "ward": 15.0}},
+	],
+	# Pell [G]: bombs and decoys from Concord salvage.
+	"pell": [
+		{"close": {"name": "Flashbang", "kind": "spin", "cost": 10, "power": 1.2, "ward": 60.0},
+		 "far": {"name": "Lob", "kind": "bomb", "cost": 11, "power": 1.8, "ward": 80.0}},
+		{"close": {"name": "Decoy Drone", "kind": "decoy", "cost": 14, "power": 0.0, "ward": 0.0},
+		 "far": {"name": "Cluster Charge", "kind": "cluster", "cost": 15, "power": 1.2, "ward": 50.0}},
+	],
+}
+
+## Companions who join through optional quests (content scope, "How each
+## companion is met"). Same fields as _member().
+const RECRUITS := {
+	"tamsin": ["Tamsin Reed", "Huntress of the Ash Wastes", 250, 22, 8, 12, 6.2, 90, [], "vigor", "stay_back_support"],
+	"pell": ["Pell Ashgrove", "Salvage Scavenger", 210, 20, 7, 18, 6.0, 90, [], "vigor", "stay_back_support"],
 }
 
 ## The Armor of God (story bible): six named slots. Shown on the status page.
@@ -106,7 +130,26 @@ var world_pos := Vector3.ZERO
 var play_time := 0.0
 ## Story flags (prologue seen, intro seen, epilogue played, ...).
 var flags := {}
+## Quest progress: id -> {"stage": int, "done": bool}.
+var quests := {}
+## Random encounters: the danger meter, its threshold, grace steps left, and
+## the counters the Uniques watch.
+var danger := 0.0
+var danger_threshold := 100.0
+var grace_steps := 40.0
+var steps_total := 0.0
+var area_fights := {}
+var idle_time := 0.0
+var current_area := ""
+var current_formation: Array = []
+## "normal", "ambush" (enemies act first) or "first_strike" (they start stunned).
+var encounter_opening := "normal"
+## Uniques: met / defeated.
+var uniques := {}
+## Tests switch random encounters off so a walk does not start a fight.
+var encounters_enabled := true
 var _snapshot := {}
+var _rng := RandomNumberGenerator.new()
 
 ## Settings, stored apart from save files.
 var settings := {
@@ -125,7 +168,7 @@ const BUTTONS := {
 	"prayer_ring": ["Space", "(X)"], "art_1": ["U", "(LB)"], "art_2": ["I", "(RB)"],
 	"switch": ["Q / E", "RT + LB/RB"], "target": ["F / R", "R-stick / R3"],
 	"move": ["WASD", "Stick"], "confirm": ["J / Enter", "(A)"], "cancel": ["K / Esc", "(B)"],
-	"menu": ["Tab / Esc", "(Start)"],
+	"menu": ["Tab / Esc", "(Start)"], "flee": ["Hold L", "Hold (Back)"],
 }
 
 ## Tests set this so dialogue advances by itself.
@@ -184,6 +227,21 @@ func new_game() -> void:
 	world_pos = Vector3.ZERO
 	play_time = 0.0
 	flags = {}
+	quests = {}
+	danger = 0.0
+	danger_threshold = 100.0
+	grace_steps = Encounters.GRACE_STEPS
+	steps_total = 0.0
+	area_fights = {}
+	idle_time = 0.0
+	current_area = ""
+	current_formation = []
+	encounter_opening = "normal"
+	uniques = {}
+	party_order = ["rhys", "ilka"]
+	for id: String in party:
+		_equip_starting(id)
+	quest_start("expedition")
 	_snapshot = {}
 
 
@@ -193,8 +251,290 @@ func _member(display: String, title: String, hp: int, atk: int, def: int, fth: i
 		"name": display, "title": title, "max_hp": hp, "hp": hp, "atk": atk,
 		"def": def, "faith": fth, "speed": speed, "level": 12, "exp": 0, "gifts": gifts,
 		"max_vigor": art_pool, "vigor": art_pool, "art_resource": art_resource,
-		"tactic": tactic, "ward_pips": 3,
+		"tactic": tactic, "ward_pips": 3, "equip": {}, "ammo": "",
 	}
+
+
+func _equip_starting(id: String) -> void:
+	var m: Dictionary = party[id]
+	m["equip"] = (Gear.STARTING.get(id, {}) as Dictionary).duplicate()
+	for ammo_id: String in Gear.AMMO:
+		if Gear.AMMO[ammo_id]["user"] == id and Gear.AMMO[ammo_id].get("infinite", false):
+			m["ammo"] = ammo_id
+
+
+# --- party, equipment and recruits ---------------------------------------------
+
+## Adds a companion to the party. Returns false if they are already in it.
+func recruit(id: String) -> bool:
+	if party.has(id) or not RECRUITS.has(id):
+		return false
+	var r: Array = RECRUITS[id]
+	party[id] = _member(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10])
+	# A recruit joins at the party's level.
+	var lvl := 1
+	for mid: String in party:
+		lvl = maxi(lvl, int(party[mid]["level"]))
+	while int(party[id]["level"]) < lvl:
+		_level_up(party[id])
+	party[id]["hp"] = party[id]["max_hp"]
+	_equip_starting(id)
+	party_order.append(id)
+	return true
+
+
+## A member's stats with gear added: max_hp, atk, def, faith, speed, plus the
+## charm effects (prayer_gain, encounter_rate, exp_rate, stand_window).
+func stats(id: String) -> Dictionary:
+	var m: Dictionary = party[id]
+	var out := {"max_hp": int(m["max_hp"]), "atk": int(m["atk"]), "def": int(m["def"]), "faith": int(m["faith"]),
+		"speed": float(m["speed"]), "prayer_gain": 0.0, "encounter_rate": 1.0, "exp_rate": 1.0, "stand_window": 0}
+	for slot: String in m.get("equip", {}):
+		var gid: String = m["equip"][slot]
+		if not Gear.GEAR.has(gid):
+			continue
+		var g: Dictionary = Gear.GEAR[gid]
+		out["max_hp"] += int(g.get("hp", 0))
+		out["atk"] += int(g.get("atk", 0))
+		out["def"] += int(g.get("def", 0))
+		out["faith"] += int(g.get("faith", 0))
+		out["speed"] += float(g.get("speed", 0.0))
+		out["prayer_gain"] += float(g.get("prayer_gain", 0.0))
+		out["encounter_rate"] *= float(g.get("encounter_rate", 1.0))
+		out["exp_rate"] *= float(g.get("exp_rate", 1.0))
+		out["stand_window"] += int(g.get("stand_window", 0))
+	return out
+
+
+## The whole party's charm effect on one key (encounter_rate multiplies).
+func party_effect(key: String) -> float:
+	var v := 1.0 if key == "encounter_rate" else 0.0
+	for id: String in party_order:
+		var st := stats(id)
+		v = v * float(st[key]) if key == "encounter_rate" else v + float(st[key])
+	return v
+
+
+## Gear a member could wear in a slot: owned, unworn copies plus what they wear.
+func gear_choices(id: String, slot: String) -> Array[String]:
+	var out: Array[String] = []
+	for gid: String in Gear.GEAR:
+		var g: Dictionary = Gear.GEAR[gid]
+		if g["slot"] != slot or (g.get("user", "") != "" and g["user"] != id):
+			continue
+		if item_count(gid) > 0 or party[id]["equip"].get(slot, "") == gid:
+			out.append(gid)
+	return out
+
+
+## Puts on gear from the pack (the old piece goes back in). gid "" unequips.
+func equip(id: String, slot: String, gid: String) -> bool:
+	var m: Dictionary = party[id]
+	var old: String = m["equip"].get(slot, "")
+	if gid == old:
+		return true
+	if gid != "":
+		if item_count(gid) <= 0 or not Gear.GEAR.has(gid) or Gear.GEAR[gid]["slot"] != slot:
+			return false
+		var user: String = Gear.GEAR[gid].get("user", "")
+		if user != "" and user != id:
+			return false
+		add_item(gid, -1)
+		m["equip"][slot] = gid
+	else:
+		if slot == "weapon":
+			return false
+		m["equip"].erase(slot)
+	if old != "":
+		add_item(old, 1)
+	var st := stats(id)
+	m["hp"] = mini(int(m["hp"]), int(st["max_hp"]))
+	return true
+
+
+func ammo_choices(id: String) -> Array[String]:
+	var out: Array[String] = []
+	for aid: String in Gear.AMMO:
+		var a: Dictionary = Gear.AMMO[aid]
+		if a["user"] == id and (a.get("infinite", false) or item_count(aid) > 0):
+			out.append(aid)
+	return out
+
+
+## Spends one shot of a member's loaded ammo; falls back to the free kind
+## when a stack runs out. Returns the ammo id fired.
+func spend_ammo(id: String) -> String:
+	if not party.has(id):
+		return ""
+	var aid: String = party[id].get("ammo", "")
+	if aid == "" or not Gear.AMMO.has(aid):
+		return ""
+	if Gear.AMMO[aid].get("infinite", false):
+		return aid
+	if item_count(aid) <= 0:
+		_equip_starting_ammo(id)
+		return party[id]["ammo"]
+	add_item(aid, -1)
+	if item_count(aid) <= 0:
+		_equip_starting_ammo(id)
+	return aid
+
+
+func _equip_starting_ammo(id: String) -> void:
+	for ammo_id: String in Gear.AMMO:
+		if Gear.AMMO[ammo_id]["user"] == id and Gear.AMMO[ammo_id].get("infinite", false):
+			party[id]["ammo"] = ammo_id
+
+
+func can_craft(rid: String) -> bool:
+	var r: Dictionary = Gear.RECIPES[rid]
+	for k: String in r["needs"]:
+		if item_count(k) < int(r["needs"][k]):
+			return false
+	return true
+
+
+func craft(rid: String) -> bool:
+	if not can_craft(rid):
+		return false
+	var r: Dictionary = Gear.RECIPES[rid]
+	for k: String in r["needs"]:
+		add_item(k, -int(r["needs"][k]))
+	add_item(String(r["makes"][0]), int(r["makes"][1]))
+	return true
+
+
+# --- quests -------------------------------------------------------------------
+
+func quest_stage(id: String) -> int:
+	return int(quests[id]["stage"]) if quests.has(id) else -1
+
+
+func quest_active(id: String, stage: int = -1) -> bool:
+	if not quests.has(id) or quests[id]["done"]:
+		return false
+	return stage < 0 or int(quests[id]["stage"]) == stage
+
+
+func quest_done(id: String) -> bool:
+	return quests.has(id) and bool(quests[id]["done"])
+
+
+func quest_start(id: String) -> void:
+	if not quests.has(id):
+		quests[id] = {"stage": 0, "done": false}
+		if is_inside_tree() and _ui != null and id != "expedition":
+			_quest_toast("New quest:  " + _quest_title(id))
+
+
+func quest_set(id: String, stage: int) -> void:
+	quest_start(id)
+	if quests[id]["done"]:
+		return
+	if stage > int(quests[id]["stage"]):
+		quests[id]["stage"] = stage
+		if _ui != null:
+			_quest_toast("Quest updated:  " + _quest_title(id))
+
+
+func quest_complete(id: String) -> void:
+	quest_start(id)
+	if quests[id]["done"]:
+		return
+	quests[id]["done"] = true
+	if _ui != null:
+		_quest_toast("Quest complete:  " + _quest_title(id))
+
+
+func _quest_title(id: String) -> String:
+	if Quests.QUESTS.has(id):
+		return Quests.QUESTS[id]["title"]
+	if Quests.UNIQUE_QUESTS.has(id):
+		return Quests.UNIQUE_QUESTS[id]["title"]
+	return id
+
+
+func quest_objective(id: String) -> String:
+	if not Quests.QUESTS.has(id):
+		return ""
+	var st: Array = Quests.QUESTS[id]["stages"]
+	if quest_done(id):
+		return "Done."
+	return st[clampi(quest_stage(id), 0, st.size() - 1)]
+
+
+func _quest_toast(text: String) -> void:
+	var l := UiTheme.label(text, 30, UiTheme.GOLD, "bold")
+	l.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	l.position = Vector2(get_viewport().get_visible_rect().size.x * 0.5 - 300, 90)
+	l.custom_minimum_size = Vector2(600, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ui.add_child(l)
+	Sfx.play("bell", 1.3, -8.0)
+	var t := l.create_tween()
+	t.tween_interval(2.4)
+	t.tween_property(l, "modulate:a", 0.0, 0.8)
+	t.tween_callback(l.queue_free)
+
+
+# --- random encounters -----------------------------------------------------------
+
+## Called by the world map and the field as the leader walks. `meters` is the
+## distance walked this frame; `terrain` a key of Encounters.RATES, or "safe".
+## Returns true when a fight should start (current_formation is then set).
+func walk_steps(area: String, terrain: String, meters: float) -> bool:
+	if meters <= 0.0 or terrain == "safe":
+		return false
+	if not encounters_enabled:
+		steps_total += meters
+		return false
+	steps_total += meters
+	idle_time = 0.0
+	if grace_steps > 0.0:
+		grace_steps -= meters
+		return false
+	var rate: float = Encounters.RATES.get(terrain, 1.0) * party_effect("encounter_rate")
+	danger += meters * rate
+	if danger < danger_threshold:
+		return false
+	danger = 0.0
+	danger_threshold = _rng.randf_range(Encounters.THRESHOLD_MIN, Encounters.THRESHOLD_MAX)
+	current_area = area
+	current_formation = Encounters.pick(area, _rng)
+	var r := _rng.randf()
+	encounter_opening = "ambush" if r < Encounters.AMBUSH_CHANCE else (
+		"first_strike" if r < Encounters.AMBUSH_CHANCE + Encounters.FIRST_STRIKE_CHANCE else "normal")
+	return true
+
+
+## The enemy kinds for the battle about to start.
+func encounter_enemies() -> Array:
+	if current_encounter == "random" or current_encounter.begins_with("u_") or current_encounter.begins_with("quest_"):
+		return current_formation
+	return ENCOUNTERS.get(current_encounter, ["drone"])
+
+
+## The party's level against an area's: the Grinder watches for this.
+func party_level() -> int:
+	var lvl := 1
+	for id: String in party_order:
+		lvl = maxi(lvl, int(party[id]["level"]))
+	return lvl
+
+
+## Fleeing costs a little money (dropped on the run) and gives grace steps.
+func flee_battle() -> void:
+	pay_flee_cost()
+	await change_scene(scene_for_location())
+
+
+## Returns what the party dropped running away (5% of the purse, at least 1).
+func pay_flee_cost() -> int:
+	var lost := maxi(1, int(denarii * Encounters.FLEE_COST)) if denarii > 0 else 0
+	denarii -= lost
+	grace_steps = Encounters.GRACE_STEPS
+	flags["last_flee_cost"] = lost
+	return lost
 
 
 func add_prayer(amount: float) -> void:
@@ -207,8 +547,16 @@ func change_resolve(amount: int) -> void:
 
 func restore_party() -> void:
 	for id: String in party:
-		party[id]["hp"] = party[id]["max_hp"]
+		party[id]["hp"] = stats(id)["max_hp"]
 		party[id]["vigor"] = party[id]["max_vigor"]
+
+
+func _level_up(m: Dictionary) -> void:
+	m["level"] += 1
+	m["max_hp"] = int(m["max_hp"] * 1.06)
+	m["hp"] = mini(m["hp"] + int(m["max_hp"] * 0.06), m["max_hp"])
+	m["atk"] += 2
+	m["def"] += 1
 
 
 ## Awards experience; returns the names of members who levelled up.
@@ -216,15 +564,11 @@ func award_exp(amount: int) -> Array[String]:
 	var ups: Array[String] = []
 	for id: String in party:
 		var m: Dictionary = party[id]
-		m["exp"] += amount
+		m["exp"] += int(amount * float(stats(id)["exp_rate"]))
 		var need: int = m["level"] * 40
 		while m["exp"] >= need:
 			m["exp"] -= need
-			m["level"] += 1
-			m["max_hp"] = int(m["max_hp"] * 1.06)
-			m["hp"] = mini(m["hp"] + int(m["max_hp"] * 0.06), m["max_hp"])
-			m["atk"] += 2
-			m["def"] += 1
+			_level_up(m)
 			need = m["level"] * 40
 			if not ups.has(m["name"]):
 				ups.append(m["name"])
@@ -232,6 +576,12 @@ func award_exp(amount: int) -> Array[String]:
 
 
 # --- items ---------------------------------------------------------------------------
+
+func item_name(id: String) -> String:
+	if ITEMS.has(id):
+		return ITEMS[id]["name"]
+	return Gear.name_of(id)
+
 
 func item_count(id: String) -> int:
 	return inventory.get(id, 0)
@@ -254,13 +604,14 @@ func use_item(id: String, member_id: String) -> String:
 	if it.has("revive"):
 		if m["hp"] > 0:
 			return ""
-		m["hp"] = int(m["max_hp"] * it["revive"])
+		m["hp"] = int(stats(member_id)["max_hp"] * it["revive"])
 		msg = "%s rises." % m["name"]
 	elif it.has("hp"):
-		if m["hp"] <= 0 or m["hp"] >= m["max_hp"]:
+		var cap: int = stats(member_id)["max_hp"]
+		if m["hp"] <= 0 or m["hp"] >= cap:
 			return ""
 		var before: int = m["hp"]
-		m["hp"] = mini(m["max_hp"], m["hp"] + int(it["hp"]))
+		m["hp"] = mini(cap, m["hp"] + int(it["hp"]))
 		msg = "%s recovers %d HP." % [m["name"], m["hp"] - before]
 	elif it.has("vigor"):
 		if m["vigor"] >= m["max_vigor"]:
@@ -306,7 +657,10 @@ func start_battle(encounter: String, from_pos: Vector3) -> void:
 		leader_pos = from_pos
 	elif location == "world":
 		world_pos = from_pos
-	_snapshot = {"party": party.duplicate(true), "prayer": prayer, "leader_id": leader_id, "inventory": inventory.duplicate()}
+	if encounter != "random":
+		encounter_opening = "normal"
+	_snapshot = {"party": party.duplicate(true), "prayer": prayer, "leader_id": leader_id, "inventory": inventory.duplicate(),
+		"formation": current_formation.duplicate()}
 	await change_scene(BATTLE_SCENE, Color(1, 1, 1))
 
 
@@ -317,22 +671,43 @@ func retry_battle() -> void:
 		prayer = _snapshot["prayer"]
 		leader_id = _snapshot["leader_id"]
 		inventory = _snapshot["inventory"].duplicate()
+		current_formation = (_snapshot["formation"] as Array).duplicate()
+	# "Again" [G]: a Unique that turns up after the third retry of one boss.
+	if ENCOUNTERS.has(current_encounter) and current_encounter.begins_with("boss_"):
+		var key := "retries_" + current_encounter
+		flags[key] = int(flags.get(key, 0)) + 1
 	await change_scene(BATTLE_SCENE)
 
 
 ## Called by the battle when it ends. result is "victory" or "defeat".
 func finish_battle(result: String) -> void:
+	record_battle_result(result)
+	await change_scene(scene_for_location())
+
+
+## The bookkeeping after a battle, without the scene change (tests call it).
+func record_battle_result(result: String) -> void:
+	grace_steps = Encounters.GRACE_STEPS
 	if result == "victory":
-		defeated[current_encounter] = true
+		if current_encounter == "random":
+			area_fights[current_area] = int(area_fights.get(current_area, 0)) + 1
+		elif current_encounter.begins_with("u_"):
+			uniques[current_encounter] = "defeated"
+			quest_complete(current_encounter)
+		else:
+			defeated[current_encounter] = true
 		if current_encounter == "boss_gall":
 			boss_defeated = true
+			quest_set("the_seal", 2)
+			quest_start("tamsins_trail")
+		elif current_encounter == "quest_pack_leader":
+			quest_set("tamsins_trail", 2)
 	else:
 		# The party wakes at the waystone. Losing costs Resolve.
 		change_resolve(-10)
 		restore_party()
 		if location == "gates":
 			leader_pos = WAYSTONE_POS + Vector3(0, 0, 2.0)
-	await change_scene(scene_for_location())
 
 
 func return_to_title() -> void:
@@ -389,6 +764,7 @@ func save_game() -> bool:
 		"boss_defeated": boss_defeated, "leader_pos": _v3(leader_pos), "leader_id": leader_id,
 		"denarii": denarii, "inventory": inventory, "location": location,
 		"town_pos": _v3(town_pos), "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
+		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
@@ -402,6 +778,9 @@ func load_game() -> bool:
 	if not d is Dictionary:
 		return false
 	new_game()
+	for id: String in d.get("party", {}):
+		if not party.has(id) and RECRUITS.has(id):
+			recruit(id)
 	for id: String in party:
 		if d["party"].has(id):
 			for k: String in d["party"][id]:
@@ -425,6 +804,23 @@ func load_game() -> bool:
 	world_pos = _to_v3(d.get("world_pos", []), Vector3.ZERO)
 	play_time = float(d.get("play_time", 0.0))
 	flags = d.get("flags", {})
+	quests = {}
+	var q: Dictionary = d.get("quests", {})
+	for k: String in q:
+		quests[k] = {"stage": int(q[k].get("stage", 0)), "done": bool(q[k].get("done", false))}
+	if not quests.has("expedition"):
+		quests["expedition"] = {"stage": 0, "done": false}
+	steps_total = float(d.get("steps_total", 0.0))
+	area_fights = {}
+	var af: Dictionary = d.get("area_fights", {})
+	for k: String in af:
+		area_fights[k] = int(af[k])
+	uniques = d.get("uniques", {})
+	var order: Array = d.get("party_order", ["rhys", "ilka"])
+	party_order.clear()
+	for id: Variant in order:
+		if party.has(String(id)):
+			party_order.append(String(id))
 	return true
 
 

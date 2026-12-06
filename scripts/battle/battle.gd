@@ -9,6 +9,7 @@ extends Node3D
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
 const PartyFighter := preload("res://scripts/battle/party_fighter.gd")
 const EnemyFighter := preload("res://scripts/battle/enemy_fighter.gd")
+const Fx := preload("res://scripts/visual/fx.gd")
 const BossGall := preload("res://scripts/battle/boss_gall.gd")
 const BattleHud := preload("res://scripts/ui/battle_hud.gd")
 const PrayerRing := preload("res://scripts/ui/prayer_ring.gd")
@@ -64,12 +65,20 @@ var dangers: Array = []
 var threat := {}
 ## Running tallies for balance tuning: damage by source, Stand Firms, skills used.
 var stats := {"taken": {}, "dealt": 0, "stand_firm": 0, "skills": {}}
+## Money and items the fallen left behind, granted on victory.
+var loot := {"money": 0, "items": []}
+## How many of the Marked yielded and were spared this fight.
+var spared := 0
+## Hold Back / L this long to flee a random encounter.
+const FLEE_HOLD := 1.0
+var _flee_t := 0.0
 
 
 func _ready() -> void:
 	if encounter == "":
 		encounter = GameState.current_encounter
-	if encounter == "" or not GameState.ENCOUNTERS.has(encounter):
+	var dynamic := encounter == "random" or encounter.begins_with("u_") or encounter.begins_with("quest_")
+	if encounter == "" or (not dynamic and not GameState.ENCOUNTERS.has(encounter)):
 		encounter = "drones_a"
 	_base_time_scale = Engine.time_scale
 	prayer = GameState.prayer
@@ -95,11 +104,21 @@ func _exit_tree() -> void:
 
 func _intro() -> void:
 	phase = "intro"
+	var unique = _unique_enemy()
 	if boss:
 		hud.announce("TADDEUS GALL  ·  THE PORTER", 2.0)
 		hud.bark("Ilka", "Rhys, that's not an angel. Let me get close enough to see through it.")
+	elif unique != null:
+		hud.announce(unique.display_name.to_upper(), 2.0)
+	elif GameState.encounter_opening == "ambush" and encounter == "random":
+		hud.announce("AMBUSH!", 1.2)
+	elif GameState.encounter_opening == "first_strike" and encounter == "random":
+		hud.announce("FIRST STRIKE!", 1.2)
 	else:
 		hud.announce("BATTLE", 1.0)
+	if unique != null:
+		# Uniques notice how the player plays (content scope, "Uniques").
+		hud.bark(unique.display_name, String(unique.data.get("start", "")))
 	await get_tree().create_timer(1.1).timeout
 	if phase == "intro":
 		phase = "fight"
@@ -138,7 +157,7 @@ func clamp_to_arena(p: Vector3, r: float) -> Vector3:
 
 
 func _spawn_party() -> void:
-	var spots := [Vector3(-6, 0, -1.5), Vector3(-7.5, 0, 2.0), Vector3(-8, 0, -4.0)]
+	var spots := [Vector3(-6, 0, -1.5), Vector3(-7.5, 0, 2.0), Vector3(-8, 0, -4.0), Vector3(-9.5, 0, 0.5)]
 	var i := 0
 	for id: String in GameState.party_order:
 		var f := PartyFighter.new()
@@ -156,8 +175,18 @@ func _spawn_party() -> void:
 
 
 func _spawn_enemies() -> void:
-	var kinds: Array = GameState.ENCOUNTERS[encounter]
-	var spots := [Vector3(6, 0, -2), Vector3(7.5, 0, 2.5), Vector3(8, 0, -5), Vector3(4.5, 0, 3.5)]
+	var kinds: Array = GameState.ENCOUNTERS[encounter] if GameState.ENCOUNTERS.has(encounter) else GameState.current_formation
+	if kinds.is_empty():
+		kinds = ["drone"]
+	kinds = kinds.duplicate()
+	# "Again" [G]: after the third retry of a boss, a Unique joins the fight.
+	if encounter.begins_with("boss_") and int(GameState.flags.get("retries_" + encounter, 0)) >= 3 \
+			and not GameState.uniques.has("u_again"):
+		kinds.append("u_again")
+		GameState.uniques["u_again"] = "met"
+		GameState.quest_start("u_again")
+	var spots := [Vector3(6, 0, -2), Vector3(7.5, 0, 2.5), Vector3(8, 0, -5), Vector3(4.5, 0, 3.5),
+		Vector3(9.5, 0, 0.0), Vector3(5.0, 0, -5.5)]
 	for i in kinds.size():
 		if kinds[i] == "gall":
 			var b := BossGall.new()
@@ -173,6 +202,41 @@ func _spawn_enemies() -> void:
 			enemies.append(b)
 		else:
 			spawn_enemy(kinds[i], spots[i % spots.size()])
+	# Ambush: the enemies act first and the party is caught turning round.
+	# First strike: the enemies start reeling.
+	if encounter == "random":
+		match GameState.encounter_opening:
+			"ambush":
+				for f in party:
+					f.hitstun = 0.9
+					f.position.x += 3.0
+				for e in enemies:
+					e.set("_cd", 0.0)
+			"first_strike":
+				for e in enemies:
+					e.hitstun = 2.5
+					if e.sprite:
+						e.sprite.flash(Color(1, 1, 1), 0.8, 2.0)
+
+
+func _unique_enemy():
+	for e in enemies:
+		if is_instance_valid(e) and e.get("tier") == "unique":
+			return e
+	return null
+
+
+## A Marked enemy yielded: it leaves the fight, spared. Mercy raises Resolve.
+func on_spared(e) -> void:
+	spared += 1
+	enemies.erase(e)
+	GameState.change_resolve(1)
+	GameState.flags["spared_total"] = int(GameState.flags.get("spared_total", 0)) + 1
+	popup_number(e, "SPARED", Color(0.75, 0.9, 1.0))
+	var t := create_tween()
+	t.tween_interval(1.4)
+	t.tween_property(e, "scale", Vector3(1, 1, 1) * 0.01, 0.6)
+	t.tween_callback(e.queue_free)
 
 
 func spawn_enemy(kind: String, at: Vector3) -> Node:
@@ -326,8 +390,14 @@ func party_hp_ratio() -> float:
 	return float(hp_sum) / maxf(1.0, float(max_sum))
 
 
-func incoming_multiplier(_victim) -> float:
-	return 1.0
+func incoming_multiplier(victim) -> float:
+	# A standing Leader makes its allies hit harder (content scope, "Leader").
+	var k := 1.0
+	if victim.team == 0:
+		for e in enemies:
+			if is_instance_valid(e) and e.has_method("leader_aura"):
+				k = maxf(k, e.leader_aura())
+	return k
 
 
 # --- Prayer ---------------------------------------------------------------------------
@@ -337,7 +407,7 @@ func incoming_multiplier(_victim) -> float:
 func add_prayer(amount: float, raw: bool = false) -> void:
 	var before := prayer
 	if amount > 0.0 and not raw:
-		amount *= 0.75 + GameState.resolve / 200.0
+		amount *= (0.75 + GameState.resolve / 200.0) * (1.0 + GameState.party_effect("prayer_gain"))
 	prayer = clampf(prayer + amount, 0.0, PRAYER_MAX)
 	if amount > 0.0 and int(prayer / 100.0) > int(before / 100.0):
 		Sfx.play("bell")
@@ -393,6 +463,7 @@ func _on_broken_signal(_who) -> void:
 
 func on_stand_firm(who) -> void:
 	stats["stand_firm"] += 1
+	add_child(Fx.stand_ring(who.position))
 	add_prayer(8.0)
 	hitstop(12)
 	Sfx.play("ring")
@@ -494,6 +565,36 @@ func _read_input() -> void:
 		controlled.target = nearest_opponent(controlled)
 	if Input.is_action_just_pressed("prayer_ring") and phase == "fight":
 		ring.open()
+	# Flee: hold Back (pad) or L. Only from ordinary random encounters.
+	if can_flee() and Input.is_action_pressed("flee"):
+		_flee_t += get_process_delta_time() / maxf(Engine.time_scale, 0.001)
+		if hud:
+			hud.bark("", "Fleeing...  %d%%" % int(100.0 * minf(_flee_t / FLEE_HOLD, 1.0)))
+		if _flee_t >= FLEE_HOLD:
+			flee()
+	else:
+		_flee_t = 0.0
+
+
+func can_flee() -> bool:
+	return encounter == "random" and phase == "fight"
+
+
+## Runs from a random encounter; the party drops a little money as it goes.
+func flee() -> void:
+	if not can_flee():
+		return
+	phase = "fled"
+	Engine.time_scale = _base_time_scale
+	for f in party:
+		GameState.party[f.member_id]["hp"] = maxi(f.hp, 1)
+		GameState.party[f.member_id]["vigor"] = int(f.vigor)
+	GameState.prayer = prayer
+	hud.announce("ESCAPED", 1.0)
+	battle_finished.emit("fled")
+	if auto_return:
+		await get_tree().create_timer(0.8).timeout
+		GameState.flee_battle()
 
 
 # --- loop ---------------------------------------------------------------------------
@@ -643,6 +744,8 @@ func show_skill_name(who, skill: String) -> void:
 	stats["skills"][key] = stats["skills"].get(key, 0) + 1
 	if hud:
 		hud.skill_name(who.display_name, skill)
+	if who.team == 0 and who.get("member_id") == "rhys":
+		add_child(Fx.tech_burst(who.position))
 
 
 ## Ilka's passive gift of prophecy: she warns the party before the big move.
@@ -750,6 +853,12 @@ func _telegraph(mi: MeshInstance3D, at: Vector3, time: float) -> void:
 func _on_died(who) -> void:
 	if who.team == 1:
 		_exp_earned += int(who.exp_value)
+		if who.has_method("roll_loot"):
+			var l: Dictionary = who.roll_loot()
+			loot["money"] += int(l["money"])
+			loot["items"].append_array(l["items"])
+			if who.get("tier") == "unique":
+				hud.bark(who.display_name, String(who.data.get("end", "")))
 	if who.team == 1 and who != boss:
 		get_tree().create_timer(0.7).timeout.connect(func() -> void:
 			if is_instance_valid(who):
@@ -780,6 +889,17 @@ func _end(result: String) -> void:
 		var total := _exp_earned
 		var ups := GameState.award_exp(total)
 		var lines: Array[String] = ["EXP  +%d" % total]
+		if loot["money"] > 0:
+			GameState.denarii += int(loot["money"])
+			lines.append("Denarii  +%d" % loot["money"])
+		var got := {}
+		for it: String in loot["items"]:
+			GameState.add_item(it, 1)
+			got[it] = int(got.get(it, 0)) + 1
+		for it: String in got:
+			lines.append("%s  x%d" % [GameState.item_name(it), got[it]])
+		if spared > 0:
+			lines.append("Spared  %d   (Resolve +%d)" % [spared, spared])
 		for n in ups:
 			lines.append("%s reached a new level!" % n)
 		hud.show_result("VICTORY", lines)

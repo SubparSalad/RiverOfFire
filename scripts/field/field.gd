@@ -22,11 +22,9 @@ const DOOR_Z := -22.0
 const BOSS_TRIGGER_Z := -36.0
 const EXIT_Z := 46.0
 
-const FIELD_GROUPS := [
-	{"encounter": "drones_a", "kind": "drone", "pos": Vector3(5, 0, 18)},
-	{"encounter": "spirits_a", "kind": "spirit", "pos": Vector3(-5, 0, 4)},
-	{"encounter": "mixed_a", "kind": "drone", "pos": Vector3(3, 0, -10)},
-]
+## Regular fights in the Gates are random encounters (content scope), at
+## the dungeon rate. The waystone camp and the entrance are safe.
+const SAFE_ZONES := [[Vector3(-4.5, 0, 33.0), 6.0], [Vector3(0, 0, 42.0), 6.0]]
 
 var leader: FieldWalker
 var followers: Array[FieldWalker] = []
@@ -43,11 +41,15 @@ var _prompt: Label
 var _busy := false
 var _time := 0.0
 var _rng := RandomNumberGenerator.new()
+var _last_pos := Vector3.INF
 
 
 func _ready() -> void:
 	GameState.location = "gates"
 	_rng.seed = 7
+	GameState.quest_complete("expedition")
+	if not GameState.boss_defeated:
+		GameState.quest_start("the_seal")
 	_build_world()
 	_spawn_party()
 	_spawn_enemies()
@@ -183,15 +185,31 @@ func _spawn_party() -> void:
 
 
 func _spawn_enemies() -> void:
-	for g: Dictionary in FIELD_GROUPS:
-		if GameState.defeated.has(g["encounter"]):
-			continue
-		var e := FieldEnemy.new()
-		add_child(e)
-		e.setup(g["encounter"], g["kind"], g["pos"])
-		e.target = leader
-		e.touched.connect(_on_enemy_touched)
-		enemies.append(e)
+	# No visible patrols any more: the hall's fights come at random.
+	pass
+
+
+func terrain_at(p: Vector3) -> String:
+	for z: Array in SAFE_ZONES:
+		if p.distance_to(z[0]) < float(z[1]):
+			return "safe"
+	if GameState.boss_defeated or p.z < BOSS_TRIGGER_Z + 4.0:
+		return "safe"
+	return "dungeon"
+
+
+func _track_steps() -> void:
+	var p := Vector3(leader.position.x, 0, leader.position.z)
+	if _last_pos == Vector3.INF:
+		_last_pos = p
+		return
+	var moved := p.distance_to(_last_pos)
+	_last_pos = p
+	if moved > 2.0 or moved < 0.001:
+		return
+	if GameState.walk_steps("gates", terrain_at(p), moved):
+		_busy = true
+		GameState.start_battle("random", leader.position)
 
 
 func _on_enemy_touched(encounter: String) -> void:
@@ -213,6 +231,9 @@ func _process(delta: float) -> void:
 		warning_lights.visible = fmod(_time, 1.2) < 0.7
 	_update_hud()
 	if _busy or not GameState.can_interact():
+		return
+	_track_steps()
+	if _busy:
 		return
 	var z := leader.position.z
 	if not GameState.boss_defeated and z < BOSS_TRIGGER_Z:
@@ -339,6 +360,7 @@ func _try_door() -> void:
 	await GameState.say(lines)
 	if passed:
 		GameState.door_open = true
+		GameState.quest_set("the_seal", 1)
 		_disable_collision(door)
 		Sfx.play("slam", 1.4, -6.0)
 		var t := create_tween()

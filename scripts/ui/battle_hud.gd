@@ -91,7 +91,7 @@ func setup(b) -> void:
 	allies.anchor_right = 0.62
 	allies.anchor_top = 1.0
 	allies.anchor_bottom = 1.0
-	allies.offset_top = -150
+	allies.offset_top = -40 - 54 * battle.party.size()
 	allies.offset_bottom = -28
 	allies.alignment = BoxContainer.ALIGNMENT_END
 	add_child(allies)
@@ -213,6 +213,8 @@ func _process(_delta: float) -> void:
 					lines.append("%s  %s  (%d)" % [GameState.btn("art_%d" % slot), art["name"], art["cost"]])
 		lines.append("%s attack   %s backstep / Stand Firm" % [GameState.btn("attack"), GameState.btn("backstep")])
 		lines.append("%s Prayer ring   %s switch" % [GameState.btn("prayer_ring"), GameState.btn("switch")])
+		if battle.can_flee():
+			lines.append("%s flee" % GameState.btn("flee"))
 		_help.text = "\n".join(lines)
 	else:
 		_help.text = ""

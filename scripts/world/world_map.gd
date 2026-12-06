@@ -15,6 +15,10 @@ const FieldEnemy := preload("res://scripts/field/field_enemy.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Town := preload("res://scripts/town/town.gd")
+const EnemyKinds := preload("res://scripts/battle/enemy_fighter.gd")
+const Encounters := preload("res://scripts/data/encounters.gd")
+const SpriteRig := preload("res://scripts/visual/sprite_rig.gd")
+const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 
 const HALF := 70.0
 const GRID := 140
@@ -43,6 +47,17 @@ var _busy := false
 var _time := 0.0
 var _crater_light: OmniLight3D
 var _rng := RandomNumberGenerator.new()
+var _last_pos := Vector3.INF
+## Quest and Unique spots: id -> [label, position, prompt]. Rebuilt as quests move.
+var spots := {}
+var _spot_nodes := {}
+
+## Where things are in the valley [G].
+const WOODS_NORTH := Vector3(-6, 0, -50)
+const TAMSIN_CAMP := Vector3(-10, 0, -40)
+const EWE_POS := Vector3(14, 0, -24)
+const PACK_POS := Vector3(44, 0, 8)
+const SAFE_RADIUS := 15.0
 
 
 func _ready() -> void:
@@ -533,23 +548,213 @@ func _spawn_party() -> void:
 		slot += 1
 
 
+## Regular fights are random encounters now (content scope). What stays
+## visible: Uniques whose condition is met, and quest quarry.
 func _spawn_enemies() -> void:
-	if GameState.defeated.has("warders_a"):
-		return
+	if GameState.quest_active("tamsins_trail", 1):
+		_visible_foe("quest_pack_leader", "jackal", PACK_POS, ["jackal@leader", "jackal", "jackal"], false)
+	_check_uniques()
+	_refresh_spots()
+
+
+func _visible_foe(enc: String, sheet: String, at: Vector3, formation: Array, unique: bool) -> FieldEnemy:
+	for e in enemies:
+		if is_instance_valid(e) and e.encounter == enc:
+			return e
 	var e := FieldEnemy.new()
 	add_child(e)
-	var p := Vector3(river_x(-5.0), 0, -5.0)
-	e.setup("warders_a", "spirit", _y(p))
+	e.setup(enc, sheet, _y(at))
+	if unique:
+		e.sprite.set_rim(Color(1.0, 0.8, 0.3), 1.8)
+		e.sprite.set_tint(EnemyKinds.KINDS[enc].get("tint", Color.WHITE))
+	else:
+		e.sprite.set_rim(Color(1.0, 0.75, 0.25), 1.6)
+		e.scale = Vector3.ONE * 1.25
+	e.set_meta("formation", formation)
 	e.target = leader
 	e.touched.connect(_on_enemy_touched)
 	enemies.append(e)
+	return e
+
+
+## Uniques (content scope): each appears only once its condition is met.
+func _check_uniques() -> void:
+	var u := GameState.uniques
+	# The One Who Waited: the controller left idle on the map for 10 minutes.
+	if not u.has("u_waited") and GameState.idle_time >= 600.0:
+		_meet_unique("u_waited", leader.position + Vector3(4, 0, -3))
+	elif u.get("u_waited", "") == "met":
+		_meet_unique("u_waited", leader.position + Vector3(4, 0, -3))
+	# Tally: ten thousand steps walked outside the walls.
+	if (not u.has("u_tally") and GameState.steps_total >= 10000.0) or u.get("u_tally", "") == "met":
+		_meet_unique("u_tally", leader.position + Vector3(-5, 0, -4))
+	# The Grinder: 50 fights in the valley while 10 levels above it.
+	var valley_lvl: int = Encounters.AREAS["valley"]["level"]
+	if (not u.has("u_grinder") and int(GameState.area_fights.get("valley", 0)) >= 50
+			and GameState.party_level() >= valley_lvl + 10) or u.get("u_grinder", "") == "met":
+		_meet_unique("u_grinder", leader.position + Vector3(5, 0, 4))
+
+
+func _meet_unique(id: String, at: Vector3) -> void:
+	var first: bool = not GameState.uniques.has(id)
+	GameState.uniques[id] = "met"
+	var sheet: String = EnemyKinds.KINDS[id].get("sheet", "spirit")
+	_visible_foe(id, sheet, at, [id], true)
+	if first:
+		GameState.quest_start(id)
 
 
 func _on_enemy_touched(encounter: String) -> void:
 	if _busy:
 		return
 	_busy = true
+	for e in enemies:
+		if is_instance_valid(e) and e.encounter == encounter:
+			GameState.current_formation = (e.get_meta("formation", ["drone"]) as Array).duplicate()
 	await GameState.start_battle(encounter, leader.position)
+
+
+# --- random encounters --------------------------------------------------------------
+
+## Which encounter table applies here.
+func area_at(p: Vector3) -> String:
+	return "crater_rim" if p.distance_to(CRATER_POS) < 26.0 else "valley"
+
+
+## Terrain for the encounter rate (content scope: roads 0.5x, open 1x,
+## forests and riverbeds 1.25x). Bethabara's surroundings are safe.
+func terrain_at(p: Vector3) -> String:
+	if p.distance_to(TOWN_POS) < SAFE_RADIUS:
+		return "safe"
+	if _road_dist(p) < 2.0:
+		return "road"
+	if absf(p.x - river_x(p.z)) < 6.0:
+		return "riverbed"
+	for c: Vector3 in [Vector3(-48, 0, -44), Vector3(-50, 0, 6), Vector3(8, 0, 50), Vector3(48, 0, 46), WOODS_NORTH]:
+		if p.distance_to(c) < 10.0:
+			return "forest"
+	return "open"
+
+
+func _track_steps(delta: float) -> void:
+	var p := Vector3(leader.position.x, 0, leader.position.z)
+	if _last_pos == Vector3.INF:
+		_last_pos = p
+		return
+	var moved := p.distance_to(_last_pos)
+	_last_pos = p
+	if _busy or not GameState.can_interact():
+		return
+	if moved < 0.001:
+		GameState.idle_time += delta
+		if GameState.idle_time >= 600.0 and not GameState.uniques.has("u_waited"):
+			_check_uniques()
+		return
+	if moved > 2.0:
+		return  # a teleport (tests, scene start), not a walk
+	if GameState.walk_steps(area_at(p), terrain_at(p), moved):
+		random_battle()
+	elif int(GameState.steps_total) % 50 == 0:
+		_check_uniques()
+
+
+func random_battle() -> void:
+	if _busy:
+		return
+	_busy = true
+	await GameState.start_battle("random", leader.position)
+
+
+# --- quest spots -----------------------------------------------------------------------
+
+func _refresh_spots() -> void:
+	spots.clear()
+	if GameState.quest_active("lost_ewe", 0):
+		spots["ewe"] = ["A lost ewe", EWE_POS, "Pick up the ewe"]
+	if GameState.boss_defeated and not GameState.party.has("tamsin"):
+		spots["tamsin"] = ["Tamsin's camp", TAMSIN_CAMP, "Talk to the huntress"]
+	for id: String in _spot_nodes.keys():
+		if not spots.has(id):
+			_spot_nodes[id].queue_free()
+			_spot_nodes.erase(id)
+	for id: String in spots:
+		if _spot_nodes.has(id):
+			continue
+		var root := Node3D.new()
+		root.position = _y(spots[id][1])
+		add_child(root)
+		_spot_nodes[id] = root
+		match id:
+			"ewe":
+				var rig := SpriteRig.new()
+				root.add_child(rig)
+				rig.setup(PixelArt.sheet("ewe"), 0.05)
+				rig.play([0, 1], 1.5)
+			"tamsin":
+				_camp(root)
+
+
+## Tamsin's camp: a lean-to, a fire, and the huntress herself.
+func _camp(root: Node3D) -> void:
+	EnvBuilder.flame(root, Vector3(1.4, 0.2, 0.8), 0.8, 0.3)
+	EnvBuilder.fire_light(root, Vector3(1.4, 1.0, 0.8), 2.0, 7.0, false)
+	var tent := EnvBuilder.roof(root, Vector3(-1.2, 0.0, -0.6), 2.6, 2.2, 1.6, 0.4, "cloth_red")
+	tent.scale = Vector3(1, 1, 1)
+	var rig := SpriteRig.new()
+	root.add_child(rig)
+	rig.setup(PixelArt.sheet("tamsin"), PixelArt.PIXEL_SIZE)
+	rig.hold(PixelArt.FRONT_WALK[0])
+	rig.position = Vector3(0.4, 0, 1.2)
+
+
+func _spot_near() -> String:
+	for id: String in spots:
+		var p: Vector3 = spots[id][1]
+		if Vector2(p.x - leader.position.x, p.z - leader.position.z).length() < 3.5:
+			return id
+	return ""
+
+
+func use_spot(id: String) -> void:
+	_busy = true
+	match id:
+		"ewe":
+			GameState.quest_set("lost_ewe", 1)
+			await GameState.say([
+				["", "The ewe is caught in a thornbush by the water, bleating."],
+				["Ilka", "There you are. Come on. Up on my shoulders, like the old story."],
+				["Rhys", "You know that's a parable, not a carrying technique."],
+				["Ilka", "It works as both."],
+			])
+		"tamsin":
+			await _tamsin_talk()
+	_refresh_spots()
+	_busy = false
+
+
+func _tamsin_talk() -> void:
+	var stage := GameState.quest_stage("tamsins_trail")
+	if stage <= 0:
+		GameState.quest_set("tamsins_trail", 1)
+		await GameState.say([
+			["Tamsin", "That's close enough. ...You're the ones who opened the gates."],
+			["Tamsin", "Since then the jackals have been bold. A big dog leads them. It took two of Bethabara's goats last night."],
+			["Tamsin", "The pack lairs in the scrub east of the stream. I'll track. You'll fight. Fair?"],
+			["Rhys", "You don't ask, do you?"],
+			["Tamsin", "I asked. You just haven't answered."],
+		])
+	elif stage == 1:
+		await GameState.say([["Tamsin", "East of the stream, in the scrub. The big one has a torn ear. Go."]])
+	else:
+		GameState.quest_complete("tamsins_trail")
+		GameState.recruit("tamsin")
+		await GameState.say([
+			["Tamsin", "Torn ear. That's him. Clean work."],
+			["Ilka", "Come with us. There are four hundred people under that crater, and we could use someone who can find a track in the dark."],
+			["Tamsin", "...I lost a village once. I didn't get anyone back."],
+			["Tamsin", "All right. I'll come. Don't make me count how many times I forgive you."],
+			["", "Tamsin Reed joins the party."],
+		])
 
 
 # --- loop --------------------------------------------------------------------------
@@ -564,10 +769,20 @@ func _process(delta: float) -> void:
 	for e in enemies:
 		if is_instance_valid(e):
 			e.position.y = height(e.position.x, e.position.z)
+	_track_steps(delta)
 	var near := _nearest_place()
-	_place_label.text = "" if near == "" else PLACES[near][0]
-	_prompt.text = "" if near == "" or _busy or not GameState.can_interact() \
-		else "%s  %s" % [GameState.btn("interact"), PLACES[near][2]]
+	var spot := _spot_near()
+	var label := ""
+	var action := ""
+	if spot != "":
+		label = spots[spot][0]
+		action = spots[spot][2]
+	elif near != "":
+		label = PLACES[near][0]
+		action = PLACES[near][2]
+	_place_label.text = label
+	_prompt.text = "" if action == "" or _busy or not GameState.can_interact() \
+		else "%s  %s" % [GameState.btn("interact"), action]
 	GameState.world_pos = Vector3(leader.position.x, 0, leader.position.z)
 
 
@@ -599,6 +814,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		menu.open()
 	elif event.is_action_pressed("interact"):
+		var spot := _spot_near()
+		if spot != "":
+			get_viewport().set_input_as_handled()
+			use_spot(spot)
+			return
 		var near := _nearest_place()
 		if near != "":
 			get_viewport().set_input_as_handled()
@@ -612,6 +832,7 @@ func enter(id: String) -> void:
 		GameState.town_pos = Vector3(0, 0, -20.0)
 		await GameState.go_to("town")
 	else:
+		GameState.quest_set("expedition", 2)
 		GameState.leader_pos = GameState.START_POS
 		await GameState.go_to("gates")
 
