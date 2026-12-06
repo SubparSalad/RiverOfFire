@@ -1,0 +1,125 @@
+# CLAUDE.md
+
+Read this first in every session. The repo is the only memory that every
+session shares. When a decision here and a request in chat disagree, follow
+the request and update this file in the same change.
+
+## What the game is
+
+**Requiem: The Ten Kings** is a real-time action JRPG in the Star Ocean: The
+Second Story tradition. Hand-pixeled sprites move through lit 3D scenes, the
+party fights together in real time, and the descent runs through seven realms
+of hell named in scripture. Built with **Godot 4.7.2** (standard build, not
+.NET, Forward+), shipping on **Linux and Windows (Steam)**, with full
+**controller and Steam Deck** support.
+
+The look: the prologue is a **green, sunlit, living world**, and the art gets
+darker with every step toward hell. Below ground it is Diablo-dark gothic
+(warm, scarce light sources in low-lit stone), never a copy of any Diablo
+asset.
+
+## Design documents (source of truth)
+
+| File | What it decides |
+|---|---|
+| `docs/story-bible.md` | Premise, tone pillars, cosmology, the seven realms, the ten kings, the cast, Fellowship, Harvest, Discernment, the Swallowed |
+| `docs/combat-spec.md` | Battle rules: buttons, Stand Firm, Ward and Break, Arts, Prayer and Gifts, AI tactics, bosses, the build order |
+| `docs/style-guide.md` | Master palette, lighting per realm, sprite and UI rules, audio |
+| `docs/content-scope.md` | Full-game size: regions, towns, dungeons, cast, hours |
+
+These are copies of the Claude Docs the owner edits. The live versions are:
+story bible https://claude.ai/artifact/DvBSKADvhJfaj3EY1nUtAS, combat spec
+https://claude.ai/artifact/1ke6s9YQDsExcjFePYm7Qb, style guide
+https://claude.ai/artifact/LWyvRTp2xznZtExPEf9nna, content scope
+https://claude.ai/artifact/FeACwZNzm9DzbZNZ5fiaTe. If you can read the live
+doc and it has changed, refresh the copy in `docs/` in the same PR.
+
+## Fixed rules
+
+1. **Tag every story element** as **[S]** scripture, **[T]** later tradition,
+   or **[G]** invented by the game, with the reference, the way the story bible
+   does. This applies to new characters, places, enemies, items, gifts and
+   lore lines in code comments and data. Never present [G] as [S].
+2. **Tone pillars hold** (story bible): the heroes rescue and endure, they do
+   not defeat Satan; angels of light lie; true angels are terrifying and say
+   "Do not be afraid"; the dead stay beyond the chasm; small warmth in a huge
+   dark.
+3. **One master palette.** Sprites and UI snap to it (`PixelArt.palette()`
+   quantizes every sheet). 3D textures may blend between palette colours but
+   not leave them. The prologue uses the Life and Sky ramps; they never appear
+   below the Gates of Hades.
+4. **Controller first.** Every action works on a pad, hints follow the last
+   device used, text is legible at 1280x800 (Steam Deck). Keyboard is the
+   fallback. New actions go in `scripts/autoload/input_setup.gd` with both a
+   pad and a key binding.
+5. **Every feature gets a test** in `tests/smoke.gd` (headless checks) and, if
+   it is visible, a shot in `tests/screenshots.gd`. Never skip, weaken or
+   delete a test to get green; fix the cause.
+6. **Never commit API keys or secrets.** The optional AI dialogue reads the
+   key from Options (saved to `user://settings.cfg`, outside the repo) or from
+   `ANTHROPIC_API_KEY`. A Steam build must go through a proxy, not player keys.
+7. **Original work only.** Borrow Star Ocean's structure and Diablo's mood,
+   never their names, characters, art, music, UI frames or fonts.
+8. **Art is procedural for now** (no external asset hosts are reachable from
+   the build machines). Sprites are painted in `scripts/visual/pixel_art.gd`,
+   materials in `shaders/` and `scripts/visual/env_builder.gd`. Real sprite
+   sheets can replace a sheet by returning the same dictionary from
+   `PixelArt.sheet()`.
+
+## Workflow
+
+- Work on a `claude/...` branch and open a PR to `main`.
+- **Standing rule from the owner: once a build passes all its CI checks, merge
+  it into `main`.** `main` must always open and run in Godot.
+- Commit messages end with the attribution lines the session gives you.
+
+## Running and testing
+
+```
+godot --path .                                   # play (title screen)
+godot --headless --path . --import               # first import
+godot --headless --path . res://tests/smoke.tscn # smoke test, exits 1 on any failed check
+godot --path . res://tests/screenshots.tscn -- --out=/tmp/shots --prefix=hd
+```
+
+CI (`.github/workflows/build.yml`) runs on every push: import, smoke test (it
+fails on any failed check or `SCRIPT ERROR`), Linux and Windows exports, a
+launch of the Linux build, and screenshots at 1920x1080 and 1280x800 under
+software Vulkan. Small JPEG previews of each screenshot are printed base64 in
+the screenshots job log, between `PREVIEW_BEGIN name` and `PREVIEW_END`.
+
+The smoke test ends with a **balance probe**: the AI party fights the Porter
+alone and prints a `BALANCE:` line (result, time, HP, damage by source,
+skills used). Use it before and after any combat tuning.
+
+If Godot cannot be run where you are (cloud sessions), check syntax with
+`gdparse` (gdtoolkit) and let CI be the compiler. Godot's parser is stricter
+than gdparse: `:=` needs a typed right-hand side, so write `var x: float = ...`
+whenever the value comes from an untyped variable, an Array or Dictionary
+element, `duplicate()`, or an `and` / `or` with an untyped operand.
+
+## Map of the code
+
+```
+scenes/              main (title), town, world_map, field (the Gates), battle
+scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
+                     Graphics (presets), Sfx, AIDialogue (optional Claude lines)
+scripts/town/        Bethabara and its NPCs
+scripts/world/       world map
+scripts/field/       dungeon field, party walker, field enemies
+scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
+scripts/ui/          theme, camp menu, battle HUD, Prayer ring
+scripts/visual/      pixel_art (sprites), sprite_rig, env_builder, seraph_veil
+shaders/             sprite, triplanar surfaces, rock, lava, flame
+docs/                design documents
+tests/               smoke test, screenshot renderer
+```
+
+## Known gaps against the docs
+
+- The code palette is 64 colours (10 ramps x 6 + 4). The style guide now
+  specifies 50 colours (10 ramps x 5, including Life and Sky). Migrate
+  `PALETTE_HEX` in `pixel_art.gd` and the palette test together.
+- UI frames are stone and bronze; the style guide asks for parchment panels in
+  wrought-iron frames with gold leaf only on the selection.
+- Party sprites do not yet get a palette swap per act.

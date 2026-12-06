@@ -1,6 +1,6 @@
 # Requiem: The Ten Kings
 
-A real-time action JRPG in the Star Ocean tradition: low-res pixel sprites in lit 3D scenes, a party that fights together in real time, and a descent through seven realms of hell named in scripture. Built with **Godot 4.7** for Linux and Windows (Steam), with full controller and Steam Deck support. Design sources: the story bible, the combat design spec, and the art and audio style guide.
+A real-time action JRPG in the Star Ocean tradition: low-res pixel sprites in lit 3D scenes, a party that fights together in real time, and a descent through seven realms of hell named in scripture. Built with **Godot 4.7** for Linux and Windows (Steam), with full controller and Steam Deck support. Design sources live in `docs/` (story bible, combat spec, style guide, content scope); start with `CLAUDE.md`.
 
 This branch holds the **vertical slice**: a title screen, the town of Bethabara, a world map, one dungeon (I. The Gates of Hades), the 2.5D sprite look, a camp menu with saving, and a real-time boss battle against Taddeus Gall, the Porter.
 
