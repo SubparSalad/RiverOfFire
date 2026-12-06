@@ -2,7 +2,7 @@
 
 Branch · Act II turning point to Act IV · Both routes · Harvest −60 or lower · About 20 hours across three acts · Bosses: the companions left behind; the CO-LEAD in the Abyss; Tamsin, a rival
 
-> **Sources.** [S] Rev 17:12-14 (ten kings which have received no kingdom as yet; power as kings one hour with the beast; the Lamb shall overcome them) · [S] Rev 14:9-11 (if any man worship the beast and his image, and receive his mark) · [S] Rev 13:16-17 (that no man might buy or sell, save he that had the mark) · [S] Rev 18:4 ("Come out of her, my people") · [S] Luke 23:40-43 (the criminal on the cross: "Lord, remember me") · [S] Matt 20:1-16 (the labourers hired at the eleventh hour; "Friend, I do thee no wrong") · [S] Luke 15:17-20 (the son who came to himself; while he was yet a great way off) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Matt 4:8-9 (all the kingdoms of the world, if thou wilt fall down and worship me) · [S] Acts 9:3-9 (Saul on the road: a light, three days without sight) · [S] 2 Sam 12:7 ("Thou art the man") · [S] Ps 139:8 (if I make my bed in hell, behold, thou art there) · [T] the "door open until the Mark" reading of Rev 14:9-11 is one reading among several; the game holds it so that the Babylon path stays consistent · [G] the whole branch: the leaving scenes, the rebuilt party, the reversed realms, the CO-LEAD as the Abyss boss, the last captive, the coronation
+> **Sources.** [S] Rev 17:12-14 (ten kings which have received no kingdom as yet; power as kings one hour with the beast; the Lamb shall overcome them) · [S] Rev 14:9-11 (if any man worship the beast and his image, and receive his mark) · [S] Rev 18:4 ("Come out of her, my people") · [S] Luke 23:40-43 (the criminal on the cross: "Lord, remember me") · [S] Matt 20:1-16 (the labourers hired at the eleventh hour; "Friend, I do thee no wrong") · [S] Luke 15:17-20 (the son who came to himself; while he was yet a great way off) · [S] Matt 4:8-9 (all the kingdoms of the world, if thou wilt fall down and worship me) · [S] Acts 9:3-9 (Saul on the road: a light, three days without sight) · [S] 2 Sam 12:7 ("Thou art the man") · [S] Ps 139:8 (if I make my bed in hell, behold, thou art there) · [T] the "door open until the Mark" reading of Rev 14:9-11 is one reading among several; the game holds it so that the Babylon path stays consistent · [G] the whole branch: the leaving scenes, the rebuilt party, the reversed realms, the CO-LEAD as the Abyss boss, the last captive, the coronation
 
 This chapter is the bible's fully playable evil branch. It replaces 19(g)'s
 refusal, Chapter 20, the rescues of Act III and the first half of Act IV. Its
@@ -155,6 +155,28 @@ forged pass to an unmarked woman with a baby.)*
 *(Juno does not leave. She stands at the LEAD's shoulder, at attention, facing
 the departing companions. See 31(c).)*
 {End}
+
+### Veyla or Tamsin (whoever joined at the oracle-house)
+
+{If Veyla}
+**VEYLA:** *(she has gone white; she is looking at the Image, not at the LEAD)* I used to hear a voice like that. Behind the curtain, in the tower. It told me what people wanted to hear and I sold it to them. *(beat)* I know what it sounds like when it's got you. *(beat)* It sounds like *rest.*
+
+**LEAD:** It's not a spirit. It's a machine. Hesper built it.
+
+**VEYLA:** *(finally looking at the LEAD)* So was my oracle-stone. *(beat)* I'm not going back behind the curtain. Not even for you.
+
+*(She goes. On this path she comes down into the realms with the others.)*
+{End}
+
+{If Tamsin}
+**TAMSIN:** *(she doesn't argue; she unstrings her bow, which is how she says goodbye)* I'm a hunter. I know what it looks like when something walks into a snare on its own. *(beat)* I'll remember this.
+
+*(She goes. On this path she becomes the rival who comes down to fight the
+LEAD. See 31(e).)*
+{End}
+
+*(If Veyla joined, Tamsin is already a rival from the oracle-house. On this path
+she comes down to fight the LEAD all the same.)*
 
 ### Hesper (Rhys route, if recruited) / Grael (Ilka route)
 
@@ -329,11 +351,12 @@ LEAD in the valley of the dead fires.)*
 half-beaten, every time, and comes back at the next realm. She is fought three
 times: Gehenna, Tartarus and the Shore.
 
-{If Veyla was found in Gehenna}
-*(Veyla, the sorceress, is one of the swallowed in the herding line. Tamsin sees
-her. For one beat the arrow wavers toward her old enemy, and then Tamsin cuts
-Veyla's herding-tether with it instead and shoves her up the slope. "Go on. Go.
-I'll hate you later.")*
+{If Veyla left the LEAD on the Forum steps}
+*(Across the valley, Veyla is cutting herding-tethers and sending the swallowed
+up the slope. Tamsin sees her. For one beat the arrow wavers toward her old
+enemy. Then it comes back to the LEAD.)*
+
+**TAMSIN:** I'll hate her later. *(beat)* You first.
 {End}
 
 ### The Abyss
