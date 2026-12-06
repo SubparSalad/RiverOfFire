@@ -231,6 +231,8 @@ func on_spared(e) -> void:
 	spared += 1
 	enemies.erase(e)
 	GameState.change_resolve(1)
+	# Mercy to a yielding enemy (Matt 5:7) [S] raises Harvest.
+	GameState.change_harvest(2)
 	GameState.flags["spared_total"] = int(GameState.flags.get("spared_total", 0)) + 1
 	popup_number(e, "SPARED", Color(0.75, 0.9, 1.0))
 	var t := create_tween()
