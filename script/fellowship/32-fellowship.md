@@ -1496,3 +1496,378 @@ town.)*
 > 1. "So did the cross." → **YS:** "...I will log that." · Ys Affection +4
 > 2. "Get some rest, Ys." → **YS:** "I do not rest. *(beat)* I will try." · Ys Affection +2
 
+
+---
+
+# Companion pair scenes (F-62 onward)
+
+*(Two companions, and the LEAD watching or joining in. These are where the
+value tags rub against each other. Each opens once both are in the party.)*
+
+## F-62 "Count me"
+
+*Pell and Ys · Act I, any campfire · Only if Pell was saved · Values: Wonder, Truth*
+
+**PELL:** Ys. How many stars are there?
+
+**YS:** Visible from here, tonight: two thousand and eleven.
+
+**PELL:** How many am *I?*
+
+**YS:** *(a pause)* You are one.
+
+**PELL:** *(satisfied)* Good. *(beat)* Count me every night. So I don't get lost.
+
+**YS:** I will. *(beat)* I already do.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Count me too." → **YS:** "You are one." · Ys Affection +3 · Pell Affection +2
+> 2. Let them be. → Pell Affection +2 · Ys Affection +2
+
+## F-63 "The psalm he can't sing"
+
+*Amos and Calder · Act I · Only if Calder was saved · Values: Grief, Faith, Beauty*
+
+**AMOS:** You played at Liora's burying. *(beat)* I remember. You stopped in the middle.
+
+**CALDER:** Psalm thirty. "Weeping may endure for a night, but joy cometh in the morning." *(beat)* I got to "weeping" and couldn't do "joy." [S] Ps 30:5
+
+**AMOS:** It's still in there. The rest of the verse. *(beat)* It's not going anywhere. It'll wait for you.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Play it to the end. We'll sing the second half." → *(They do. Badly. Calder gets through it.)* · Calder Affection +5 · Calder Resolve +5
+> 2. "There's no hurry." → Calder Affection +3
+
+## F-64 "Big sister"
+
+*Ilka and Pell · Act I · Only if Pell was saved · Values: Rescue, Family*
+
+*(Pell braiding Ilka's hair, badly, by firelight.)*
+
+**PELL:** Tobin let me do his once. *(beat)* He cried.
+
+**ILKA:** *(quietly)* He cries at everything.
+
+**PELL:** *(stopping)* ...We'll find him. *(beat)* Nobody gets left behind. *(beat)* That's *my* rule, but you can have it.
+
+> **CHOICE** *(Ilka)*
+> 1. "Thank you, Pell." → Pell Affection +4 · Ilka Resolve +3
+> 2. Hug her. → **PELL:** *(muffled)* "You're squashing the braid." · Pell Affection +5
+
+## F-65 "Toy soldier"
+
+*Rhys and Pell · Act I · Only if Pell was saved · Values: Wonder, Duty*
+
+**PELL:** Why do you *stand* like that?
+
+**RHYS:** Like what?
+
+**PELL:** Like a toy soldier. Like someone wound you up.
+
+**RHYS:** *(he relaxes his shoulders; it's visibly difficult)* ...Better?
+
+**PELL:** No. *(beat)* Now you look like a toy soldier who's *tired.*
+
+> **CHOICE** *(Rhys)*
+> 1. "Teach me to stand like you, then." → *(Pell slouches spectacularly. Rhys copies. Ilka laughs for the first time since Harrowmere.)* · Pell Affection +4 · Ilka Affection +2
+> 2. "It's how I was trained." → **PELL:** "Who trained you? I'll *untrain* you." · Pell Affection +2
+
+## F-66 "Civilian"
+
+*Juno and Ilka · Act II · Only if Juno joined · Values: Order, Protection*
+
+**JUNO:** Stay behind me in the next fight.
+
+**ILKA:** I've been fighting since the river dried up.
+
+**JUNO:** With a *sling.* *(beat)* You're a civilian. I took an oath to stand in front of civilians.
+
+**ILKA:** *(beat)* I took an oath too. When I was nine. To the elders. *(beat)* "Bear ye one another's burdens." *(beat)* So I'll stand next to you. That's my oath. [S] Gal 6:2
+
+> **CHOICE** *(the LEAD)*
+> 1. "Side by side, then." → Juno Affection +3 · Ilka Affection +3
+> 2. "Juno's right. Stay back." → Juno Affection +3 · Ilka Affection −2
+
+## F-67 "Rivals"
+
+*Sable and Rhys · Act II · Only if Sable joined · Values: Freedom, Duty, Honesty*
+
+**SABLE:** Navy boy. You've polished that buckle three times today.
+
+**RHYS:** It's regulation.
+
+**SABLE:** There's no regulation anymore. There's no *navy.* *(beat)* You're polishing a buckle for a fleet that fell out of the sky.
+
+**RHYS:** *(stopping)* ...I know. *(beat)* It's something to do with my hands.
+
+**SABLE:** *(after a while, holding out a deck of Ledger cards)* Then do this with them. *(beat)* I'll teach you to cheat. You'll be terrible at it. It'll be good for you.
+
+> **CHOICE** *(Rhys)*
+> 1. Play, honestly. → *(Rhys wins. Sable is outraged.)* · Sable Affection +4 · Rhys Resolve +2
+> 2. Play, and cheat. → Harvest −1 · Sable Affection +3 · Ys: "Cheating. Cards."
+
+## F-68 "First"
+
+*Veyla and Rhys · Act II · Only if Veyla joined · Values: Honesty, Shame*
+
+*(The bible says Veyla opens up to Rhys first. Ilka has to earn it.)*
+
+**VEYLA:** You're easier. *(beat)* Than her. The shepherd.
+
+**RHYS:** Why?
+
+**VEYLA:** You don't believe yet. *(beat)* She looks at me and sees what I *did.* You just see someone in a bad coat.
+
+**RHYS:** She doesn't see that. She sees what you *are.*
+
+**VEYLA:** *(very still)* ...That's worse.
+
+> **CHOICE** *(Rhys)*
+> 1. "Talk to her. She's kinder than she looks." → Veyla Affection +3 · plants F-69
+> 2. "I've done things too. In the fleet." → **VEYLA:** "Not like mine." **RHYS:** "No. But some." · Veyla Affection +4
+
+## F-69 "Earn it"
+
+*Veyla and Ilka · Act II · Only if Veyla joined, after F-68 · Values: Forgiveness, Honesty*
+
+**ILKA:** You're avoiding me.
+
+**VEYLA:** You're a shepherd. You count. *(beat)* You'll count everything I did.
+
+**ILKA:** *(sitting)* I count *sheep.* I don't count *sins.* *(beat)* There's a book for that, and it's not mine.
+
+**VEYLA:** Whose is it?
+
+**ILKA:** *(beat)* His. And He's the one who threw it in the sea. "Thou wilt cast all their sins into the depths of the sea." [S] Mic 7:19
+
+> **CHOICE** *(Ilka)*
+> 1. "I'm not keeping a tally on you, Veyla." → Veyla Affection +5 · Veyla Resolve +3
+> 2. "You'll have to give me time." → **VEYLA:** "That's fair. *(beat)* That's more than fair." · Veyla Affection +3
+
+## F-70 "Bows"
+
+*Tamsin and Amos · Act II · Only if Tamsin joined · Values: Memory, Protection*
+
+**AMOS:** You hold that bow like a shepherd holds a crook. *(beat)* Like it's the only thing between the flock and the dark.
+
+**TAMSIN:** It is.
+
+**AMOS:** It was. *(beat)* Now there's us.
+
+**TAMSIN:** *(not looking at him)* There was a man in Reedwater who said that. *(beat)* "Now there's us." *(beat)* The marines shot him first.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Tell us his name." → **TAMSIN:** "...Garrick." *(beat)* "He had a dog called Biscuit." · Tamsin Affection +5
+> 2. "We're not going anywhere, Tamsin." → **TAMSIN:** "Everyone says that." · Tamsin Affection +2
+
+## F-71 "The other machine"
+
+*Hesper and Ys · Act III · Rhys route · Values: Knowledge, Service, Truth*
+
+**HESPER:** I built a speaking engine. Its whole personality fits in a cubic metre. *(beat)* Yours is about the size of a teapot. And yet.
+
+**YS:** And yet?
+
+**HESPER:** You're kind, Ys. *(beat)* I don't know where it *is.* I've looked at your schematics. It's not in there.
+
+**YS:** Perhaps it is not in the schematics. *(beat)* Perhaps it is in what I do.
+
+**HESPER:** *(slowly)* That's either very stupid or very wise, and I can't tell which.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Wise." → Ys Affection +3 · Hesper Affection +2
+> 2. "Does it matter where?" → **HESPER:** "To me? *Desperately.*" *(beat)* "...Less than it did." · Hesper Resolve +3
+
+## F-72 "Guardian"
+
+*Grael and Ilka · Act III · Ilka route · Values: Gratitude, Gentleness*
+
+*(Grael always sleeps across the entrance of Ilka's tent. She has asked him not to.)*
+
+**ILKA:** Grael. You don't have to guard me.
+
+**GRAEL:** I know.
+
+**ILKA:** Then why do you?
+
+**GRAEL:** *(thinking for a long time)* You came to the tombs. You were the only one who did not throw stones. *(beat)* I would like to be where you are. *(beat)* That is all.
+
+> **CHOICE** *(Ilka)*
+> 1. "Then sleep inside. By the fire. Where it's warm." → Grael Affection +5
+> 2. "Thank you." → Grael Affection +3 · Ilka Resolve +2
+
+## F-73 "Chains"
+
+*Grael and Amos · Act III · Ilka route · Values: Freedom, Tradition*
+
+*(Tartarus, where the chains are. Grael won't go near them. Amos sits with him.)*
+
+**AMOS:** They're not for you, lad.
+
+**GRAEL:** I know whose they are. *(beat)* I know what it is like inside them.
+
+**AMOS:** Aye. *(beat)* "He brake the bands... and no man could tame him." *(beat)* And then One could. *(beat)* Not with chains. [S] Mark 5:4
+
+> **CHOICE** *(the LEAD)*
+> 1. "Walk past them with us. We'll be on either side." → Grael Resolve +5 · Amos Affection +2
+> 2. "You can wait here." → **GRAEL:** "No. *(beat)* I will come." · Grael Resolve +3
+
+## F-74 "Smaller"
+
+*Doran and Pell · Act III · Only if both are in the party · Values: Rescue, Repair*
+
+**PELL:** You hunted us. *(beat)* You hunted *children.*
+
+**DORAN:** Yes.
+
+**PELL:** *(furious)* That's all? "Yes"?
+
+**DORAN:** *(very quietly)* There isn't a word after "yes" that makes it smaller. *(beat)* I've looked.
+
+*(Pell stares at him. Then she reaches into her pocket and puts a salvage decoy in his hand.)*
+
+**PELL:** For when you're scared. *(beat)* I don't forgive you. *(beat)* I just don't want you dead either.
+
+> **CHOICE** *(the LEAD)*
+> 1. Say nothing. → Pell Affection +3 · Doran Resolve +5
+> 2. "That's a start, Pell." → **PELL:** "Don't *tell* anyone." · Pell Affection +2 · Doran Affection +3
+
+## F-75 "The warrants"
+
+*Doran and Tamsin · Act III · Only if Tamsin joined · Values: Memory, Repair*
+
+**TAMSIN:** Were you at Reedwater?
+
+**DORAN:** No. *(beat)* I was at Ashvale. And Corley. And the Fen Houses. *(beat)* Same order. Different village.
+
+**TAMSIN:** *(her hand on her bow)* Then why shouldn't I?
+
+**DORAN:** You should. *(beat)* I'd understand.
+
+*(Long silence. Tamsin takes her hand off the bow.)*
+
+**TAMSIN:** Write their names down. Ashvale. Corley. The Fen Houses. *(beat)* Every one. *(beat)* And when you're done, give me the list, and I'll learn them too.
+
+> **CHOICE** *(the LEAD)*
+> 1. "I'll learn them with you." → Tamsin Affection +4 · Doran Affection +3 · Doran's list (F-47) grows
+> 2. Leave them. → Tamsin Resolve +3
+
+## F-76 "Quarter"
+
+*Juno and Calder · Act II or III · Only if both are in the party · Values: Mercy, Order*
+
+**JUNO:** You spared the marine in the last fight. He'd surrendered, but he'd have shot you in the back.
+
+**CALDER:** Maybe.
+
+**JUNO:** Not maybe. I've seen it.
+
+**CALDER:** *(tuning)* You spared one too. On the Ring Gate stair, in Aurelion. *(beat)* You don't hit men on their knees. I watched you.
+
+**JUNO:** *(beat)* That's regulation.
+
+**CALDER:** *(gently)* It's mercy, Captain. It just has a regulation number.
+
+> **CHOICE** *(the LEAD)*
+> 1. "He's right, Juno." → Juno Affection +2 · Calder Affection +3
+> 2. "You're both right." → Juno Affection +3 · Calder Affection +3
+
+## F-77 "Rent"
+
+*Sable and Grael · Act III · Ilka route, only if Sable joined · Values: Generosity, Gratitude*
+
+**SABLE:** You've got nothing. No coin. No coat. *(beat)* How do you live like that?
+
+**GRAEL:** I had less. *(beat)* In the tombs I had chains and stones. *(beat)* Now I have a coat. *(he holds out his arm)* Ilka gave me this.
+
+**SABLE:** *(looking at the coat, which is terrible)* That's... *(beat)* That's a really bad coat, friend.
+
+**GRAEL:** *(smiling, rare)* It is the best coat.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Sable, buy him a better one." → **SABLE:** "With what? I'm broke." *(beat)* "...I'll *sew* him one." · Sable Affection +3 · Grael Affection +3
+> 2. "It is the best coat." → Grael Affection +4 · Sable Affection +1
+
+## F-78 "Engineers"
+
+*Hesper and Pell · Act III · Rhys route, only if Pell is in the party · Values: Curiosity, Wonder*
+
+**PELL:** *(holding up a Concord drone core)* What does *this* do?
+
+**HESPER:** It's a targeting governor. *(beat)* Put it down, it's...
+
+**PELL:** *(already taking it apart)* ...it's *backwards.* Who wired it backwards?
+
+**HESPER:** *(very slowly)* ...I did.
+
+**PELL:** *(delighted)* *You* did?
+
+**HESPER:** It was supposed to miss. *(beat)* One in twelve shots. On purpose. *(beat)* Nobody ever noticed.
+
+**PELL:** *(in awe)* That's the best thing I've ever heard.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Teach her." → Pell Affection +4 · Hesper Affection +4 · Pell's decoys get the Mis-wired upgrade
+> 2. "One in twelve?" → **HESPER:** "I'd have done more. I'd have been caught." · Hesper Resolve +3
+
+## F-79 "Records"
+
+*Ys and Doran · Act III · Only if Doran is in the party · Values: Truth, Repair*
+
+**YS:** I have your arrest records, Inquisitor. *(beat)* From the Concord library. Four hundred and thirty-one.
+
+**DORAN:** *(very still)* I remember four hundred and nine.
+
+**YS:** Yes. *(beat)* I can give you the other twenty-two. *(beat)* If you want them.
+
+**DORAN:** *(a long time)* ...Yes. *(beat)* I want all of them.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Ys, read them slowly." → Doran Resolve +3 · Ys Affection +2 · Doran's list (F-47) becomes complete
+> 2. "Not tonight, Ys." → **YS:** "Tomorrow, then. They will keep." · Doran Affection +2
+
+## F-80 "Again"
+
+*Ilka and Tamsin, or Ilka and Veyla · Act III · Only if both Tamsin and Veyla are in the party · Values: Forgiveness, Memory*
+
+{If Tamsin}
+**TAMSIN:** She did it again. Veyla. She read me. *(beat)* In the fight, she said "left," and I went left, and I'd have died if I went right. *(beat)* And I hate that she knew.
+
+**ILKA:** She saved your life.
+
+**TAMSIN:** I *know.* *(beat)* That's number nineteen. *(beat)* I didn't want there to *be* a nineteen.
+{End}
+
+{If Veyla}
+**VEYLA:** I keep saying sorry. To Tamsin. *(beat)* She says "stop." I keep doing it.
+
+**ILKA:** Then stop.
+
+**VEYLA:** *(looking at her)* ...What if she never says it's all right?
+
+**ILKA:** Then you'll have to live with that. *(beat)* And she'll still have forgiven you. *(beat)* Those aren't the same thing.
+{End}
+
+> **CHOICE** *(Ilka)*
+> 1. "Keep going." → Tamsin or Veyla Resolve +4 · the count in "Tamsin's Seventy-Seven" rises
+> 2. Sit with her. → Affection +3
+
+## F-81 "Discipline"
+
+*Amos and Juno · Act III · Only if Juno joined · Values: Faithfulness, Order*
+
+**JUNO:** You ran. In Aurelion. *(beat)* And you came back.
+
+**AMOS:** I did.
+
+**JUNO:** In the fleet, you'd never come back. You'd be done.
+
+**AMOS:** *(nodding)* The fleet's a hard master. *(beat)* Mine's harder. *(beat)* And kinder. *(beat)* He asked me three times if I loved Him, and fed me breakfast.
+
+**JUNO:** *(a long time)* ...I don't know what to do with a commander like that.
+
+**AMOS:** Nobody does, Captain. *(beat)* You just follow.
+
+> **CHOICE** *(the LEAD)*
+> 1. "You'd be a good follower, Juno." → **JUNO:** "I've been a good follower my whole life. *(beat)* Of the wrong things." · Juno Resolve +4 · Juno Affection +2
+> 2. Leave them to it. → Amos Affection +2 · Juno Affection +2
