@@ -478,9 +478,9 @@ func _test_random_encounters() -> void:
 	await wait(0.2)
 	check(battle.enemies.size() == 3, "the random formation fights (%d)" % battle.enemies.size())
 	check(battle.enemies[0].hitstun > 1.0, "first strike leaves the enemies reeling")
-	check(battle.can_flee(), "a random encounter can be fled")
 	var money0 := GameState.denarii
 	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	check(battle.can_flee(), "a random encounter can be fled")
 	for e in battle.enemies.duplicate():
 		e.invuln = 0.0
 		e.take_hit(battle.party[0], 200.0, 0.0, 0.0, 0.0)
