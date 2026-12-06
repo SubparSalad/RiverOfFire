@@ -184,7 +184,7 @@ scratching. Amos has his foot in a bucket of lake water.)*
 *(Late. The others asleep. Amos is cleaning his crook with a rag, far more
 carefully than it needs.)*
 
-**AMOS:** I was taught we'd be gone by now. *(beat)* Caught up. Before any of this. Before the seraphs and the locusts and the Mark. "Then we which are alive and remain shall be caught up together with them in the clouds." *(beat)* My teacher said early. I believed him for fifty years. [S] 1 Thess 4:17
+**AMOS:** I was taught we'd be gone by now. *(beat)* Caught up. Before any of this. Before the seraphs and the locusts and the Mark. "Then we which are alive and remain shall be caught up together with them in the clouds." *(beat)* My teacher said early. I believed him for forty years. [S] 1 Thess 4:17
 
 **ILKA:** And we're still here.
 
@@ -233,7 +233,7 @@ to do.)*
 *(Amos is strapped into a shuttle seat with both hands locked on the armrests.
 His Concord travel papers, Sable's forgeries, are in his teeth.)*
 
-**AMOS:** *(through the papers)* I've walked the hill country sixty years. *(beat)* Never once thought, I'd like to be higher.
+**AMOS:** *(through the papers)* I've walked the hill country fifty years. *(beat)* Never once thought, I'd like to be higher.
 
 **LEAD:** Take the papers out of your mouth, Amos.
 
@@ -401,7 +401,7 @@ Harrowmere, is empty. Nobody's put anything on it. Nobody's sat in it.)*
 
 **PELL or CALDER:** *(if present)* He *ran,* Ys. In Aurelion. He said he didn't know us.
 
-**YS:** Three times. I logged it. *(beat)* I also logged the sixty years before that.
+**YS:** Three times. I logged it. *(beat)* I also logged the fifty-four years before that.
 
 {If Sable}
 **SABLE:** I've cheated my way out of every holding yard on the Cradle. *(beat)* Doesn't make me braver than him. Makes me quicker.
