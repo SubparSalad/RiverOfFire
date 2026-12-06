@@ -1,0 +1,33 @@
+name: Script lint
+
+on:
+  push:
+    paths:
+      - "script/**"
+      - "tools/lint_script.py"
+      - ".github/workflows/script-lint.yml"
+  pull_request:
+    paths:
+      - "script/**"
+      - "tools/lint_script.py"
+      - ".github/workflows/script-lint.yml"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      # The repository uses SHA-256 object IDs, which actions/checkout cannot fetch.
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint the game script
+        run: python3 tools/lint_script.py
