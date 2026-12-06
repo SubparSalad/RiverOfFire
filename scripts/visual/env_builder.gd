@@ -82,7 +82,7 @@ static func make_environment(kind: String = "gates") -> WorldEnvironment:
 			env.glow_bloom = 0.08
 			env.fog_light_color = Color(0.14, 0.05, 0.035)
 			env.fog_density = 0.014
-			env.volumetric_fog_density = 0.03
+			env.volumetric_fog_density = 0.016
 			env.volumetric_fog_albedo = Color(0.75, 0.5, 0.4)
 			env.volumetric_fog_emission = Color(0.03, 0.006, 0.0)
 			env.volumetric_fog_anisotropy = 0.4
@@ -816,7 +816,7 @@ static func gates(parent: Node3D, z: float, width: float = 24.0) -> Node3D:
 		chain(root, Vector3(side * 11.0, 28.0, 2.4), 14.0)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(1.0, 0.4, 0.15)
-	glow.light_energy = 5.0
+	glow.light_energy = 2.5
 	glow.omni_range = 16.0
 	glow.position = Vector3(0, 8.0, 5.0)
 	glow.shadow_enabled = true
