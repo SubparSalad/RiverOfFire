@@ -754,7 +754,7 @@ func _tamsin_talk() -> void:
 		await GameState.say([
 			["Tamsin", "Torn ear. That's him. Clean work."],
 			["Ilka", "Come with us. There are four hundred people under that crater, and we could use someone who can find a track in the dark."],
-			["Tamsin", "...I lost a village once. I didn't get anyone back."],
+			["Tamsin", "...I lost a village once. Reedwater. I didn't get anyone back."],
 			["Tamsin", "All right. I'll come. Don't make me count how many times I forgive you."],
 			["", "Tamsin Reed joins the party."],
 		])

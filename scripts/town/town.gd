@@ -459,8 +459,9 @@ func _prologue() -> void:
 	await GameState.say([
 		["Ilka", "Bethabara. Smell that? Bread and fig trees. Half of Harrowmere's farm folk are sleeping in its barns."],
 		["Rhys", "It's green. I didn't think anything on the Cradle was still green."],
+		["Ilka", "The locusts didn't touch it. \"Not any green thing.\" ...It's the last place before the crater. Everyone who's run from the dark has run here."],
 		["Rhys", "Then someone here has seen the crater up close. We ask before we climb down into it."],
-		["Ilka", "Lydia at the market will sell us bread. Elder Miriam knows the old roads. And the man by the inn is wearing a Concord coat."],
+		["Ilka", "Lydia's here. She moved her stall from Ebenhold when the siege started. Elder Miriam keeps the chapel. And there's a man by the inn wearing a Concord coat."],
 		["", "Talk to the townsfolk. When you are ready, leave by the north gate and follow the Dry River to the crater."],
 	])
 	_busy = false
@@ -518,8 +519,13 @@ func _miriam_lines() -> Array:
 			["Elder Miriam", "Rest. Then go back down for the rest of them."]]
 	return [
 		["Elder Miriam", "You're going down after them. I can see it on you, child."],
+		["Ilka", "...You have my mother's name."],
+		["Elder Miriam", "Do I? ...Miriam Venn. The healer. Harrowmere. I knew her. She stitched my husband's hand once and wouldn't take a coin for it."],
+		["Elder Miriam", "Then I'll pray for you twice. Once for me and once for her."],
 		["Elder Miriam", "The old pilgrims set waystones on every road, even that one. Pray at them. A frightened heart can't open a door that fear has shut."],
 		["Elder Miriam", "And if something shining asks you to kneel, remember what the angel told John: \"Do not do that. Worship God.\""],
+		["Ilka", "I've met one. An angel. ...He said exactly that."],
+		["Elder Miriam", "Did he. ...Then you don't need me to tell you anything. I'll tell you anyway. I'm old."],
 	]
 
 
@@ -548,7 +554,7 @@ func _pell_talk() -> void:
 	var have := GameState.item_count("iron_scrap")
 	if not GameState.quests.has("pells_junk_run"):
 		await _say("pell", [
-			["Pell", "You're the Concord one. Your drones out in the valley drop the best plate. I need three bits of iron scrap."],
+			["Pell", "Ilka! You got out! ...And you're the Concord one. Your drones out in the valley drop the best plate. I need three bits of iron scrap."],
 			["Rhys", "They're not my drones."],
 			["Pell", "They fall apart the same whoever owns them. Three scrap. Then I show you what I make."],
 		])
@@ -563,7 +569,7 @@ func _pell_talk() -> void:
 			["", "She packs the scrap with nails and powder from a tin, twists a fuse, and grins."],
 			["Pell", "That's a bomb. I can make them all day. You're going down the hole after the Harrowmere people, aren't you?"],
 			["Ilka", "We are. It's dangerous, Pell."],
-			["Pell", "Mam's down there. So it's dangerous for me if I stay, too."],
+			["Pell", "Half my street's down there. And Calder. So it's dangerous for me if I stay, too."],
 			["Rhys", "...She's got a point."],
 			["", "Pell Ashgrove joins the party."],
 		])
