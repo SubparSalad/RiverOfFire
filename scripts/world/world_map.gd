@@ -73,6 +73,7 @@ func _ready() -> void:
 	menu = CampMenu.new()
 	add_child(menu)
 	_place_camera(true)
+	GameState.area_banner("Valley of the Dry River")
 
 
 # --- terrain ----------------------------------------------------------------------

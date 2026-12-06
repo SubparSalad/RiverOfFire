@@ -23,6 +23,7 @@ func _ready() -> void:
 			prefix = a.substr(9)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	GameState.auto_advance = true
+	GameState.encounters_enabled = false
 
 	_sprite_sheets()
 
@@ -50,6 +51,22 @@ func _ready() -> void:
 	town.menu._show_page("Status", false)
 	await _settle(0.3)
 	await _shot("camp_status")
+	GameState.recruit("pell")
+	GameState.add_item("tempered_blade")
+	GameState.add_item("scale_coat")
+	GameState.add_item("reed_bundle", 2)
+	GameState.add_item("iron_scrap", 3)
+	GameState.quest_start("lost_ewe")
+	town.menu._refresh_party()
+	town.menu._show_page("Equip", false)
+	await _settle(0.3)
+	await _shot("camp_equip")
+	town.menu._show_page("Quests", false)
+	await _settle(0.3)
+	await _shot("camp_quests")
+	town.menu._show_page("Craft", false)
+	await _settle(0.3)
+	await _shot("camp_craft")
 	town.menu.close()
 	GameState.say([["Elder Miriam", "You're going down after them. I can see it on you, child."]])
 	await _settle(0.6)
@@ -68,6 +85,38 @@ func _ready() -> void:
 	await _settle(1.5)
 	await _shot("world_crater")
 	world.queue_free()
+	await get_tree().process_frame
+	# After the Porter: Tamsin's camp in the north woods.
+	GameState.boss_defeated = true
+	GameState.quest_start("tamsins_trail")
+	GameState.world_pos = Vector3(-10, 0, -34)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.0)
+	await _shot("world_camp")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# A random encounter with the new enemy classes and all four members.
+	GameState.new_game()
+	GameState.recruit("pell")
+	GameState.recruit("tamsin")
+	GameState.current_formation = ["warder@leader", "jackal", "inquisitor", "locust"]
+	GameState.encounter_opening = "normal"
+	var rb = BattleScene.instantiate()
+	rb.encounter = "random"
+	rb.auto_return = false
+	rb.all_ai = true
+	add_child(rb)
+	await _settle(4.0)
+	await _shot("battle_random")
+	var Fx := preload("res://scripts/visual/fx.gd")
+	rb.add_child(Fx.holy_light(rb.party[1].position))
+	rb.add_child(Fx.explosion(rb.enemies[0].position, 2.5) if rb.enemies.size() > 0 else Node3D.new())
+	rb.add_child(Fx.tech_burst(rb.party[0].position))
+	await _settle(0.25)
+	await _shot("battle_effects")
+	rb.queue_free()
 	await get_tree().process_frame
 
 	GameState.new_game()
@@ -110,7 +159,7 @@ func _ready() -> void:
 
 ## Every sprite sheet on one dark sheet at 2x, nearest-neighbour.
 func _sprite_sheets() -> void:
-	var ids := ["rhys", "ilka", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
+	var ids := ["rhys", "ilka", "tamsin", "pell", "warder", "inquisitor", "jackal", "locust", "ewe", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
 		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]
 	var imgs: Array[Image] = []
 	var w := 0

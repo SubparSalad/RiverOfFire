@@ -60,6 +60,8 @@ func _ready() -> void:
 	_build_hud()
 	menu = CampMenu.new()
 	add_child(menu)
+	if GameState.flags.get("prologue", false):
+		GameState.area_banner("Bethabara")
 	_place_camera(true)
 	if not GameState.flags.get("prologue", false):
 		_prologue.call_deferred()

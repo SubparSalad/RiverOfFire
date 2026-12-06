@@ -463,6 +463,33 @@ func quest_objective(id: String) -> String:
 	return st[clampi(quest_stage(id), 0, st.size() - 1)]
 
 
+## The area-name banner shown on arrival: the name between two thin gold rules.
+func area_banner(text: String) -> void:
+	if _ui == null:
+		return
+	var box := VBoxContainer.new()
+	box.anchor_left = 0.25
+	box.anchor_right = 0.75
+	box.anchor_top = 0.16
+	box.anchor_bottom = 0.26
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := UiTheme.title_label(text, 52, UiTheme.PARCHMENT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(l)
+	var rule := ColorRect.new()
+	rule.color = UiTheme.GOLD
+	rule.custom_minimum_size = Vector2(0, 2)
+	box.add_child(rule)
+	box.modulate.a = 0.0
+	_ui.add_child(box)
+	var t := box.create_tween()
+	t.tween_property(box, "modulate:a", 1.0, 0.6)
+	t.tween_interval(2.2)
+	t.tween_property(box, "modulate:a", 0.0, 0.9)
+	t.tween_callback(box.queue_free)
+
+
 func _quest_toast(text: String) -> void:
 	var l := UiTheme.label(text, 30, UiTheme.GOLD, "bold")
 	l.set_anchors_preset(Control.PRESET_CENTER_TOP)
