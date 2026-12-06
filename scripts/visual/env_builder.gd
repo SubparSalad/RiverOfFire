@@ -580,6 +580,7 @@ static func grass(parent: Node3D, points: PackedVector3Array, rng: RandomNumberG
 		mmi.visibility_range_end_margin = 12.0
 		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		mmi.name = "Grass"
+		mmi.add_to_group("grass")
 		parent.add_child(mmi)
 		total += pts.size()
 	return total

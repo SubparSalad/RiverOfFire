@@ -230,7 +230,10 @@ func _test_world_map() -> void:
 
 ## Grass, trees and a cloud sky in an open-air prologue scene.
 func _check_open_world_dressing(scene: Node, where: String, min_grass_chunks: int, min_trees: int) -> void:
-	var grass := scene.find_children("Grass*", "MultiMeshInstance3D", true, false)
+	var grass: Array[Node] = []
+	for m in scene.find_children("*", "MultiMeshInstance3D", true, false):
+		if m.is_in_group("grass"):
+			grass.append(m)
 	var tufts := 0
 	for g: MultiMeshInstance3D in grass:
 		tufts += g.multimesh.instance_count
@@ -516,6 +519,8 @@ func _test_boss_battle() -> void:
 			break
 		boss.take_hit(rhys, 0.1, 0.0, 0.0, 0.0)
 		await get_tree().physics_frame
+	# The Porter counts the hits on his next think, which a hitstun can delay.
+	await wait_until(func() -> bool: return boss.is_broken(), 1.0)
 	check(boss.is_broken(), "holding the gates open Breaks him")
 
 	while boss.phase == 2 and boss.hp > 0:
