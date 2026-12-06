@@ -86,12 +86,12 @@ func height(x: float, z: float) -> float:
 ## Terrain colour at a point: dust and ochre, pale sand in the riverbed, ash
 ## and ember near the crater, a worn road between the two places.
 func _ground_color(x: float, z: float, h: float) -> Color:
-	var dust := Color(0.36, 0.27, 0.18)
-	var ochre := Color(0.48, 0.33, 0.18)
+	var dust := Color(0.33, 0.29, 0.24)
+	var ochre := Color(0.45, 0.37, 0.26)
 	var n := _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0) * 0.5 + 0.5
 	var c := dust.lerp(ochre, n)
 	var rd := absf(x - river_x(z))
-	c = c.lerp(Color(0.62, 0.52, 0.38), 1.0 - smoothstep(2.0, 6.0, rd))
+	c = c.lerp(Color(0.6, 0.55, 0.46), 1.0 - smoothstep(2.0, 6.0, rd))
 	var cd := Vector2(x - CRATER_POS.x, z - CRATER_POS.z).length()
 	c = c.lerp(Color(0.12, 0.1, 0.1), 1.0 - smoothstep(8.0, 22.0, cd))
 	c = c.lerp(Color(0.55, 0.16, 0.06), 1.0 - smoothstep(3.0, 7.0, cd))
@@ -164,7 +164,7 @@ func _build_terrain() -> void:
 
 func _build_world() -> void:
 	add_child(EnvBuilder.make_environment("world"))
-	var sun := EnvBuilder.sun(self, 0.9, Color(1.0, 0.62, 0.4))
+	var sun := EnvBuilder.sun(self, 1.0, Color(1.0, 0.82, 0.66))
 	sun.rotation_degrees = Vector3(-22, 150, 0)
 	_build_terrain()
 	_bethabara_model()
@@ -226,19 +226,19 @@ func _crater_model() -> void:
 	for i in 16:
 		var a := TAU * i / 16.0 + _rng.randf() * 0.3
 		var p := CRATER_POS + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(8.0, 10.5)
-		EnvBuilder.rock(self, _y(p) + Vector3(0, -0.3, 0), _rng.randf_range(1.0, 2.0), _rng, false, 0.7)
+		EnvBuilder.rock(self, _y(p) + Vector3(0, -0.2, 0), _rng.randf_range(0.5, 0.9), _rng, false, 0.7)
 	# The Concord drilling rig on the rim.
 	var rig := Node3D.new()
 	rig.position = Vector3(-6.5, 0, 6.5) + Vector3(0, height(CRATER_POS.x - 6.5, CRATER_POS.z + 6.5) - root.position.y, 0)
 	root.add_child(rig)
 	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var leg := EnvBuilder.box(rig, Vector3(0.25, 7.0, 0.25), Vector3(c.x * 1.1, 3.5, c.y * 1.1), "iron")
+		var leg := EnvBuilder.box(rig, Vector3(0.18, 4.5, 0.18), Vector3(c.x * 0.8, 2.25, c.y * 0.8), "iron")
 		leg.rotation.x = -c.y * 0.08
 		leg.rotation.z = c.x * 0.08
-	for y in [2.0, 4.0, 6.0]:
-		EnvBuilder.box(rig, Vector3(2.4, 0.18, 0.18), Vector3(0, y, 1.0), "rig")
-		EnvBuilder.box(rig, Vector3(2.4, 0.18, 0.18), Vector3(0, y, -1.0), "rig")
-	var bulb := EnvBuilder.box(rig, Vector3(0.35, 0.35, 0.35), Vector3(0, 7.2, 0), "warning")
+	for y: float in [1.5, 3.0]:
+		EnvBuilder.box(rig, Vector3(1.8, 0.12, 0.12), Vector3(0, y, 0.75), "rig")
+		EnvBuilder.box(rig, Vector3(1.8, 0.12, 0.12), Vector3(0, y, -0.75), "rig")
+	var bulb := EnvBuilder.box(rig, Vector3(0.3, 0.3, 0.3), Vector3(0, 4.7, 0), "warning")
 	bulb.name = "Warning"
 	add_child(EnvBuilder.smoke(root.position + Vector3(0, 1.5, 0), Vector3(3.5, 1.0, 3.5), 40,
 		Color(0.2, 0.17, 0.16, 0.45), 3.5))
@@ -274,7 +274,7 @@ func _scatter() -> void:
 		if i % 3 == 0:
 			_dead_tree(_y(p))
 		else:
-			EnvBuilder.rock(self, _y(p) + Vector3(0, -0.2, 0), _rng.randf_range(0.5, 1.4), _rng, true, 0.0)
+			EnvBuilder.rock(self, _y(p) + Vector3(0, -0.15, 0), _rng.randf_range(0.35, 0.8), _rng, true, 0.0)
 	for t: float in [0.3, 0.55, 0.8]:
 		var a := Vector3(TOWN_POS.x, 0, TOWN_POS.z - 9.0)
 		var b := Vector3(CRATER_POS.x - 8.0, 0, CRATER_POS.z + 8.0)
@@ -364,8 +364,8 @@ func _place_camera(snap: bool) -> void:
 		camera.far = 400.0
 		camera.attributes = EnvBuilder.make_camera_attributes(60.0)
 		add_child(camera)
-	var focus := leader.position + Vector3(0, 0.5, -2.0)
-	var want := leader.position + Vector3(0, 15.0, 15.0)
+	var focus := leader.position + Vector3(0, 0.5, -3.0)
+	var want := leader.position + Vector3(0, 22.0, 17.0)
 	camera.position = want if snap else camera.position.lerp(want, 0.06)
 	camera.look_at(camera.position + (focus - want).normalized(), Vector3.UP)
 

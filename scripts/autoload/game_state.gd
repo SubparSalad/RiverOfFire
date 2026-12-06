@@ -30,7 +30,7 @@ const ENCOUNTERS := {
 const RESOLVE_DOOR_CHECK := 50
 const WAYSTONE_POS := Vector3(-4.5, 0, 33.0)
 const START_POS := Vector3(0, 0, 40.0)
-const TOWN_START := Vector3(0, 0, 14.0)
+const TOWN_START := Vector3(0, 0, 8.0)
 
 ## Items (Star Ocean style consumables, renamed for the setting).
 const ITEMS := {

@@ -683,6 +683,7 @@ func _ai_gifts() -> bool:
 		match id:
 			"discernment":
 				want = battle.first_disguised_enemy() != null
+				urgent = want  # nothing else matters while the king is veiled
 			"healing":
 				var a = battle.most_hurt_ally()
 				if a != null:

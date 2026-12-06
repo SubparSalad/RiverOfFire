@@ -50,8 +50,8 @@ static func make_environment(kind: String = "gates") -> WorldEnvironment:
 			var sky := Sky.new()
 			var sm := ProceduralSkyMaterial.new()
 			sm.sky_top_color = Color(0.09, 0.05, 0.12)
-			sm.sky_horizon_color = Color(0.62, 0.24, 0.12)
-			sm.ground_horizon_color = Color(0.3, 0.12, 0.07)
+			sm.sky_horizon_color = Color(0.58, 0.32, 0.2)
+			sm.ground_horizon_color = Color(0.24, 0.15, 0.1)
 			sm.ground_bottom_color = Color(0.04, 0.02, 0.02)
 			sm.sun_angle_max = 20.0
 			sm.sky_curve = 0.12
@@ -799,9 +799,18 @@ static func gates(parent: Node3D, z: float, width: float = 24.0) -> Node3D:
 	cyl.bottom_radius = 0.4
 	cyl.height = 6.0
 	drill.mesh = cyl
-	drill.material_override = material("wellspring")
+	drill.material_override = material("iron")
 	drill.position = Vector3(0, 9.0, 2.6)
 	root.add_child(drill)
+	var tip := MeshInstance3D.new()
+	var tc := CylinderMesh.new()
+	tc.top_radius = 0.42
+	tc.bottom_radius = 0.05
+	tc.height = 0.9
+	tip.mesh = tc
+	tip.material_override = material("wellspring")
+	tip.position = Vector3(0, 5.6, 2.6)
+	root.add_child(tip)
 	for side: int in [-1, 1]:
 		chain(root, Vector3(side * 6.0, 26.0, 2.6), 10.0)
 		chain(root, Vector3(side * 11.0, 28.0, 2.4), 14.0)

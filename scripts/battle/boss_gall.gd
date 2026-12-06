@@ -51,7 +51,7 @@ func setup_boss() -> void:
 	is_king = true
 	max_hp = 2600
 	hp = max_hp
-	atk = 40
+	atk = 34
 	defense = 10
 	move_speed = 1.9
 	radius = 1.3

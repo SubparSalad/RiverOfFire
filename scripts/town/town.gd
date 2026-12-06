@@ -77,8 +77,8 @@ func _build_world() -> void:
 	# Houses around the square: [position, footprint, rotation, door side].
 	var houses := [
 		[Vector3(-14, 0, -12), Vector2(7, 6), 0.0], [Vector3(-15, 0, 8), Vector2(6, 7), 0.0],
-		[Vector3(14, 0, 8), Vector2(7, 6), 0.0], [Vector3(-6, 0, 16), Vector2(8, 5), 0.0],
-		[Vector3(7, 0, 17), Vector2(6, 5), 0.0], [Vector3(15, 0, -16), Vector2(6, 6), 0.0],
+		[Vector3(14, 0, 8), Vector2(7, 6), 0.0], [Vector3(-7, 0, 21), Vector2(8, 5), 0.0],
+		[Vector3(8, 0, 21), Vector2(6, 5), 0.0], [Vector3(15, 0, -16), Vector2(6, 6), 0.0],
 	]
 	for h: Array in houses:
 		_house(h[0], h[1], h[2], 4.2)
@@ -301,7 +301,6 @@ func _walls() -> void:
 	var half := 26.0
 	for side: int in [-1, 1]:
 		EnvBuilder.box(self, Vector3(1.5, 4.5, half * 2.0), Vector3(side * half, 2.25, 0), "ashlar", true)
-		EnvBuilder.box(self, Vector3(half * 2.0, 4.5, 1.5), Vector3(0, 2.25, -side * half if side > 0 else half), "ashlar", true)
 	# Gap in the north wall for the gate: cover it with gate towers.
 	EnvBuilder.box(self, Vector3(half - 3.0, 4.5, 1.5), Vector3(-(half + 3.0) * 0.5, 2.25, -half), "ashlar", true)
 	EnvBuilder.box(self, Vector3(half - 3.0, 4.5, 1.5), Vector3((half + 3.0) * 0.5, 2.25, -half), "ashlar", true)
@@ -380,8 +379,10 @@ func _place_camera(snap: bool) -> void:
 		camera.fov = 42.0
 		camera.attributes = EnvBuilder.make_camera_attributes(20.0)
 		add_child(camera)
-	var focus := leader.position + Vector3(0, 1.5, -3.0)
-	var want := leader.position + Vector3(0, 8.0, 10.5)
+	# The camera never backs into the houses along the south wall.
+	var at := Vector3(leader.position.x, 0.0, minf(leader.position.z, 7.5))
+	var focus := at + Vector3(0, 1.5, -3.0)
+	var want := at + Vector3(0, 9.0, 9.5)
 	camera.position = want if snap else camera.position.lerp(want, 0.08)
 	camera.look_at(camera.position + (focus - want).normalized(), Vector3.UP)
 

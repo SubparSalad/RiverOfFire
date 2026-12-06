@@ -54,7 +54,7 @@ void fragment() {
 	// Weight the edge by how much its normal faces the rim light.
 	vec2 en = n.xy * 2.0 - 1.0;
 	float facing = length(en) > 0.01 ? dot(normalize(en), normalize(rim_dir)) : 0.0;
-	float rim = edge * smoothstep(-0.2, 0.8, facing) + 0.35 * smoothstep(0.35, 0.9, facing) * c.a;
+	float rim = edge * smoothstep(0.1, 0.8, facing);
 
 	ALBEDO = mix(c.rgb, flash_color.rgb, flash);
 	ALPHA = c.a;
@@ -63,7 +63,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = normal_strength;
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.25;
-	EMISSION = rim_color.rgb * rim * rim_strength
+	EMISSION = rim_color.rgb * rim * rim_strength * 0.6
 		+ flash_color.rgb * flash * 0.8
 		+ c.rgb * emission_boost
 		+ texture(emission_tex, uv).rgb * emission_strength;
