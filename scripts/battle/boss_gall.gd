@@ -13,14 +13,20 @@ extends "res://scripts/battle/combatant.gd"
 ##   to hold the gates open: that Breaks him on the spot. Otherwise the gates
 ##   slam on the whole party (purple flash: cannot be countered).
 ## - Three phases (100-66-33%): drones join at phase 2, faster at phase 3.
+##
+## AI: each idle beat he scores his moves rather than picking by distance.
+## He hooks where the party is bunched, chains whoever kneels in prayer or
+## hangs back slinging, punishes whoever hurt him most, and varies his
+## windups (the red flash still comes exactly 12 ticks before the hit).
+## Each move has its own cooldown so he doesn't repeat himself.
 
 const SeraphVeil := preload("res://scripts/visual/seraph_veil.gd")
 const Projectile := preload("res://scripts/battle/projectile.gd")
 
 const FLASH_LEAD := 12
-const SHUT_INTERVAL := [18.0, 15.0, 12.0]
+const SHUT_INTERVAL := [24.0, 20.0, 16.0]
 const SHUT_CHANNEL := 4.5
-const SHUT_HITS_NEEDED := [7, 8, 9]
+const SHUT_HITS_NEEDED := [6, 7, 8]
 const EXPOSE_TIME := 20.0
 
 var disguised := true
@@ -32,7 +38,9 @@ var gate_hits := 0
 var shut_timer := 10.0
 var exposed_time := 0.0
 
-var _cd := 2.0
+var _cd := 2.5
+var _move_cd := {"hook": 0.0, "chain": 0.0}
+var _windup := 54
 var _flashed := false
 var _absorb_barked := false
 
@@ -41,7 +49,7 @@ func setup_boss() -> void:
 	display_name = "Taddeus Gall"
 	team = 1
 	is_king = true
-	max_hp = 3000
+	max_hp = 2600
 	hp = max_hp
 	atk = 40
 	defense = 10
@@ -110,10 +118,12 @@ func _physics_process(delta: float) -> void:
 
 func _think(delta: float) -> void:
 	_cd -= delta
+	for k: String in _move_cd.keys():
+		_move_cd[k] = maxf(_move_cd[k] - delta, 0.0)
 	if state != "channel" and state != "warn":
 		shut_timer -= delta
 	if target == null or not is_instance_valid(target) or not target.is_alive():
-		target = battle.nearest_opponent(self)
+		target = battle.pick_target(self, 1.5)
 	if target == null:
 		velocity = Vector3.ZERO
 		return
@@ -121,9 +131,9 @@ func _think(delta: float) -> void:
 	to.y = 0.0
 	var dist := to.length()
 	var dir := to.normalized() if dist > 0.01 else Vector3.LEFT
-	var speed_k := 1.0 if phase < 3 else 1.3
-	var hook_ticks := int(54 / speed_k)
-	var chain_ticks := int(42 / speed_k)
+	var speed_k := 1.0 if phase < 3 else 1.2
+	var hook_ticks := int(_windup / speed_k)
+	var chain_ticks := int(_windup * 0.8 / speed_k)
 	match state:
 		"staggered":
 			velocity = Vector3.ZERO
@@ -135,7 +145,7 @@ func _think(delta: float) -> void:
 			if ticks >= hook_ticks:
 				set_state("hook")
 				sprite.hold(3)
-				hit_arc(4.6, 170.0, 1.6, 6.0, 0.5, 40.0, true)
+				hit_arc(4.6, 170.0, 1.3, 5.0, 0.45, 35.0, true)
 				battle.shake(0.25, 0.2)
 				Sfx.play("hit", 0.6)
 		"hook":
@@ -182,8 +192,21 @@ func _flash_check(windup_ticks: int) -> void:
 func _to_idle() -> void:
 	set_state("idle")
 	sprite.play([0, 1], 2.5)
-	var cds := [randf_range(1.0, 1.8), randf_range(0.7, 1.4), randf_range(0.4, 1.0)]
+	var cds := [randf_range(1.8, 2.8), randf_range(1.4, 2.2), randf_range(1.0, 1.6)]
 	_cd = cds[phase - 1]
+	# Re-think the target each beat rather than locking on.
+	target = battle.pick_target(self, 1.5)
+
+
+## How many party members a hook aimed along `aim` would catch.
+func _hook_catch(aim: Vector3) -> int:
+	var n := 0
+	for m in battle.opponents_of(team):
+		var off: Vector3 = m.position - position
+		off.y = 0.0
+		if off.length() <= 4.6 + m.radius and (off.length() < 0.5 or rad_to_deg(aim.angle_to(off.normalized())) <= 85.0):
+			n += 1
+	return n
 
 
 func _choose_action(dist: float, dir: Vector3) -> void:
@@ -193,14 +216,58 @@ func _choose_action(dist: float, dir: Vector3) -> void:
 		sprite.hold(5)
 		battle.prophecy("He's going to force the gates shut! Hit him while he hauls on the rig!")
 		return
-	if dist < 5.0:
+	# Score the hook toward the party's centre of mass in reach.
+	var aim := dir
+	var near: Array = []
+	for m in battle.opponents_of(team):
+		if distance_to_node(m) < 5.5:
+			near.append(m)
+	if near.size() > 1:
+		var c := Vector3.ZERO
+		for m in near:
+			c += m.position
+		c = c / near.size() - position
+		c.y = 0.0
+		if c.length() > 0.1:
+			aim = c.normalized()
+	var hook_score := -INF
+	if _move_cd["hook"] <= 0.0 and dist < 5.5:
+		hook_score = 1.0 + _hook_catch(aim) * 1.5
+	# Chain: the praying, the far and the slingers.
+	var chain_score := -INF
+	var chain_target = null
+	if _move_cd["chain"] <= 0.0:
+		for m in battle.opponents_of(team):
+			var d := distance_to_node(m)
+			if d < 4.0:
+				continue
+			var sc := 0.5 + minf(d / 6.0, 1.5)
+			if m.state == "pray":
+				sc += 3.0
+			if m.state == "shoot":
+				sc += 1.0
+			if sc > chain_score:
+				chain_score = sc
+				chain_target = m
+	_windup = randi_range(44, 62)
+	if hook_score > chain_score and hook_score > -INF:
+		facing = aim
 		set_state("hook_windup")
 		sprite.hold(2)
-		battle.telegraph_circle(position + facing * 2.4, 3.0, 0.9)
-	else:
+		_move_cd["hook"] = 1.5
+		battle.telegraph_circle(position + aim * 2.4, 3.0, _windup / 60.0)
+	elif chain_target != null:
+		target = chain_target
+		var to: Vector3 = chain_target.position - position
+		to.y = 0.0
+		face_toward(chain_target.position)
 		set_state("chain_windup")
 		sprite.hold(2)
-		battle.telegraph_line(position, position + dir * minf(dist + 1.0, 14.0), 0.9, 0.7)
+		_move_cd["chain"] = 5.0 if phase < 3 else 3.5
+		battle.telegraph_line(position, position + to.normalized() * minf(to.length() + 1.0, 14.0), 0.9, _windup * 0.8 / 60.0)
+	else:
+		# Nothing worth throwing: lumber closer and think again soon.
+		_cd = 0.4
 
 
 func _fire_chain(dir: Vector3) -> void:
@@ -209,7 +276,7 @@ func _fire_chain(dir: Vector3) -> void:
 	p.battle = battle
 	p.source = self
 	p.team = team
-	p.power = 1.2
+	p.power = 1.0
 	p.knockback = 0.0
 	p.stun = 0.5
 	p.ward_damage = 50.0
@@ -263,7 +330,7 @@ func _slam_gates() -> void:
 	battle.announce("THE GATES SLAM")
 	Sfx.play("slam")
 	for m in battle.opponents_of(team):
-		m.take_hit(self, 3.6, 3.0, 0.6, 100.0, false)
+		m.take_hit(self, 2.6, 3.0, 0.6, 80.0, false)
 	_to_idle()
 
 

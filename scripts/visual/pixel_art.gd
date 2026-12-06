@@ -1,36 +1,47 @@
 extends RefCounted
-## Procedural placeholder pixel art.
+## Procedural pixel art for every sprite in the slice.
 ##
-## Every sprite in the slice is drawn here at runtime, with a matching normal
-## map built from the sprite's silhouette, so the lit 2.5D look works before any
-## real art exists. When final (AI-assisted or hand-made) sheets arrive, give
-## SpriteRig a dictionary with the same keys ("albedo", "normal", "hframes",
-## "vframes", "cell") built from imported textures, and nothing else changes.
+## Characters are built like a paper doll: each body part (head, torso,
+## upper arm, forearm, thigh, shin, coat, hair, weapon) is a polygon placed by
+## joint angles, so walk cycles and action poses come from a small skeleton.
+## Every part is painted with three nested tones (shadow rim, base, highlight
+## toward the upper left) and writes a "pillow" height, which becomes a
+## per-part normal map: torches light an arm separately from the coat behind
+## it. A selective dark outline and the 64-colour master palette finish it.
 ##
-## Character sheet layout (4 x 4 cells):
+## Glowing parts (Rhys's arc blade, a drone's eye, a spirit's eyes, the
+## Porter's lenses) also go into an emission texture.
+##
+## When final (AI-assisted or hand-made) sheets arrive, give SpriteRig a
+## dictionary with the same keys ("albedo", "normal", "emission", "hframes",
+## "vframes", "cell", "pixel_size") built from imported textures.
+##
+## Character sheet layout (4 x 4 cells of 96 x 96):
 ##   row 0: walk facing camera   (frames 0-3)
 ##   row 1: walk facing away     (frames 4-7)
 ##   row 2: walk sideways, right (frames 8-11; left is the same row flipped)
 ##   row 3: windup 12, strike 13, hurt 14, cast 15
 
-const CELL_W := 64
-const CELL_H := 64
-## Characters are drawn on a 32 x 48 grid and centred in the 64 x 64 frame
-## (style guide: 48 px tall characters on 64 x 64 frames).
-const DRAW_OX := 16
-const DRAW_OY := 17
+const CELL_W := 96
+const CELL_H := 96
+## Metres per sprite pixel for party members: a 78 px character is ~1.9 m.
+const PIXEL_SIZE := 0.024
 
-## Style guide master palette: eight ramps of five steps, dark to light.
-## Every sprite is snapped to it after drawing.
+## Master palette: ten ramps of six steps (stone, skin, dark hair, rust,
+## navy, crimson, linen, gold, violet, teal) plus outline, bone white, arc
+## cyan and lamp gold. Every sprite is snapped to it after drawing.
 const PALETTE_HEX := [
-	"0E0D0F", "1F1C1F", "37322F", "5A524A", "8A7F72",
-	"3B2E25", "6B5543", "9C8468", "C7B08E", "E8DCC0",
-	"1E0708", "3E0E10", "6B1A17", "9A2A20", "C4492F",
-	"3A1404", "7A2C06", "C2560D", "EE8A25", "FFD27A",
-	"20170C", "4A361A", "7D5E2D", "B08A45", "DDBE7A",
-	"1D1C06", "45420E", "7C7419", "B9AE2D", "EAE278",
-	"08141C", "12303F", "1F5D70", "3FA3B5", "B8F1F5",
-	"2A2410", "5E5226", "A8954F", "E6D9A0", "FFFBEA",
+	"110F11", "3D3937", "635D58", "878077", "AAA195", "CCC1B2",
+	"4C2319", "764E3E", "9A745E", "BD977D", "DEB99A", "FFDBB7",
+	"0F0C11", "241E23", "372D32", "493B40", "5A494E", "6B565B",
+	"33110A", "5F321D", "864F2D", "AB6A3D", "CF844C", "F29E5B",
+	"0A0C1E", "252E4A", "3D4C71", "546895", "6A83B8", "7F9EDB",
+	"230507", "541A17", "7E2D25", "A63F33", "CC503F", "F2604C",
+	"281C11", "564735", "7D6D53", "A39170", "C7B48C", "EAD6A8",
+	"2D1C07", "5F4821", "896F37", "B1944C", "D8B861", "FFDB75",
+	"0F0716", "30233D", "4D3C5F", "69537F", "84699E", "9E7FBC",
+	"051419", "29494E", "48767B", "65A2A7", "82CBD1", "9EF4F9",
+	"120A0E", "FFF6E0", "9FF8FF", "FFE08A",
 ]
 static var _palette: PackedColorArray
 
@@ -44,22 +55,20 @@ const F_CAST := 15
 
 const CHARACTERS := {
 	"rhys": {
-		"skin": Color8(236, 196, 160), "hair": Color8(52, 40, 46),
-		"outfit": Color8(46, 72, 128), "outfit_dark": Color8(30, 44, 84),
-		"accent": Color8(232, 228, 214), "trim": Color8(214, 170, 72),
-		"boots": Color8(36, 30, 36), "weapon": "blade",
-		"weapon_color": Color8(130, 240, 255), "long_hair": false, "scarf": false,
+		"skin": Color8(232, 190, 154), "hair": Color8(44, 34, 40), "hair_long": false,
+		"coat": Color8(52, 66, 112), "coat_len": 21, "under": Color8(214, 208, 196),
+		"trim": Color8(214, 176, 82), "legs": Color8(46, 42, 48), "boots": Color8(28, 24, 28),
+		"mantle": Color(), "belt": Color8(70, 52, 34), "weapon": "blade",
+		"blade": Color8(150, 246, 255), "eyes": Color8(40, 52, 80),
 	},
 	"ilka": {
-		"skin": Color8(222, 170, 128), "hair": Color8(150, 74, 40),
-		"outfit": Color8(146, 118, 82), "outfit_dark": Color8(98, 76, 52),
-		"accent": Color8(196, 52, 48), "trim": Color8(232, 214, 170),
-		"boots": Color8(70, 48, 34), "weapon": "staff",
-		"weapon_color": Color8(122, 86, 50), "long_hair": true, "scarf": true,
+		"skin": Color8(222, 172, 132), "hair": Color8(160, 78, 40), "hair_long": true,
+		"coat": Color8(150, 124, 88), "coat_len": 15, "under": Color8(150, 124, 88),
+		"trim": Color8(226, 210, 168), "legs": Color8(84, 58, 40), "boots": Color8(92, 60, 36),
+		"mantle": Color8(150, 40, 34), "belt": Color8(96, 60, 32), "weapon": "crook",
+		"staff": Color8(120, 82, 46), "eyes": Color8(60, 90, 60),
 	},
 }
-
-const OUTLINE := Color8(18, 10, 14)
 
 static var _cache := {}
 
@@ -81,8 +90,11 @@ static func sheet(id: String) -> Dictionary:
 		"veil":
 			result = _veil_sheet()
 		_:
-			push_error("PixelArt: unknown sprite id '%s'" % id)
-			result = _character_sheet(CHARACTERS["rhys"])
+			if id.begins_with("npc_"):
+				result = _npc_sheet(id)
+			else:
+				push_error("PixelArt: unknown sprite id '%s'" % id)
+				result = _character_sheet(CHARACTERS["rhys"])
 	_cache[id] = result
 	return result
 
@@ -95,7 +107,7 @@ static func palette() -> PackedColorArray:
 
 
 ## Snaps every opaque pixel to the nearest master-palette colour
-## (perceptual-ish weighting), keeping its alpha.
+## (perceptual weighting), keeping its alpha.
 static func quantize(img: Image) -> void:
 	var pal := palette()
 	var cache := {}
@@ -121,89 +133,201 @@ static func quantize(img: Image) -> void:
 			img.set_pixel(x, y, Color(q.r, q.g, q.b, c.a))
 
 
-static func _finish(img: Image, cols: int, rows: int, cell: Vector2i, outline := true, palette_lock := true) -> Dictionary:
+# --- painter ------------------------------------------------------------------------
+
+## A sheet-sized canvas with colour, per-part height, part ids and emission.
+class Painter:
+	var w: int
+	var h: int
+	var col: PackedColorArray
+	var hgt: PackedFloat32Array
+	var part: PackedInt32Array
+	var emit: PackedColorArray
+	var _part := 0
+	const LIGHT := Vector2(-0.55, -0.85)
+
+	func _init(width: int, height: int) -> void:
+		w = width
+		h = height
+		col.resize(w * h)
+		col.fill(Color(0, 0, 0, 0))
+		hgt.resize(w * h)
+		hgt.fill(0.0)
+		part.resize(w * h)
+		part.fill(0)
+		emit.resize(w * h)
+		emit.fill(Color(0, 0, 0, 0))
+
+	## Fills a polygon as one part: shadow rim, base, highlight, pillow height.
+	## shade 0 paints it flat. glow > 0 also writes emission.
+	func fill(pts: PackedVector2Array, c: Color, z: float = 0.0, shade: float = 1.0, glow: float = 0.0) -> void:
+		_part += 1
+		_scan(pts, c.darkened(0.24 * shade) if shade > 0.0 else c, z, glow, false)
+		if shade <= 0.0 or pts.size() < 3:
+			return
+		var cen := Vector2.ZERO
+		for p in pts:
+			cen += p
+		cen /= pts.size()
+		_scan(_shrink(pts, cen, 0.8, LIGHT * 0.7), c, z + 0.35, glow, true)
+		_scan(_shrink(pts, cen, 0.45, LIGHT * 1.5), c.lightened(0.13 * shade), z + 0.6, glow, true)
+
+	func _shrink(pts: PackedVector2Array, cen: Vector2, k: float, off: Vector2) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for p in pts:
+			out.append(cen + (p - cen) * k + off)
+		return out
+
+	func _scan(pts: PackedVector2Array, c: Color, z: float, glow: float, clip: bool) -> void:
+		var n := pts.size()
+		if n < 3:
+			return
+		var y0 := INF
+		var y1 := -INF
+		for p in pts:
+			y0 = minf(y0, p.y)
+			y1 = maxf(y1, p.y)
+		for y in range(maxi(0, int(floor(y0))), mini(h, int(ceil(y1)) + 1)):
+			var yc := y + 0.5
+			var xs: Array[float] = []
+			for i in n:
+				var a := pts[i]
+				var b := pts[(i + 1) % n]
+				if (a.y <= yc and b.y > yc) or (b.y <= yc and a.y > yc):
+					xs.append(a.x + (yc - a.y) / (b.y - a.y) * (b.x - a.x))
+			xs.sort()
+			var k := 0
+			while k + 1 < xs.size():
+				var xa := maxi(0, int(ceil(xs[k] - 0.5)))
+				var xb := mini(w - 1, int(floor(xs[k + 1] - 0.5)))
+				for x in range(xa, xb + 1):
+					var i := y * w + x
+					if clip and part[i] != _part:
+						continue
+					col[i] = c
+					hgt[i] = z
+					part[i] = _part
+					emit[i] = Color(c.r * glow, c.g * glow, c.b * glow, 1.0) if glow > 0.0 else Color(0, 0, 0, 0)
+				k += 2
+
+	func dot(x: float, y: float, c: Color, glow: float = 0.0) -> void:
+		var xi := int(floor(x))
+		var yi := int(floor(y))
+		if xi < 0 or yi < 0 or xi >= w or yi >= h:
+			return
+		var i := yi * w + xi
+		col[i] = c
+		hgt[i] += 0.1
+		if glow > 0.0:
+			emit[i] = Color(c.r * glow, c.g * glow, c.b * glow, 1.0)
+
+	func line(a: Vector2, b: Vector2, c: Color, glow: float = 0.0) -> void:
+		var steps := int(maxf(absf(b.x - a.x), absf(b.y - a.y))) + 1
+		for s in steps + 1:
+			var p := a.lerp(b, float(s) / float(maxi(steps, 1)))
+			dot(p.x, p.y, c, glow)
+
+	func ellipse(cx: float, cy: float, rx: float, ry: float, c: Color, z: float = 0.0, shade: float = 1.0, glow: float = 0.0) -> void:
+		fill(ellipse_pts(cx, cy, rx, ry), c, z, shade, glow)
+
+	static func ellipse_pts(cx: float, cy: float, rx: float, ry: float, n: int = 16) -> PackedVector2Array:
+		var out := PackedVector2Array()
+		for i in n:
+			var a := TAU * i / n
+			out.append(Vector2(cx + cos(a) * rx, cy + sin(a) * ry))
+		return out
+
+	## A tapered limb from a to b (widths wa, wb) with round ends.
+	func limb(a: Vector2, b: Vector2, wa: float, wb: float, c: Color, z: float = 0.0, shade: float = 1.0) -> void:
+		fill(capsule(a, b, wa, wb), c, z, shade)
+
+	static func capsule(a: Vector2, b: Vector2, wa: float, wb: float) -> PackedVector2Array:
+		var d := b - a
+		if d.length() < 0.01:
+			d = Vector2(0, 1)
+		var dir := d.normalized()
+		var nrm := Vector2(-dir.y, dir.x)
+		var out := PackedVector2Array()
+		var steps := 4
+		for i in steps + 1:
+			var ang := PI * 0.5 - PI * i / steps
+			out.append(b + (nrm * cos(ang) * -1.0 + dir * sin(ang)) * wb * 0.5)
+		for i in steps + 1:
+			var ang := PI * 0.5 - PI * i / steps
+			out.append(a + (nrm * cos(ang) - dir * sin(ang)) * wa * 0.5)
+		return out
+
+	func images() -> Array:
+		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		var em := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		for y in h:
+			for x in w:
+				var i := y * w + x
+				img.set_pixel(x, y, col[i])
+				var e := emit[i]
+				em.set_pixel(x, y, Color(e.r, e.g, e.b, 1.0) if e.a > 0.0 else Color(0, 0, 0, 1))
+		return [img, em]
+
+
+## Darkens a pixel where a later (nearer) part overlaps it from above or the
+## left, and rings the silhouette with a dark outline tinted by its neighbour.
+static func _outline_and_separate(p: Painter, img: Image) -> void:
+	var w := p.w
+	var h := p.h
+	var src := img.duplicate()
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			var c := src.get_pixel(x, y)
+			if c.a > 0.5:
+				var mine := p.part[i]
+				var over := false
+				if y > 0 and p.part[i - w] > mine and src.get_pixel(x, y - 1).a > 0.5:
+					over = true
+				if x > 0 and p.part[i - 1] > mine and src.get_pixel(x - 1, y).a > 0.5 and p.hgt[i - 1] - p.hgt[i] > 0.4:
+					over = true
+				if over:
+					img.set_pixel(x, y, c.darkened(0.28))
+				continue
+			var best := Color(0, 0, 0, 0)
+			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q := Vector2i(x, y) + o
+				if q.x >= 0 and q.y >= 0 and q.x < w and q.y < h:
+					var n := src.get_pixel(q.x, q.y)
+					if n.a > 0.5:
+						best = n
+						break
+			if best.a > 0.0:
+				var o := best.darkened(0.78)
+				img.set_pixel(x, y, Color(o.r * 0.9 + 0.02, o.g * 0.85, o.b * 0.9 + 0.02, 1.0))
+				p.hgt[i] = -0.2
+
+
+static func _finish(p: Painter, cols: int, rows: int, cell: Vector2i, pixel_size: float, outline := true, palette_lock := true) -> Dictionary:
+	var imgs := p.images()
+	var img: Image = imgs[0]
+	var em: Image = imgs[1]
 	if outline:
-		_outline(img, OUTLINE)
+		_outline_and_separate(p, img)
 	if palette_lock:
 		quantize(img)
 	return {
 		"albedo": ImageTexture.create_from_image(img),
-		"normal": ImageTexture.create_from_image(normal_map(img)),
+		"normal": ImageTexture.create_from_image(normal_map(img, p.hgt)),
+		"emission": ImageTexture.create_from_image(em),
 		"hframes": cols,
 		"vframes": rows,
 		"cell": cell,
+		"pixel_size": pixel_size,
 		"image": img,
 	}
 
 
-# --- drawing primitives -----------------------------------------------------
-
-static func _rect(img: Image, x: int, y: int, w: int, h: int, c: Color) -> void:
-	var iw := img.get_width()
-	var ih := img.get_height()
-	for yy in range(maxi(y, 0), mini(y + h, ih)):
-		for xx in range(maxi(x, 0), mini(x + w, iw)):
-			img.set_pixel(xx, yy, c)
-
-
-static func _px(img: Image, x: int, y: int, c: Color) -> void:
-	if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height():
-		img.set_pixel(x, y, c)
-
-
-static func _line(img: Image, a: Vector2i, b: Vector2i, c: Color, thick := 1) -> void:
-	var dx := absi(b.x - a.x)
-	var dy := -absi(b.y - a.y)
-	var sx := 1 if a.x < b.x else -1
-	var sy := 1 if a.y < b.y else -1
-	var err := dx + dy
-	var p := a
-	while true:
-		_rect(img, p.x, p.y, thick, thick, c)
-		if p == b:
-			break
-		var e2 := 2 * err
-		if e2 >= dy:
-			err += dy
-			p.x += sx
-		if e2 <= dx:
-			err += dx
-			p.y += sy
-
-
-static func _ellipse(img: Image, cx: float, cy: float, rx: float, ry: float, c: Color) -> void:
-	for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
-		for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
-			var nx := (x + 0.5 - cx) / rx
-			var ny := (y + 0.5 - cy) / ry
-			if nx * nx + ny * ny <= 1.0:
-				_px(img, x, y, c)
-
-
-## Adds a one-pixel dark outline around every opaque shape.
-static func _outline(img: Image, c: Color) -> void:
-	var src: Image = img.duplicate()
-	var w := img.get_width()
-	var h := img.get_height()
-	for y in h:
-		for x in w:
-			if src.get_pixel(x, y).a > 0.5:
-				continue
-			var touch := false
-			for o: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-				var q := Vector2i(x, y) + o
-				if q.x >= 0 and q.y >= 0 and q.x < w and q.y < h and src.get_pixel(q.x, q.y).a > 0.5:
-					touch = true
-					break
-			if touch:
-				img.set_pixel(x, y, c)
-
-
 ## Builds a tangent-space normal map (OpenGL convention, green up) from the
-## sprite's silhouette: pixels are domed by their distance to the nearest
-## transparent pixel, plus a little luminance detail. Edges therefore face
-## outward, which is what gives sprites their rim light in the 3D scene.
-static func normal_map(img: Image, strength := 2.2) -> Image:
+## sprite's silhouette and the painter's per-part heights. The silhouette
+## dome makes edges face outward (rim light); part heights give each limb and
+## fold its own shading.
+static func normal_map(img: Image, part_height: PackedFloat32Array = PackedFloat32Array(), strength := 2.0) -> Image:
 	var w := img.get_width()
 	var h := img.get_height()
 	var dist := PackedFloat32Array()
@@ -214,24 +338,29 @@ static func normal_map(img: Image, strength := 2.2) -> Image:
 	const DEPTH := 4
 	for _i in DEPTH:
 		var next := dist.duplicate()
-		for y in h:
-			for x in w:
+		for y in range(1, h - 1):
+			for x in range(1, w - 1):
 				var i := y * w + x
 				if dist[i] <= 0.0:
 					continue
-				var m := 0.0
-				if x > 0 and y > 0 and x < w - 1 and y < h - 1:
-					m = minf(minf(dist[i - 1], dist[i + 1]), minf(dist[i - w], dist[i + w]))
+				var m := minf(minf(dist[i - 1], dist[i + 1]), minf(dist[i - w], dist[i + w]))
 				next[i] = minf(dist[i], m + 1.0)
 		dist = next
+	var has_parts := part_height.size() == w * h
 	var height := PackedFloat32Array()
 	height.resize(w * h)
 	for y in h:
 		for x in w:
 			var i := y * w + x
 			var d := minf(dist[i], float(DEPTH)) / float(DEPTH)
-			var c := img.get_pixel(x, y)
-			height[i] = sin(d * PI * 0.5) + (c.get_luminance() - 0.5) * 0.25 * d
+			var ph := part_height[i] * 0.55 if has_parts else 0.0
+			height[i] = sin(d * PI * 0.5) + ph
+	# Soften part steps a little so folds read as curves, not cliffs.
+	var soft := height.duplicate()
+	for y in range(1, h - 1):
+		for x in range(1, w - 1):
+			var i := y * w + x
+			soft[i] = (height[i] * 4.0 + height[i - 1] + height[i + 1] + height[i - w] + height[i + w]) / 8.0
 	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var flat := Color(0.5, 0.5, 1.0, 1.0)
 	for y in h:
@@ -239,270 +368,564 @@ static func normal_map(img: Image, strength := 2.2) -> Image:
 			if img.get_pixel(x, y).a <= 0.5:
 				out.set_pixel(x, y, flat)
 				continue
-			var hl := height[y * w + maxi(x - 1, 0)]
-			var hr := height[y * w + mini(x + 1, w - 1)]
-			var hu := height[maxi(y - 1, 0) * w + x]
-			var hd := height[mini(y + 1, h - 1) * w + x]
+			var hl := soft[y * w + maxi(x - 1, 0)]
+			var hr := soft[y * w + mini(x + 1, w - 1)]
+			var hu := soft[maxi(y - 1, 0) * w + x]
+			var hd := soft[mini(y + 1, h - 1) * w + x]
 			var n := Vector3(-(hr - hl) * strength, (hd - hu) * strength, 1.0).normalized()
 			out.set_pixel(x, y, Color(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5, n.z * 0.5 + 0.5, 1.0))
 	return out
 
 
-# --- characters ---------------------------------------------------------------
+static func _arm_pt(o: Vector2, ang: float, length: float) -> Vector2:
+	return o + Vector2(sin(ang), cos(ang)) * length
+
+
+# --- characters ---------------------------------------------------------------------
 
 static func _character_sheet(s: Dictionary) -> Dictionary:
-	var img := Image.create(CELL_W * 4, CELL_H * 4, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var steps := [0, 1, 0, -1]
-	var dx := DRAW_OX
-	var dy := DRAW_OY
-	for col in 4:
-		var step: int = steps[col]
-		_humanoid(img, col * CELL_W + dx, dy, s, "front", step, "")
-		_humanoid(img, col * CELL_W + dx, CELL_H + dy, s, "back", step, "")
-		_humanoid(img, col * CELL_W + dx, CELL_H * 2 + dy, s, "side", step, "")
-	_humanoid(img, dx, CELL_H * 3 + dy, s, "side", 0, "windup")
-	_humanoid(img, CELL_W + dx, CELL_H * 3 + dy, s, "side", 1, "strike")
-	_humanoid(img, CELL_W * 2 + dx, CELL_H * 3 + dy, s, "side", 0, "hurt")
-	_humanoid(img, CELL_W * 3 + dx, CELL_H * 3 + dy, s, "front", 0, "cast")
-	return _finish(img, 4, 4, Vector2i(CELL_W, CELL_H))
+	var p := Painter.new(CELL_W * 4, CELL_H * 4)
+	for f in 4:
+		_humanoid(p, f * CELL_W, 0, s, "front", f, "walk")
+		_humanoid(p, f * CELL_W, CELL_H, s, "back", f, "walk")
+		_humanoid(p, f * CELL_W, CELL_H * 2, s, "side", f, "walk")
+	_humanoid(p, 0, CELL_H * 3, s, "side", 0, "windup")
+	_humanoid(p, CELL_W, CELL_H * 3, s, "side", 0, "strike")
+	_humanoid(p, CELL_W * 2, CELL_H * 3, s, "side", 0, "hurt")
+	_humanoid(p, CELL_W * 3, CELL_H * 3, s, "front", 0, "cast")
+	return _finish(p, 4, 4, Vector2i(CELL_W, CELL_H), PIXEL_SIZE)
 
 
-static func _humanoid(img: Image, ox: int, oy: int, s: Dictionary, facing: String, step: int, pose: String) -> void:
-	var skin: Color = s["skin"]
-	var hair: Color = s["hair"]
-	var outfit: Color = s["outfit"]
-	var dark: Color = s["outfit_dark"]
-	var accent: Color = s["accent"]
-	var trim: Color = s["trim"]
-	var boots: Color = s["boots"]
-	var long_hair: bool = s["long_hair"]
-	var eye := Color8(24, 18, 26)
-	var lean := -1 if pose == "hurt" else 0
-	var by := oy + (1 if step != 0 else 0)
-	ox += lean
-	var foot_y := oy + 43
-
-	# Weapon behind the body when facing away.
-	if facing == "back" and pose == "":
-		_weapon(img, ox, by, oy, s, "idle_back")
-
-	# Legs and boots.
-	if facing == "side":
-		var fwd := step * 2
-		_rect(img, ox + 15 - fwd, by + 29, 3, foot_y - by - 29, dark.darkened(0.25))
-		_rect(img, ox + 14 + fwd, by + 29, 3, foot_y - by - 29, dark)
-		_rect(img, ox + 15 - fwd, foot_y, 4, 3, boots.darkened(0.2))
-		_rect(img, ox + 14 + fwd, foot_y, 5, 3, boots)
-	else:
-		var lift_l := 1 if step == 1 else 0
-		var lift_r := 1 if step == -1 else 0
-		_rect(img, ox + 12, by + 29, 3, foot_y - by - 29 - lift_l, dark)
-		_rect(img, ox + 17, by + 29, 3, foot_y - by - 29 - lift_r, dark.darkened(0.15))
-		_rect(img, ox + 12, foot_y - lift_l, 3, 3, boots)
-		_rect(img, ox + 17, foot_y - lift_r, 3, 3, boots)
-
-	# Long hair falls behind the torso.
-	if long_hair and facing != "back":
-		var hx := ox + 11 if facing == "front" else ox + 12
-		_rect(img, hx, by + 8, 10 if facing == "front" else 4, 12, hair.darkened(0.15))
-
-	# Torso.
-	if facing == "side":
-		_rect(img, ox + 13, by + 15, 7, 15, outfit)
-		_rect(img, ox + 13, by + 15, 2, 15, dark)
-		_rect(img, ox + 13, by + 26, 7, 2, boots)
-	else:
-		_rect(img, ox + 11, by + 15, 10, 15, outfit)
-		_rect(img, ox + 19, by + 15, 2, 15, dark)
-		_rect(img, ox + 11, by + 26, 10, 2, boots)
-		if facing == "front":
-			_rect(img, ox + 15, by + 16, 2, 10, trim)
-
-	# Arms.
-	var swing := step
+## One frame of a party member. (ox, oy) is the cell's top-left; the feet
+## stand at the bottom centre. facing: front / back / side (facing right).
+static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: String, step: int, pose: String) -> void:
+	var fx := ox + CELL_W * 0.5
+	var fy := oy + CELL_H - 5.0
+	var bob := -1.0 if step % 2 == 1 else 0.0
+	var swing: float = [0.42, 0.0, -0.42, 0.0][step]
+	var lean := 0.0
+	var crouch := 0.0
 	match pose:
-		"cast":
-			_rect(img, ox + 9, by + 7, 2, 10, outfit)
-			_rect(img, ox + 21, by + 7, 2, 10, outfit)
-			_rect(img, ox + 9, by + 5, 2, 2, skin)
-			_rect(img, ox + 21, by + 5, 2, 2, skin)
-			for p: Vector2i in [Vector2i(7, 2), Vector2i(24, 3), Vector2i(16, 0), Vector2i(5, 6), Vector2i(26, 7)]:
-				_px(img, ox + p.x, by + p.y, Color8(255, 236, 160))
 		"windup":
-			_line(img, Vector2i(ox + 15, by + 17), Vector2i(ox + 11, by + 11), outfit, 2)
-			_rect(img, ox + 10, by + 10, 2, 2, skin)
+			lean = -2.0
+			swing = 0.25
 		"strike":
-			_line(img, Vector2i(ox + 17, by + 17), Vector2i(ox + 22, by + 20), outfit, 2)
-			_rect(img, ox + 22, by + 20, 2, 2, skin)
-		_:
-			if facing == "side":
-				_rect(img, ox + 15 + swing, by + 16, 3, 10, dark)
-				_rect(img, ox + 15 + swing, by + 26, 3, 2, skin)
-			else:
-				_rect(img, ox + 9, by + 16 + swing, 2, 10, dark)
-				_rect(img, ox + 21, by + 16 - swing, 2, 10, dark)
-				_rect(img, ox + 9, by + 26 + swing, 2, 2, skin)
-				_rect(img, ox + 21, by + 26 - swing, 2, 2, skin)
+			lean = 4.0
+			swing = 0.6
+			crouch = 2.0
+		"hurt":
+			lean = -4.0
+			swing = -0.2
+		"cast":
+			crouch = 14.0
+	var side := facing == "side"
+	var back := facing == "back"
+	var skin: Color = s["skin"]
+	var coat: Color = s["coat"]
+	var legs_c: Color = s["legs"]
+	var boots: Color = s["boots"]
+	var hair: Color = s["hair"]
+	var mantle: Color = s["mantle"]
+	var has_mantle := mantle.a > 0.0
+	var top := fy - 78.0 + bob + crouch
+	var hip := Vector2(fx + lean * 0.3, fy - 33.0 + bob + crouch)
+	var shoulder_y := fy - 53.0 + bob + crouch
+	var neck := Vector2(fx + lean, fy - 56.0 + bob + crouch)
+	var head_c := Vector2(fx + lean * 1.2, top + 11.0)
 
-	# Neck accent: collar or scarf.
-	if facing == "side":
-		_rect(img, ox + 13, by + 14, 7, 2, accent)
-		if s["scarf"]:
-			_rect(img, ox + 11, by + 15, 2, 5 + absi(step), accent)
+	# --- legs -----------------------------------------------------------------
+	var feet: Array = []
+	if pose == "cast":
+		# Kneeling: one knee down, the other foot planted.
+		for k: int in [-1, 1]:
+			var hp := hip + Vector2(k * 5.0, 0)
+			var knee := Vector2(hp.x + k * 3.0, fy - 6.0)
+			var foot := Vector2(hp.x + k * 6.0, fy - 2.0)
+			p.limb(hp, knee, 8.5, 7.0, legs_c.darkened(0.1 if k < 0 else 0.0), 0.0)
+			p.limb(knee, foot, 7.0, 6.0, boots, 0.1)
+	elif side:
+		for k: int in [-1, 1]:
+			# k = -1 far leg (behind, darker), +1 near leg.
+			var a1: float = swing * k
+			var bend := -0.55 if a1 < -0.1 else (-0.25 if step % 2 == 1 and k == 1 else -0.1)
+			var hp := hip + Vector2(0, 0)
+			var knee := _arm_pt(hp, a1, 16.0)
+			var ankle := _arm_pt(knee, a1 + bend, 14.0)
+			var shade := 0.18 if k < 0 else 0.0
+			p.limb(hp, knee, 9.0, 7.5, legs_c.darkened(shade), 0.1 * k)
+			p.limb(knee, ankle, 7.0, 6.5, legs_c.darkened(shade + 0.05), 0.1 * k)
+			var boot := PackedVector2Array([ankle + Vector2(-3.5, -5), ankle + Vector2(3.0, -5), ankle + Vector2(7.5, 1.5), ankle + Vector2(7.0, 3.5), ankle + Vector2(-4.0, 3.5)])
+			p.fill(boot, boots.darkened(shade), 0.15 * k)
+			feet.append(ankle)
 	else:
-		_rect(img, ox + 11, by + 14, 10, 2, accent)
-		if s["scarf"] and facing == "back":
-			_rect(img, ox + 17, by + 16, 2, 6, accent)
+		for k: int in [-1, 1]:
+			var lift := 0.0
+			if step == 1 or step == 3:
+				lift = 0.0
+			elif (step == 0 and k == -1) or (step == 2 and k == 1):
+				lift = 2.0
+			var hp := hip + Vector2(k * 5.0, 0)
+			var ankle := Vector2(hp.x + k * 0.8, fy - 4.0 - lift)
+			var knee := hp.lerp(ankle, 0.52) + Vector2(k * 0.6, 0)
+			p.limb(hp, knee, 9.0, 7.5, legs_c, 0.0)
+			p.limb(knee, ankle, 7.5, 6.5, legs_c.darkened(0.05), 0.0)
+			p.fill(Painter.ellipse_pts(ankle.x + k * 0.8, ankle.y + 1.5, 4.5, 3.2, 10), boots, 0.1)
+			p.fill(PackedVector2Array([ankle + Vector2(-4, -5), ankle + Vector2(4, -5), ankle + Vector2(4.5, 1), ankle + Vector2(-4.5, 1)]), boots, 0.1)
 
-	# Head.
-	match facing:
-		"front":
-			_rect(img, ox + 12, by + 5, 8, 9, skin)
-			_rect(img, ox + 11, by + 3, 10, 4, hair)
-			_rect(img, ox + 11, by + 6, 1, 5, hair)
-			_rect(img, ox + 20, by + 6, 1, 5, hair)
-			if pose == "hurt":
-				_rect(img, ox + 14, by + 10, 2, 1, eye)
-				_rect(img, ox + 17, by + 10, 2, 1, eye)
-			else:
-				_rect(img, ox + 14, by + 9, 1, 2, eye)
-				_rect(img, ox + 17, by + 9, 1, 2, eye)
-		"back":
-			_rect(img, ox + 12, by + 5, 8, 9, skin)
-			_rect(img, ox + 11, by + 3, 10, 10 + (8 if long_hair else 0), hair)
-		_:
-			_rect(img, ox + 13, by + 5, 7, 9, skin)
-			_rect(img, ox + 12, by + 3, 8, 4, hair)
-			_rect(img, ox + 12, by + 6, 3, 6 + (8 if long_hair else 0), hair)
-			if pose == "hurt":
-				_rect(img, ox + 17, by + 10, 2, 1, eye)
-			else:
-				_rect(img, ox + 18, by + 9, 1, 2, eye)
+	# --- far arm (side view, behind the body) -----------------------------------
+	var arm_a := -swing * 0.8
+	var weapon_hand := Vector2.ZERO
+	if side:
+		var s_far := Vector2(neck.x - 2.0, shoulder_y + 1.0)
+		var a_far := arm_a * -1.0
+		if pose == "windup":
+			a_far = 0.6
+		elif pose == "strike":
+			a_far = -0.5
+		elif pose == "hurt":
+			a_far = -1.2
+		var e_far := _arm_pt(s_far, a_far, 12.0)
+		var w_far := _arm_pt(e_far, a_far + 0.35, 11.0)
+		p.limb(s_far, e_far, 6.5, 5.5, coat.darkened(0.3), -0.2)
+		p.limb(e_far, w_far, 5.5, 5.0, coat.darkened(0.32), -0.2)
+		p.ellipse(w_far.x, w_far.y + 1.0, 2.6, 2.8, skin.darkened(0.25), -0.1)
 
-	# Weapon in front.
-	if facing == "front":
-		_weapon(img, ox, by, oy, s, "cast" if pose == "cast" else "idle_front")
-	elif facing == "side":
-		_weapon(img, ox, by, oy, s, pose if pose != "" and pose != "hurt" else "idle_side")
+	# --- mantle behind (Ilka's hood and cape) ---------------------------------------
+	if has_mantle and (back or side):
+		var cape_len := 24.0 + (2.0 if step % 2 == 1 else 0.0)
+		var cape := PackedVector2Array([
+			Vector2(neck.x - 10.0 - (4.0 if side else 0.0), shoulder_y - 1.0),
+			Vector2(neck.x + (4.0 if side else 10.0), shoulder_y - 1.0),
+			Vector2(neck.x + (2.0 if side else 13.0), shoulder_y + cape_len),
+			Vector2(neck.x - 4.0, shoulder_y + cape_len + 3.0),
+			Vector2(neck.x - (16.0 if side else 13.0) - swing * 6.0, shoulder_y + cape_len),
+		])
+		p.fill(cape, mantle.darkened(0.15), -0.3)
 
-
-static func _weapon(img: Image, ox: int, by: int, oy: int, s: Dictionary, mode: String) -> void:
-	var wc: Color = s["weapon_color"]
-	var hilt := Color8(60, 52, 60)
+	# --- torso and coat -------------------------------------------------------------
+	var sw := 6.0 if side else 11.5
+	var ww := 5.5 if side else 8.0
+	var coat_len: float = s["coat_len"]
+	var torso := PackedVector2Array([
+		Vector2(neck.x - sw, shoulder_y), Vector2(neck.x + sw, shoulder_y),
+		Vector2(hip.x + ww + (1.0 if side else 0.0), hip.y - 3.0), Vector2(hip.x - ww, hip.y - 3.0),
+	])
+	p.fill(torso, s["under"], 0.0)
+	# The coat (or tunic) skirt flares from the waist and swings with the step.
+	var flare := 3.0 + absf(swing) * 4.0
+	var hem_y := hip.y + coat_len - 4.0
+	var skirt := PackedVector2Array()
+	if side:
+		skirt = PackedVector2Array([
+			Vector2(hip.x - ww - 1.0, hip.y - 5.0), Vector2(hip.x + ww + 2.0, hip.y - 5.0),
+			Vector2(hip.x + ww + flare + swing * 3.0, hem_y), Vector2(hip.x - ww - flare - 2.0 + swing * 3.0, hem_y + 1.0),
+		])
+	else:
+		skirt = PackedVector2Array([
+			Vector2(hip.x - ww - 1.0, hip.y - 5.0), Vector2(hip.x + ww + 1.0, hip.y - 5.0),
+			Vector2(hip.x + ww + flare, hem_y), Vector2(hip.x - ww - flare, hem_y),
+		])
+	p.fill(skirt, coat, 0.05)
+	# Coat body over the undershirt: open down the front for Rhys.
 	if s["weapon"] == "blade":
-		match mode:
-			"idle_front":
-				_rect(img, ox + 23, by + 25, 1, 3, hilt)
-				_rect(img, ox + 23, by + 12, 1, 13, wc)
-			"idle_back":
-				_line(img, Vector2i(ox + 9, by + 28), Vector2i(ox + 22, by + 10), wc)
-			"idle_side":
-				_rect(img, ox + 17, by + 25, 2, 2, hilt)
-				_line(img, Vector2i(ox + 19, by + 25), Vector2i(ox + 27, by + 19), wc)
-			"windup":
-				_line(img, Vector2i(ox + 11, by + 11), Vector2i(ox + 4, by + 2), wc, 2)
-			"strike":
-				_rect(img, ox + 23, by + 20, 2, 2, hilt)
-				_rect(img, ox + 25, by + 20, 7, 2, wc)
-				_rect(img, ox + 25, by + 18, 6, 1, wc.lerp(Color.WHITE, 0.5))
-			"cast":
-				_rect(img, ox + 23, by + 12, 1, 13, wc)
+		if facing == "front":
+			for k: int in [-1, 1]:
+				var panel := PackedVector2Array([
+					Vector2(neck.x + k * 2.5, shoulder_y - 1.0), Vector2(neck.x + k * sw, shoulder_y),
+					Vector2(hip.x + k * ww, hip.y - 3.0), Vector2(hip.x + k * 2.5, hip.y - 3.0),
+				])
+				p.fill(panel, coat, 0.1)
+			p.line(Vector2(neck.x - 2.5, shoulder_y), Vector2(hip.x - 2.5, hip.y - 4.0), s["trim"])
+			p.line(Vector2(neck.x + 2.5, shoulder_y), Vector2(hip.x + 2.5, hip.y - 4.0), s["trim"])
+		else:
+			p.fill(torso, coat, 0.1)
+		# Epaulettes and a high collar.
+		if not side:
+			for k: int in [-1, 1]:
+				p.fill(Painter.ellipse_pts(neck.x + k * (sw - 1.0), shoulder_y + 1.0, 4.5, 2.5, 10), s["trim"], 0.3)
+		var collar := PackedVector2Array([Vector2(neck.x - 5, shoulder_y - 4), Vector2(neck.x + 5, shoulder_y - 4), Vector2(neck.x + 6, shoulder_y + 1), Vector2(neck.x - 6, shoulder_y + 1)])
+		p.fill(collar, coat.darkened(0.1), 0.25)
 	else:
-		var crook := wc.lightened(0.15)
-		match mode:
-			"idle_front", "cast":
-				_rect(img, ox + 23, by + 3, 1, oy + 45 - by - 3, wc)
-				_rect(img, ox + 23, by + 1, 3, 2, crook)
-				_rect(img, ox + 25, by + 1, 1, 4, crook)
-			"idle_back":
-				_rect(img, ox + 8, by + 3, 1, oy + 45 - by - 3, wc)
-			"idle_side":
-				_rect(img, ox + 19, by + 3, 1, oy + 45 - by - 3, wc)
-				_rect(img, ox + 19, by + 1, 3, 2, crook)
-				_rect(img, ox + 21, by + 1, 1, 4, crook)
+		p.fill(torso, coat, 0.1)
+	# Belt.
+	var belt_y := hip.y - 5.0
+	p.fill(PackedVector2Array([Vector2(hip.x - ww - 1, belt_y - 1.5), Vector2(hip.x + ww + 1, belt_y - 1.5), Vector2(hip.x + ww + 1, belt_y + 1.5), Vector2(hip.x - ww - 1, belt_y + 1.5)]), s["belt"], 0.3, 0.5)
+	if not back:
+		p.dot(hip.x + (3.0 if side else 0.0), belt_y, s["trim"])
+		p.dot(hip.x + (3.0 if side else 0.0) + 1.0, belt_y, s["trim"])
+	if has_mantle and not back:
+		# Mantle over the shoulders, its hood bunched behind the neck.
+		var m_front := PackedVector2Array([
+			Vector2(neck.x - sw - 2.0, shoulder_y + 2.0), Vector2(neck.x - 4.0, shoulder_y - 3.0),
+			Vector2(neck.x + 4.0, shoulder_y - 3.0), Vector2(neck.x + sw + 2.0, shoulder_y + 2.0),
+			Vector2(neck.x + sw - 1.0, shoulder_y + 8.0), Vector2(neck.x, shoulder_y + 11.0),
+			Vector2(neck.x - sw + 1.0, shoulder_y + 8.0),
+		])
+		if side:
+			m_front = PackedVector2Array([
+				Vector2(neck.x - 8.0, shoulder_y - 3.0), Vector2(neck.x + 5.0, shoulder_y - 3.0),
+				Vector2(neck.x + 7.0, shoulder_y + 7.0), Vector2(neck.x - 2.0, shoulder_y + 10.0),
+				Vector2(neck.x - 9.0, shoulder_y + 5.0),
+			])
+		p.fill(m_front, mantle, 0.35)
+
+	# --- head -------------------------------------------------------------------------
+	p.limb(Vector2(neck.x, shoulder_y - 1.0), Vector2(neck.x, shoulder_y - 5.0), 6.0, 6.0, skin.darkened(0.15), 0.2)
+	var hx := head_c.x
+	var hy := head_c.y + (3.0 if pose == "cast" else 0.0)
+	var long_hair: bool = s["hair_long"]
+	if long_hair and not back:
+		# Hair falling behind the shoulders.
+		p.fill(PackedVector2Array([Vector2(hx - 10.5, hy - 4), Vector2(hx + 10.5, hy - 4), Vector2(hx + (5.0 if side else 11.0), hy + 15), Vector2(hx - (12.0 if side else 11.0), hy + 15)]), hair.darkened(0.2), 0.1)
+	p.ellipse(hx, hy, 9.5, 10.5, skin, 0.5)
+	if back:
+		p.ellipse(hx, hy - 0.5, 10.0, 10.8, hair, 0.7)
+		if long_hair:
+			# A thick braid down the back.
+			for b in 5:
+				p.ellipse(hx + (1.0 if b % 2 == 0 else -1.0), hy + 9.0 + b * 4.0, 3.0, 2.6, hair.darkened(0.05 * b), 0.8)
+	elif side:
+		# Profile: hair cap over the back of the head, an eye, nose and ear.
+		var cap := PackedVector2Array([
+			Vector2(hx - 10.5, hy + 3.0), Vector2(hx - 10.0, hy - 6.0), Vector2(hx - 5.0, hy - 11.0),
+			Vector2(hx + 4.0, hy - 11.5), Vector2(hx + 9.5, hy - 6.0), Vector2(hx + 9.5, hy - 3.0),
+			Vector2(hx + 3.0, hy - 4.0), Vector2(hx - 1.0, hy - 1.0), Vector2(hx - 3.0, hy + 4.0),
+		])
+		p.fill(cap, hair, 0.7)
+		p.dot(hx - 3.0, hy + 1.0, skin.darkened(0.3))
+		p.dot(hx + 5.0, hy + 0.0, s["eyes"])
+		p.dot(hx + 5.0, hy - 1.0, s["eyes"].darkened(0.4))
+		p.dot(hx + 9.0, hy + 2.0, skin.darkened(0.12))
+		p.dot(hx + 6.0, hy + 5.0, skin.darkened(0.35))
+		if long_hair:
+			for b in 5:
+				p.ellipse(hx - 9.0 - b * 0.6, hy + 6.0 + b * 4.0, 3.0, 2.6, hair.darkened(0.05 * b), 0.8)
+	else:
+		# Front: eyes, brows, mouth, a fringe.
+		for k: int in [-1, 1]:
+			var ex := hx + k * 3.8
+			p.dot(ex + k, hy + 1.0, Color8(250, 246, 236))
+			p.dot(ex, hy + 1.0, s["eyes"])
+			p.dot(ex, hy + 2.0, s["eyes"].darkened(0.3))
+			p.line(Vector2(ex - 1.5, hy - 1.5), Vector2(ex + 1.5, hy - 1.5), hair.darkened(0.2))
+		p.dot(hx, hy + 4.0, skin.darkened(0.2))
+		p.line(Vector2(hx - 1.5, hy + 6.5), Vector2(hx + 1.5, hy + 6.5), skin.darkened(0.38))
+		var fringe := PackedVector2Array([
+			Vector2(hx - 10.5, hy + 2.0), Vector2(hx - 10.0, hy - 6.0), Vector2(hx - 4.0, hy - 11.5),
+			Vector2(hx + 5.0, hy - 11.5), Vector2(hx + 10.0, hy - 6.0), Vector2(hx + 10.5, hy + 2.0),
+			Vector2(hx + 7.5, hy - 3.0), Vector2(hx + 3.0, hy - 2.0), Vector2(hx - 1.0, hy - 4.0),
+			Vector2(hx - 5.0, hy - 2.0), Vector2(hx - 8.0, hy - 3.0),
+		])
+		p.fill(fringe, hair, 0.7)
+		if long_hair:
+			# The braid over her left shoulder.
+			for b in 5:
+				p.ellipse(hx + 9.0 + b * 0.4, hy + 7.0 + b * 4.0, 3.0, 2.6, hair.darkened(0.05 * b), 0.9)
+
+	# --- near arm and weapon ------------------------------------------------------------
+	if side:
+		var sh := Vector2(neck.x + 1.0, shoulder_y + 1.0)
+		var a1 := arm_a
+		var a2 := -0.3
+		match pose:
 			"windup":
-				_line(img, Vector2i(ox + 18, by + 30), Vector2i(ox + 6, by + 2), wc)
+				a1 = PI - 0.5
+				a2 = -0.8
 			"strike":
-				_line(img, Vector2i(ox + 10, by + 22), Vector2i(ox + 31, by + 18), wc)
-				_rect(img, ox + 29, by + 15, 2, 3, crook)
+				a1 = PI * 0.5 - 0.05
+				a2 = 0.05
+			"hurt":
+				a1 = -0.9
+				a2 = -0.4
+		var el := _arm_pt(sh, a1, 12.0)
+		var wr := _arm_pt(el, a1 + a2, 11.0)
+		p.limb(sh, el, 7.0, 6.0, coat.darkened(0.05) if not has_mantle else s["coat"], 0.4)
+		p.limb(el, wr, 6.0, 5.0, coat if not has_mantle else s["coat"], 0.45)
+		p.ellipse(wr.x, wr.y + 1.0, 2.8, 3.0, skin, 0.5)
+		weapon_hand = wr
+	elif pose == "cast":
+		# Hands clasped in prayer in front of the chest.
+		for k: int in [-1, 1]:
+			var sh := Vector2(neck.x + k * sw, shoulder_y + 2.0)
+			var el := Vector2(neck.x + k * (sw + 1.0), shoulder_y + 12.0)
+			var wr := Vector2(neck.x + k * 1.5, shoulder_y + 8.0)
+			p.limb(sh, el, 6.5, 5.5, coat, 0.4)
+			p.limb(el, wr, 5.5, 5.0, coat, 0.45)
+		p.ellipse(neck.x, shoulder_y + 6.0, 3.0, 4.0, skin, 0.6)
+	else:
+		for k: int in [-1, 1]:
+			var sh := Vector2(neck.x + k * (sw - 0.5), shoulder_y + 2.0)
+			var sway := (swing if k > 0 else -swing) * (1.0 if not back else -1.0)
+			var el := sh + Vector2(k * 2.0, 12.0)
+			var wr := el + Vector2(k * 1.0 + sway * 2.0, 11.0 - absf(sway) * 2.0)
+			p.limb(sh, el, 6.5, 5.5, coat.darkened(0.04), 0.4)
+			p.limb(el, wr, 5.5, 5.0, coat, 0.45)
+			p.ellipse(wr.x, wr.y + 1.0, 2.8, 3.0, skin if not back else skin.darkened(0.15), 0.5)
+			if k == 1:
+				weapon_hand = wr
+
+	# --- weapon ---------------------------------------------------------------------------
+	if pose == "cast" or s["weapon"] == "none":
+		return
+	var behind := back
+	if s["weapon"] == "blade":
+		var dir := Vector2(0.25, -1.0).normalized()
+		if side and pose == "strike":
+			dir = Vector2(1.0, -0.05).normalized()
+		elif side and pose == "windup":
+			dir = Vector2(-0.6, -0.8).normalized()
+		elif side:
+			dir = Vector2(0.55, -0.45).normalized()
+		elif not behind:
+			dir = Vector2(0.15, 1.0).normalized()
+		var hilt := weapon_hand
+		p.line(hilt - dir * 3.0, hilt + dir * 1.0, Color8(60, 56, 60))
+		p.line(hilt + dir * 1.0 + Vector2(-dir.y, dir.x) * 2.0, hilt + dir * 1.0 - Vector2(-dir.y, dir.x) * 2.0, s["trim"])
+		var blade_c: Color = s["blade"]
+		var tip := hilt + dir * 24.0
+		p.fill(Painter.capsule(hilt + dir * 2.0, tip, 3.0, 1.6), blade_c, 0.8, 0.4, 1.6)
+		p.line(hilt + dir * 3.0, tip - dir * 1.0, Color8(240, 255, 255), 2.0)
+	else:
+		# The shepherd's crook: a tall staff with a hook at the top.
+		var staff_c: Color = s["staff"]
+		var base := weapon_hand + Vector2(0, 14.0)
+		var tipv := weapon_hand + Vector2(0, -34.0)
+		if side and pose == "strike":
+			base = weapon_hand + Vector2(-14.0, 4.0)
+			tipv = weapon_hand + Vector2(28.0, -6.0)
+		elif side and pose == "windup":
+			base = weapon_hand + Vector2(8.0, 10.0)
+			tipv = weapon_hand + Vector2(-18.0, -28.0)
+		elif side:
+			base = weapon_hand + Vector2(-2.0, 14.0)
+			tipv = weapon_hand + Vector2(6.0, -34.0)
+		p.fill(Painter.capsule(base, tipv, 2.6, 2.4), staff_c, 0.2 if behind else 0.9)
+		var d := (tipv - base).normalized()
+		var perp := Vector2(-d.y, d.x)
+		var c1 := tipv + d * 3.0 + perp * 3.0
+		var c2 := tipv + perp * 7.0
+		var c3 := tipv - d * 3.0 + perp * 6.5
+		p.fill(Painter.capsule(tipv, c1, 2.4, 2.4), staff_c, 0.9)
+		p.fill(Painter.capsule(c1, c2, 2.4, 2.4), staff_c, 0.9)
+		p.fill(Painter.capsule(c2, c3, 2.4, 2.2), staff_c, 0.9)
 
 
-# --- Taddeus Gall, the Porter ---------------------------------------------------
-# A heavy warden strapped into a crane exoskeleton. 64 x 96 cells, 4 x 2 sheet:
-# 0 idle, 1 step, 2 windup, 3 swing, 4 hurt, 5 channel (forcing the gates).
+# --- town folk ----------------------------------------------------------------------------
 
-const GALL_W := 64
-const GALL_H := 96
+const NPCS := {
+	"npc_elder": {"skin": Color8(210, 170, 140), "hair": Color8(205, 200, 190), "hair_long": true,
+		"coat": Color8(60, 56, 70), "coat_len": 34, "under": Color8(60, 56, 70), "trim": Color8(200, 190, 160),
+		"legs": Color8(50, 46, 56), "boots": Color8(40, 30, 26), "mantle": Color8(200, 196, 182),
+		"belt": Color8(90, 70, 40), "weapon": "crook", "staff": Color8(96, 70, 44), "eyes": Color8(50, 50, 60)},
+	"npc_innkeeper": {"skin": Color8(220, 170, 130), "hair": Color8(70, 44, 30), "hair_long": false,
+		"coat": Color8(110, 92, 70), "coat_len": 18, "under": Color8(200, 190, 168), "trim": Color8(210, 200, 180),
+		"legs": Color8(60, 48, 40), "boots": Color8(50, 34, 24), "mantle": Color(),
+		"belt": Color8(70, 46, 30), "weapon": "none", "eyes": Color8(50, 40, 30)},
+	"npc_merchant": {"skin": Color8(196, 150, 112), "hair": Color8(30, 24, 28), "hair_long": true,
+		"coat": Color8(100, 40, 90), "coat_len": 34, "under": Color8(100, 40, 90), "trim": Color8(214, 176, 82),
+		"legs": Color8(70, 30, 64), "boots": Color8(50, 30, 30), "mantle": Color8(120, 50, 110),
+		"belt": Color8(180, 140, 60), "weapon": "none", "eyes": Color8(40, 30, 30)},
+	"npc_child": {"skin": Color8(230, 186, 150), "hair": Color8(190, 140, 70), "hair_long": false,
+		"coat": Color8(120, 100, 70), "coat_len": 14, "under": Color8(120, 100, 70), "trim": Color8(180, 160, 120),
+		"legs": Color8(90, 70, 50), "boots": Color8(70, 50, 34), "mantle": Color(),
+		"belt": Color8(70, 50, 30), "weapon": "none", "eyes": Color8(60, 80, 100)},
+	"npc_deserter": {"skin": Color8(200, 160, 128), "hair": Color8(60, 60, 64), "hair_long": false,
+		"coat": Color8(70, 74, 66), "coat_len": 12, "under": Color8(120, 110, 90), "trim": Color8(180, 140, 50),
+		"legs": Color8(50, 52, 48), "boots": Color8(30, 28, 28), "mantle": Color(),
+		"belt": Color8(40, 36, 30), "weapon": "none", "eyes": Color8(40, 40, 40)},
+	"npc_hannah": {"skin": Color8(214, 168, 130), "hair": Color8(120, 70, 40), "hair_long": true,
+		"coat": Color8(110, 96, 74), "coat_len": 34, "under": Color8(110, 96, 74), "trim": Color8(200, 180, 140),
+		"legs": Color8(80, 66, 50), "boots": Color8(60, 40, 28), "mantle": Color8(170, 40, 34),
+		"belt": Color8(80, 56, 30), "weapon": "none", "eyes": Color8(60, 70, 50)},
+	"npc_kneeler": {"skin": Color8(210, 166, 130), "hair": Color8(100, 70, 40), "hair_long": false,
+		"coat": Color8(170, 160, 130), "coat_len": 30, "under": Color8(170, 160, 130), "trim": Color8(230, 220, 190),
+		"legs": Color8(110, 100, 80), "boots": Color8(70, 50, 34), "mantle": Color(),
+		"belt": Color8(90, 70, 40), "weapon": "none", "eyes": Color8(40, 40, 40)},
+}
 
+
+## Townsfolk: four front-facing idle frames (a slow breath and a step).
+static func _npc_sheet(id: String) -> Dictionary:
+	var s: Dictionary = NPCS.get(id, NPCS["npc_innkeeper"])
+	var p := Painter.new(CELL_W * 4, CELL_H)
+	for f in 4:
+		var pose := "cast" if id == "npc_kneeler" else "idle"
+		_humanoid(p, f * CELL_W, 0, s, "front", 1 if f % 2 == 1 else 0, pose)
+	if id == "npc_child":
+		pass
+	return _finish(p, 4, 1, Vector2i(CELL_W, CELL_H), PIXEL_SIZE * (0.8 if id == "npc_child" else 1.0))
+
+
+# --- the Porter ------------------------------------------------------------------------------
+
+const GALL_W := 128
+const GALL_H := 160
+
+## Taddeus Gall in his crane harness. Frames: 0-1 idle, 2 windup, 3 strike,
+## 4 hurt, 5 hauling on the rig (channel), 6-7 spare.
 static func _gall_sheet() -> Dictionary:
-	var img := Image.create(GALL_W * 4, GALL_H * 2, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	var poses := ["idle", "step", "windup", "swing", "hurt", "channel", "idle", "idle"]
-	for i in poses.size():
-		_gall(img, (i % 4) * GALL_W, (i / 4) * GALL_H, poses[i])
-	return _finish(img, 4, 2, Vector2i(GALL_W, GALL_H))
+	var p := Painter.new(GALL_W * 4, GALL_H * 2)
+	var poses := ["idle", "idle2", "windup", "strike", "hurt", "haul", "idle", "idle2"]
+	for i in 8:
+		_gall(p, (i % 4) * GALL_W, (i / 4) * GALL_H, poses[i])
+	return _finish(p, 4, 2, Vector2i(GALL_W, GALL_H), 0.03)
 
 
-static func _gall(img: Image, ox: int, oy: int, pose: String) -> void:
-	var coat := Color8(86, 78, 70)
-	var coat_dark := Color8(56, 50, 46)
-	var steel := Color8(150, 128, 60)
-	var steel_dark := Color8(96, 80, 40)
-	var hazard := Color8(30, 26, 24)
-	var skin := Color8(204, 150, 120)
-	var beard := Color8(160, 150, 140)
-	var glow := Color8(255, 120, 60)
-	var by := oy + (2 if pose == "step" else 0) + (3 if pose == "hurt" else 0)
-	var foot := oy + 92
-	# Exoskeleton legs.
-	_rect(img, ox + 18, by + 58, 9, foot - by - 58, steel_dark)
-	_rect(img, ox + 37, by + 58, 9, foot - by - 58, steel_dark)
-	_rect(img, ox + 16, foot - 4, 13, 4, hazard)
-	_rect(img, ox + 35, foot - 4, 13, 4, hazard)
-	for k in 3:
-		_rect(img, ox + 18, by + 62 + k * 8, 9, 2, steel)
-		_rect(img, ox + 37, by + 62 + k * 8, 9, 2, steel)
-	# Body and coat.
-	_rect(img, ox + 16, by + 30, 32, 30, coat)
-	_rect(img, ox + 16, by + 30, 6, 30, coat_dark)
-	_rect(img, ox + 30, by + 32, 3, 26, coat_dark)
-	_rect(img, ox + 16, by + 52, 32, 3, hazard)
-	# Shoulder rig with hazard stripes.
-	_rect(img, ox + 10, by + 24, 44, 8, steel)
-	for k in 6:
-		_rect(img, ox + 12 + k * 7, by + 24, 3, 8, hazard)
-	_rect(img, ox + 29, by + 12, 6, 12, steel_dark)
-	_px(img, ox + 31, by + 13, glow)
-	_px(img, ox + 32, by + 13, glow)
-	# Head: goggles, beard.
-	_rect(img, ox + 25, by + 13, 14, 12, skin)
-	_rect(img, ox + 24, by + 11, 16, 3, coat_dark)
-	_rect(img, ox + 25, by + 16, 14, 3, hazard)
-	_rect(img, ox + 27, by + 16, 3, 2, glow)
-	_rect(img, ox + 34, by + 16, 3, 2, glow)
-	_rect(img, ox + 25, by + 21, 14, 6, beard)
-	# Left arm.
-	_rect(img, ox + 8, by + 32, 7, 18, coat_dark)
-	_rect(img, ox + 8, by + 50, 7, 5, skin)
-	# Crane arm and hook on the right, posed.
-	var shoulder := Vector2i(ox + 52, by + 30)
-	var tip: Vector2i
-	match pose:
-		"windup":
-			tip = Vector2i(ox + 60, by + 2)
-		"swing":
-			tip = Vector2i(ox + 63, by + 52)
-		"channel":
-			tip = Vector2i(ox + 62, by + 18)
-			_line(img, Vector2i(ox + 8, by + 34), Vector2i(ox + 1, by + 18), coat_dark, 4)
-		_:
-			tip = Vector2i(ox + 58, by + 50)
-	_line(img, shoulder, tip, steel, 4)
-	_line(img, shoulder + Vector2i(1, 1), tip + Vector2i(1, 1), steel_dark, 1)
-	_rect(img, tip.x - 3, tip.y, 5, 3, hazard)
-	_rect(img, tip.x - 3, tip.y + 3, 2, 5, hazard)
-	_rect(img, tip.x - 1, tip.y + 7, 4, 2, hazard)
+static func _gall(p: Painter, ox: int, oy: int, pose: String) -> void:
+	var fx := ox + GALL_W * 0.5
+	var fy := oy + GALL_H - 6.0
+	var bob := -2.0 if pose == "idle2" else 0.0
+	var lean := {"windup": -5.0, "strike": 7.0, "hurt": -8.0}.get(pose, 0.0) as float
+	var coat := Color8(58, 54, 56)
+	var leather := Color8(84, 56, 34)
+	var brass := Color8(176, 140, 70)
+	var iron := Color8(70, 70, 74)
+	var skin := Color8(190, 150, 120)
+	var hip := Vector2(fx + lean * 0.2, fy - 52.0 + bob)
+	var sh_y := fy - 96.0 + bob
+	var neck := Vector2(fx + lean, fy - 102.0 + bob)
+	# The crane rig on his back: two pistons and a jib over the right shoulder.
+	for k: int in [-1, 1]:
+		p.fill(Painter.capsule(Vector2(fx + k * 18.0 + lean * 0.5, fy - 40.0 + bob), Vector2(fx + k * 16.0 + lean, sh_y - 28.0), 6.0, 5.0), iron, -0.5)
+		p.fill(Painter.capsule(Vector2(fx + k * 18.0 + lean * 0.5, fy - 70.0 + bob), Vector2(fx + k * 16.0 + lean, sh_y - 18.0), 4.0, 4.0), brass, -0.4)
+	var jib_end := Vector2(fx + 44.0 + lean * 1.5, sh_y - 38.0)
+	if pose == "haul":
+		jib_end = Vector2(fx + 30.0, sh_y - 52.0)
+	p.fill(Painter.capsule(Vector2(fx + 10.0 + lean, sh_y - 26.0), jib_end, 7.0, 5.0), brass.darkened(0.1), -0.3)
+	p.line(jib_end, jib_end + Vector2(0, 30), iron.darkened(0.3))
+	# Legs: heavy boots, plated shins.
+	for k: int in [-1, 1]:
+		var hp := hip + Vector2(k * 10.0, 0)
+		var step := 0.0
+		if pose == "strike":
+			step = 8.0 * k
+		var knee := Vector2(hp.x + k * 3.0 + step * 0.5, fy - 26.0)
+		var ankle := Vector2(hp.x + k * 2.0 + step, fy - 6.0)
+		p.limb(hp, knee, 18.0, 15.0, coat.darkened(0.15), 0.0)
+		p.limb(knee, ankle, 15.0, 13.0, iron, 0.1)
+		p.fill(Painter.ellipse_pts(ankle.x + k * 2.0, ankle.y + 1.0, 10.0, 6.0, 12), Color8(36, 32, 34), 0.2)
+	# Greatcoat.
+	var coat_poly := PackedVector2Array([
+		Vector2(neck.x - 28.0, sh_y), Vector2(neck.x + 28.0, sh_y),
+		Vector2(hip.x + 26.0, hip.y + 8.0), Vector2(hip.x + 30.0, fy - 22.0),
+		Vector2(hip.x - 30.0, fy - 22.0), Vector2(hip.x - 26.0, hip.y + 8.0),
+	])
+	p.fill(coat_poly, coat, 0.1)
+	# Harness straps and the brass chest plate with the Concord star.
+	p.fill(PackedVector2Array([Vector2(neck.x - 22, sh_y + 2), Vector2(neck.x - 16, sh_y + 2), Vector2(hip.x + 18, hip.y - 2), Vector2(hip.x + 12, hip.y - 2)]), leather, 0.3)
+	p.fill(PackedVector2Array([Vector2(neck.x + 16, sh_y + 2), Vector2(neck.x + 22, sh_y + 2), Vector2(hip.x - 12, hip.y - 2), Vector2(hip.x - 18, hip.y - 2)]), leather, 0.3)
+	p.ellipse(neck.x, sh_y + 22.0, 11.0, 12.0, brass, 0.45)
+	for a in 4:
+		var ang := TAU * a / 4.0 + PI / 4.0
+		p.line(Vector2(neck.x, sh_y + 22.0), Vector2(neck.x + cos(ang) * 7.0, sh_y + 22.0 + sin(ang) * 7.0), Color8(255, 230, 150), 0.6)
+	p.fill(PackedVector2Array([Vector2(hip.x - 26, hip.y - 4), Vector2(hip.x + 26, hip.y - 4), Vector2(hip.x + 26, hip.y + 2), Vector2(hip.x - 26, hip.y + 2)]), leather.darkened(0.2), 0.3)
+	# Pauldrons.
+	for k: int in [-1, 1]:
+		p.ellipse(neck.x + k * 27.0, sh_y + 4.0, 13.0, 9.0, iron.lightened(0.1), 0.5)
+		p.ellipse(neck.x + k * 27.0, sh_y + 8.0, 12.0, 5.0, brass.darkened(0.2), 0.55)
+	# Head: a bald scarred skull with a rebreather mask and glowing lenses.
+	var hc := Vector2(neck.x + lean * 0.3, sh_y - 13.0)
+	p.ellipse(hc.x, hc.y, 13.0, 14.0, skin.darkened(0.1), 0.6)
+	p.fill(PackedVector2Array([Vector2(hc.x - 12, hc.y + 1), Vector2(hc.x + 12, hc.y + 1), Vector2(hc.x + 9, hc.y + 13), Vector2(hc.x - 9, hc.y + 13)]), iron.darkened(0.2), 0.8)
+	p.ellipse(hc.x, hc.y + 9.0, 5.0, 4.0, iron, 0.9)
+	for k: int in [-1, 1]:
+		p.ellipse(hc.x + k * 5.5, hc.y - 2.0, 3.4, 3.0, Color8(255, 180, 70), 0.9, 0.3, 2.2)
+	p.line(Vector2(hc.x - 8, hc.y - 10), Vector2(hc.x - 2, hc.y - 6), skin.darkened(0.4))
+	# Arms. The right holds the great hook on its chain; the left a lantern fist.
+	var arm_sets := {
+		"idle": [0.25, -0.2, -0.25, 0.2], "idle2": [0.28, -0.25, -0.28, 0.25],
+		"windup": [PI - 0.4, -0.6, -0.6, 0.3], "strike": [PI * 0.5 + 0.1, 0.2, -0.3, -0.4],
+		"hurt": [-0.8, -0.5, 0.6, 0.4], "haul": [PI - 0.15, 0.1, -(PI - 0.15), -0.1],
+	}
+	var a: Array = arm_sets.get(pose, arm_sets["idle"])
+	var r_sh := Vector2(neck.x + 30.0, sh_y + 8.0)
+	var l_sh := Vector2(neck.x - 30.0, sh_y + 8.0)
+	var r_el := _arm_pt(r_sh, a[0], 26.0)
+	var r_wr := _arm_pt(r_el, a[0] + a[1], 24.0)
+	var l_el := _arm_pt(l_sh, a[2], 26.0)
+	var l_wr := _arm_pt(l_el, a[2] + a[3], 24.0)
+	p.limb(l_sh, l_el, 16.0, 13.0, coat.lightened(0.05), 0.5)
+	p.limb(l_el, l_wr, 13.0, 12.0, iron, 0.55)
+	p.ellipse(l_wr.x, l_wr.y + 2.0, 7.0, 7.0, leather, 0.6)
+	p.limb(r_sh, r_el, 16.0, 13.0, coat.lightened(0.05), 0.5)
+	p.limb(r_el, r_wr, 13.0, 12.0, iron, 0.55)
+	p.ellipse(r_wr.x, r_wr.y + 2.0, 7.0, 7.0, leather, 0.6)
+	# The hook.
+	var hook_dir := (r_wr - r_el).normalized()
+	var hook_base := r_wr + hook_dir * 6.0
+	var hook_tip := hook_base + hook_dir * 22.0
+	p.fill(Painter.capsule(hook_base, hook_tip, 5.0, 4.0), iron.lightened(0.2), 0.8)
+	var perp := Vector2(-hook_dir.y, hook_dir.x)
+	var curl := [hook_tip, hook_tip + hook_dir * 6.0 + perp * 5.0, hook_tip + perp * 12.0, hook_tip - hook_dir * 6.0 + perp * 12.0]
+	for i in curl.size() - 1:
+		p.fill(Painter.capsule(curl[i], curl[i + 1], 4.5, 4.0), iron.lightened(0.25), 0.85)
+	p.dot(curl[3].x, curl[3].y, Color8(250, 240, 220))
+
+
+# --- field and battle enemies ------------------------------------------------------------
+
+## Concord rig drone: a riveted sphere with a red eye on two rotor arms.
+static func _drone_sheet() -> Dictionary:
+	var cw := 64
+	var ch := 56
+	var p := Painter.new(cw * 2, ch)
+	for f in 2:
+		var cx := f * cw + cw * 0.5
+		var cy := 30.0
+		var body := Color8(120, 116, 110)
+		var dark := Color8(48, 46, 46)
+		for k: int in [-1, 1]:
+			p.fill(Painter.capsule(Vector2(cx + k * 6.0, cy - 6.0), Vector2(cx + k * 22.0, cy - 14.0), 4.0, 3.0), dark, -0.2)
+			var blade := 14.0 if f == 0 else 5.0
+			p.fill(PackedVector2Array([Vector2(cx + k * 22.0 - blade, cy - 17.0), Vector2(cx + k * 22.0 + blade, cy - 17.0), Vector2(cx + k * 22.0 + blade, cy - 15.5), Vector2(cx + k * 22.0 - blade, cy - 15.5)]), Color8(200, 196, 186), 0.0, 0.0)
+			p.ellipse(cx + k * 22.0, cy - 15.0, 2.5, 2.0, dark, 0.1)
+		p.ellipse(cx, cy, 13.0, 12.0, body, 0.3)
+		p.fill(PackedVector2Array([Vector2(cx - 13, cy + 2), Vector2(cx + 13, cy + 2), Vector2(cx + 10, cy + 10), Vector2(cx - 10, cy + 10)]), body.darkened(0.3), 0.4)
+		for s in 4:
+			var hx := cx - 9.0 + s * 5.0
+			p.fill(PackedVector2Array([Vector2(hx, cy + 6), Vector2(hx + 2.5, cy + 6), Vector2(hx + 4.5, cy + 9), Vector2(hx + 2, cy + 9)]), Color8(220, 180, 60), 0.5, 0.0)
+		p.ellipse(cx, cy - 2.0, 6.5, 5.5, Color8(24, 20, 22), 0.5)
+		p.ellipse(cx, cy - 2.0, 3.5, 3.2, Color8(255, 70, 46), 0.7, 0.4, 2.5)
+		p.dot(cx - 1.0, cy - 4.0, Color8(255, 230, 210), 2.5)
+		# Underslung emitter.
+		p.fill(Painter.capsule(Vector2(cx, cy + 10.0), Vector2(cx, cy + 18.0), 4.0, 3.0), dark, 0.3)
+	return _finish(p, 2, 1, Vector2i(cw, ch), 0.03)
+
+
+## Unclean spirit: a tattered shade of smoke and rags with ember eyes.
+static func _spirit_sheet() -> Dictionary:
+	var cw := 64
+	var ch := 80
+	var p := Painter.new(cw * 2, ch)
+	for f in 2:
+		var cx := f * cw + cw * 0.5
+		var smoke := Color8(70, 48, 92)
+		var core := Color8(34, 22, 46)
+		var sway := 3.0 if f == 0 else -3.0
+		# Tattered tail streaming down and away.
+		for t in 5:
+			var tx := cx - 10.0 + t * 5.0
+			var tail := 16.0 + float((t * 7 + f * 3) % 9)
+			p.fill(PackedVector2Array([Vector2(tx - 3, 50), Vector2(tx + 3, 50), Vector2(tx + sway * 0.6 + 1, 50 + tail), Vector2(tx + sway * 0.6 - 1, 50 + tail - 2)]), smoke.darkened(0.15 * (t % 2)), -0.2, 0.6)
+		var robe := PackedVector2Array([
+			Vector2(cx - 8, 18), Vector2(cx + 8, 18), Vector2(cx + 17, 40), Vector2(cx + 14 + sway, 56),
+			Vector2(cx - 14 + sway, 56), Vector2(cx - 17, 40),
+		])
+		p.fill(robe, core, 0.0)
+		# Hood.
+		p.ellipse(cx, 17.0, 11.0, 12.0, smoke, 0.4)
+		p.ellipse(cx, 19.0, 7.5, 8.5, Color8(10, 6, 14), 0.5, 0.0)
+		for k: int in [-1, 1]:
+			p.ellipse(cx + k * 3.0, 18.0, 1.6, 1.3, Color8(255, 150, 70), 0.8, 0.0, 3.0)
+			# Long arms ending in claws.
+			var sh := Vector2(cx + k * 10.0, 26.0)
+			var hand := Vector2(cx + k * (20.0 + sway * 0.5), 44.0 + (2.0 if f == 1 else 0.0))
+			p.fill(Painter.capsule(sh, hand, 5.0, 3.5), smoke.darkened(0.1), 0.3)
+			for c in 3:
+				p.line(hand, hand + Vector2(k * (2.0 + c), 5.0 + c), Color8(200, 190, 210))
+		# A faint inner ember where a heart would be.
+		p.ellipse(cx, 34.0, 3.0, 4.0, Color8(160, 60, 110), 0.2, 0.0, 1.2)
+	return _finish(p, 2, 1, Vector2i(cw, ch), 0.028)
 
 
 # --- seraph veil: the projected "angel of light" around a disguised king --------
@@ -520,55 +943,41 @@ static func _veil_sheet() -> Dictionary:
 			var a := 0.12 + layer * 0.1
 			var k := 1.0 - layer * 0.22
 			var c := Color(1.0, 0.98, 0.92, a)
-			_ellipse(img, 80 + side * 34, 30, 34 * k, 12 * k, c)
-			_ellipse(img, 80 + side * 46, 62, 40 * k, 14 * k, c)
-			_ellipse(img, 80 + side * 30, 96, 30 * k, 11 * k, c)
+			_blend_ellipse(img, 80 + side * 34, 30, 34 * k, 12 * k, c)
+			_blend_ellipse(img, 80 + side * 46, 62, 40 * k, 14 * k, c)
+			_blend_ellipse(img, 80 + side * 30, 96, 30 * k, 11 * k, c)
 		for f in 7:
 			var fx := 80 + side * (14 + f * 9)
-			_line(img, Vector2i(80 + side * 8, 62), Vector2i(fx, 50 + (f % 2) * 6), pale)
-			_line(img, Vector2i(80 + side * 8, 34), Vector2i(80 + side * (12 + f * 8), 24 + (f % 2) * 4), pale)
+			_img_line(img, Vector2(80 + side * 8, 62), Vector2(fx, 50 + (f % 2) * 6), pale)
+			_img_line(img, Vector2(80 + side * 8, 34), Vector2(80 + side * (12 + f * 8), 24 + (f % 2) * 4), pale)
 	for layer in 3:
-		_ellipse(img, 80, 64, 18 - layer * 5, 40 - layer * 10, Color(1.0, 1.0, 0.95, 0.12 + layer * 0.1))
-	_ellipse(img, 80, 22, 14, 4, pale)
-	return _finish(img, 1, 1, Vector2i(w, h), false, false)
+		_blend_ellipse(img, 80, 64, 18 - layer * 5, 40 - layer * 10, Color(1.0, 1.0, 0.95, 0.12 + layer * 0.1))
+	_blend_ellipse(img, 80, 22, 14, 4, pale)
+	var flat := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	flat.fill(Color(0.5, 0.5, 1.0, 1.0))
+	return {
+		"albedo": ImageTexture.create_from_image(img),
+		"normal": ImageTexture.create_from_image(flat),
+		"hframes": 1, "vframes": 1, "cell": Vector2i(w, h), "pixel_size": 0.05, "image": img,
+	}
 
 
-# --- field and battle enemies -------------------------------------------------
-
-static func _drone_sheet() -> Dictionary:
-	var c := Vector2i(24, 24)
-	var img := Image.create(c.x * 2, c.y, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for f in 2:
-		var ox := f * c.x
-		var body := Color8(110, 108, 104)
-		_rect(img, ox + 5, 9, 14, 9, body)
-		_rect(img, ox + 5, 15, 14, 3, body.darkened(0.35))
-		_rect(img, ox + 7, 11, 10, 3, Color8(30, 26, 28))
-		_rect(img, ox + 10, 11, 4, 3, Color8(255, 60, 40))
-		_rect(img, ox + 11, 5, 2, 4, body.darkened(0.2))
-		var blade_w := 18 if f == 0 else 8
-		_rect(img, ox + 12 - blade_w / 2, 4, blade_w, 1, Color8(200, 196, 180))
-		_rect(img, ox + 7, 18, 2, 3, body.darkened(0.3))
-		_rect(img, ox + 15, 18, 2, 3, body.darkened(0.3))
-		_rect(img, ox + 5, 9, 2, 2, Color8(222, 180, 50))
-	return _finish(img, 2, 1, c)
+static func _blend_ellipse(img: Image, cx: float, cy: float, rx: float, ry: float, c: Color) -> void:
+	for y in range(int(cy - ry), int(cy + ry) + 1):
+		for x in range(int(cx - rx), int(cx + rx) + 1):
+			if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+				continue
+			var dx := (x + 0.5 - cx) / rx
+			var dy := (y + 0.5 - cy) / ry
+			if dx * dx + dy * dy <= 1.0:
+				img.set_pixel(x, y, img.get_pixel(x, y).blend(c))
 
 
-static func _spirit_sheet() -> Dictionary:
-	var c := Vector2i(24, 32)
-	var img := Image.create(c.x * 2, c.y, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for f in 2:
-		var ox := f * c.x
-		var smoke := Color8(70, 44, 92)
-		var core := Color8(40, 24, 56)
-		_ellipse(img, ox + 12, 11, 7, 8, smoke)
-		_ellipse(img, ox + 12, 18, 6, 8, core)
-		for t in 4:
-			var tx := ox + 7 + t * 3 + (f if t % 2 == 0 else -f)
-			_rect(img, tx, 22, 2, 5 + (t + f) % 3, smoke)
-		_rect(img, ox + 9, 10, 2, 2, Color8(220, 230, 200))
-		_rect(img, ox + 14, 10, 2, 2, Color8(220, 230, 200))
-		_rect(img, ox + 10, 15, 5, 1, Color8(20, 10, 24))
-	return _finish(img, 2, 1, c)
+static func _img_line(img: Image, a: Vector2, b: Vector2, c: Color) -> void:
+	var steps := int(maxf(absf(b.x - a.x), absf(b.y - a.y))) + 1
+	for s in steps + 1:
+		var q := a.lerp(b, float(s) / float(steps))
+		var x := int(q.x)
+		var y := int(q.y)
+		if x >= 0 and y >= 0 and x < img.get_width() and y < img.get_height():
+			img.set_pixel(x, y, img.get_pixel(x, y).blend(c))

@@ -21,7 +21,7 @@ const KEYS := {
 	"target_nearest": [KEY_R],
 	"interact": [KEY_E, KEY_ENTER],
 	"toggle_ps1": [KEY_F2],
-	"pause": [KEY_ESCAPE],
+	"pause": [KEY_ESCAPE, KEY_TAB],
 }
 
 const PADS := {
@@ -50,6 +50,31 @@ const AXES := {
 	"target_prev": [JOY_AXIS_RIGHT_X, -1.0],
 }
 
+## Menus: the built-in ui_* actions also answer to the pad and the left stick,
+## so every menu works on a Steam Deck without a mouse.
+const UI_PADS := {
+	"ui_accept": [JOY_BUTTON_A],
+	"ui_cancel": [JOY_BUTTON_B],
+	"ui_up": [JOY_BUTTON_DPAD_UP],
+	"ui_down": [JOY_BUTTON_DPAD_DOWN],
+	"ui_left": [JOY_BUTTON_DPAD_LEFT],
+	"ui_right": [JOY_BUTTON_DPAD_RIGHT],
+}
+const UI_AXES := {
+	"ui_up": [JOY_AXIS_LEFT_Y, -1.0],
+	"ui_down": [JOY_AXIS_LEFT_Y, 1.0],
+	"ui_left": [JOY_AXIS_LEFT_X, -1.0],
+	"ui_right": [JOY_AXIS_LEFT_X, 1.0],
+}
+const UI_KEYS := {
+	"ui_accept": [KEY_J, KEY_E],
+	"ui_cancel": [KEY_K],
+	"ui_up": [KEY_W],
+	"ui_down": [KEY_S],
+	"ui_left": [KEY_A],
+	"ui_right": [KEY_D],
+}
+
 
 func _enter_tree() -> void:
 	for action: String in KEYS:
@@ -71,3 +96,21 @@ func _enter_tree() -> void:
 		ev.axis = AXES[action][0]
 		ev.axis_value = AXES[action][1]
 		InputMap.action_add_event(action, ev)
+	for action: String in UI_PADS:
+		for button: int in UI_PADS[action]:
+			var ev := InputEventJoypadButton.new()
+			ev.button_index = button
+			if not InputMap.action_has_event(action, ev):
+				InputMap.action_add_event(action, ev)
+	for action: String in UI_AXES:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = UI_AXES[action][0]
+		ev.axis_value = UI_AXES[action][1]
+		if not InputMap.action_has_event(action, ev):
+			InputMap.action_add_event(action, ev)
+	for action: String in UI_KEYS:
+		for key: int in UI_KEYS[action]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = key
+			if not InputMap.action_has_event(action, ev):
+				InputMap.action_add_event(action, ev)

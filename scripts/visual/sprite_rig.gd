@@ -27,6 +27,8 @@ var _hover_time := 0.0
 
 
 func setup(sheet: Dictionary, pixel_size: float = PIXEL_SIZE, shadow_radius: float = 0.45) -> void:
+	# Sheets carry their own pixel size; the argument is the fallback.
+	pixel_size = sheet.get("pixel_size", pixel_size)
 	hframes = sheet["hframes"]
 	vframes = sheet["vframes"]
 	var cell: Vector2i = sheet["cell"]
@@ -39,6 +41,9 @@ func setup(sheet: Dictionary, pixel_size: float = PIXEL_SIZE, shadow_radius: flo
 	material.shader = SHADER
 	material.set_shader_parameter("albedo_tex", sheet["albedo"])
 	material.set_shader_parameter("normal_tex", sheet["normal"])
+	if sheet.has("emission"):
+		material.set_shader_parameter("emission_tex", sheet["emission"])
+		material.set_shader_parameter("emission_strength", 2.5)
 	material.set_shader_parameter("frames", Vector2(hframes, vframes))
 
 	quad_mesh = MeshInstance3D.new()

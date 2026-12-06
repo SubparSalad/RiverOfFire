@@ -2,7 +2,7 @@ extends "res://scripts/battle/combatant.gd"
 ## A party member in battle (combat spec, "Core combat").
 ##
 ## The controlled member reads input; the others run a utility AI steered by a
-## tactic (Attack Nearest, Stay Back and Support). Moves:
+## tactic from GameState.TACTICS (see the AI section below). Moves:
 ##   Attack (A)      runs to the target if out of reach, then a 3-hit chain
 ##                   (100 / 100 / 150). Ilka slings when the target is past 6 m.
 ##   Backstep (B)    22-tick hop back. If a counterable hit would land on ticks
@@ -20,6 +20,10 @@ const CHAIN_POWER := [1.0, 1.0, 1.5]
 const ART_RANGE := 6.0
 const BACKSTEP_TICKS := 22
 const STAND_WINDOW := 10
+## Per second (x1.5 when not attacking). Landed basic hits add HIT_GAIN.
+const REGEN_VIGOR := 4.0
+const REGEN_BATTERY := 2.5
+const HIT_GAIN := 3.0
 
 var member_id := "rhys"
 var controlled := false
@@ -122,6 +126,13 @@ func gift_block_reason(id: String) -> String:
 func _think(delta: float) -> void:
 	for k: String in _cooldowns.keys():
 		_cooldowns[k] = maxf(_cooldowns[k] - delta, 0.0)
+	# Vigor comes back with breath; the Concord cell trickles back slower but
+	# every landed blow recharges it (see _run_attack).
+	if state != "pray":
+		var rate := REGEN_VIGOR if art_resource == "vigor" else REGEN_BATTERY
+		if state == "idle":
+			rate *= 1.5
+		vigor = minf(float(max_vigor), vigor + rate * delta)
 	if target == null or not is_instance_valid(target) or not target.is_alive():
 		target = battle.nearest_opponent(self)
 	match state:
@@ -254,6 +265,7 @@ func _run_attack() -> void:
 		var power: float = CHAIN_POWER[_chain] * (0.9 if member_id == "ilka" else 1.0)
 		var kb := 1.0 if _chain < 2 else 3.0
 		if hit_arc(reach, 140.0, power, kb, 0.25, ward_per_hit) > 0:
+			vigor = minf(float(max_vigor), vigor + HIT_GAIN * (1.5 if art_resource == "battery" else 1.0))
 			battle.hitstop(3)
 			Sfx.play("hit", 1.1)
 	# Hits 1 and 2 cancel into an Art or a Backstep after they land.
@@ -489,13 +501,92 @@ func _on_hitstun(_delta: float) -> void:
 
 
 # --- AI ------------------------------------------------------------------------------
+#
+# Party AI is a small utility system steered by the member's tactic:
+#   1. Step out of any ground an enemy has telegraphed.
+#   2. Every 0.2 s re-pick a target and consider gifts.
+#   3. Fight from the tactic's range band, flanking instead of stacking, and
+#      spend Arts when the target is open (recovering, staggered or Broken).
+#   4. When an enemy flashes red at them, Stand Firm with a chance set by the
+#      tactic (higher when Vigor is low, since Stand Firm refills it).
 
-## An enemy flashed red at this member: AI allies sometimes Stand Firm.
+const THREAT_CHANCE := {"aggressive": 0.4, "attack_nearest": 0.5, "same_target": 0.5,
+	"protect_leader": 0.55, "stay_back_support": 0.6, "conserve": 0.6, "evade": 0.8}
+const BUSY_STATES := ["recover", "hook", "chain", "staggered", "warn", "channel"]
+
+
+## An enemy flashed red at this member: AI allies may Stand Firm. The backstep
+## starts 5-7 ticks after the flash, so the hit lands inside the window.
 func on_threat(_attacker) -> void:
 	if controlled or not is_alive() or state == "pray" or state == "backstep":
 		return
-	if randf() < 0.4:
-		_pending_backstep = 4 + randi() % 5
+	var chance: float = THREAT_CHANCE.get(tactic, 0.5)
+	if vigor < max_vigor * 0.3:
+		chance += 0.2
+	if battle.wisdom_time > 0.0:
+		chance += 0.2
+	if randf() < chance:
+		_pending_backstep = 5 + randi() % 3
+
+
+func _target_open(t) -> bool:
+	if t == null or not is_instance_valid(t):
+		return false
+	return t.is_broken() or t.hitstun > 0.0 or BUSY_STATES.has(t.state)
+
+
+func _boss_channelling() -> bool:
+	return battle.boss != null and is_instance_valid(battle.boss) and battle.boss.is_alive() \
+		and (battle.boss.state == "channel" or battle.boss.state == "warn")
+
+
+func _ai_pick_target() -> void:
+	var foes: Array = battle.opponents_of(team)
+	if foes.is_empty():
+		target = null
+		return
+	# Everyone turns on the Porter while he hauls on the gates.
+	if _boss_channelling():
+		target = battle.boss
+		return
+	var lead = battle.controlled
+	var pick = null
+	match tactic:
+		"same_target":
+			if lead != null and lead != self and lead.target != null and is_instance_valid(lead.target) and lead.target.is_alive():
+				pick = lead.target
+		"protect_leader":
+			if lead != null and lead != self:
+				pick = battle.enemy_nearest_to(lead)
+		"aggressive":
+			var best := -INF
+			for e in foes:
+				var sc := -distance_to_node(e) * 0.3 + (1.0 - float(e.hp) / e.max_hp) * 3.0
+				if e.is_broken():
+					sc += 5.0
+				if sc > best:
+					best = sc
+					pick = e
+	if pick == null:
+		pick = battle.nearest_opponent(self)
+	# A veiled king absorbs nine blows in ten: fight his servants first.
+	if pick == battle.boss and battle.boss.get("disguised") and foes.size() > 1:
+		var other = null
+		var od := INF
+		for e in foes:
+			if e != battle.boss and distance_to_node(e) < od:
+				od = distance_to_node(e)
+				other = e
+		if other != null:
+			pick = other
+	target = pick
+
+
+func _ai_move(move: Vector3, speed_k: float = 1.0) -> void:
+	velocity = move.normalized() * move_speed * speed_k if move.length() > 0.01 else Vector3.ZERO
+	if move.length() > 0.1:
+		facing = move.normalized()
+	_walk_anim(move)
 
 
 func _ai_free() -> void:
@@ -505,70 +596,121 @@ func _ai_free() -> void:
 			start_backstep()
 			return
 	_ai_tick += 1
-	var decide := (_ai_tick + _ai_offset) % 15 == 0
-	if target == null:
-		velocity = Vector3.ZERO
-		_walk_anim(Vector3.ZERO)
+	var period := 6 if _boss_channelling() else 12
+	var decide := (_ai_tick + _ai_offset) % period == 0
+	# 1. Out of the red.
+	var escape: Vector3 = battle.escape_from_danger(position)
+	if escape.length() > 0.05:
+		_ai_move(escape, 1.1)
 		return
-	if decide and _ai_gifts():
+	# 2. Target and gifts.
+	if decide or target == null:
+		_ai_pick_target()
+		if decide and _ai_gifts():
+			return
+	if target == null:
+		_ai_move(Vector3.ZERO)
 		return
 	var dist := distance_to_node(target)
 	var to: Vector3 = target.position - position
 	to.y = 0.0
 	var dir := to.normalized() if dist > 0.01 else Vector3.RIGHT
-	var move := Vector3.ZERO
-	if tactic == "stay_back_support":
-		if decide and randf() < 0.3:
-			_ai_strafe = -_ai_strafe
-		if dist < 7.0:
-			move = -dir + Vector3(-dir.z, 0, dir.x) * _ai_strafe * 0.4
-		elif dist > 11.0:
-			move = dir
+	var side := Vector3(-dir.z, 0, dir.x)
+	var open := _target_open(target)
+	var art_floor := 25.0
+	match tactic:
+		"conserve":
+			art_floor = max_vigor * 0.7
+		"aggressive":
+			art_floor = 10.0
+	var can_art := vigor >= art_floor and (tactic != "conserve" or target.is_broken())
+	if decide and randf() < 0.25:
+		_ai_strafe = -_ai_strafe
+	# 3a. Ranged bands: support slings from 6.5-10 m; evade keeps clear and
+	# only steps in to punish an opening.
+	if tactic == "stay_back_support" or tactic == "evade":
+		var lo := 6.5 if tactic == "stay_back_support" else 4.5
+		var hi := 10.0 if tactic == "stay_back_support" else 7.5
+		if tactic == "evade" and open and not _boss_channelling() and member_id == "rhys":
+			pass  # fall through to melee below, to punish
 		else:
-			move = Vector3(-dir.z, 0, dir.x) * _ai_strafe * 0.3
-			if decide:
-				if vigor >= 30 and randf() < 0.2:
-					start_art(1 if randf() < 0.6 else 2)
+			var move := side * _ai_strafe * 0.35
+			if dist < lo:
+				move += -dir
+			elif dist > hi:
+				move += dir
+			if decide and dist >= lo - 1.0:
+				if member_id == "ilka" or dist <= reach + target.radius:
+					if can_art and (open or randf() < 0.2):
+						start_art(1 if randf() < 0.6 else 2)
+					else:
+						start_attack()
 					return
-				start_attack()
-				return
-	else:
-		if dist > reach + target.radius:
-			move = dir
-			if decide and dist > 3.0 and dist < 7.0 and vigor >= 12 and randf() < 0.25:
-				start_art(1)
-				return
-		elif decide or ticks % 6 == 0:
-			if vigor >= 30 and randf() < 0.2:
-				start_art(2)
-			else:
-				start_attack()
+			_ai_move(move)
 			return
-	velocity = move.normalized() * move_speed if move.length() > 0.01 else Vector3.ZERO
-	if move.length() > 0.1:
-		facing = move.normalized()
-	_walk_anim(move)
+	# 3b. Melee: approach a flank slot so allies don't stack in one place.
+	var flank := 1.0 if (_ai_offset % 2) == 0 else -1.0
+	var slot: Vector3 = target.position - dir * (reach + target.radius - 0.3) + side * flank * 0.8
+	if dist > reach + target.radius:
+		var move := slot - position
+		move.y = 0.0
+		if decide and can_art and dist > 3.0 and dist < 7.0 and (open or randf() < 0.3):
+			start_art(1)
+			return
+		_ai_move(move, 1.05)
+		return
+	if decide or ticks % 6 == 0:
+		if can_art and (open or tactic == "aggressive") and randf() < 0.6:
+			start_art(2 if randf() < 0.5 else 1)
+		else:
+			start_attack()
+		return
+	_ai_move(Vector3.ZERO)
 
 
-## AI casts only what its tactic allows, and leaves the player the last Petition.
+## AI gifts: heal early under Support or Evade, otherwise when it matters;
+## Discernment only on a veiled king; never kneel inside a winding-up enemy's
+## reach unless the gift is Steadfast. The last Petition is left to the
+## player except to save a life.
 func _ai_gifts() -> bool:
+	var careful := tactic == "stay_back_support" or tactic == "evade"
 	for id: String in gifts:
 		var g: Dictionary = GameState.GIFTS[id]
-		if battle.prayer - g["cost"] * 100.0 < 100.0:
-			continue
 		if gift_block_reason(id) != "":
 			continue
 		var want := false
+		var urgent := false
 		match id:
 			"discernment":
-				want = true
+				want = battle.first_disguised_enemy() != null
 			"healing":
 				var a = battle.most_hurt_ally()
-				want = a != null and float(a.hp) / a.max_hp < 0.4
+				if a != null:
+					var r := float(a.hp) / a.max_hp
+					want = r < (0.55 if careful else 0.4)
+					urgent = r < 0.25
 			"laying_on_hands":
-				want = battle.party_hp_ratio() < 0.45
+				var hurt := 0
+				for f in battle.opponents_of(1):
+					if float(f.hp) / f.max_hp < 0.6:
+						hurt += 1
+				want = hurt >= 2 or battle.party_hp_ratio() < 0.45
 			"wisdom":
-				want = battle.boss != null and battle.boss.is_alive()
-		if want and cast_gift(id):
+				want = battle.boss != null and battle.boss.is_alive() and (battle.boss.phase >= 2 or careful)
+		if not want:
+			continue
+		if battle.prayer - g["cost"] * 100.0 < 100.0 and not urgent:
+			continue
+		if not g["steadfast"] and _threatened(3.5):
+			continue
+		if cast_gift(id):
+			return true
+	return false
+
+
+## True when an enemy within `r` metres is winding up an attack.
+func _threatened(r: float) -> bool:
+	for e in battle.opponents_of(team):
+		if distance_to_node(e) <= r + e.radius and String(e.state).contains("windup"):
 			return true
 	return false

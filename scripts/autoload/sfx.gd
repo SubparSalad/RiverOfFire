@@ -14,6 +14,8 @@ extends Node
 const RATE := 22050
 
 var streams := {}
+## Linear master volume for effects (camp menu Options).
+var volume := 0.8
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 
@@ -32,6 +34,9 @@ func _ready() -> void:
 	streams["hit"] = _tone([90.0, 180.0], 0.16, 26.0, 0.8, 0.6)
 	streams["gift"] = _tone([392.0, 493.9, 587.3, 784.0], 1.0, 3.5, 0.0, 0.3)
 	streams["slam"] = _tone([45.0, 60.0, 90.0], 1.2, 3.0, 0.7, 0.9)
+	streams["tick"] = _tone([1318.5, 2637.0], 0.06, 40.0, 0.1, 0.25)
+	streams["open"] = _tone([196.0, 293.7, 392.0], 0.5, 6.0, 0.15, 0.3)
+	streams["coin"] = _tone([1567.98, 2093.0, 3135.96], 0.35, 12.0, 0.0, 0.3)
 
 
 func play(id: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
@@ -41,7 +46,7 @@ func play(id: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
 	_next = (_next + 1) % _players.size()
 	p.stream = streams[id]
 	p.pitch_scale = pitch * randf_range(0.97, 1.03)
-	p.volume_db = volume_db
+	p.volume_db = volume_db + linear_to_db(maxf(volume, 0.0001))
 	p.play()
 
 

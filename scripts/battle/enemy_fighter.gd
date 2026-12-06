@@ -5,6 +5,12 @@ extends "res://scripts/battle/combatant.gd"
 ##           Drifts in, winds up, and lunges.
 ## Every counterable attack flashes red 12 ticks before it can hit (the
 ## Stand Firm cue), per the combat spec's "telegraph first" rule.
+##
+## AI: targets are scored by the battle (distance, who hurt them, wounds,
+## kneeling casters) and spread so the pack doesn't all chase one member.
+## Spirits take turns: at most two wind up on the same member at once, the
+## rest circle. Drones kite to keep their range, back off when hurt, and
+## aim a little ahead of a moving target.
 
 const Projectile := preload("res://scripts/battle/projectile.gd")
 
@@ -21,6 +27,7 @@ var _cd := 1.0
 var _hit_done := false
 var _flashed := false
 var _strafe := 1.0
+var _retarget := 0.0
 
 
 func setup_kind(k: String) -> void:
@@ -62,8 +69,11 @@ func _start_windup() -> void:
 
 func _think(delta: float) -> void:
 	_cd -= delta
-	if target == null or not is_instance_valid(target) or not target.is_alive():
-		target = battle.nearest_opponent(self)
+	_retarget -= delta
+	if target == null or not is_instance_valid(target) or not target.is_alive() \
+			or (_retarget <= 0.0 and (state == "idle" or state == "recover")):
+		_retarget = randf_range(1.5, 2.5)
+		target = battle.pick_target(self, 1.0 if kind == "spirit" else 0.6)
 	if target == null:
 		velocity = Vector3.ZERO
 		return
@@ -91,7 +101,12 @@ func _drone(dist: float, dir: Vector3) -> void:
 				p.power = 1.0
 				p.ward_damage = 25.0
 				# Fast enough that the hit lands within the Stand Firm window.
-				p.velocity = dir * 22.0
+				var lead: Vector3 = target.velocity * (dist / 22.0) * 0.6
+				lead.y = 0.0
+				var aim := (target.position + lead - position)
+				aim.y = 0.0
+				aim = aim.normalized() if aim.length() > 0.05 else dir
+				p.velocity = aim * 22.0
 				p.position = position + Vector3(0, 1.2, 0) + dir * 0.4
 				battle.add_child(p)
 				p.setup(Color(0.77, 0.29, 0.18), 0.13)
@@ -99,11 +114,18 @@ func _drone(dist: float, dir: Vector3) -> void:
 				set_state("idle")
 		_:
 			var move := Vector3.ZERO
-			if dist > 8.0:
+			var hurt := float(hp) / max_hp < 0.4
+			var lo := 7.0 if hurt else 5.0
+			if dist > 9.0:
 				move = dir
-			elif dist < 5.0:
-				move = -dir
+			elif dist < lo:
+				move = -dir * (1.5 if hurt else 1.0)
+			if randf() < 0.01:
+				_strafe = -_strafe
 			move += Vector3(-dir.z, 0, dir.x) * _strafe * 0.5
+			# Keep inside the arena: steer back toward the middle near the walls.
+			if absf(position.x) > 10.5:
+				move.x -= signf(position.x)
 			velocity = move.normalized() * move_speed if move.length() > 0.01 else Vector3.ZERO
 			if _cd <= 0.0 and dist < 11.0:
 				_start_windup()
@@ -129,9 +151,25 @@ func _spirit(dist: float, dir: Vector3) -> void:
 				_cd = randf_range(0.8, 1.6)
 				set_state("idle")
 		_:
-			velocity = dir * move_speed if dist > 2.2 else Vector3(-dir.z, 0, dir.x) * _strafe * 1.5
-			if _cd <= 0.0 and dist < 3.0:
-				_start_windup()
+			var side := Vector3(-dir.z, 0, dir.x) * _strafe
+			if dist > 3.6:
+				velocity = (dir + side * 0.35).normalized() * move_speed
+			elif _attackers_on(target) >= 2:
+				# Wait a turn: circle at the edge of reach.
+				velocity = (side * 1.0 - dir * 0.3).normalized() * move_speed * 0.6
+			else:
+				velocity = dir * move_speed if dist > 2.2 else side * 1.5
+				if _cd <= 0.0 and dist < 3.0:
+					_start_windup()
+
+
+## Other spirits already winding up or lunging at `who`.
+func _attackers_on(who) -> int:
+	var n := 0
+	for e in battle.opponents_of(0):
+		if e != self and e.get("target") == who and (e.state == "windup" or e.state == "lunge"):
+			n += 1
+	return n
 
 
 func _on_hurt(_attacker, _dmg: int) -> void:

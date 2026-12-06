@@ -1,0 +1,469 @@
+extends CanvasLayer
+## The camp menu (Star Ocean's main menu), opened with Start / Tab / Esc in
+## town, on the world map and in the field. It pauses the game.
+##   Items        use consumables on a party member
+##   Status       stats, gifts, Arts and the Armor of God slots
+##   Tactics      how each AI-driven member fights, and who leads
+##   Gifts & Arts what each member can do in battle
+##   Options      graphics, retro filter, volume, AI dialogue and API key
+##   Save         one save slot
+##   Quit         back to the title
+## The title screen reuses the Options page through open_options_only().
+
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+
+signal closed
+
+const PAGES := ["Items", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+
+var _root: Control
+var _commands: VBoxContainer
+var _content: VBoxContainer
+var _content_title: Label
+var _party_box: HBoxContainer
+var _info: Label
+var _toast: Label
+var _page := ""
+var _status_member := 0
+var _options_only := false
+var _last_command: Button
+
+
+func _ready() -> void:
+	layer = 40
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	_build()
+
+
+func is_open() -> bool:
+	return visible
+
+
+func open() -> void:
+	if visible:
+		return
+	_options_only = false
+	visible = true
+	get_tree().paused = true
+	GameState.menu_open = true
+	Sfx.play("open", 1.0, -6.0)
+	_commands.get_parent().visible = true
+	_party_box.get_parent().visible = true
+	_refresh_party()
+	_show_page("Items", false)
+	(_commands.get_child(0) as Button).grab_focus()
+
+
+## Title screen: just the Options page.
+func open_options_only() -> void:
+	_options_only = true
+	visible = true
+	GameState.menu_open = true
+	_commands.get_parent().visible = false
+	_party_box.get_parent().visible = false
+	_show_page("Options", true)
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	if not _options_only:
+		get_tree().paused = false
+	GameState.menu_open = false
+	GameState.save_settings()
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if event.is_action_pressed("ui_cancel") or (event.is_action_pressed("pause") and not _options_only):
+		get_viewport().set_input_as_handled()
+		var f := get_viewport().gui_get_focus_owner()
+		if _options_only or f == null or f.get_parent() == _commands or event.is_action_pressed("pause"):
+			close()
+		elif _last_command:
+			_last_command.grab_focus()
+	elif _page == "Status" and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
+		var f := get_viewport().gui_get_focus_owner()
+		if f != null and f.get_parent() == _commands:
+			return
+		var n := GameState.party_order.size()
+		_status_member = (_status_member + (1 if event.is_action_pressed("ui_right") else -1) + n) % n
+		_show_page("Status", true)
+		get_viewport().set_input_as_handled()
+
+
+# --- layout -----------------------------------------------------------------------
+
+func _build() -> void:
+	_root = Control.new()
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.01, 0.015, 0.72)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(dim)
+	_root.add_child(UiTheme.vignette())
+
+	var cmd_panel := PanelContainer.new()
+	cmd_panel.anchor_left = 0.03
+	cmd_panel.anchor_right = 0.25
+	cmd_panel.anchor_top = 0.05
+	cmd_panel.anchor_bottom = 0.72
+	_root.add_child(cmd_panel)
+	_commands = VBoxContainer.new()
+	_commands.add_theme_constant_override("separation", 10)
+	cmd_panel.add_child(_commands)
+	for p: String in PAGES:
+		var b := UiTheme.button(p, 32)
+		b.pressed.connect(_on_command.bind(p, b))
+		b.focus_entered.connect(func() -> void:
+			Sfx.play("tick", 1.0, -10.0)
+			_last_command = b
+			if _page != p and p != "Quit to Title" and p != "Save":
+				_show_page(p, false))
+		_commands.add_child(b)
+
+	var info_panel := PanelContainer.new()
+	info_panel.anchor_left = 0.03
+	info_panel.anchor_right = 0.25
+	info_panel.anchor_top = 0.75
+	info_panel.anchor_bottom = 0.95
+	_root.add_child(info_panel)
+	_info = UiTheme.label("", 26)
+	info_panel.add_child(_info)
+
+	var party_panel := PanelContainer.new()
+	party_panel.anchor_left = 0.27
+	party_panel.anchor_right = 0.97
+	party_panel.anchor_top = 0.05
+	party_panel.anchor_bottom = 0.27
+	_root.add_child(party_panel)
+	_party_box = HBoxContainer.new()
+	_party_box.add_theme_constant_override("separation", 40)
+	party_panel.add_child(_party_box)
+
+	var content_panel := PanelContainer.new()
+	content_panel.anchor_left = 0.27
+	content_panel.anchor_right = 0.97
+	content_panel.anchor_top = 0.29
+	content_panel.anchor_bottom = 0.95
+	_root.add_child(content_panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	content_panel.add_child(scroll)
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override("separation", 12)
+	scroll.add_child(vb)
+	_content_title = UiTheme.title_label("", 40)
+	vb.add_child(_content_title)
+	_content = VBoxContainer.new()
+	_content.add_theme_constant_override("separation", 10)
+	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_child(_content)
+
+	_toast = UiTheme.label("", 30, UiTheme.GOLD)
+	_toast.anchor_left = 0.27
+	_toast.anchor_right = 0.97
+	_toast.anchor_top = 0.955
+	_toast.anchor_bottom = 0.995
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_root.add_child(_toast)
+
+
+func _refresh_party() -> void:
+	for c in _party_box.get_children():
+		c.queue_free()
+	for id: String in GameState.party_order:
+		var m: Dictionary = GameState.party[id]
+		var col := VBoxContainer.new()
+		col.custom_minimum_size = Vector2(520, 0)
+		var lead := "   (leader)" if id == GameState.leader_id else ""
+		col.add_child(UiTheme.label("%s%s" % [m["name"], lead], 32, UiTheme.speaker_color(m["name"]), "bold"))
+		col.add_child(UiTheme.label("Lv %d   %s" % [m["level"], m["title"]], 24, UiTheme.DIM))
+		var hp_bar := UiTheme.bar(Color(0.72, 0.16, 0.1), Vector2(480, 18))
+		hp_bar.max_value = m["max_hp"]
+		hp_bar.value = m["hp"]
+		col.add_child(UiTheme.label("HP  %d / %d" % [m["hp"], m["max_hp"]], 24))
+		col.add_child(hp_bar)
+		var res := "Battery" if m["art_resource"] == "battery" else "Vigor"
+		var v_bar := UiTheme.bar(Color(0.25, 0.6, 0.72) if res == "Battery" else Color(0.75, 0.6, 0.25), Vector2(480, 12))
+		v_bar.max_value = m["max_vigor"]
+		v_bar.value = m["vigor"]
+		col.add_child(UiTheme.label("%s  %d / %d" % [res, m["vigor"], m["max_vigor"]], 24))
+		col.add_child(v_bar)
+		_party_box.add_child(col)
+	var t := int(GameState.play_time)
+	var where: String = {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(GameState.location, "")
+	_info.text = "%s\nDenarii  %d\nTime  %d:%02d\nSwallowed  %d / 412" % [where, GameState.denarii, t / 3600, (t / 60) % 60, GameState.swallowed_rescued]
+
+
+func _on_command(p: String, b: Button) -> void:
+	_last_command = b
+	match p:
+		"Save":
+			_show_page("Save", true)
+		"Quit to Title":
+			close()
+			GameState.return_to_title()
+		_:
+			_show_page(p, true)
+
+
+func _clear() -> void:
+	for c in _content.get_children():
+		_content.remove_child(c)
+		c.queue_free()
+
+
+func _toast_text(text: String) -> void:
+	_toast.text = text
+	_toast.modulate.a = 1.0
+	var t := create_tween()
+	t.tween_interval(2.2)
+	t.tween_property(_toast, "modulate:a", 0.0, 0.6)
+
+
+## Builds a page. With focus = true the first control in it takes focus.
+func _show_page(p: String, focus: bool) -> void:
+	_page = p
+	_clear()
+	_content_title.text = p
+	match p:
+		"Items":
+			_page_items()
+		"Status":
+			_page_status()
+		"Tactics":
+			_page_tactics()
+		"Gifts & Arts":
+			_page_skills()
+		"Options":
+			_page_options()
+		"Save":
+			_page_save()
+	if focus:
+		_focus_first.call_deferred()
+
+
+func _focus_first() -> void:
+	for c in _content.get_children():
+		var ctl := _find_focusable(c)
+		if ctl:
+			ctl.grab_focus()
+			return
+
+
+func _find_focusable(n: Node) -> Control:
+	if n is Control and (n as Control).focus_mode == Control.FOCUS_ALL and n.is_visible_in_tree():
+		return n
+	for c in n.get_children():
+		var f := _find_focusable(c)
+		if f:
+			return f
+	return null
+
+
+# --- pages ------------------------------------------------------------------------
+
+func _page_items() -> void:
+	if GameState.inventory.is_empty():
+		_content.add_child(UiTheme.label("The pack is empty.", 28, UiTheme.DIM))
+		return
+	for id: String in GameState.ITEMS:
+		var n := GameState.item_count(id)
+		if n <= 0:
+			continue
+		var it: Dictionary = GameState.ITEMS[id]
+		var row := HBoxContainer.new()
+		var b := UiTheme.button("%s   x%d" % [it["name"], n], 30)
+		b.custom_minimum_size = Vector2(440, 0)
+		b.pressed.connect(_choose_item_target.bind(id))
+		row.add_child(b)
+		row.add_child(UiTheme.label(it["desc"], 26, UiTheme.DIM))
+		_content.add_child(row)
+
+
+func _choose_item_target(id: String) -> void:
+	_clear()
+	var it: Dictionary = GameState.ITEMS[id]
+	_content_title.text = "Use %s on..." % it["name"]
+	for mid: String in GameState.party_order:
+		var m: Dictionary = GameState.party[mid]
+		var b := UiTheme.button("%s     HP %d / %d" % [m["name"], m["hp"], m["max_hp"]], 30)
+		b.pressed.connect(func() -> void:
+			var msg := GameState.use_item(id, mid)
+			_toast_text(msg if msg != "" else "It would do nothing now.")
+			if msg != "":
+				Sfx.play("gift")
+			_refresh_party()
+			_show_page("Items", true))
+		_content.add_child(b)
+	_focus_first.call_deferred()
+
+
+func _page_status() -> void:
+	var id: String = GameState.party_order[_status_member % GameState.party_order.size()]
+	var m: Dictionary = GameState.party[id]
+	_content_title.text = "Status  ·  %s" % m["name"]
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 60)
+	_content.add_child(cols)
+	var left := VBoxContainer.new()
+	cols.add_child(left)
+	var need: int = m["level"] * 40
+	var res := "Battery" if m["art_resource"] == "battery" else "Vigor"
+	for line: String in [
+		m["title"],
+		"Level  %d      EXP to next  %d" % [m["level"], need - int(m["exp"])],
+		"HP  %d / %d" % [m["hp"], m["max_hp"]],
+		"%s  %d / %d" % [res, m["vigor"], m["max_vigor"]],
+		"Attack  %d      Defense  %d      Faith  %d" % [m["atk"], m["def"], m["faith"]],
+		"Ward  %s" % "◆".repeat(int(m["ward_pips"])),
+		"Tactic  %s" % GameState.TACTICS[m["tactic"]]["name"],
+	]:
+		left.add_child(UiTheme.label(line, 28))
+	var right := VBoxContainer.new()
+	cols.add_child(right)
+	right.add_child(UiTheme.label("The Armor of God", 30, UiTheme.GOLD, "bold"))
+	for slot: String in GameState.ARMOR_SLOTS:
+		right.add_child(UiTheme.label("%s   —" % slot, 24, UiTheme.DIM))
+	var nav := UiTheme.button("◀  Next member  ▶", 26)
+	nav.pressed.connect(func() -> void:
+		_status_member += 1
+		_show_page("Status", true))
+	_content.add_child(nav)
+
+
+func _page_tactics() -> void:
+	_content.add_child(UiTheme.label("How each member fights when you are not controlling them.", 26, UiTheme.DIM))
+	for id: String in GameState.party_order:
+		var m: Dictionary = GameState.party[id]
+		var row := VBoxContainer.new()
+		var b := UiTheme.button("%s:   %s" % [m["name"], GameState.TACTICS[m["tactic"]]["name"]], 30)
+		var desc := UiTheme.label(GameState.TACTICS[m["tactic"]]["desc"], 24, UiTheme.DIM)
+		b.pressed.connect(func() -> void:
+			var keys: Array = GameState.TACTICS.keys()
+			var next: String = keys[(keys.find(m["tactic"]) + 1) % keys.size()]
+			m["tactic"] = next
+			b.text = "%s:   %s" % [m["name"], GameState.TACTICS[next]["name"]]
+			desc.text = GameState.TACTICS[next]["desc"]
+			Sfx.play("tick"))
+		row.add_child(b)
+		row.add_child(desc)
+		_content.add_child(row)
+	var lead := UiTheme.button("Leader:   %s" % GameState.party[GameState.leader_id]["name"], 30)
+	lead.pressed.connect(func() -> void:
+		var order := GameState.party_order
+		GameState.leader_id = order[(order.find(GameState.leader_id) + 1) % order.size()]
+		lead.text = "Leader:   %s" % GameState.party[GameState.leader_id]["name"]
+		_refresh_party())
+	_content.add_child(lead)
+	_content.add_child(UiTheme.label("The leader is who you control when a battle starts.", 24, UiTheme.DIM))
+
+
+func _page_skills() -> void:
+	for id: String in GameState.party_order:
+		var m: Dictionary = GameState.party[id]
+		_content.add_child(UiTheme.label(m["name"], 32, UiTheme.speaker_color(m["name"]), "bold"))
+		var res := "Battery" if m["art_resource"] == "battery" else "Vigor"
+		var arts: Array = GameState.ARTS.get(id, [])
+		for i in arts.size():
+			var slot: Dictionary = arts[i]
+			var btn_name := GameState.btn("art_%d" % (i + 1))
+			var close_a: Dictionary = slot["close"]
+			var far_a: Dictionary = slot["far"]
+			var txt := "%s   %s (%d %s)" % [btn_name, close_a["name"], close_a["cost"], res]
+			if far_a["name"] != close_a["name"]:
+				txt += "   ·   at range: %s (%d)" % [far_a["name"], far_a["cost"]]
+			_content.add_child(UiTheme.label(txt, 26))
+		for g: String in m["gifts"]:
+			var gd: Dictionary = GameState.GIFTS[g]
+			_content.add_child(UiTheme.label("Gift  ·  %s  (%d Petition%s)   %s" % [gd["name"], gd["cost"], "" if gd["cost"] == 1 else "s", gd["desc"]], 26, UiTheme.GOLD))
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(0, 8)
+	_content.add_child(spacer)
+	var ok := UiTheme.button("Back", 26)
+	ok.pressed.connect(func() -> void:
+		if _last_command:
+			_last_command.grab_focus())
+	_content.add_child(ok)
+
+
+func _page_options() -> void:
+	var s := GameState.settings
+	var preset := UiTheme.button("Graphics:   %s" % Graphics.preset.capitalize(), 30)
+	preset.pressed.connect(func() -> void:
+		var i := Graphics.PRESETS.find(Graphics.preset)
+		Graphics.preset = Graphics.PRESETS[(i + 1) % Graphics.PRESETS.size()]
+		Graphics.apply()
+		s["preset"] = Graphics.preset
+		preset.text = "Graphics:   %s" % Graphics.preset.capitalize())
+	_content.add_child(preset)
+	_content.add_child(UiTheme.label("Ultra for a strong PC. Deck keeps the look on Steam Deck with FSR upscaling.", 24, UiTheme.DIM))
+	var retro := UiTheme.button("Retro PS1 filter:   %s" % ("On" if Graphics.retro_filter else "Off"), 30)
+	retro.pressed.connect(func() -> void:
+		Graphics.set_retro(not Graphics.retro_filter)
+		s["retro"] = Graphics.retro_filter
+		retro.text = "Retro PS1 filter:   %s" % ("On" if Graphics.retro_filter else "Off"))
+	_content.add_child(retro)
+	var vol := UiTheme.button("Sound effects:   %d%%" % int(round(Sfx.volume * 100)), 30)
+	vol.pressed.connect(func() -> void:
+		var v := Sfx.volume + 0.1
+		if v > 1.01:
+			v = 0.0
+		Sfx.volume = v
+		s["sfx_volume"] = v
+		vol.text = "Sound effects:   %d%%" % int(round(v * 100))
+		Sfx.play("bell"))
+	_content.add_child(vol)
+
+	_content.add_child(UiTheme.label("AI dialogue", 32, UiTheme.GOLD, "bold"))
+	var ai := UiTheme.button("AI-written NPC and party dialogue:   %s" % ("On" if s["ai_dialogue"] else "Off"), 30)
+	ai.pressed.connect(func() -> void:
+		s["ai_dialogue"] = not s["ai_dialogue"]
+		ai.text = "AI-written NPC and party dialogue:   %s" % ("On" if s["ai_dialogue"] else "Off"))
+	_content.add_child(ai)
+	_content.add_child(UiTheme.label("Townsfolk and the party speak fresh lines written by Claude, in the voice of the story bible. "
+		+ "Written lines play whenever it is off or the connection fails. Needs an Anthropic API key and the internet.", 24, UiTheme.DIM))
+	var key_row := HBoxContainer.new()
+	key_row.add_child(UiTheme.label("API key", 28))
+	var key := LineEdit.new()
+	key.secret = true
+	key.placeholder_text = "sk-ant-..."
+	key.text = s["api_key"]
+	key.custom_minimum_size = Vector2(620, 50)
+	key.add_theme_font_size_override("font_size", 26)
+	key.focus_mode = Control.FOCUS_ALL
+	key.text_changed.connect(func(t: String) -> void:
+		s["api_key"] = t.strip_edges()
+		s.erase("_key_from_env"))
+	key_row.add_child(key)
+	_content.add_child(key_row)
+	if s.get("_key_from_env", false):
+		_content.add_child(UiTheme.label("Using ANTHROPIC_API_KEY from the environment (not saved).", 24, UiTheme.DIM))
+	var status := UiTheme.label("", 26, UiTheme.SKY)
+	var test := UiTheme.button("Test connection", 28)
+	test.pressed.connect(func() -> void:
+		status.text = "Asking..."
+		status.text = await AIDialogue.test_connection())
+	_content.add_child(test)
+	_content.add_child(status)
+	_content.add_child(UiTheme.label("The key is stored in your settings file on this computer.", 24, UiTheme.DIM))
+
+
+func _page_save() -> void:
+	var where := GameState.save_summary()
+	_content.add_child(UiTheme.label("Slot 1:   %s" % (where if where != "" else "empty"), 28))
+	var b := UiTheme.button("Save here", 30)
+	b.pressed.connect(func() -> void:
+		var ok := GameState.save_game()
+		_toast_text("Saved." if ok else "Could not save.")
+		Sfx.play("bell" if ok else "scrape")
+		_show_page("Save", true))
+	_content.add_child(b)

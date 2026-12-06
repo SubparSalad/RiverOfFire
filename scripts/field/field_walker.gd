@@ -22,6 +22,8 @@ var trail: PackedVector3Array = PackedVector3Array()
 
 ## Scripted movement direction used by tests and cutscenes (overrides input).
 var scripted_dir := Vector3.ZERO
+## Optional ground height (x, z) -> y, for uneven ground like the world map.
+var height_fn := Callable()
 
 var _facing := "front"
 var _flip := false
@@ -64,13 +66,15 @@ func _physics_process(delta: float) -> void:
 		move = _leader_move()
 		velocity = move * speed
 		move_and_slide()
-		position.y = 0.0
+		position.y = height_fn.call(position.x, position.z) if height_fn.is_valid() else 0.0
 		if trail.is_empty() or trail[trail.size() - 1].distance_to(position) >= CRUMB_SPACING:
 			trail.append(position)
 			if trail.size() > MAX_CRUMBS:
 				trail.remove_at(0)
 	elif leader:
 		move = _follow_move(delta)
+		if height_fn.is_valid():
+			position.y = height_fn.call(position.x, position.z)
 	_animate(move)
 
 

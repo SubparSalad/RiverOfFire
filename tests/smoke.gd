@@ -7,6 +7,9 @@ extends Node
 
 const FieldScene := preload("res://scenes/field.tscn")
 const BattleScene := preload("res://scenes/battle.tscn")
+const TownScene := preload("res://scenes/town.tscn")
+const WorldScene := preload("res://scenes/world_map.tscn")
+const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 
 const SCRIPTS := [
@@ -30,6 +33,12 @@ const SCRIPTS := [
 	"res://scripts/battle/projectile.gd",
 	"res://scripts/ui/battle_hud.gd",
 	"res://scripts/ui/prayer_ring.gd",
+	"res://scripts/ui/ui_theme.gd",
+	"res://scripts/ui/camp_menu.gd",
+	"res://scripts/autoload/ai_dialogue.gd",
+	"res://scripts/town/town.gd",
+	"res://scripts/town/npc.gd",
+	"res://scripts/world/world_map.gd",
 ]
 
 var failures: Array[String] = []
@@ -43,10 +52,16 @@ func _ready() -> void:
 	_test_scripts_load()
 	_test_input_map()
 	_test_pixel_art()
+	_test_items_and_saves()
+	await _test_camp_menu()
+	await _test_town()
+	await _test_world_map()
 	await _test_field()
 	await _test_core_combat()
+	await _test_party_ai()
 	await _test_boss_battle()
 	await _test_auto_battle()
+	await _test_boss_balance()
 	Engine.time_scale = 1.0
 	print("")
 	print("SMOKE: %d checks, %d failed" % [checks, failures.size()])
@@ -107,7 +122,7 @@ func _test_pixel_art() -> void:
 			if absf(c.r - 0.5) > 0.1 or absf(c.g - 0.5) > 0.1:
 				bent += 1
 	check(bent > 100, "normal map has shaped edges (%d bent samples)" % bent)
-	check(PixelArt.CELL_W == 64 and PixelArt.CELL_H == 64, "character frames are 64 x 64")
+	check(PixelArt.CELL_W == 96 and PixelArt.CELL_H == 96, "character frames are 96 x 96")
 	var pal := {}
 	for c: Color in PixelArt.palette():
 		pal[c.to_rgba32() | 0xFF] = true
@@ -117,10 +132,94 @@ func _test_pixel_art() -> void:
 			var c := img.get_pixel(x, y)
 			if c.a > 0.5 and not pal.has(c.to_rgba32() | 0xFF):
 				off += 1
-	check(PixelArt.palette().size() == 40 and off == 0, "sprites use only the 40-colour master palette (%d off)" % off)
-	for id: String in ["ilka", "gall", "drone", "spirit", "veil"]:
+	check(PixelArt.palette().size() == 64 and off == 0, "sprites use only the 64-colour master palette (%d off)" % off)
+	for id: String in ["ilka", "gall", "drone", "spirit", "veil", "npc_elder", "npc_innkeeper", "npc_merchant",
+			"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]:
 		var s := PixelArt.sheet(id)
 		check(s.has("albedo") and s["albedo"] is Texture2D, "sheet " + id)
+
+
+func _test_items_and_saves() -> void:
+	print("[items and saves]")
+	GameState.new_game()
+	check(GameState.item_count("bread") > 0, "new game starts with bread")
+	GameState.party["rhys"]["hp"] = 50
+	var n := GameState.item_count("bread")
+	var msg := GameState.use_item("bread", "rhys")
+	check(GameState.party["rhys"]["hp"] > 50 and GameState.item_count("bread") == n - 1, "bread heals and is used up (%s)" % msg)
+	GameState.denarii = 77
+	GameState.flags["prologue"] = true
+	GameState.location = "world"
+	GameState.world_pos = Vector3(3, 0, -4)
+	check(GameState.save_game(), "save game writes")
+	GameState.new_game()
+	check(GameState.has_save() and GameState.load_game(), "save game loads")
+	check(GameState.denarii == 77 and GameState.location == "world" and GameState.world_pos.is_equal_approx(Vector3(3, 0, -4)),
+		"save restores money, place and map position")
+	check(GameState.flags.get("prologue", false), "save restores story flags")
+
+
+func _test_camp_menu() -> void:
+	print("[camp menu]")
+	GameState.new_game()
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	check(menu.is_open() and get_tree().paused, "camp menu opens and pauses")
+	for p: String in ["Items", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
+		menu._show_page(p, false)
+		await get_tree().process_frame
+		check(menu._content.get_child_count() > 0, "camp menu page " + p)
+	menu.close()
+	await get_tree().process_frame
+	check(not menu.is_open() and not get_tree().paused, "camp menu closes and resumes")
+	menu.queue_free()
+
+
+func _test_town() -> void:
+	print("[town]")
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	check(town.leader != null and town.followers.size() == 1, "party walks in Bethabara")
+	check(town.people.size() >= 6, "townsfolk are out (%d)" % town.people.size())
+	for id: String in ["miriam", "bram", "joss", "ezra"]:
+		await town.talk(id)
+		check(not town._busy, "talked to " + id)
+	GameState.party["rhys"]["hp"] = 1
+	var money := GameState.denarii
+	await town.talk("hosea")
+	check(GameState.party["rhys"]["hp"] == GameState.party["rhys"]["max_hp"], "resting at the inn restores HP")
+	check(GameState.denarii == money - town.INN_COST, "the inn costs %d denarii" % town.INN_COST)
+	check(GameState.flags.get("fellowship_inn", false), "first night at the inn plays the Fellowship scene")
+	town.queue_free()
+	await get_tree().process_frame
+
+
+func _test_world_map() -> void:
+	print("[world map]")
+	GameState.new_game()
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var leader = world.leader
+	check(leader != null and world.followers.size() == 1, "party walks the world map")
+	check(absf(leader.position.y - world.height(leader.position.x, leader.position.z)) < 0.05, "leader stands on the terrain")
+	var start_z: float = leader.position.z
+	leader.scripted_dir = Vector3(0, 0, -1)
+	await wait(0.8)
+	leader.scripted_dir = Vector3.ZERO
+	check(start_z - leader.position.z > 2.0, "leader walks across the map (%.2f)" % (start_z - leader.position.z))
+	leader.position = world.TOWN_POS + Vector3(0, 0, -8)
+	check(world._nearest_place() == "town", "Bethabara can be entered from the map")
+	leader.position = world.CRATER_POS + Vector3(-8, 0, 8)
+	check(world._nearest_place() == "crater", "the crater can be entered from the map")
+	world.queue_free()
+	await get_tree().process_frame
 
 
 func _test_field() -> void:
@@ -271,6 +370,39 @@ func _test_core_combat() -> void:
 	await get_tree().process_frame
 
 
+func _test_party_ai() -> void:
+	print("[party AI]")
+	var battle = await _new_battle("spirits_a")
+	var ilka = battle.party_member("ilka")
+	battle.set_controlled(battle.party_member("rhys"))
+	for e in battle.opponents_of(0):
+		e._cd = 99.0
+	# A telegraphed circle on Ilka: she must step out of it.
+	ilka.set_state("idle")
+	ilka.tactic = "attack_nearest"
+	battle.telegraph_circle(ilka.position, 2.0, 1.5)
+	var at: Vector3 = ilka.position
+	await wait(0.6)
+	check(ilka.position.distance_to(at) > 1.0, "AI ally steps out of a telegraphed area (%.2f m)" % ilka.position.distance_to(at))
+	# Passive Vigor regeneration.
+	ilka.vigor = 0.0
+	await wait(1.0)
+	check(ilka.vigor > 3.0, "Vigor regenerates in battle (%.1f after 1 s)" % ilka.vigor)
+	# Same Target follows the leader's target.
+	ilka.tactic = "same_target"
+	var want = battle.opponents_of(0)[-1]
+	battle.controlled.target = want
+	ilka._ai_pick_target()
+	check(ilka.target == want, "Same Target tactic follows the leader's target")
+	# Enemy targeting prefers a kneeling caster.
+	var e = battle.opponents_of(0)[0]
+	ilka.state = "pray"
+	check(battle.pick_target(e, 1.0) == ilka, "enemies go for a member kneeling in prayer")
+	ilka.state = "idle"
+	battle.queue_free()
+	await get_tree().process_frame
+
+
 func _test_boss_battle() -> void:
 	print("[boss battle]")
 	var result := {"value": ""}
@@ -357,5 +489,32 @@ func _test_auto_battle() -> void:
 	var done: bool = await wait_until(func() -> bool: return result["value"] != "", 45.0)
 	Engine.time_scale = 1.0
 	check(done, "AI-only battle against spirits finishes (%s)" % result["value"])
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+## Balance probe: the AI party fights the Porter at normal strength. Reported,
+## not required to win, so it tracks difficulty without making CI flaky.
+func _test_boss_balance() -> void:
+	print("[boss balance probe]")
+	GameState.new_game()
+	Engine.time_scale = 4.0
+	var battle = BattleScene.instantiate()
+	battle.encounter = "boss_gall"
+	battle.auto_return = false
+	battle.all_ai = true
+	var result := {"value": ""}
+	battle.battle_finished.connect(func(r: String) -> void: result["value"] = r)
+	add_child(battle)
+	var t0 := Time.get_ticks_msec()
+	await wait_until(func() -> bool: return result["value"] != "", 75.0)
+	Engine.time_scale = 1.0
+	var boss = battle.boss
+	print("  BALANCE: result=%s  game_time=%.0fs  boss_hp=%d/%d phase=%d  party_hp=%.0f%%" % [
+		result["value"] if result["value"] != "" else "timeout",
+		(Time.get_ticks_msec() - t0) / 1000.0 * 4.0,
+		boss.hp if is_instance_valid(boss) else 0, boss.max_hp if is_instance_valid(boss) else 0,
+		boss.phase if is_instance_valid(boss) else 0, battle.party_hp_ratio() * 100.0])
+	check(true, "boss balance probe ran")
 	battle.queue_free()
 	await get_tree().process_frame

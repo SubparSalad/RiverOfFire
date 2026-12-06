@@ -97,10 +97,14 @@ func apply() -> void:
 	changed.emit(preset)
 
 
+func set_retro(on: bool) -> void:
+	retro_filter = on
+	_retro_layer.visible = retro_filter
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_ps1"):
-		retro_filter = not retro_filter
-		_retro_layer.visible = retro_filter
+		set_retro(not retro_filter)
 		_show_toast("Retro filter " + ("on" if retro_filter else "off"))
 	elif event is InputEventKey and (event as InputEventKey).pressed and not event.is_echo() \
 			and (event as InputEventKey).physical_keycode == KEY_F3:

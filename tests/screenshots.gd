@@ -6,6 +6,10 @@ extends Node
 
 const FieldScene := preload("res://scenes/field.tscn")
 const BattleScene := preload("res://scenes/battle.tscn")
+const TitleScene := preload("res://scenes/main.tscn")
+const TownScene := preload("res://scenes/town.tscn")
+const WorldScene := preload("res://scenes/world_map.tscn")
+const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 
 var out_dir := "user://screenshots"
 var prefix := "shot"
@@ -19,6 +23,52 @@ func _ready() -> void:
 			prefix = a.substr(9)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	GameState.auto_advance = true
+
+	_sprite_sheets()
+
+	var title = TitleScene.instantiate()
+	add_child(title)
+	await _settle(2.5)
+	await _shot("title")
+	title.queue_free()
+	await get_tree().process_frame
+
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await _settle(2.5)
+	await _shot("town_square")
+	town.leader.position = Vector3(-6.5, 0, -1.0)
+	town.leader.seed_trail(Vector3(0, 0, 1))
+	town._place_camera(true)
+	await _settle(1.2)
+	await _shot("town_inn")
+	town.menu.open()
+	await _settle(0.4)
+	await _shot("camp_menu")
+	town.menu._show_page("Status", false)
+	await _settle(0.3)
+	await _shot("camp_status")
+	town.menu.close()
+	GameState.say([["Elder Miriam", "You're going down after them. I can see it on you, child."]])
+	await _settle(0.6)
+	await _shot("town_dialogue")
+	town.queue_free()
+	await get_tree().process_frame
+
+	GameState.world_pos = Vector3(-30, 0, 18)
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	await _shot("world_town")
+	world.leader.position = Vector3(25, 0, -24)
+	world.leader.seed_trail(Vector3(0, 0, 1))
+	world._place_camera(true)
+	await _settle(1.5)
+	await _shot("world_crater")
+	world.queue_free()
+	await get_tree().process_frame
 
 	GameState.new_game()
 	GameState.flags["intro"] = true
@@ -56,6 +106,35 @@ func _ready() -> void:
 	await _shot("prayer_ring")
 	battle.ring.close()
 	get_tree().quit(0)
+
+
+## Every sprite sheet on one dark sheet at 2x, nearest-neighbour.
+func _sprite_sheets() -> void:
+	var ids := ["rhys", "ilka", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
+		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]
+	var imgs: Array[Image] = []
+	var w := 0
+	var h := 0
+	for id: String in ids:
+		var img: Image = PixelArt.sheet(id)["image"]
+		img = img.duplicate()
+		img.convert(Image.FORMAT_RGBA8)
+		imgs.append(img)
+		w = maxi(w, img.get_width())
+		h += img.get_height() + 8
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0.09, 0.08, 0.1))
+	var y := 0
+	for img in imgs:
+		out.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(0, y))
+		y += img.get_height() + 8
+	out.resize(w * 2, h * 2, Image.INTERPOLATE_NEAREST)
+	var path := "%s/%s_sprites.png" % [out_dir, prefix]
+	out.save_png(path)
+	var small: Image = out.duplicate()
+	small.resize(960, int(960.0 * out.get_height() / out.get_width()), Image.INTERPOLATE_NEAREST)
+	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.8)
+	print("screenshot sprites -> %s" % path)
 
 
 func _settle(seconds: float) -> void:

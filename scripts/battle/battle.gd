@@ -56,6 +56,12 @@ var _time := 0.0
 var _endure_t := 0.0
 var _braziers: Array[OmniLight3D] = []
 var _exp_earned := 0
+## Ground an enemy has telegraphed: AI allies step out of it. Entries are
+## {"c": Vector2, "r": float} circles or {"a", "b": Vector2, "w": float} lines,
+## each with "until" in battle time.
+var dangers: Array = []
+## Damage each party member dealt recently (decays), for enemy targeting.
+var threat := {}
 
 
 func _ready() -> void:
@@ -226,6 +232,65 @@ func first_disguised_enemy():
 	return null
 
 
+## Which way to step to get out of telegraphed ground, or ZERO when safe.
+func escape_from_danger(p: Vector3, pad: float = 0.6) -> Vector3:
+	var q := Vector2(p.x, p.z)
+	var push := Vector2.ZERO
+	for d: Dictionary in dangers:
+		if d.has("c"):
+			var off: Vector2 = q - d["c"]
+			var depth: float = d["r"] + pad - off.length()
+			if depth > 0.0:
+				push += (off.normalized() if off.length() > 0.05 else Vector2.RIGHT) * depth
+		else:
+			var a: Vector2 = d["a"]
+			var b: Vector2 = d["b"]
+			var t := clampf((q - a).dot(b - a) / maxf((b - a).length_squared(), 0.001), 0.0, 1.0)
+			var off: Vector2 = q - (a + (b - a) * t)
+			var depth: float = d["w"] + pad - off.length()
+			if depth > 0.0:
+				var side := off.normalized() if off.length() > 0.05 else (b - a).orthogonal().normalized()
+				push += side * depth
+	return Vector3(push.x, 0.0, push.y)
+
+
+## Enemy targeting: weighs distance, recent damage (threat), wounds, and
+## whether the member is kneeling in prayer (an interruptible caster), and
+## avoids piling every enemy onto one member.
+func pick_target(who, prefer_casters: float = 1.0):
+	var best = null
+	var best_score := -INF
+	for f in opponents_of(who.team):
+		var score := -who.distance_to_node(f) * 0.6
+		score += minf(threat.get(f, 0.0) / 60.0, 4.0)
+		score += (1.0 - float(f.hp) / f.max_hp) * 2.5
+		if f.state == "pray":
+			score += 4.0 * prefer_casters
+		var crowd := 0
+		for e in opponents_of(f.team):
+			if e != who and "target" in e and e.target == f:
+				crowd += 1
+		score -= crowd * 1.5
+		if f == who.get("target"):
+			score += 1.0  # some stickiness, so enemies don't dither
+		if score > best_score:
+			best_score = score
+			best = f
+	return best
+
+
+## The enemy nearest to a given party member (for the Protect Leader tactic).
+func enemy_nearest_to(f):
+	var best = null
+	var best_d := INF
+	for e in opponents_of(0):
+		var d: float = e.distance_to_node(f)
+		if d < best_d:
+			best_d = d
+			best = e
+	return best
+
+
 func party_hp_ratio() -> float:
 	var hp_sum := 0
 	var max_sum := 0
@@ -272,6 +337,8 @@ func on_damage(attacker, victim, dmg: int, crit: bool = false) -> void:
 		txt += "  absorbed"
 		color = Color(0.9, 0.86, 0.75)
 	popup_number(victim, txt, color)
+	if attacker != null and is_instance_valid(attacker) and attacker.team == 0:
+		threat[attacker] = threat.get(attacker, 0.0) + dmg
 	if attacker != null and is_instance_valid(attacker) and attacker.team == 1:
 		Sfx.play("hit", 0.7, -4.0)
 
@@ -413,6 +480,13 @@ func _process(delta: float) -> void:
 			set_controlled(alive[0])
 	if wisdom_time > 0.0:
 		wisdom_time -= delta
+	# Threat halves about every 4 seconds; spent dangers drop off.
+	var fade := pow(0.5, delta / 4.0)
+	for k in threat.keys():
+		threat[k] = threat[k] * fade
+	for i in range(dangers.size() - 1, -1, -1):
+		if dangers[i]["until"] < _time:
+			dangers.remove_at(i)
 	if phase == "fight":
 		_endure_t += delta
 		if _endure_t >= 5.0:
@@ -597,6 +671,7 @@ func hitstop(frames: int) -> void:
 
 
 func telegraph_circle(at: Vector3, r: float, time: float) -> void:
+	dangers.append({"c": Vector2(at.x, at.z), "r": r, "until": _time + time + 0.35})
 	var mi := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = r
@@ -608,6 +683,8 @@ func telegraph_circle(at: Vector3, r: float, time: float) -> void:
 
 
 func telegraph_line(from: Vector3, to: Vector3, width: float, time: float) -> void:
+	dangers.append({"a": Vector2(from.x, from.z), "b": Vector2(to.x, to.z), "w": width * 0.5 + 0.4,
+		"until": _time + time + 0.35})
 	var d := to - from
 	d.y = 0.0
 	var mi := MeshInstance3D.new()

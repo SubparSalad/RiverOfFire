@@ -9,6 +9,9 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_schlick_ggx;
 
 uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_disable;
 uniform sampler2D normal_tex : hint_normal, filter_nearest, repeat_disable;
+// Glowing parts (blades, eyes, lenses). Black where nothing glows.
+uniform sampler2D emission_tex : source_color, hint_default_black, filter_nearest, repeat_disable;
+uniform float emission_strength = 0.0;
 uniform vec2 frames = vec2(1.0, 1.0);
 uniform float frame = 0.0;
 uniform bool flip_h = false;
@@ -62,5 +65,6 @@ void fragment() {
 	SPECULAR = 0.25;
 	EMISSION = rim_color.rgb * rim * rim_strength
 		+ flash_color.rgb * flash * 0.8
-		+ c.rgb * emission_boost;
+		+ c.rgb * emission_boost
+		+ texture(emission_tex, uv).rgb * emission_strength;
 }
