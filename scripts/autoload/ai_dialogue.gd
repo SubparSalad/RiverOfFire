@@ -207,9 +207,9 @@ func _main_speaker(authored: Array) -> String:
 func _place() -> String:
 	match GameState.location:
 		"town":
-			return "Bethabara, a town of the Way on the Dry River, at night"
+			return "Bethabara, a green walled town of the Way on the Dry River, late on a golden afternoon"
 		"world":
-			return "the dry bed of the Dry River"
+			return "the green valley of the Dry River, its stream running low between grassy banks"
 	return "the cavern before the Gates of Hades, deep under the Dry River"
 
 

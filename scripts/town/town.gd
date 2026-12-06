@@ -1,5 +1,7 @@
 extends Node3D
-## Bethabara: a walled town of the Way on the Dry River, at night.
+## Bethabara: a walled town of the Way on the Dry River, on a golden late
+## afternoon. The prologue is the last green, living place the party sees:
+## every realm below is darker than the one before.
 ##
 ## The hub of the slice, in the Star Ocean manner: walk the party around,
 ## talk to people (AI-written lines when that option is on), buy supplies
@@ -67,10 +69,10 @@ func _ready() -> void:
 
 func _build_world() -> void:
 	add_child(EnvBuilder.make_environment("town"))
-	var moon := EnvBuilder.sun(self, 0.55, Color(0.55, 0.65, 0.95))
-	moon.rotation_degrees = Vector3(-42, -35, 0)
+	var sun := EnvBuilder.sun(self, 1.5, Color(1.0, 0.86, 0.66))
+	sun.rotation_degrees = Vector3(-32, -50, 0)
 	_sky_dressing()
-	EnvBuilder.plane(self, Vector2(90, 90), Vector3(0, -0.02, 0), "dirt")
+	EnvBuilder.plane(self, Vector2(90, 90), Vector3(0, -0.02, 0), "grass")
 	EnvBuilder.plane(self, Vector2(22, 22), Vector3(0, 0.0, -4), "cobble")
 	EnvBuilder.plane(self, Vector2(6, 26), Vector3(0, 0.0, -20), "cobble")
 
@@ -90,26 +92,42 @@ func _build_world() -> void:
 	# Lamp posts and torches.
 	for p: Vector3 in [Vector3(-5, 0, 4), Vector3(5, 0, 4), Vector3(-5, 0, -9), Vector3(5, 0, -9), Vector3(-2.5, 0, -22), Vector3(2.5, 0, -22)]:
 		_lamp_post(p)
-	for i in 30:
-		var p := Vector3(_rng.randf_range(-24, 24), 0, _rng.randf_range(-24, 24))
-		if absf(p.x) < 12 and absf(p.z) < 18:
+	_greenery()
+
+
+## Olive and fig trees in the yards, cypresses along the walls, grass and
+## wildflowers wherever the cobbles stop, and a few beyond the walls.
+func _greenery() -> void:
+	var trees := [[Vector3(-9, 0, -18), "olive"], [Vector3(9.5, 0, -11), "oak"], [Vector3(-20, 0, 15), "oak"],
+		[Vector3(20, 0, 16), "olive"], [Vector3(-8, 0, 9), "olive"], [Vector3(21, 0, -21), "oak"],
+		[Vector3(-21, 0, -21), "oak"], [Vector3(3.5, 0, 13), "olive"]]
+	for t: Array in trees:
+		EnvBuilder.tree(self, t[0], _rng.randf_range(4.5, 6.5), _rng, t[1])
+	for k in 9:
+		var x := -24.0 + k * 6.0
+		if absf(x) > 6.0:
+			EnvBuilder.tree(self, Vector3(x, 0, -23.5), 7.0, _rng, "cypress", false)
+	for k in 10:
+		var z := -40.0 - k * 4.5
+		EnvBuilder.tree(self, Vector3(-9.0 + _rng.randf_range(-2, 2), 0, z), _rng.randf_range(5, 8), _rng, "oak", false)
+		EnvBuilder.tree(self, Vector3(9.0 + _rng.randf_range(-2, 2), 0, z), _rng.randf_range(5, 8), _rng, "cypress", false)
+	var pts := PackedVector3Array()
+	var tries := 0
+	while pts.size() < 1800 and tries < 12000:
+		tries += 1
+		var p := Vector3(_rng.randf_range(-25, 25), 0.0, _rng.randf_range(-25, 25))
+		var on_square := absf(p.x) < 11.5 and p.z > -15.5 and p.z < 7.5
+		var on_road := absf(p.x) < 3.5 and p.z < -15.0
+		if on_square or on_road:
 			continue
-		EnvBuilder.rock(self, p, _rng.randf_range(0.3, 0.7), _rng, false, 0.0)
+		pts.append(p)
+	for i in 600:
+		pts.append(Vector3(_rng.randf_range(-45, 45), 0.0, _rng.randf_range(-70, -28)))
+	EnvBuilder.grass(self, pts, _rng, 0.14)
 
 
 func _sky_dressing() -> void:
-	# A cold moon, and Aurelion's lights hanging in the sky to the north.
-	var moon := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 6.0
-	sm.height = 12.0
-	moon.mesh = sm
-	var mm := StandardMaterial3D.new()
-	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mm.albedo_color = Color(0.85, 0.88, 1.0)
-	moon.material_override = mm
-	moon.position = Vector3(-60, 70, -140)
-	add_child(moon)
+	# Aurelion, the Concord's city, hanging in the sky to the north.
 	_sky_city(self, Vector3(50, 55, -150), 1.0)
 	# The false seraph light on the southern horizon, where Ezra kneels.
 	var beam := MeshInstance3D.new()
@@ -427,10 +445,11 @@ func _prologue() -> void:
 		"Ten blazing seraphs came down out of the sky over the Cradle, promising to heal the land.\nSome towns knelt to them.",
 		"Seven days ago the ground opened under Harrowmere, a town of the Way on the Dry River.\nFour hundred and twelve people went down into the earth alive.",
 		"Rhys Kade, an ensign of the Concord, whose starship fell out of the sky.\nIlka Venn, a shepherd's daughter of Harrowmere, whose little brother Tobin went down with the rest.",
-		"Tonight they rest in Bethabara, the nearest town of the Way.\nTomorrow they go down into the crater after the swallowed.",
+		"This evening they reach Bethabara, the nearest town of the Way, green and whole.\nTomorrow they go down into the crater after the swallowed.",
 	])
 	await GameState.say([
-		["Ilka", "Bethabara. Half of Harrowmere's farm folk are sleeping in its barns tonight."],
+		["Ilka", "Bethabara. Smell that? Bread and fig trees. Half of Harrowmere's farm folk are sleeping in its barns."],
+		["Rhys", "It's green. I didn't think anything on the Cradle was still green."],
 		["Rhys", "Then someone here has seen the crater up close. We ask before we climb down into it."],
 		["Ilka", "Lydia at the market will sell us bread. Elder Miriam knows the old roads. And the man by the inn is wearing a Concord coat."],
 		["", "Talk to the townsfolk. When you are ready, leave by the north gate and follow the Dry River to the crater."],

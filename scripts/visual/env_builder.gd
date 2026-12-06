@@ -30,47 +30,35 @@ static func make_environment(kind: String = "gates") -> WorldEnvironment:
 	env.fog_enabled = true
 	env.adjustment_enabled = true
 	match kind:
-		"town":
-			env.background_mode = Environment.BG_COLOR
-			env.background_color = Color(0.02, 0.03, 0.06)
-			env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-			env.ambient_light_color = Color(0.32, 0.38, 0.55)
-			env.ambient_light_energy = 0.55
-			env.tonemap_exposure = 1.1
-			env.glow_intensity = 0.9
-			env.glow_bloom = 0.05
-			env.fog_light_color = Color(0.05, 0.07, 0.12)
-			env.fog_density = 0.012
-			env.volumetric_fog_density = 0.02
-			env.volumetric_fog_albedo = Color(0.55, 0.62, 0.8)
-			env.volumetric_fog_emission = Color(0.0, 0.004, 0.012)
-			env.adjustment_contrast = 1.1
-			env.adjustment_saturation = 0.95
-		"world":
+		"town", "world":
+			# The prologue: a green, living country in golden late-afternoon
+			# light. The realms below get darker from here on down.
 			var sky := Sky.new()
 			var sm := ProceduralSkyMaterial.new()
-			sm.sky_top_color = Color(0.09, 0.05, 0.12)
-			sm.sky_horizon_color = Color(0.58, 0.32, 0.2)
-			sm.ground_horizon_color = Color(0.24, 0.15, 0.1)
-			sm.ground_bottom_color = Color(0.04, 0.02, 0.02)
-			sm.sun_angle_max = 20.0
-			sm.sky_curve = 0.12
+			sm.sky_top_color = Color(0.3, 0.5, 0.82)
+			sm.sky_horizon_color = Color(0.86, 0.8, 0.66)
+			sm.sky_curve = 0.18
+			sm.ground_horizon_color = Color(0.42, 0.46, 0.32)
+			sm.ground_bottom_color = Color(0.16, 0.2, 0.12)
+			sm.sun_angle_max = 25.0
 			sky.sky_material = sm
 			env.background_mode = Environment.BG_SKY
 			env.sky = sky
 			env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-			env.ambient_light_energy = 0.7
+			env.ambient_light_energy = 0.75
 			env.tonemap_exposure = 1.0
 			env.glow_intensity = 0.7
 			env.glow_bloom = 0.04
-			env.fog_light_color = Color(0.42, 0.2, 0.12)
-			env.fog_density = 0.006
-			env.fog_sky_affect = 0.3
-			env.volumetric_fog_density = 0.008
-			env.volumetric_fog_albedo = Color(0.9, 0.6, 0.45)
-			env.volumetric_fog_emission = Color(0.02, 0.006, 0.0)
-			env.adjustment_contrast = 1.05
-			env.adjustment_saturation = 1.05
+			# Soft blue aerial haze, a touch of golden light shafts.
+			env.fog_light_color = Color(0.62, 0.7, 0.82)
+			env.fog_density = 0.004 if kind == "world" else 0.006
+			env.fog_sky_affect = 0.25
+			env.volumetric_fog_density = 0.004
+			env.volumetric_fog_albedo = Color(1.0, 0.92, 0.78)
+			env.volumetric_fog_emission = Color(0.0, 0.0, 0.0)
+			env.volumetric_fog_anisotropy = 0.6
+			env.adjustment_contrast = 1.06
+			env.adjustment_saturation = 1.12
 		_:
 			env.background_mode = Environment.BG_COLOR
 			env.background_color = Color(0.016, 0.008, 0.01)
@@ -127,6 +115,10 @@ const SURFACES := {
 		"mortar_color": Color(0.07, 0.06, 0.05), "mortar": 0.08, "grime": 0.5, "bump": 1.6, "wetness": 0.4},
 	"dirt": {"pattern": 4, "scale": 0.5, "color_a": Color(0.25, 0.2, 0.15), "color_b": Color(0.14, 0.11, 0.08),
 		"mortar_color": Color(0.1, 0.08, 0.06), "grime": 0.3, "bump": 0.8},
+	"grass": {"pattern": 4, "scale": 0.35, "color_a": Color(0.3, 0.44, 0.15), "color_b": Color(0.14, 0.25, 0.08),
+		"mortar_color": Color(0.2, 0.3, 0.1), "grime": 0.15, "bump": 0.9, "roughness_base": 0.95},
+	"path": {"pattern": 4, "scale": 0.6, "color_a": Color(0.5, 0.42, 0.3), "color_b": Color(0.34, 0.28, 0.2),
+		"mortar_color": Color(0.3, 0.25, 0.18), "grime": 0.2, "bump": 0.8},
 	"ashlar": {"pattern": 1, "scale": 0.9, "color_a": Color(0.42, 0.38, 0.33), "color_b": Color(0.25, 0.23, 0.21),
 		"mortar_color": Color(0.08, 0.07, 0.06), "mortar": 0.05, "grime": 0.55, "bump": 1.3},
 	"dark_ashlar": {"pattern": 1, "scale": 0.7, "color_a": Color(0.2, 0.16, 0.15), "color_b": Color(0.1, 0.08, 0.08),
@@ -156,14 +148,28 @@ static func surface(id: String) -> ShaderMaterial:
 	return m
 
 
-static func rock_material(veins: float = 0.0, seed_: float = 0.0) -> ShaderMaterial:
-	var key := "rock:%.2f:%.1f" % [veins, seed_]
+## Rock palettes: "cave" (sooty basalt of the realms) or "sand" (the
+## sandstone of the Dry River country above).
+static func rock_material(veins: float = 0.0, seed_: float = 0.0, palette: String = "cave") -> ShaderMaterial:
+	var key := "rock:%.2f:%.1f:%s" % [veins, seed_, palette]
 	if _materials.has(key):
 		return _materials[key]
 	var m := ShaderMaterial.new()
 	m.shader = ROCK
 	m.set_shader_parameter("veins", veins)
 	m.set_shader_parameter("seed", seed_)
+	if palette == "leaf":
+		m.set_shader_parameter("color_a", Color(0.3, 0.5, 0.17))
+		m.set_shader_parameter("color_b", Color(0.1, 0.24, 0.08))
+		m.set_shader_parameter("strata", 0.5)
+		m.set_shader_parameter("displace", 0.3)
+		m.set_shader_parameter("freq", 1.4)
+	elif palette == "sand":
+		m.set_shader_parameter("color_a", Color(0.66, 0.52, 0.38))
+		m.set_shader_parameter("color_b", Color(0.38, 0.28, 0.21))
+		m.set_shader_parameter("strata", 6.0)
+		m.set_shader_parameter("displace", 0.16)
+		m.set_shader_parameter("freq", 1.1)
 	_materials[key] = m
 	return m
 
@@ -204,6 +210,9 @@ static func material(id: String) -> Material:
 			m.roughness = 0.55
 		"wood":
 			return surface("planks")
+		"bark":
+			m.albedo_color = Color(0.24, 0.18, 0.13)
+			m.roughness = 1.0
 		"cloth_red":
 			m.albedo_color = Color(0.38, 0.05, 0.04)
 			m.roughness = 0.95
@@ -329,7 +338,7 @@ static func solid(parent: Node3D, size: Vector3, pos: Vector3) -> void:
 	parent.add_child(body)
 
 
-static func rock(parent: Node3D, pos: Vector3, radius: float, rng: RandomNumberGenerator, collide: bool = true, veins: float = 0.6) -> void:
+static func rock(parent: Node3D, pos: Vector3, radius: float, rng: RandomNumberGenerator, collide: bool = true, veins: float = 0.6, palette: String = "cave") -> void:
 	var mi := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
@@ -337,7 +346,7 @@ static func rock(parent: Node3D, pos: Vector3, radius: float, rng: RandomNumberG
 	mesh.radial_segments = 12
 	mesh.rings = 7
 	mi.mesh = mesh
-	var m := rock_material(veins, float(rng.randi_range(0, 4)))
+	var m := rock_material(veins, float(rng.randi_range(0, 4)), palette)
 	mi.material_override = m
 	mi.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf() * TAU, rng.randf_range(-0.3, 0.3))
 	mi.scale = Vector3(rng.randf_range(0.8, 1.4), 1.0, rng.randf_range(0.8, 1.4))
@@ -358,7 +367,7 @@ static func rock(parent: Node3D, pos: Vector3, radius: float, rng: RandomNumberG
 
 
 ## A rock wall: a row of tall jagged slabs from a to b.
-static func cliff(parent: Node3D, a: Vector3, b: Vector3, height: float, rng: RandomNumberGenerator, veins: float = 0.4) -> void:
+static func cliff(parent: Node3D, a: Vector3, b: Vector3, height: float, rng: RandomNumberGenerator, veins: float = 0.4, palette: String = "cave") -> void:
 	var d := b - a
 	var n := maxi(2, int(d.length() / 3.0))
 	for i in n:
@@ -370,11 +379,151 @@ static func cliff(parent: Node3D, a: Vector3, b: Vector3, height: float, rng: Ra
 		bm.subdivide_height = 4
 		bm.subdivide_depth = 3
 		mi.mesh = bm
-		var m := rock_material(veins, float(i % 5))
+		var m := rock_material(veins, float(i % 5), palette)
 		mi.material_override = m
 		mi.position = p + Vector3(0, bm.size.y * 0.45, 0)
 		mi.rotation = Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, rng.randf_range(-0.12, 0.12))
 		parent.add_child(mi)
+
+
+## A sandstone mesa or butte: stacked, slightly stepped drums of layered
+## rock with a flat cap, the landmark of the Dry River country.
+static func mesa(parent: Node3D, pos: Vector3, radius: float, height: float, rng: RandomNumberGenerator) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rng.randf() * TAU
+	parent.add_child(root)
+	var tiers := rng.randi_range(2, 3)
+	var y := 0.0
+	var r := radius
+	for t in tiers:
+		var h := height / tiers * rng.randf_range(0.85, 1.15)
+		var mi := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = r * rng.randf_range(0.82, 0.95)
+		c.bottom_radius = r
+		c.height = h
+		c.radial_segments = 10
+		c.rings = 3
+		mi.mesh = c
+		mi.material_override = rock_material(0.0, float(t + 1), "sand")
+		mi.position = Vector3(rng.randf_range(-0.2, 0.2) * r, y + h * 0.5, rng.randf_range(-0.2, 0.2) * r)
+		mi.scale = Vector3(1.0, 1.0, rng.randf_range(0.7, 1.0))
+		root.add_child(mi)
+		y += h
+		r = c.top_radius * rng.randf_range(0.8, 0.95)
+	# Talus: fallen blocks around the foot.
+	for k in 5:
+		var a := rng.randf() * TAU
+		rock(root, Vector3(cos(a), 0, sin(a)) * radius * rng.randf_range(1.0, 1.3), radius * rng.randf_range(0.15, 0.3), rng, false, 0.0, "sand")
+	solid(root, Vector3(radius * 1.6, height, radius * 1.6), Vector3(0, height * 0.5, 0))
+
+
+## A living tree: a tapered trunk, a few limbs, and a crown of faceted leaf
+## clumps (the rock shader in its leaf palette, so the crown catches light
+## in planes like a painted tree). kind "olive" is low and silvery, "oak"
+## tall and round, "cypress" a dark spire.
+static func tree(parent: Node3D, pos: Vector3, height: float, rng: RandomNumberGenerator, kind: String = "oak", collide: bool = true) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rng.randf() * TAU
+	parent.add_child(root)
+	var trunk_h := height * (0.45 if kind == "oak" else 0.35)
+	var trunk := cylinder(root, height * 0.035, height * 0.06, trunk_h, Vector3(0, trunk_h * 0.5, 0), "bark", 7)
+	trunk.rotation.z = rng.randf_range(-0.08, 0.08)
+	var leaf := rock_material(0.0, float(rng.randi_range(0, 3)), "leaf")
+	var clumps: Array[Vector4] = []  # x, y, z, radius
+	match kind:
+		"cypress":
+			for k in 4:
+				var r := height * (0.16 - k * 0.025)
+				clumps.append(Vector4(0, trunk_h * 0.6 + k * height * 0.18, 0, r))
+		"olive":
+			for k in 5:
+				var a := TAU * k / 5.0 + rng.randf() * 0.5
+				clumps.append(Vector4(cos(a) * height * 0.22, trunk_h + rng.randf_range(0.0, 0.2) * height, sin(a) * height * 0.22, height * 0.2))
+		_:
+			clumps.append(Vector4(0, trunk_h + height * 0.28, 0, height * 0.3))
+			for k in 5:
+				var a := TAU * k / 5.0 + rng.randf() * 0.6
+				clumps.append(Vector4(cos(a) * height * 0.24, trunk_h + rng.randf_range(0.05, 0.3) * height, sin(a) * height * 0.24, height * rng.randf_range(0.18, 0.24)))
+	for c: Vector4 in clumps:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = c.w
+		sm.height = c.w * (2.6 if kind == "cypress" else 1.6)
+		sm.radial_segments = 9
+		sm.rings = 5
+		mi.mesh = sm
+		mi.material_override = leaf
+		mi.position = Vector3(c.x, c.y, c.z)
+		root.add_child(mi)
+		if kind != "cypress" and c.x != 0.0:
+			var limb := cylinder(root, height * 0.012, height * 0.025, Vector2(c.x, c.z).length() * 1.2, Vector3(c.x * 0.5, c.y - c.w * 0.6, c.z * 0.5), "bark", 5)
+			limb.look_at_from_position(limb.position, Vector3(c.x, c.y, c.z), Vector3.UP)
+			limb.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	if collide:
+		solid(root, Vector3(height * 0.1, 3.0, height * 0.1), Vector3(0, 1.5, 0))
+	return root
+
+
+static var _grass_mesh: Mesh
+
+## Grass tufts and wildflowers over the given points, in one MultiMesh.
+## Each tuft is two crossed quads with a painted, alpha-cut blade texture.
+static func grass(parent: Node3D, points: PackedVector3Array, rng: RandomNumberGenerator, flowers: float = 0.12) -> void:
+	if _grass_mesh == null:
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for k in 2:
+			var a := PI * 0.5 * k + 0.4
+			var d := Vector3(cos(a), 0, sin(a)) * 0.35
+			var v := [-d, d, d + Vector3(0, 0.55, 0), -d + Vector3(0, 0.55, 0)]
+			var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
+			for i: int in [0, 1, 2, 0, 2, 3]:
+				st.set_normal(Vector3.UP)
+				st.set_uv(uv[i])
+				st.add_vertex(v[i])
+		_grass_mesh = st.commit()
+		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		img.fill(Color(0, 0, 0, 0))
+		var g := RandomNumberGenerator.new()
+		g.seed = 3
+		for b in 14:
+			var x := g.randf_range(3, 29)
+			var lean := g.randf_range(-0.35, 0.35)
+			var h := g.randi_range(14, 31)
+			for y in h:
+				var px := int(x + lean * y)
+				if px >= 0 and px < 32:
+					var t := float(y) / h
+					img.set_pixel(px, 31 - y, Color(1, 1, 1, 1).darkened(0.45 * (1.0 - t)))
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = ImageTexture.create_from_image(img)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.5
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.vertex_color_use_as_albedo = true
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		m.roughness = 0.9
+		_grass_mesh.surface_set_material(0, m)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = _grass_mesh
+	mm.instance_count = points.size()
+	for i in points.size():
+		var s := rng.randf_range(0.7, 1.4)
+		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.8, 1.3), s))
+		mm.set_instance_transform(i, Transform3D(basis, points[i]))
+		var c := Color(0.36, 0.52, 0.18).lerp(Color(0.55, 0.6, 0.24), rng.randf())
+		if rng.randf() < flowers:
+			c = [Color(0.95, 0.85, 0.3), Color(0.85, 0.3, 0.35), Color(0.9, 0.9, 0.95), Color(0.6, 0.45, 0.85)][rng.randi() % 4]
+		mm.set_instance_color(i, c)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi)
 
 
 static func ground(parent: Node3D, size: Vector2, center: Vector3) -> void:
