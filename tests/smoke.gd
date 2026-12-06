@@ -9,6 +9,8 @@ const FieldScene := preload("res://scenes/field.tscn")
 const BattleScene := preload("res://scenes/battle.tscn")
 const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
+const TownScript := preload("res://scripts/town/town.gd")
+const WorldScript := preload("res://scripts/world/world_map.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 
@@ -193,7 +195,7 @@ func _test_town() -> void:
 	var money := GameState.denarii
 	await town.talk("hosea")
 	check(GameState.party["rhys"]["hp"] == GameState.party["rhys"]["max_hp"], "resting at the inn restores HP")
-	check(GameState.denarii == money - town.INN_COST, "the inn costs %d denarii" % town.INN_COST)
+	check(GameState.denarii == money - TownScript.INN_COST, "the inn costs %d denarii" % TownScript.INN_COST)
 	check(GameState.flags.get("fellowship_inn", false), "first night at the inn plays the Fellowship scene")
 	town.queue_free()
 	await get_tree().process_frame
@@ -214,9 +216,9 @@ func _test_world_map() -> void:
 	await wait(0.8)
 	leader.scripted_dir = Vector3.ZERO
 	check(start_z - leader.position.z > 2.0, "leader walks across the map (%.2f)" % (start_z - leader.position.z))
-	leader.position = world.TOWN_POS + Vector3(0, 0, -8)
+	leader.position = WorldScript.TOWN_POS + Vector3(0, 0, -8)
 	check(world._nearest_place() == "town", "Bethabara can be entered from the map")
-	leader.position = world.CRATER_POS + Vector3(-8, 0, 8)
+	leader.position = WorldScript.CRATER_POS + Vector3(-8, 0, 8)
 	check(world._nearest_place() == "crater", "the crater can be entered from the map")
 	world.queue_free()
 	await get_tree().process_frame

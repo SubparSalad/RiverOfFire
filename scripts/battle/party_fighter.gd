@@ -561,7 +561,7 @@ func _ai_pick_target() -> void:
 		"aggressive":
 			var best := -INF
 			for e in foes:
-				var sc := -distance_to_node(e) * 0.3 + (1.0 - float(e.hp) / e.max_hp) * 3.0
+				var sc: float = -distance_to_node(e) * 0.3 + (1.0 - float(e.hp) / float(e.max_hp)) * 3.0
 				if e.is_broken():
 					sc += 5.0
 				if sc > best:
@@ -686,7 +686,7 @@ func _ai_gifts() -> bool:
 			"healing":
 				var a = battle.most_hurt_ally()
 				if a != null:
-					var r := float(a.hp) / a.max_hp
+					var r: float = float(a.hp) / float(a.max_hp)
 					want = r < (0.55 if careful else 0.4)
 					urgent = r < 0.25
 			"laying_on_hands":

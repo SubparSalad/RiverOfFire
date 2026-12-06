@@ -103,7 +103,7 @@ func _drone(dist: float, dir: Vector3) -> void:
 				# Fast enough that the hit lands within the Stand Firm window.
 				var lead: Vector3 = target.velocity * (dist / 22.0) * 0.6
 				lead.y = 0.0
-				var aim := (target.position + lead - position)
+				var aim: Vector3 = target.position + lead - position
 				aim.y = 0.0
 				aim = aim.normalized() if aim.length() > 0.05 else dir
 				p.velocity = aim * 22.0

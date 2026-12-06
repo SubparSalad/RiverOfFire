@@ -117,7 +117,7 @@ func _sprite_sheets() -> void:
 	var h := 0
 	for id: String in ids:
 		var img: Image = PixelArt.sheet(id)["image"]
-		img = img.duplicate()
+		img = img.duplicate() as Image
 		img.convert(Image.FORMAT_RGBA8)
 		imgs.append(img)
 		w = maxi(w, img.get_width())

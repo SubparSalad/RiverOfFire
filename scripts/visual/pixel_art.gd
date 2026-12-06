@@ -274,7 +274,7 @@ class Painter:
 static func _outline_and_separate(p: Painter, img: Image) -> void:
 	var w := p.w
 	var h := p.h
-	var src := img.duplicate()
+	var src: Image = img.duplicate()
 	for y in h:
 		for x in w:
 			var i := y * w + x

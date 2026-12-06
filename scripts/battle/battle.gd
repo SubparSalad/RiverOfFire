@@ -261,7 +261,7 @@ func pick_target(who, prefer_casters: float = 1.0):
 	var best = null
 	var best_score := -INF
 	for f in opponents_of(who.team):
-		var score := -who.distance_to_node(f) * 0.6
+		var score: float = -who.distance_to_node(f) * 0.6
 		score += minf(threat.get(f, 0.0) / 60.0, 4.0)
 		score += (1.0 - float(f.hp) / f.max_hp) * 2.5
 		if f.state == "pray":
