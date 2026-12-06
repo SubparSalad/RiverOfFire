@@ -26,6 +26,7 @@ asset.
 | `docs/combat-spec.md` | Battle rules: buttons, Stand Firm, Ward and Break, Arts, Prayer and Gifts, AI tactics, bosses, the build order |
 | `docs/style-guide.md` | Master palette, lighting per realm, sprite and UI rules, audio |
 | `docs/content-scope.md` | Full-game size: regions, towns, dungeons, cast, hours |
+| `docs/tuning.md` | Combat numbers (regen, cooldowns, boss timings) and the games they were compared with |
 
 These are copies of the Claude Docs the owner edits. The live versions are:
 story bible https://claude.ai/artifact/DvBSKADvhJfaj3EY1nUtAS, combat spec

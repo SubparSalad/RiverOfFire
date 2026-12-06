@@ -20,10 +20,19 @@ const CHAIN_POWER := [1.0, 1.0, 1.5]
 const ART_RANGE := 6.0
 const BACKSTEP_TICKS := 22
 const STAND_WINDOW := 10
-## Per second (x1.5 when not attacking). Landed basic hits add HIT_GAIN.
-const REGEN_VIGOR := 4.0
-const REGEN_BATTERY := 2.5
-const HIT_GAIN := 3.0
+## Resource tuning (see docs/tuning.md for the comparison with other games).
+## Vigor is breath: it comes back on its own, fastest when you stop swinging
+## (as Tales of Arise's AG refills more slowly while attacking).
+## The battery is a generator: a slow trickle, but every landed basic hit
+## charges it (as Diablo IV's Fury builds from basic attacks).
+## Stand Firm is the big refill (as an Arise boost attack refills AG).
+const REGEN_VIGOR := 5.0
+const REGEN_BATTERY := 1.5
+const HIT_GAIN := 2.0
+const BATTERY_HIT_GAIN := 6.0
+## Multipliers on regen by state: standing or moving, attacking, using an Art.
+const REGEN_IDLE := 1.5
+const REGEN_BUSY := 0.5
 
 var member_id := "rhys"
 var controlled := false
@@ -130,8 +139,10 @@ func _think(delta: float) -> void:
 	# every landed blow recharges it (see _run_attack).
 	if state != "pray":
 		var rate := REGEN_VIGOR if art_resource == "vigor" else REGEN_BATTERY
-		if state == "idle":
-			rate *= 1.5
+		if state == "idle" or state == "run":
+			rate *= REGEN_IDLE
+		elif state == "attack" or state == "art" or state == "shoot":
+			rate *= REGEN_BUSY
 		vigor = minf(float(max_vigor), vigor + rate * delta)
 	if target == null or not is_instance_valid(target) or not target.is_alive():
 		target = battle.nearest_opponent(self)
@@ -271,7 +282,7 @@ func _run_attack() -> void:
 		var power: float = CHAIN_POWER[_chain] * (0.9 if member_id == "ilka" else 1.0)
 		var kb := 1.0 if _chain < 2 else 3.0
 		if hit_arc(reach, 140.0, power, kb, 0.25, ward_per_hit) > 0:
-			vigor = minf(float(max_vigor), vigor + HIT_GAIN * (1.5 if art_resource == "battery" else 1.0))
+			vigor = minf(float(max_vigor), vigor + (BATTERY_HIT_GAIN if art_resource == "battery" else HIT_GAIN))
 			battle.hitstop(3)
 			Sfx.play("hit", 1.1)
 	# Hits 1 and 2 cancel into an Art or a Backstep after they land.
@@ -431,7 +442,7 @@ func _stand_firm(attacker) -> void:
 	face_toward(attacker.position)
 	set_state("riposte")
 	sprite.hold(PixelArt.F_STRIKE)
-	vigor = minf(max_vigor, vigor + max_vigor * (0.3 if hp < max_hp * 0.3 else 0.2))
+	vigor = minf(max_vigor, vigor + max_vigor * (0.45 if hp < max_hp * 0.3 else 0.35))
 	attacker.remove_pip()
 	attacker.take_hit(self, 1.0, 1.0, 0.3, 0.0, false)
 	battle.on_stand_firm(self)
