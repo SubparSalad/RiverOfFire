@@ -13,6 +13,7 @@ const TownScript := preload("res://scripts/town/town.gd")
 const WorldScript := preload("res://scripts/world/world_map.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
+const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
 
 const SCRIPTS := [
 	"res://scripts/main.gd",
