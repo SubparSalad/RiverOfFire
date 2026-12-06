@@ -246,6 +246,29 @@ barracks, to get her own marines out. She does not join. "The One You Didn't
 Choose" will find her later.)*
 {End}
 
+### Doran (third fight)
+
+*(A burning plaza on the way to the docks. Doran Vask stands in the middle of it,
+alone, his warders gone, his coat scorched. He watches the seraphs pour fire on
+the city. When he sees the party, he raises his spear out of habit, and then
+seems not to know why.)*
+
+**DORAN:** They're burning it. The Concord. They're burning *order.* *(beat)* I gave my life to this city. I hunted your people for it.
+
+**RHYS:** Then come out of it.
+
+**DORAN:** *(the spear comes up)* Don't. Don't preach to me while it burns. *(beat)* Fight me. I need to hit something that deserves it.
+
+[BATTLE] **Doran Vask, Inquisitor** (third of three fights).
+
+> **CHOICE** Doran, beaten a third time, in the burning plaza.
+> 1. **Spare him.** → sets `doran_spared_3` · Harvest +3 · **DORAN:** *(kneeling in the ash, not looking up)* "Three times." *(beat)* "Get out of my city." *(He stays kneeling as they go.)*
+> 2. **Kill him.** → Harvest −5 · Doran's hidden recruitment is lost
+
+[SYSTEM] *(Nothing.)* *(If all three are spared and the party has prayed for him
+at a campfire, Fellowship F-21 "Pray for the hunter," Doran's road is open in
+Gehenna. The game never says so.)*
+
 ### Companion Mark scenes
 
 *(Two companions can face the Mark in this chapter, at the burning orbit-docks,
