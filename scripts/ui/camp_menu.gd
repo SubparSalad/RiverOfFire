@@ -488,7 +488,7 @@ func _page_quests() -> void:
 				if not GameState.uniques.has(uid):
 					continue
 				any = true
-				var done := GameState.uniques[uid] == "defeated"
+				var done: bool = GameState.uniques[uid] == "defeated"
 				var u: Dictionary = Quests.UNIQUE_QUESTS[uid]
 				var b := UiTheme.button(("✓  " if done else "★  ") + u["title"], 26)
 				b.add_theme_color_override("font_color", Gear.TIERS["unique"]["color"])
