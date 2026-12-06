@@ -62,6 +62,8 @@ var _exp_earned := 0
 var dangers: Array = []
 ## Damage each party member dealt recently (decays), for enemy targeting.
 var threat := {}
+## Running tallies for balance tuning: damage by source, Stand Firms, skills used.
+var stats := {"taken": {}, "dealt": 0, "stand_firm": 0, "skills": {}}
 
 
 func _ready() -> void:
@@ -339,6 +341,12 @@ func on_damage(attacker, victim, dmg: int, crit: bool = false) -> void:
 	popup_number(victim, txt, color)
 	if attacker != null and is_instance_valid(attacker) and attacker.team == 0:
 		threat[attacker] = threat.get(attacker, 0.0) + dmg
+		stats["dealt"] += dmg
+	if victim.team == 0:
+		var src: String = attacker.display_name if attacker != null and is_instance_valid(attacker) else "?"
+		if attacker != null and is_instance_valid(attacker) and "state" in attacker:
+			src += ":" + String(attacker.state)
+		stats["taken"][src] = stats["taken"].get(src, 0) + dmg
 	if attacker != null and is_instance_valid(attacker) and attacker.team == 1:
 		Sfx.play("hit", 0.7, -4.0)
 
@@ -360,6 +368,7 @@ func _on_broken_signal(_who) -> void:
 
 
 func on_stand_firm(who) -> void:
+	stats["stand_firm"] += 1
 	add_prayer(8.0)
 	hitstop(12)
 	Sfx.play("ring")
@@ -606,6 +615,8 @@ func announce(text: String) -> void:
 
 
 func show_skill_name(who, skill: String) -> void:
+	var key := "%s:%s" % [who.display_name, skill]
+	stats["skills"][key] = stats["skills"].get(key, 0) + 1
 	if hud:
 		hud.skill_name(who.display_name, skill)
 

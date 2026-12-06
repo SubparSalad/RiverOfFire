@@ -397,7 +397,16 @@ func _test_party_ai() -> void:
 	ilka._ai_pick_target()
 	check(ilka.target == want, "Same Target tactic follows the leader's target")
 	# Enemy targeting prefers a kneeling caster.
+	# Equal footing first: same distance, no threat, full HP.
 	var e = battle.opponents_of(0)[0]
+	battle.threat.clear()
+	for f in battle.party:
+		f.hp = f.max_hp
+	var r = battle.party_member("rhys")
+	r.position = e.position + Vector3(-3, 0, 0)
+	ilka.position = e.position + Vector3(0, 0, 3)
+	for o in battle.opponents_of(0):
+		o.target = null
 	ilka.state = "pray"
 	check(battle.pick_target(e, 1.0) == ilka, "enemies go for a member kneeling in prayer")
 	ilka.state = "idle"
@@ -517,6 +526,7 @@ func _test_boss_balance() -> void:
 		(Time.get_ticks_msec() - t0) / 1000.0 * 4.0,
 		boss.hp if is_instance_valid(boss) else 0, boss.max_hp if is_instance_valid(boss) else 0,
 		boss.phase if is_instance_valid(boss) else 0, battle.party_hp_ratio() * 100.0])
+	print("  BALANCE: stats=", battle.stats, " exposed=", not boss.disguised if is_instance_valid(boss) else false)
 	check(true, "boss balance probe ran")
 	battle.queue_free()
 	await get_tree().process_frame

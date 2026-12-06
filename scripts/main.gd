@@ -126,8 +126,8 @@ func _build_backdrop() -> void:
 	world.add_child(EnvBuilder.embers(Vector3(0, 0.5, -4), Vector3(16, 0.5, 10), 200))
 	var veil := SeraphVeil.new()
 	world.add_child(veil)
-	veil.position = Vector3(0, 18, -11)
-	veil.setup(14.0, 3.0)
+	veil.position = Vector3(0, 13, -12)
+	veil.setup(8.0, 2.0)
 	_cam = Camera3D.new()
 	_cam.fov = 50.0
 	world.add_child(_cam)
@@ -136,7 +136,7 @@ func _build_backdrop() -> void:
 
 func _place_cam() -> void:
 	_cam.position = Vector3(sin(_time * 0.07) * 3.0, 4.0 + sin(_time * 0.11) * 0.4, 20.0)
-	_cam.look_at(Vector3(0, 11.0, -14.0), Vector3.UP)
+	_cam.look_at(Vector3(0, 7.0, -14.0), Vector3.UP)
 
 
 func _process(delta: float) -> void:
