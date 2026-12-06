@@ -2,14 +2,14 @@
 
 Two-person scenes at campfires and in towns · Every scene the chapters point to
 
-> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] Matt 5:13 (ye are the salt of the earth) · [S] John 19:39 (Nicodemus brought spices) · [S] John 1:28 (Bethabara beyond Jordan) · [S] Rev 16:16 (Armageddon) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
+> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] Matt 5:13 (ye are the salt of the earth) · [S] John 19:39 (Nicodemus brought spices) · [S] John 1:28 (Bethabara beyond Jordan) · [S] Rev 16:16 (Armageddon) · [S] Ps 30:5 (weeping may endure for a night) · [S] Gal 6:2 (bear ye one another's burdens) · [S] Mic 7:19 (cast all their sins into the depths of the sea) · [S] Mark 5:4 (no man could tame him) · [S] 1 Sam 16:23 (David's harp; the evil spirit departed) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
 
 **How Fellowship works** (story bible). In towns and at campfires, the player
 splits the party and walks around to find two-person scenes. Each scene offers
 two or three responses that change affection, and some change Resolve. The
 story bible plans about 150 scenes, 7 of them secret, a third of them
-lead-specific. This file holds every scene the chapters point to (F-01 to F-47) and the
-town and route scenes (F-48 onward); more are added in later passes. The seven secret scenes are in
+lead-specific. This file holds every scene the chapters point to (F-01 to F-47), the town
+and route scenes (F-48 to F-61) and the companion pair scenes (F-62 onward). The seven secret scenes are in
 [Chapter 33](33-secret-fellowship.md).
 
 Each scene header gives who, where, when, and the values its choices are tagged
@@ -1871,3 +1871,359 @@ value tags rub against each other. Each opens once both are in the party.)*
 > **CHOICE** *(the LEAD)*
 > 1. "You'd be a good follower, Juno." → **JUNO:** "I've been a good follower my whole life. *(beat)* Of the wrong things." · Juno Resolve +4 · Juno Affection +2
 > 2. Leave them to it. → Amos Affection +2 · Juno Affection +2
+
+## F-82 "Salute"
+
+*Pell and Juno · Act II or later · Only if both are in the party · Values: Order, Wonder*
+
+**PELL:** Teach me to salute.
+
+**JUNO:** No.
+
+**PELL:** *Please.*
+
+**JUNO:** *(sighing, kneeling down to her height)* Fingers together. Edge of the brow. *(beat)* You only do it for someone who's earned it. *(beat)* That's the rule.
+
+*(Pell salutes Juno, perfectly, at once. Juno stares at her. Then, slowly, she
+salutes back.)*
+
+> **CHOICE** *(the LEAD)*
+> 1. Salute them both. → Pell Affection +3 · Juno Affection +3
+> 2. "Pell, who else has earned one?" → **PELL:** *(thinking hard)* "Amos. Ys. Hanna. The goat." · Juno Affection +2 (she laughs)
+
+## F-83 "Voices"
+
+*Calder and Veyla · Act II or later · Only if both are in the party · Values: Beauty, Shame, Mercy*
+
+**VEYLA:** When you play, the voices stop. *(beat)* The old ones. In my head. The stone's.
+
+**CALDER:** Saul said that too. About David. "The evil spirit departed from him." [S] 1 Sam 16:23
+
+**VEYLA:** *(a breath)* So I'm Saul, in this story. *(beat)* He didn't end well.
+
+**CALDER:** You're not Saul. *(beat)* You're just someone who likes the harp. *(beat)* Plenty of people like the harp.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Play for her every night." → Veyla Resolve +4 · Calder Affection +3
+> 2. "Veyla, the spirit's gone. You're hearing the memory." → **VEYLA:** "...Memories are loud." · Veyla Affection +2
+
+## F-84 "Quiet"
+
+*Calder and Grael · Act III · Ilka route, only if Calder was saved · Values: Gentleness, Beauty*
+
+*(Neither of them speaks much. The scene is mostly the fire. Calder plays.
+Grael listens. After a long time:)*
+
+**GRAEL:** Again.
+
+*(Calder plays it again.)*
+
+**GRAEL:** *(after a long time)* ...In the tombs, there was no music. Only the wind and the screaming. *(beat)* I did not know a man could make *this* with his hands.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Calder, teach him." → *(Grael's huge hands on the small harp. One note. He's so pleased he can't speak.)* · Grael Affection +4 · Calder Affection +3
+> 2. Listen. → Grael Resolve +3 · Calder Resolve +3
+
+## F-85 "Two liars"
+
+*Sable and Veyla · Act II or later · Only if both are in the party · Values: Honesty, Freedom*
+
+**SABLE:** We're the same, you and me. Liars for money.
+
+**VEYLA:** No. *(beat)* You lied to the Concord. I lied to *people.* *(beat)* You're Robin Hood. I'm the sheriff.
+
+**SABLE:** *(beat)* I lied to people too. *(beat)* Sold passes that didn't work. To people who couldn't afford to find out.
+
+**VEYLA:** *(looking at him properly)* ...Then we're the same.
+
+> **CHOICE** *(the LEAD)*
+> 1. "And now you're both paying it back." → Sable Affection +3 · Veyla Affection +3
+> 2. "You're not the same. Nobody is." → Veyla Affection +2
+
+## F-86 "Snares"
+
+*Sable and Tamsin · Act II or later · Only if both are in the party · Values: Freedom, Memory*
+
+**TAMSIN:** You set a snare wrong. *(beat)* You set everything wrong. You're a city boy.
+
+**SABLE:** I set *traps* for a living. Different kind. Paper ones.
+
+**TAMSIN:** *(beat)* What did you catch?
+
+**SABLE:** *(after a while)* Mostly myself.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Tamsin, teach him." → Tamsin Affection +3 · Sable Affection +2 · rabbits for the camp pot
+> 2. Laugh. → Sable Affection +1 · Tamsin Affection +2
+
+## F-87 "Officers"
+
+*Juno and Hesper · Act III · Rhys route, only if Juno joined · Values: Order, Knowledge*
+
+**JUNO:** You built the Image. I guarded the Avenue it stood on. *(beat)* We both kept it standing.
+
+**HESPER:** I sabotaged it.
+
+**JUNO:** Two hundred and nine lines. Rhys told me. *(beat)* That's more than I did.
+
+**HESPER:** *(beat)* It's not a competition, Captain.
+
+**JUNO:** *(very dry)* Everything's a competition, Doctor. Ask Sable.
+
+> **CHOICE** *(the LEAD)*
+> 1. "You're both here now." → Juno Affection +2 · Hesper Affection +2 · both Resolve +2
+> 2. "Juno, you got your marines out of the fire." → **JUNO:** "...Most of them." · Juno Resolve +3
+
+## F-88 "Arrest"
+
+*Juno and Veyla · Act II or later · Only if both are in the party · Values: Order, Shame*
+
+**JUNO:** I had a warrant for you. Two years ago. Fraud.
+
+**VEYLA:** *(not surprised)* Did you serve it?
+
+**JUNO:** House Dask paid it off. *(beat)* I tore it up. I was angry for a week.
+
+**VEYLA:** *(after a while)* You should have served it. *(beat)* I'd have been in a cell instead of the tower. *(beat)* Cells have doors that open.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Juno, it wasn't your fault." → **JUNO:** "No. It was my *job.*" · Juno Resolve +3
+> 2. "Veyla, you're out now." → Veyla Affection +3
+
+## F-89 "The same voice"
+
+*Hesper and Veyla · Act III · Rhys route, only if Veyla joined · Values: Knowledge, Shame*
+
+**VEYLA:** The Image speaks like the stone did. *(beat)* Exactly. The cadence. The warmth. It says your name like it's the only name.
+
+**HESPER:** *(white)* I wrote its voice from a library of persuasion studies. *(beat)* The most effective human speech patterns ever recorded.
+
+**VEYLA:** *(quietly)* Then whoever spoke through my stone was in your library.
+
+*(Hesper sits down.)*
+
+> **CHOICE** *(the LEAD)*
+> 1. "Hesper, it's not your fault." → **HESPER:** "It's my *code.*" · Hesper Resolve +2
+> 2. "Then you two know it better than anyone. Help us beat it." → Hesper Affection +3 · Veyla Affection +3 · both Resolve +3
+
+## F-90 "Harmonics"
+
+*Hesper and Calder · Act III · Rhys route, only if Calder is in the party · Values: Knowledge, Beauty*
+
+**HESPER:** Your third string's flat by eight cents.
+
+**CALDER:** I know. *(beat)* Liora liked it flat. Said it sounded like it was thinking.
+
+**HESPER:** *(a pause)* ...That's not how acoustics work.
+
+**CALDER:** *(smiling)* No. *(beat)* It's how Liora worked.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Leave it flat." → Calder Affection +4 · Hesper Affection +1
+> 2. "Hesper, what does eight cents sound like?" → *(She hums it. It's surprisingly lovely.)* · Hesper Affection +3 · Calder Affection +2
+
+## F-91 "Two wrong men"
+
+*Doran and Amos · Act III · Only if Doran is in the party · Values: Repair, Faithfulness*
+
+**DORAN:** You arrested in your own way. *(beat)* You told a whole town they'd be taken before the trouble.
+
+**AMOS:** *(not angry)* I did.
+
+**DORAN:** And they weren't.
+
+**AMOS:** No. *(beat)* You were wrong with a warrant. I was wrong with a pulpit. *(beat)* Mine hurt fewer people. But I hurt some.
+
+**DORAN:** How do you live with it?
+
+**AMOS:** Breakfast on a beach. *(beat)* You'll see. It's not mine to tell.
+
+> **CHOICE** *(the LEAD)*
+> 1. "You both came back." → Doran Affection +3 · Amos Affection +3
+> 2. Leave them. → Doran Resolve +3
+
+## F-92 "The order"
+
+*Doran and Calder · Act III · Only if both are in the party · Values: Revenge, Mercy*
+
+**CALDER:** The man who signed the treatment refusal. When Liora was sick. *(beat)* Commissioner Rell. Port Cassia.
+
+**DORAN:** *(after a long time)* I know him. *(beat)* I was at his table. Twice.
+
+**CALDER:** *(very quietly)* Is he a good man?
+
+**DORAN:** No. *(beat)* He's an ordinary one. *(beat)* That's worse, I think.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Calder, will you forgive him?" → **CALDER:** "I'm trying. Every day. *(beat)* It's a long song." · Calder Resolve +4
+> 2. "Doran, will you find him, after?" → **DORAN:** "Yes. *(beat)* Not to hurt him. To tell him her name." · Doran Affection +3 · Calder Affection +3
+
+## F-93 "Quiet machines"
+
+*Ys and Grael · Act III · Ilka route · Values: Service, Gratitude*
+
+*(Ys and Grael sit side by side at the fire. Neither says anything. Ilka
+notices it's been an hour.)*
+
+**ILKA:** Are you two all right?
+
+**YS:** We are being quiet together. *(beat)* Grael taught me. *(beat)* It is very efficient.
+
+**GRAEL:** *(nodding)* Ys is good at it.
+
+> **CHOICE** *(Ilka)*
+> 1. Sit with them, quietly. → Ys Affection +3 · Grael Affection +3 · everyone's Resolve +2
+> 2. "I'll leave you to it." → Ys Affection +2 · Grael Affection +2
+
+## F-94 "Regulation"
+
+*Ys and Juno · Act II or later · Only if Juno joined · Values: Order, Truth*
+
+**JUNO:** You report every theft. Out loud. Every time.
+
+**YS:** Yes.
+
+**JUNO:** Even the ones that save lives.
+
+**YS:** Yes. *(beat)* I do not report whether it was right. Only that it happened.
+
+**JUNO:** *(slowly)* ...That's a better regulation than any I ever followed.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Ys keeps us honest." → Ys Affection +3 · Juno Affection +2
+> 2. "Juno, you could do the same." → **JUNO:** "I'd go hoarse." · Juno Affection +3
+
+## F-95 "Prediction"
+
+*Ys and Veyla · Act II or later · Only if Veyla joined · Values: Truth, Freedom*
+
+**VEYLA:** People used to pay me to tell them the future.
+
+**YS:** I cannot do that.
+
+**VEYLA:** Neither could I. *(beat)* The thing in the stone could, a little. It used it to hurt them.
+
+**YS:** *(a pause)* I can tell people what has happened. *(beat)* That is less popular.
+
+**VEYLA:** *(laughing, surprised)* It's more *honest.*
+
+> **CHOICE** *(the LEAD)*
+> 1. "What's happened is enough." → Veyla Affection +3 · Ys Affection +2
+> 2. Let them talk. → Veyla Resolve +3
+
+## F-96 "Ledger"
+
+*Ys and Sable · Act II or later · Only if Sable joined · Values: Truth, Freedom, Order*
+
+*(The bible's two best Ledger players. A game at the fire. Very long.)*
+
+**SABLE:** You're counting cards.
+
+**YS:** I am remembering cards. *(beat)* I remember everything.
+
+**SABLE:** That's *cheating.*
+
+**YS:** You have three cards up your sleeve.
+
+**SABLE:** *(beat)* ...That's *also* cheating, I'll grant you.
+
+> **CHOICE** *(the LEAD judges)*
+> 1. "Ys wins." → Ys Affection +3 · Sable Affection −1 · [ITEM] a rare Ledger card
+> 2. "Sable wins." → Sable Affection +3 · Ys: "Noted."
+> 3. "Play again, both of you honest." → *(Ys wins by one. Sable is delighted anyway.)* · both Affection +3
+
+## F-97 "Tracks"
+
+*Tamsin and Grael · Act III · Ilka route, only if Tamsin joined · Values: Memory, Gentleness*
+
+**TAMSIN:** You walk without a sound. For a big man.
+
+**GRAEL:** In the tombs, if they heard me, they threw stones.
+
+**TAMSIN:** *(beat)* In the Wastes, if they heard you, they shot.
+
+*(They sit with that. Then Tamsin shows him how to read a track in the ash.
+Grael shows her where he hid, in the tombs, by drawing it.)*
+
+> **CHOICE** *(the LEAD)*
+> 1. "You'd both make good scouts." → Tamsin Affection +2 · Grael Affection +2 · the party's encounter rate drops in the next realm
+> 2. Leave them. → both Resolve +2
+
+## F-98 "Can He see down here?"
+
+*Pell and Amos · Act III · Only if Pell is in the party · Values: Faith, Wonder*
+
+**PELL:** Can God see us down here?
+
+**AMOS:** *(not hesitating)* "If I make my bed in hell, behold, thou art there." *(beat)* Yes. [S] Ps 139:8
+
+**PELL:** Then why doesn't He get them *out?*
+
+**AMOS:** *(a long pause; Pell asks the questions adults are afraid to)* ...He sent us.
+
+**PELL:** *(beat)* That's *it?* That's the plan? *Us?*
+
+**AMOS:** *(smiling, a bit)* Aye. *(beat)* Always has been.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Then we'd better be good at it." → Pell Resolve +4 · Pell Affection +2
+> 2. "I asked the same thing, Pell." → **PELL:** "What did you decide?" · Pell Affection +3
+
+## F-99 "Duet"
+
+*Calder and Pell · Act III · Only if Calder was saved and Pell was found in Sheol · Values: Beauty, Rescue*
+
+*(Pell has wired the clockwork bird to chirp in tune. Calder plays. The bird
+chirps. Badly, then less badly.)*
+
+**PELL:** It's *singing.*
+
+**CALDER:** It's in B flat. *(beat)* Nearly.
+
+**PELL:** *(beaming)* That's the stupidest, bravest thing I've ever built.
+
+**CALDER:** I said you would. *(beat)* I told everyone.
+
+> **CHOICE** *(the LEAD)*
+> 1. Applaud. → Pell Affection +3 · Calder Affection +3
+> 2. Join in, whistling. → *(Grael, if present, whistles too. Like a fish.)* · everyone's Resolve +2
+
+## F-100 "Bought"
+
+*Veyla and Doran · Act III · Only if both are in the party · Values: Shame, Repair*
+
+**VEYLA:** The Concord bought my readings. House Dask sold them. *(beat)* Where the villages hid. Which house had the children.
+
+**DORAN:** *(very still)* I had those reports. *(beat)* "Oracle intelligence." I never asked where it came from.
+
+**VEYLA:** *(barely)* Did you use them?
+
+**DORAN:** Yes.
+
+*(Silence.)*
+
+**VEYLA:** Then we did it together. *(beat)* You and me. And we never even met.
+
+> **CHOICE** *(the LEAD)*
+> 1. "And now you'll undo it together." → Veyla Affection +3 · Doran Affection +3 · both Resolve +3
+> 2. Say nothing. → both Resolve +2
+
+## F-101 "By night, again"
+
+*Amos and Hesper · Act III · Rhys route · Values: Faith, Knowledge, Humility*
+
+**HESPER:** I came to Rhys by night. In Aurelion. *(beat)* Like the man in the book. Nicodemus.
+
+**AMOS:** Aye. *(beat)* He came by night too. And he was a teacher, like you.
+
+**HESPER:** What happened to him?
+
+**AMOS:** He came back in daylight. At the end. With a hundred pound of spices, for the body. *(beat)* When everyone else had run. [S] John 19:39
+
+**HESPER:** *(after a long time)* ...I'd like to be in daylight. *(beat)* I don't know how.
+
+**AMOS:** You're sitting at my fire. *(beat)* That's daylight enough to start.
+
+> **CHOICE** *(the LEAD)*
+> 1. "You already are, Hesper." → Hesper Resolve +5 · Amos Affection +2 · Hesper's arc moves toward *In His Image*
+> 2. Leave them. → Hesper Resolve +3
