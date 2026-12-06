@@ -33,15 +33,16 @@ static func make_environment(kind: String = "gates") -> WorldEnvironment:
 		"town", "world":
 			# The prologue: a green, living country in golden late-afternoon
 			# light. The realms below get darker from here on down.
+			# A painted day sky with drifting, sun-lit clouds (shaders/day_sky).
 			var sky := Sky.new()
-			var sm := ProceduralSkyMaterial.new()
-			sm.sky_top_color = Color(0.3, 0.5, 0.82)
-			sm.sky_horizon_color = Color(0.86, 0.8, 0.66)
-			sm.sky_curve = 0.18
-			sm.ground_horizon_color = Color(0.42, 0.46, 0.32)
-			sm.ground_bottom_color = Color(0.16, 0.2, 0.12)
-			sm.sun_angle_max = 25.0
+			var sm := ShaderMaterial.new()
+			sm.shader = load("res://shaders/day_sky.gdshader")
+			sm.set_shader_parameter("cloud_cover", 0.5 if kind == "world" else 0.42)
 			sky.sky_material = sm
+			# The clouds drift, so the sky is redrawn every frame; a 256 px
+			# radiance map in real-time mode keeps that cheap.
+			sky.process_mode = Sky.PROCESS_MODE_REALTIME
+			sky.radiance_size = Sky.RADIANCE_SIZE_256
 			env.background_mode = Environment.BG_SKY
 			env.sky = sky
 			env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -462,68 +463,187 @@ static func tree(parent: Node3D, pos: Vector3, height: float, rng: RandomNumberG
 			var limb := cylinder(root, height * 0.012, height * 0.025, Vector2(c.x, c.z).length() * 1.2, Vector3(c.x * 0.5, c.y - c.w * 0.6, c.z * 0.5), "bark", 5)
 			limb.look_at_from_position(limb.position, Vector3(c.x, c.y, c.z), Vector3.UP)
 			limb.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	_leaf_cards(root, clumps, rng, kind == "cypress", kind == "cypress")
 	if collide:
 		solid(root, Vector3(height * 0.1, 3.0, height * 0.1), Vector3(0, 1.5, 0))
 	return root
 
 
 static var _grass_mesh: Mesh
+static var _grass_mat: ShaderMaterial
+static var _leaf_mesh: Mesh
+static var _leaf_mats := {}
 
-## Grass tufts and wildflowers over the given points, in one MultiMesh.
-## Each tuft is two crossed quads with a painted, alpha-cut blade texture.
-static func grass(parent: Node3D, points: PackedVector3Array, rng: RandomNumberGenerator, flowers: float = 0.12) -> void:
+const GRASS_CHUNK := 16.0
+const FLOWER_COLORS := [Color(0.95, 0.85, 0.3), Color(0.86, 0.3, 0.34), Color(0.93, 0.92, 0.96),
+	Color(0.6, 0.45, 0.85), Color(0.98, 0.62, 0.3)]
+
+
+## A blade sheet for the grass shader: R is the blade shade, G marks the tip
+## pixels where a flower head can sit, A cuts the blades out.
+static func _blade_texture() -> ImageTexture:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var g := RandomNumberGenerator.new()
+	g.seed = 3
+	for b in 26:
+		var x := g.randf_range(6, 58)
+		var lean := g.randf_range(-0.4, 0.4)
+		var curve := g.randf_range(-0.006, 0.006)
+		var h := g.randi_range(26, 62)
+		var shade := g.randf_range(0.55, 1.0)
+		for y in h:
+			var t := float(y) / h
+			var px := x + lean * y + curve * y * y
+			var w := 2.4 * (1.0 - t) + 0.6
+			for dx in range(-2, 3):
+				var ix := int(px + dx)
+				if ix < 0 or ix >= 64 or absf(float(dx)) > w * 0.5:
+					continue
+				img.set_pixel(ix, 63 - y, Color(shade * (0.8 + 0.2 * t), 0, 0, 1))
+		# A head at the tip: drawn only when the tuft is a flower tuft.
+		var tx := int(x + lean * h + curve * h * h)
+		for oy in range(-1, 2):
+			for ox in range(-1, 2):
+				var ix := tx + ox
+				var iy := 63 - h + oy
+				if ix >= 0 and ix < 64 and iy >= 0 and iy < 64 and b % 2 == 0:
+					img.set_pixel(ix, iy, Color(1, 1, 0, 1))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+static func _grass_material() -> ShaderMaterial:
+	if _grass_mat == null:
+		_grass_mat = ShaderMaterial.new()
+		_grass_mat.shader = load("res://shaders/grass.gdshader")
+		_grass_mat.set_shader_parameter("blade_tex", _blade_texture())
+	return _grass_mat
+
+
+## Grass tufts and wildflowers over the given points. Each tuft is three
+## crossed, wind-swayed quads. The points are thinned by the graphics
+## preset's clutter density and split into chunks so the camera culls and
+## fades them by distance.
+static func grass(parent: Node3D, points: PackedVector3Array, rng: RandomNumberGenerator, flowers: float = 0.12,
+		tint_a: Color = Color(0.34, 0.5, 0.17), tint_b: Color = Color(0.56, 0.62, 0.24)) -> int:
 	if _grass_mesh == null:
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for k in 2:
-			var a := PI * 0.5 * k + 0.4
-			var d := Vector3(cos(a), 0, sin(a)) * 0.35
-			var v := [-d, d, d + Vector3(0, 0.55, 0), -d + Vector3(0, 0.55, 0)]
+		for k in 3:
+			var a := PI / 3.0 * k + 0.4
+			var d := Vector3(cos(a), 0, sin(a)) * 0.42
+			var v := [-d, d, d + Vector3(0, 0.7, 0), -d + Vector3(0, 0.7, 0)]
 			var uv := [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)]
 			for i: int in [0, 1, 2, 0, 2, 3]:
 				st.set_normal(Vector3.UP)
 				st.set_uv(uv[i])
 				st.add_vertex(v[i])
 		_grass_mesh = st.commit()
+	var density := Graphics.clutter_density()
+	var chunks := {}
+	for p: Vector3 in points:
+		if rng.randf() > density:
+			continue
+		var key := Vector2i(floori(p.x / GRASS_CHUNK), floori(p.z / GRASS_CHUNK))
+		if not chunks.has(key):
+			chunks[key] = PackedVector3Array()
+		var arr: PackedVector3Array = chunks[key]
+		arr.append(p)
+		chunks[key] = arr
+	var total := 0
+	for key: Vector2i in chunks.keys():
+		var pts: PackedVector3Array = chunks[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = _grass_mesh
+		mm.instance_count = pts.size()
+		var origin := Vector3((key.x + 0.5) * GRASS_CHUNK, 0.0, (key.y + 0.5) * GRASS_CHUNK)
+		for i in pts.size():
+			var s := rng.randf_range(0.7, 1.4)
+			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.75, 1.35), s))
+			mm.set_instance_transform(i, Transform3D(basis, pts[i] - origin))
+			mm.set_instance_color(i, tint_a.lerp(tint_b, rng.randf()))
+			var fc := Color(0, 0, 0, 0)
+			if rng.randf() < flowers:
+				fc = FLOWER_COLORS[rng.randi() % FLOWER_COLORS.size()]
+				fc.a = 1.0
+			mm.set_instance_custom_data(i, fc)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = _grass_material()
+		mmi.position = origin
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mmi.visibility_range_end = Graphics.clutter_range()
+		mmi.visibility_range_end_margin = 12.0
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		mmi.name = "Grass"
+		parent.add_child(mmi)
+		total += pts.size()
+	return total
+
+
+## Leaf cards: small quads of painted leaves scattered over a tree's crown so
+## its silhouette breaks up instead of reading as smooth spheres.
+static func _leaf_material(dark: bool) -> ShaderMaterial:
+	if not _leaf_mats.has(dark):
 		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
 		img.fill(Color(0, 0, 0, 0))
 		var g := RandomNumberGenerator.new()
-		g.seed = 3
-		for b in 14:
-			var x := g.randf_range(3, 29)
-			var lean := g.randf_range(-0.35, 0.35)
-			var h := g.randi_range(14, 31)
-			for y in h:
-				var px := int(x + lean * y)
-				if px >= 0 and px < 32:
-					var t := float(y) / h
-					img.set_pixel(px, 31 - y, Color(1, 1, 1, 1).darkened(0.45 * (1.0 - t)))
-		var m := StandardMaterial3D.new()
-		m.albedo_texture = ImageTexture.create_from_image(img)
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		m.alpha_scissor_threshold = 0.5
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		m.vertex_color_use_as_albedo = true
-		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		m.roughness = 0.9
-		_grass_mesh.surface_set_material(0, m)
+		g.seed = 11 if dark else 7
+		for k in 16:
+			var c := Vector2(g.randf_range(6, 26), g.randf_range(6, 26))
+			var ang := g.randf() * TAU
+			var dir := Vector2(cos(ang), sin(ang))
+			var shade := g.randf_range(0.6, 1.0)
+			for y in 32:
+				for x in 32:
+					var q := Vector2(x, y) - c
+					var along := q.dot(dir)
+					var across := q.dot(Vector2(-dir.y, dir.x))
+					if absf(along) < 4.5 and absf(across) < 2.2 * (1.0 - absf(along) / 4.5) + 0.4:
+						img.set_pixel(x, y, Color(shade, 0, 0, 1))
+		img.generate_mipmaps()
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/grass.gdshader")
+		m.set_shader_parameter("blade_tex", ImageTexture.create_from_image(img))
+		m.set_shader_parameter("wind_strength", 0.05)
+		m.set_shader_parameter("root_dark", 0.8)
+		m.set_shader_parameter("translucency", 0.35)
+		_leaf_mats[dark] = m
+	return _leaf_mats[dark]
+
+
+static func _leaf_cards(root: Node3D, clumps: Array[Vector4], rng: RandomNumberGenerator, dark: bool, tall: bool) -> void:
+	if _leaf_mesh == null:
+		var qm := QuadMesh.new()
+		qm.size = Vector2(1, 1)
+		_leaf_mesh = qm
+	var per := int(round(lerpf(6.0, 16.0, Graphics.clutter_density())))
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = _grass_mesh
-	mm.instance_count = points.size()
-	for i in points.size():
-		var s := rng.randf_range(0.7, 1.4)
-		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.8, 1.3), s))
-		mm.set_instance_transform(i, Transform3D(basis, points[i]))
-		var c := Color(0.36, 0.52, 0.18).lerp(Color(0.55, 0.6, 0.24), rng.randf())
-		if rng.randf() < flowers:
-			c = [Color(0.95, 0.85, 0.3), Color(0.85, 0.3, 0.35), Color(0.9, 0.9, 0.95), Color(0.6, 0.45, 0.85)][rng.randi() % 4]
-		mm.set_instance_color(i, c)
+	mm.mesh = _leaf_mesh
+	mm.instance_count = clumps.size() * per
+	var base := Color(0.17, 0.3, 0.12) if dark else Color(0.26, 0.4, 0.15)
+	var hi := Color(0.25, 0.4, 0.16) if dark else Color(0.44, 0.55, 0.2)
+	var i := 0
+	for c: Vector4 in clumps:
+		for k in per:
+			var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.4, 1.0), rng.randf_range(-1, 1)).normalized()
+			var off := dir * c.w * Vector3(1.0, 1.3 if tall else 0.8, 1.0) * rng.randf_range(0.85, 1.05)
+			var s := c.w * rng.randf_range(0.55, 0.85)
+			var basis := Basis.from_euler(Vector3(rng.randf_range(-0.9, 0.3), rng.randf() * TAU, rng.randf_range(-0.5, 0.5))).scaled(Vector3.ONE * s)
+			mm.set_instance_transform(i, Transform3D(basis, Vector3(c.x, c.y, c.z) + off))
+			# Lighter on top where the sun falls.
+			mm.set_instance_color(i, base.lerp(hi, clampf(dir.y * 0.6 + 0.4 + rng.randf_range(-0.2, 0.2), 0.0, 1.0)))
+			i += 1
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mmi)
+	mmi.material_override = _leaf_material(dark)
+	root.add_child(mmi)
 
 
 static func ground(parent: Node3D, size: Vector2, center: Vector3) -> void:

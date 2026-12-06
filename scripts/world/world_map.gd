@@ -318,6 +318,7 @@ func _scatter() -> void:
 		var p := Vector3(_rng.randf_range(-50, 50), 0, _rng.randf_range(-50, 50))
 		if _clear(p, 1.0) and p.distance_to(CRATER_POS) > 22.0:
 			EnvBuilder.tree(self, _y(p), _rng.randf_range(4.0, 5.0), _rng, "cypress", true)
+	_woods()
 	_scrub()
 	_meadow()
 	# The pilgrim road: waystones and fallen columns.
@@ -388,19 +389,66 @@ func _scrub() -> void:
 	add_child(mmi)
 
 
-## Grass tufts and wildflowers across the meadows (none on the burnt ground).
+## Grass tufts and wildflowers across the meadows, in drifts that follow a
+## noise field. The grass yellows and thins toward the crater, where the dark
+## has reached, and there is none on the burnt ground.
 func _meadow() -> void:
-	var pts := PackedVector3Array()
+	var lush := PackedVector3Array()
+	var dry := PackedVector3Array()
 	var tries := 0
-	while pts.size() < 5000 and tries < 30000:
+	while lush.size() + dry.size() < 18000 and tries < 90000:
 		tries += 1
-		var p := Vector3(_rng.randf_range(-55, 55), 0, _rng.randf_range(-55, 55))
-		if p.distance_to(CRATER_POS) < 17.0 or absf(p.x - river_x(p.z)) < 2.2 or _road_dist(p) < 1.2:
+		var p := Vector3(_rng.randf_range(-56, 56), 0, _rng.randf_range(-56, 56))
+		var dc := p.distance_to(CRATER_POS)
+		if dc < 17.0 or absf(p.x - river_x(p.z)) < 2.2 or _road_dist(p) < 1.1:
 			continue
-		if p.distance_to(TOWN_POS) < 6.0:
+		if p.distance_to(TOWN_POS) < 6.0 or height(p.x, p.z) > 4.5:
 			continue
-		pts.append(_y(p))
-	EnvBuilder.grass(self, pts, _rng, 0.1)
+		# Drifts: dense in the hollows of the noise, sparse on the crowns.
+		var n := _noise.get_noise_2d(p.x * 1.3, p.z * 1.3)
+		if _rng.randf() > clampf(0.75 + n * 1.4, 0.15, 1.0):
+			continue
+		if dc < 30.0 and _rng.randf() > (dc - 17.0) / 13.0:
+			continue
+		if dc < 34.0:
+			dry.append(_y(p))
+		else:
+			lush.append(_y(p))
+	EnvBuilder.grass(self, lush, _rng, 0.09)
+	EnvBuilder.grass(self, dry, _rng, 0.0, Color(0.42, 0.42, 0.2), Color(0.6, 0.52, 0.28))
+
+
+## Copses of oak in the far corners of the valley and river shingle.
+func _woods() -> void:
+	for c: Vector3 in [Vector3(-48, 0, -44), Vector3(-50, 0, 6), Vector3(8, 0, 50), Vector3(48, 0, 46), Vector3(-6, 0, -50)]:
+		for k in 9:
+			var p := c + Vector3(_rng.randf_range(-7, 7), 0, _rng.randf_range(-7, 7))
+			if _clear(p, 0.5) and p.distance_to(CRATER_POS) > 26.0:
+				EnvBuilder.tree(self, _y(p) + Vector3(0, -0.1, 0), _rng.randf_range(3.4, 5.2), _rng,
+					"oak" if k % 4 != 0 else "cypress", true)
+	# Shingle: small pale stones along both banks of the stream.
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.16
+	mesh.height = 0.14
+	mesh.radial_segments = 6
+	mesh.rings = 3
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	var n := int(700 * Graphics.clutter_density())
+	mm.instance_count = n
+	for i in n:
+		var z := _rng.randf_range(-56, 56)
+		var side := -1.0 if _rng.randf() < 0.5 else 1.0
+		var p := Vector3(river_x(z) + side * _rng.randf_range(1.8, 4.5), 0, z)
+		var s := _rng.randf_range(0.6, 2.2)
+		var b := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * _rng.randf_range(0.6, 1.0), s * _rng.randf_range(0.8, 1.3)))
+		mm.set_instance_transform(i, Transform3D(b, _y(p) + Vector3(0, 0.02, 0)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = EnvBuilder.rock_material(0.0, 2.0, "sand")
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
 
 
 ## The stream: a ribbon of water down the middle of the riverbed.

@@ -54,6 +54,24 @@ func want(effect: String) -> bool:
 	return true
 
 
+## How much ground clutter (grass, wildflowers, leaf cards) to scatter, as a
+## share of the full Ultra density. Scenes multiply their counts by this.
+func clutter_density() -> float:
+	match preset:
+		"high":
+			return 0.7
+		"deck":
+			return 0.45
+		"low":
+			return 0.25
+	return 1.0
+
+
+## How far away grass is still drawn, in metres.
+func clutter_range() -> float:
+	return {"ultra": 90.0, "high": 70.0, "deck": 50.0, "low": 38.0}.get(preset, 70.0)
+
+
 func apply() -> void:
 	var vp := get_viewport()
 	match preset:

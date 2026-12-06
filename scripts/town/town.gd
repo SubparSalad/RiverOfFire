@@ -113,7 +113,7 @@ func _greenery() -> void:
 		EnvBuilder.tree(self, Vector3(9.0 + _rng.randf_range(-2, 2), 0, z), _rng.randf_range(5, 8), _rng, "cypress", false)
 	var pts := PackedVector3Array()
 	var tries := 0
-	while pts.size() < 1800 and tries < 12000:
+	while pts.size() < 5200 and tries < 30000:
 		tries += 1
 		var p := Vector3(_rng.randf_range(-25, 25), 0.0, _rng.randf_range(-25, 25))
 		var on_square := absf(p.x) < 11.5 and p.z > -15.5 and p.z < 7.5
@@ -121,8 +121,10 @@ func _greenery() -> void:
 		if on_square or on_road:
 			continue
 		pts.append(p)
-	for i in 600:
-		pts.append(Vector3(_rng.randf_range(-45, 45), 0.0, _rng.randf_range(-70, -28)))
+	for i in 2400:
+		var q := Vector3(_rng.randf_range(-45, 45), 0.0, _rng.randf_range(-70, -28))
+		if absf(q.x) > 3.5:
+			pts.append(q)
 	EnvBuilder.grass(self, pts, _rng, 0.14)
 
 

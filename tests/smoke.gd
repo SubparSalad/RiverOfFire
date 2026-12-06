@@ -197,6 +197,7 @@ func _test_town() -> void:
 	check(GameState.party["rhys"]["hp"] == GameState.party["rhys"]["max_hp"], "resting at the inn restores HP")
 	check(GameState.denarii == money - TownScript.INN_COST, "the inn costs %d denarii" % TownScript.INN_COST)
 	check(GameState.flags.get("fellowship_inn", false), "first night at the inn plays the Fellowship scene")
+	_check_open_world_dressing(town, "Bethabara", 8, 20)
 	town.queue_free()
 	await get_tree().process_frame
 
@@ -220,8 +221,55 @@ func _test_world_map() -> void:
 	check(world._nearest_place() == "town", "Bethabara can be entered from the map")
 	leader.position = WorldScript.CRATER_POS + Vector3(-8, 0, 8)
 	check(world._nearest_place() == "crater", "the crater can be entered from the map")
+	_check_open_world_dressing(world, "valley", 30, 12)
 	world.queue_free()
 	await get_tree().process_frame
+	_test_clutter_density()
+
+
+## Grass, trees and a cloud sky in an open-air prologue scene.
+func _check_open_world_dressing(scene: Node, where: String, min_grass_chunks: int, min_trees: int) -> void:
+	var grass := scene.find_children("Grass*", "MultiMeshInstance3D", true, false)
+	var tufts := 0
+	for g: MultiMeshInstance3D in grass:
+		tufts += g.multimesh.instance_count
+	check(grass.size() >= min_grass_chunks, "%s has grass in %d chunks (%d tufts)" % [where, grass.size(), tufts])
+	check(grass.size() > 0 and (grass[0] as MultiMeshInstance3D).visibility_range_end > 0.0, "%s grass fades out with distance" % where)
+	var leafy := 0
+	for m: MultiMeshInstance3D in scene.find_children("*", "MultiMeshInstance3D", true, false):
+		var mat := m.material_override as ShaderMaterial
+		if mat != null and m.get_parent() != scene and String(mat.shader.resource_path).ends_with("grass.gdshader"):
+			leafy += 1
+	check(leafy >= min_trees, "%s trees carry wind-swayed leaf cards (%d)" % [where, leafy])
+	var envs := scene.find_children("*", "WorldEnvironment", true, false)
+	var sky_ok := false
+	if envs.size() > 0:
+		var env: Environment = (envs[0] as WorldEnvironment).environment
+		var sm: ShaderMaterial = null
+		if env.sky != null:
+			sm = env.sky.sky_material as ShaderMaterial
+		sky_ok = sm != null and String(sm.shader.resource_path).ends_with("day_sky.gdshader")
+	check(sky_ok, "%s has the painted day sky with clouds" % where)
+
+
+func _test_clutter_density() -> void:
+	var keep: String = Graphics.preset
+	var pts := PackedVector3Array()
+	for i in 2000:
+		pts.append(Vector3(float(i % 40), 0.0, floorf(i / 40.0)))
+	var counts := {}
+	for p: String in ["ultra", "deck", "low"]:
+		Graphics.preset = p
+		var holder := Node3D.new()
+		add_child(holder)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		counts[p] = EnvBuilder.grass(holder, pts, rng)
+		holder.queue_free()
+	Graphics.preset = keep
+	check(counts["ultra"] == 2000, "Ultra draws every grass tuft (%d)" % counts["ultra"])
+	check(counts["ultra"] > counts["deck"] and counts["deck"] > counts["low"] and counts["low"] > 200,
+		"grass density follows the preset (ultra %d, deck %d, low %d)" % [counts["ultra"], counts["deck"], counts["low"]])
 
 
 func _test_field() -> void:
