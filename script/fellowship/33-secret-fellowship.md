@@ -228,7 +228,7 @@ the return route above the Chasm, on the ledge where Ilka went silent. It's
 alone, thin, tangled in a thornbush on a mud shelf. Like the ewe in the Prelude.
 Exactly like her: one ear black.)*
 
-**ILKA:** *(her voice has only just come back after the Chasm; it cracks)* ...She's one of ours. *(beat)* She's one of the black-ears. From the ewe Mum used to call the silly.
+**ILKA:** *(her voice cracks; she has only just started praying again after the Chasm)* ...She's one of ours. *(beat)* She's one of the black-ears. From the ewe Mum used to call the silly.
 
 *(She climbs down the bank. She doesn't wait to be asked. She gets the lamb free,
 gets scratched, and carries it up across her shoulders.)* [S] Luke 15:5
@@ -245,7 +245,7 @@ gets scratched, and carries it up across her shoulders.)* [S] Luke 15:5
 
 *(A camp on the ledge. The lamb asleep across Ilka's knees.)*
 
-**ILKA:** I saw her. Across the Chasm. Mum. *(beat)* She was on the far side. She saw me. She looked so *well,* she looked like she did before the fever. She opened her mouth to say something and I couldn't hear it. And then I couldn't talk for three realms.
+**ILKA:** I saw her. Across the Chasm. Mum. *(beat)* She was on the far side. She saw me. She looked so *well,* she looked like she did before the fever. She opened her mouth to say something and I couldn't hear it. And then I couldn't pray for three realms.
 
 **LEAD OR AMOS:** What do you think she was saying?
 
