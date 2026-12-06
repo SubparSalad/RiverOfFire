@@ -499,8 +499,9 @@ She takes the carved sheep out of her pocket, looks at it, puts it back.)*
 > 2. **The apology.** "Hello, love. I'm sorry. I'm sorry for every Concord Day I missed and every game I didn't finish. If I'm late again, it isn't because you weren't worth coming home for. It was never that. I'm sorry." → sets `message_apology`
 > 3. **The warning.** "Rhys. Listen. If I don't come back, don't come looking. Don't let them tell you I was a hero. Whatever is under this stone is not ours. Be good. Be kind. Stay away from the Decarchy." → sets `message_warning`
 
-*(The recorder clicks off. She leaves it on a ledge by the wall. It will sit
-there for twelve years. It is found in Act II.)*
+*(The recorder clicks off. She holds it a moment, then puts it in her pocket
+beside the carved sheep instead of sending it. She never sends it. It is found
+in Act II, in her sealed quarters in Aurelion.)*
 
 *(She steps onto the seal. The hum rises.)*
 
