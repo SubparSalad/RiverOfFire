@@ -623,7 +623,7 @@ func _ai_free() -> void:
 			art_floor = max_vigor * 0.7
 		"aggressive":
 			art_floor = 10.0
-	var can_art := vigor >= art_floor and (tactic != "conserve" or target.is_broken())
+	var can_art: bool = vigor >= art_floor and (tactic != "conserve" or bool(target.is_broken()))
 	if decide and randf() < 0.25:
 		_ai_strafe = -_ai_strafe
 	# 3a. Ranged bands: support slings from 6.5-10 m; evade keeps clear and

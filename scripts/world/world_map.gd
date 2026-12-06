@@ -373,7 +373,7 @@ func _place_camera(snap: bool) -> void:
 func _nearest_place() -> String:
 	for id: String in PLACES:
 		var p: Vector3 = PLACES[id][1]
-		if Vector2(p.x - leader.position.x, p.z - leader.position.z).length() < ENTER_RADIUS + (3.0 if id == "crater" else 4.0):
+		if Vector2(p.x - leader.position.x, p.z - leader.position.z).length() < ENTER_RADIUS + (6.0 if id == "crater" else 4.0):
 			return id
 	return ""
 
