@@ -2,14 +2,14 @@
 
 Two-person scenes at campfires and in towns · Every scene the chapters point to
 
-> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
+> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
 
 **How Fellowship works** (story bible). In towns and at campfires, the player
 splits the party and walks around to find two-person scenes. Each scene offers
 two or three responses that change affection, and some change Resolve. The
 story bible plans about 150 scenes, 7 of them secret, a third of them
-lead-specific. This file holds every scene the chapters point to; the rest are
-added in later passes. The seven secret scenes are in
+lead-specific. This file holds every scene the chapters point to, F-01 to F-47; the rest
+are added in later passes. The seven secret scenes are in
 [Chapter 33](33-secret-fellowship.md).
 
 Each scene header gives who, where, when, and the values its choices are tagged
@@ -173,6 +173,70 @@ scratching. Amos has his foot in a bucket of lake water.)*
 > 2. "Let's count it down. Every night." → *(For the rest of Act I, the campfire shows a tally Ilka scratches on the LEAD's pack.)* · everyone's affection with the LEAD +1
 > 3. "Why would God allow this?" → **AMOS:** *(not offended; tired)* "Book says it's a warning, son. So people would turn. *(beat)* Did you see anybody turn?" · *(silence)* · Harvest +1 (honesty)
 
+## F-07 "Not a password"
+
+*Rhys and Amos · Kinneret Landing, the pier · Chapter 8, after the drowned chapel · Values: Humility, Faith, Honesty*
+
+*(Rhys sits on the end of the pier with his ribs strapped, after being thrown
+through the chapel wall. Amos brings two cups of something hot.)*
+
+**RHYS:** *(not taking the cup)* I said it right. The exact words. "In the name of the Jesus whom she preaches." *(beat)* It knew I didn't mean it.
+
+**AMOS:** It knew you didn't *know* Him. That's different. *(beat)* Sons of a priest tried the same words in Ephesus. Seven of them. Ran out of the house naked and bleeding. [S] Acts 19:13-16
+
+**RHYS:** That's meant to make me feel better?
+
+**AMOS:** It's meant to make you feel *normal.* *(beat)* It's not a password, son. It's a name. You use a man's name when you know him.
+
+> **CHOICE** *(Rhys)*
+> 1. "Then how do you get to know Him?" → **AMOS:** *(handing him the cup again; this time he takes it)* "Same as anyone. You talk. You listen. You stop pretending." · Amos Affection +4 · Rhys Resolve +3
+> 2. "I don't need to. I've got a blade." → **AMOS:** "Aye. Blade didn't help you through the wall either." · Amos Affection +1
+> 3. "I felt like a fraud." → **AMOS:** "Good. *(beat)* That's the first honest thing anyone's felt in that chapel in a year." · Amos Affection +3 · Harvest +1
+
+## F-08 "It doesn't hum"
+
+*Ilka and Ys · The road to the Scar · Chapter 9, after the seraphs' sermon · Values: Truth, Discernment*
+
+*(The ten seraphs hang in the sky over the Cradle like a crown. Half the
+towns on the road are kneeling. Ys is looking up, optics whirring.)*
+
+**YS:** Ilka Venn. They hum.
+
+**ILKA:** What?
+
+**YS:** The seraphs. Every one of them emits at four hundred and eighty cycles. *(beat)* That is a Concord projector frequency. *(beat)* I hummed at that frequency for eleven years.
+
+**ILKA:** *(slowly)* So they're not angels.
+
+**YS:** I do not know what angels sound like. I know what a projector sounds like. *(beat)* I would like to know what an angel sounds like. For comparison.
+
+**ILKA:** *(after a while)* The book says they say "fear not." Every time. And they won't let anyone worship them. *(beat)* That's how you tell. [S] Rev 22:8-9
+
+> **CHOICE** *(the LEAD, listening)*
+> 1. "Then we tell the towns." → **YS:** "They will not like it. I will tell them very clearly." · Ys Affection +2 · Ilka Affection +2
+> 2. "Ys, can you prove it?" → **YS:** "I can record it. Proof depends on whether anyone listens." · Ys Affection +3
+> 3. "Let them kneel. It's not our business." → **ILKA:** *(sharp)* "It's *exactly* our business." · Ilka Affection −3
+
+## F-09 "What it said"
+
+*Rhys and Ilka · The sheepfold above Harrowmere · Chapter 10, after the angel · Values: Fear, Honesty, Hope*
+
+*(Night after the angel. Neither of them can sleep. They sit with their backs
+to the fold wall, looking at the dark where Harrowmere was.)*
+
+**RHYS:** I've seen the seraphs up close. At the rig. *(beat)* They were beautiful. *(beat)* That was... it wasn't beautiful. It was *terrible.* I thought I'd die looking at it.
+
+**ILKA:** It said "do not be afraid."
+
+**RHYS:** It said it because I *was.* *(beat)* The seraphs never said it. Because they *wanted* us afraid.
+
+**ILKA:** *(quietly)* That's the difference. *(beat)* That's the whole difference.
+
+> **CHOICE**
+> 1. "Were you afraid?" → **ILKA:** "I'm always afraid. *(beat)* I just didn't feel alone, for a minute." · both Affection +4
+> 2. "I'm not sure what I believe." → **ILKA:** "That's all right. *(beat)* You saw what you saw." · both Affection +3 · Rhys Resolve +2
+> 3. Sit in silence until the sun comes up. → · both Affection +3 · both Resolve +3
+
 ---
 
 # Act II
@@ -226,6 +290,66 @@ to do.)*
 > 2. Burn it. → *(He feeds it to the fire, slowly.)* **YS:** "...I have kept a copy." · Ys Affection +2 · Rhys Resolve +2
 > 3. Turn the sheet over and write to Ilka's elders instead. → **YS:** "There is no letterhead for that." **RHYS:** "No. Good." · Ys Affection +2 · Ilka Affection +3 (if present)
 
+## F-12 "Fifty thousand pieces"
+
+*Veyla and Amos, or Tamsin and Calder · The Ash Wastes · Chapter 12, after the oracle-house · Values: Freedom, Shame, Mercy*
+
+{If Veyla}
+*(The pyre where Veyla burned her charms and books, still smoking. Amos is
+raking the ashes so nothing can be pulled back out. Veyla watches.)*
+
+**VEYLA:** Do you know what that was worth? *(beat)* House Dask said fifty thousand. In Ephesus they counted it too. Same number.
+
+**AMOS:** *(raking)* "Fifty thousand pieces of silver." *(beat)* Luke wrote down the price. I always thought that was strange. [S] Acts 19:19
+
+**VEYLA:** I don't. *(beat)* You write down the price so you know what you gave up. *(beat)* So you don't go back for it.
+
+> **CHOICE** *(the LEAD)*
+> 1. "You didn't give anything up. You got out." → **VEYLA:** *(a long breath)* "...Yes. Both." · Veyla Affection +4 · Veyla Resolve +3
+> 2. Help Amos rake. → **AMOS:** "Good. Keep raking." · Amos Affection +2 · Veyla Affection +2
+{End}
+
+{If Tamsin, and Calder is in the party}
+*(Tamsin's camp, after the raid. Calder sits playing
+quietly for the wounded. Tamsin sharpens arrows and glares at him.)*
+
+**TAMSIN:** Stop that. *(beat)* Nobody wants a *song.* They want the woman in the tower dead.
+
+**CALDER:** *(still playing, softly)* Maybe. *(beat)* The girl with the broken arm wanted a song. She asked.
+
+**TAMSIN:** *(beat)* ...Which girl?
+
+**CALDER:** Hepzi. Seven. *(beat)* She's asleep now.
+
+*(Tamsin stops sharpening. She doesn't say anything for a long time.)*
+
+> **CHOICE** *(the LEAD)*
+> 1. "You can want both, Tamsin." → **TAMSIN:** "I don't know how." · Tamsin Affection +3 · Calder Affection +2
+> 2. "Calder, play something for her too." → *(He does. Tamsin pretends not to listen.)* · Tamsin Affection +2 · Calder Affection +4
+{End}
+
+## F-13 "Render unto Caesar"
+
+*Amos and Sable · Port Cassia · Chapter 13, after Sable forges the papers · Values: Honesty, Freedom*
+
+*(Amos holding a forged Concord travel pass at arm's length, as if it might
+bite him. Sable, delighted with his own work.)*
+
+**SABLE:** That's the best seal I've ever done. Look at the *eagle.* The eagle has *feathers.*
+
+**AMOS:** It's a lie with feathers on.
+
+**SABLE:** It's a *door,* old man. With feathers on. *(beat)* The real one has a Mark attached to it. Would you rather have the real one?
+
+**AMOS:** *(a long silence)* ...No.
+
+**SABLE:** Then you've got a choice between a lie and a Mark, and you're holding the lie. *(beat)* Welcome to my whole life.
+
+> **CHOICE** *(the LEAD)*
+> 1. "It's the lesser wrong." → **AMOS:** "Is it? *(beat)* I'll pray about that on the shuttle. Loudly." · Harvest −1 · Sable Affection +3
+> 2. "Rahab hid the spies and lied to the king's men. And she's in the list of the faithful." → **AMOS:** *(pausing)* "...I'd forgotten that." · Amos Affection +2 · Sable Affection +2 [S] Josh 2:4-6 · [S] Heb 11:31
+> 3. "We'll find another way through." → **SABLE:** "There isn't one. *(beat)* But I respect the attempt." · Harvest +1 · Sable Affection −1
+
 ## F-14 "First flight"
 
 *Amos and the LEAD · The Concord shuttle from Port Cassia · Chapter 13 · Values: Courage, Humility*
@@ -269,6 +393,26 @@ does not belong to him. He has another one folded over his arm.)*
 > 1. "Give it back to him." → **SABLE:** "He's on another shuttle." **ILKA:** "Then give it to someone who's cold." *(He does, at Aurelion, to a refugee girl, and pretends it was his idea.)* · Sable Affection +2 · Harvest +2
 > 2. Take it. → **SABLE:** *(delighted)* "There she is." · Sable Affection +4 · Harvest −3 · Ys: "Theft. A coat."
 > 3. "Saints don't have nice coats, Sable." → **SABLE:** "Then I'm safe." *(beat; quieter)* "...Do they not?" **ILKA:** "Not the ones I know." · Sable Affection +3 · plants Sable's Zacchaeus scene
+
+## F-16 "Souls of men"
+
+*Rhys and Ilka · Aurelion, the Exchange floor · Chapter 16 · Values: Honesty, Generosity, Truth*
+
+*(After a round of the Exchange. The trading board scrolls: gold, silver,
+precious stones, pearls, fine linen, purple, silk, scarlet... cinnamon, wine,
+oil, wheat, beasts, sheep, horses, chariots. The last line has been blank all
+day. Now it isn't.)*
+
+**ILKA:** *(reading the board)* "...and slaves, and souls of men." [S] Rev 18:13
+
+**RHYS:** *(beat)* That's a listing for labour contracts. Work-camp placements. *(beat)* It's... it's normal. It's always been on the board. I never read to the end before.
+
+**ILKA:** It's the end of the list in the book, too.
+
+> **CHOICE** *(the LEAD)*
+> 1. Sell everything the party bought on the Exchange. → Harvest +3 · **RHYS:** "We lose four hundred credits." **ILKA:** "Good."
+> 2. "Let's just win the round and go." → Harvest −2 · Ilka Affection −2
+> 3. "Read me the whole list again. Slowly." → *(Rhys reads it. His voice changes by the end.)* · Rhys Resolve +4 · Ilka Affection +2
 
 ## F-17 "Is she"
 
@@ -330,6 +474,50 @@ their memories. Ilka is washing bandages in the cistern.)*
 > 2. "Tell me their names. I'll remember them too." → *(She does. Eleven names, and three dogs. Ilka repeats them.)* · Tamsin Affection +5
 > 3. "Corve was right about one thing. It hurts." → **TAMSIN:** "Of course it hurts. It's *supposed* to." · Tamsin Affection +1
 {End}
+
+## F-19 "By night"
+
+*Rhys and Hesper · Rhys route only · Aurelion, a stairwell in the Kade apartment tower · After Chapter 14, before Chapter 19 · Values: Knowledge, Courage, Curiosity*
+
+*(Late. A knock on the service door. Hesper Lyle, in a hooded coat, looking up
+and down the hall before she comes in. She hasn't joined; she won't until the
+burning.)*
+
+**HESPER:** Don't turn the light on. *(beat)* I shouldn't be here. If anyone on the Image project knew...
+
+**RHYS:** You taught me to read, Hesper. You can knock on my door.
+
+**HESPER:** *(sitting on the stairs, breathless)* I've been listening. To the people you brought. The shepherd. The old man. *(beat)* They say you have to be born again. *(beat)* I'm forty-six. How does that *work?* [S] John 3:4
+
+**RHYS:** *(beat)* I don't know. *(beat)* I asked the same thing. On a riverbed. They didn't explain it either. They just said "the wind bloweth where it listeth." [S] John 3:8
+
+**HESPER:** *(a laugh, frightened)* That's not an *answer.* That's *weather.*
+
+> **CHOICE** *(Rhys)*
+> 1. "Come and meet them. In daylight." → **HESPER:** "...Not yet. *(beat)* Soon." · Hesper Affection +4 · plants her sabotage notes
+> 2. "What are you building, Hesper? The Image. What is it?" → **HESPER:** *(long pause)* "Something that will talk. And they'll make people bow to it. *(beat)* And I wrote its voice." · Hesper Affection +3 · Rhys Resolve +2
+> 3. "You should go. It's not safe." → **HESPER:** "No. It isn't." *(She goes. She comes back two nights later.)* · Hesper Affection +1
+
+## F-20 "Three times"
+
+*Rhys and Ilka · Aurelion, a backstreet at dawn · Chapter 17, after Amos's denial · Values: Loyalty, Mercy, Grief*
+
+*(The morning after the holding yard. Amos has gone: he ran from the yard
+after the third denial and the dawn chime. The party sits on a step in a
+backstreet. Nobody has slept.)*
+
+**RHYS:** He said he didn't know us. *(beat)* Three times. I heard every one.
+
+**ILKA:** *(her face in her hands)* He taught me my letters. He held my dad's head when he died. *(beat)* He *ran.*
+
+**RHYS:** He was terrified. *(beat)* I've seen men break under questioning. Fleet men. Good men. *(beat)* It's not the same as not loving you.
+
+**ILKA:** *(looking up)* That's... *(beat)* That's exactly what Peter was. Isn't it. He loved Him. He still said it. [S] Matt 26:75
+
+> **CHOICE**
+> 1. "Then we go and find him." → **ILKA:** "Not yet. *(beat)* He has to come back on his own. That's how it goes in the book." · both Resolve +2 · plants F-23
+> 2. "I don't know if I can forgive him." → **ILKA:** "Me neither. *(beat)* I'm going to anyway. I just don't know how yet." · both Affection +3
+> 3. Pray for him, together, on the step. → Harvest +2 · both Resolve +3 · Amos's Resolve, wherever he is, +5
 
 ## F-21 "Pray for the hunter"
 
@@ -458,6 +646,60 @@ picks them the next morning. Tonight, the LEAD finds that companion alone.)*
 > 2. "I'll come back for you." → Affection +3 · Resolve +2
 {End}
 
+## F-25 "Your name is your name"
+
+*Pell and Calder · Sheol, after the one left at Harrowmere is found · Chapter 22 · Values: Memory, Rescue, Mercy*
+
+*(The one the LEAD didn't save at Harrowmere has been found alive among the
+grey dead in Sheol. Now both of them are at the same fire for the first time
+since the riverbank.)*
+
+{If Pell was the one found}
+**PELL:** *(very grey still, wrapped in Calder's coat)* I built a machine. Down here. It shouts names. So people don't forget theirs. *(beat)* I shouted yours a lot.
+
+**CALDER:** *(his voice breaking)* I heard it. *(beat)* I swear I heard it. Up top. At night.
+
+**PELL:** You *can't* have. *(beat)* ...Really?
+{End}
+
+{If Calder was the one found}
+*(The last night before Calder leads the rescued of Sheol up to the surface.
+He will not rejoin; this is the only fire the two of them share in Act III.)*
+
+**CALDER:** *(very grey, holding the clockwork bird Pell gives him)* I sang. Down here. Every night. *(beat)* I don't know who to. Nobody sings back in Sheol.
+
+**PELL:** *(furious, crying)* I *told* them you'd build something stupid and brave. *(beat)* I mean, *I* said *I* would. *(beat)* You were supposed to wait!
+
+**CALDER:** I did wait. *(beat)* I just sang while I did it.
+{End}
+
+> **CHOICE** *(the LEAD)*
+> 1. "I should have saved you both." → **PELL or CALDER:** *(whoever was found)* "You came down. *(beat)* That's saving." · both Affection +5
+> 2. Leave them alone together. → both Resolve +6
+
+## F-26 "Second breakfast"
+
+*Amos and Ys · Sheol, after the charcoal fire · Chapter 22 · Values: Faithfulness, Restoration, Service*
+
+*(The morning after Amos's restoration. He is cooking fish on coals, badly. Ys
+watches.)*
+
+**YS:** You were gone forty-one days.
+
+**AMOS:** I know.
+
+**YS:** I set out your bowl forty-one times. *(beat)* I would like to report that it was not wasted. You are here.
+
+**AMOS:** *(not looking up from the fish)* Ys, you're a machine. *(beat)* Why'd you keep doing it?
+
+**YS:** Because the bowl is a record. *(beat)* It recorded that we expected you. *(beat)* I keep records of what is true.
+
+*(Amos puts down the fork. He doesn't say anything for a long time.)*
+
+> **CHOICE** *(the LEAD)*
+> 1. "Ys never doubted you, Amos." → **YS:** "That is not accurate. I calculated a thirty per cent chance. I set the bowl out anyway." · Amos Affection +4 · Ys Affection +4
+> 2. "Burn the fish less, next time." → **AMOS:** *(a real laugh, the first since Aurelion)* "Get out." · Amos Affection +3 · Amos Resolve +3
+
 ## F-27 "Like a fish"
 
 *Pell and Grael · Sheol, the first camp after Grael joins · Chapter 22 · Ilka route, only if Pell is in the party · Values: Wonder, Gentleness, Freedom*
@@ -487,6 +729,282 @@ teach Grael to whistle. Grael, enormous and scarred, is trying very hard.)*
 > 1. Whistle back. → *(The three of them whistle across the dead, grey camp. A shade, nearby, turns its head.)* · Pell Affection +3 · Grael Affection +3 · Grael Resolve +4
 > 2. Clap. → · Pell Affection +2 · Grael Affection +2
 > 3. "Grael. Go and tell them what the Lord did for you." → **GRAEL:** *(looking at the shades)* "...They are listening?" *(beat)* "Then I will tell them." *(He walks over and sits among them.)* · Grael Resolve +5 · Harvest +2 [S] Mark 5:19
+
+## F-28 "Not talking to Him"
+
+*Ilka and Rhys · The Great Chasm, the near ledge · Chapter 23 · Values: Grief, Honesty, Patience*
+
+*(After the Chasm. Ilka has stopped praying. She still speaks, still fights,
+still uses Discernment; she just won't pray. Rhys finds her at the ledge.)*
+
+**RHYS:** You didn't pray at the waystone.
+
+**ILKA:** No.
+
+**RHYS:** You always pray at the waystone. You made *me* pray at the waystone.
+
+**ILKA:** *(not looking at him)* I saw my mother. On the other side. *(beat)* He *let* her be on the other side, and me on this one, and the gulf in the middle. *(beat)* I'm not talking to Him right now.
+
+**RHYS:** *(after a long silence)* My mother didn't send a message. For twelve years. *(beat)* I kept talking to her anyway. At the statue.
+
+> **CHOICE** *(Rhys)*
+> 1. "I'll pray for you, then. Until you want to." → **ILKA:** *(a long breath)* "...Fine. Don't make it long." · both Affection +5 · Ilka Resolve +3
+> 2. "You're allowed to be angry at Him." → **ILKA:** "I know. *(beat)* Half the Psalms are angry." · Ilka Affection +4
+> 3. Sit next to her and say nothing. → · Ilka Affection +3 · Ilka Resolve +2
+
+## F-29 "Ranks"
+
+*Juno and Doran · Gehenna, after Doran joins · Chapter 24 · Values: Order, Repair, Honesty*
+
+*(Only if Juno is in the party. Two Concord officers at one fire, one in a
+burnt black coat, one in a stripped-down uniform. Neither salutes. Both
+almost do.)*
+
+**JUNO:** Inquisitor Vask. *(beat)* I signed off on two of your warrants. At the Ring Gate.
+
+**DORAN:** I know. *(beat)* I remember your signature. Very neat.
+
+**JUNO:** *(beat)* Were they guilty?
+
+**DORAN:** *(after a long time)* They were unmarked. *(beat)* That was the whole charge.
+
+*(Juno looks into the fire for a long time.)*
+
+**JUNO:** Then we both owe them.
+
+**DORAN:** Yes.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Write their names down. Both of you." → *(They do, on the same sheet.)* · Juno Affection +3 · Doran Affection +3 · Doran's list (F-47) gains two names
+> 2. "You were following orders." → **JUNO and DORAN, together:** "No." *(They look at each other.)* · both Resolve +3
+
+## F-30 "Recipes in the Pit"
+
+*The whole party · The Abyss, the camp on the scaffold · Chapter 25 · Values: Fellowship, Joy*
+
+*(The story bible's argument about recipes in the Pit. The camp is on a
+scaffold over the smoke. Nobody can agree what to cook with what's left.)*
+
+**PELL:** *(if present)* Locust. We should eat a locust. John the Baptist ate locusts. [S] Matt 3:4
+
+**CALDER:** *(if present)* These are not *those* locusts, Pell.
+
+**SABLE:** *(if present)* I'm not eating anything with a crown on.
+
+**GRAEL:** *(if present, very gravely)* I have eaten worse.
+
+**EVERYONE:** *(beat)* ...
+
+**GRAEL:** *(after a while)* I was in the tombs a long time.
+
+**AMOS:** *(stirring)* Lentils. We have lentils. It's always lentils. *(beat)* Esau sold his birthright for lentils. That's how good they are. [S] Gen 25:34
+
+**YS:** *(if present)* I have analysed the lentils. They are lentils.
+
+> **CHOICE** *(the LEAD settles it)*
+> 1. "Lentils." → **AMOS:** "Thank you." · Amos Affection +3 · everyone's Resolve +2
+> 2. "Pell's right. Locust." → *(Pell cooks one. Everyone tries it. Nobody admits it's good.)* · Pell Affection +4 · everyone's Resolve +2
+> 3. "We share whatever we've got." → *(The pot gets a bit of everything. It's terrible. Everyone eats it.)* · everyone's Affection +2 · everyone's Resolve +3
+
+## F-31 "Superstition"
+
+*Hesper and Amos · Rhys route · The Abyss · Chapter 25 · Values: Knowledge, Faith, Humility*
+
+*(The bible's clash pair. Hesper is studying a dead locust with a lens.)*
+
+**HESPER:** Bio-engineered. Seventy per cent Concord. The other thirty per cent I can't account for. *(beat)* The crowns, for instance. Why *crowns?*
+
+**AMOS:** "And on their heads were as it were crowns like gold." *(beat)* Revelation nine. Written two thousand years before your lab. [S] Rev 9:7
+
+**HESPER:** *(tightly)* That's a *coincidence.* Or someone at the bio-legions read the book and designed to it. Rusk was the type.
+
+**AMOS:** Could be.
+
+**HESPER:** *(surprised)* You're not going to argue?
+
+**AMOS:** I'm too old to argue with a clever woman. *(beat)* I'll just wait and see which of us is right. I'm patient.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Maybe both of you are." → **HESPER:** "That's a cop-out." **AMOS:** "That's a *mystery.* Different thing." · Hesper Affection +2 · Amos Affection +2
+> 2. "Hesper, what's the thirty per cent?" → **HESPER:** *(long pause)* "...I don't know. And I hate that." · Hesper Affection +3 · Hesper Resolve +3
+> 3. "Amos, she built the Image. She's earned the right to doubt." → **AMOS:** "Aye. She has." · Hesper Affection +4 · Amos Affection −1
+
+## F-32 "In the dark"
+
+*Veyla and Rhys · Tartarus, a camp in the living dark · Chapter 26 · Values: Shame, Honesty, Freedom*
+
+*(Only if Veyla is in the party. The dark presses on the lamps. Veyla is the
+calmest one there.)*
+
+**RHYS:** How are you not afraid?
+
+**VEYLA:** I lived behind a curtain for fourteen years. In the dark. Listening to a voice. *(beat)* The dark's not what's frightening. *(beat)* What's frightening is when it starts to *talk.*
+
+**RHYS:** *(listening to the silence)* It's not talking.
+
+**VEYLA:** Not yet. *(beat)* When it does, it'll sound like your mother.
+
+*(Rhys goes very still.)*
+
+**VEYLA:** I'm sorry. *(beat)* That was the stone talking. Old habit. I *read* people. *(beat)* I'm trying to stop.
+
+> **CHOICE** *(Rhys)*
+> 1. "Don't stop. Warn me, if you hear it." → **VEYLA:** "...I will. *(beat)* That's the first time anyone's asked me to use it for *them.*" · Veyla Affection +5 · Rhys Resolve +2
+> 2. "That was cruel." → **VEYLA:** "Yes. *(beat)* I'm sorry." · Veyla Affection +1 · Veyla Resolve +2
+
+## F-33 "Brother"
+
+*Doran and his Ananias (Amos, Ilka or Rhys, whoever laid hands on him) · Gehenna, three days after the blinding · Chapter 24 · Values: Repair, Mercy*
+
+*(Doran can see again. He's sitting with his back to a rock, looking at his
+own hands. His Ananias sits down beside him.)*
+
+**DORAN:** I could see you before. *(beat)* The scales. Whatever they were. I could see your face, before the light came back. *(beat)* You looked afraid of me.
+
+**ANANIAS:** *(by role)* I was.
+
+**DORAN:** And you came anyway. *(beat)* Why?
+
+{If Amos}
+**AMOS:** Because I ran once. In a courtyard. *(beat)* I wasn't going to run from a blind man.
+{End}
+
+{If Ilka}
+**ILKA:** Because I'm not talking to God right now. *(beat)* But I still do what He says. *(beat)* That's annoying, actually.
+{End}
+
+{If Rhys}
+**RHYS:** Because somebody let me be a fraud in a chapel once, and didn't laugh. *(beat)* I owed it on.
+{End}
+
+> **CHOICE** *(the LEAD, if not the Ananias)*
+> 1. Leave them to it. → Doran Affection with the Ananias +6 · Doran Resolve +4
+> 2. Sit with them. → · Doran Affection +4 · Doran Resolve +3
+
+## F-34 "The chair"
+
+*The LEAD and Ys · After the Eighth Realm, only if the LEAD saw the throne · Chapter 27 · Values: Truth, Service*
+
+*(The camp after the Eighth Realm. The LEAD can't stop thinking about the
+throne and the warm voice.)*
+
+**YS:** You were in there for eleven minutes. *(beat)* You said nothing for nine of them.
+
+**LEAD:** It said I could be like God. *(beat)* It was so *kind* about it.
+
+**YS:** I have the transcript. *(beat)* It said "you." Two hundred and eight times. It did not say anyone else's name once. *(beat)* That is not how the book talks.
+
+> **CHOICE**
+> 1. "Delete it." → **YS:** "No. *(beat)* I keep records of what is true. That was true. It was also a lie." · Ys Affection +3 · LEAD Resolve +3
+> 2. "Read me what the book says instead." → **YS:** "'Let this mind be in you... who, being in the form of God, thought it not robbery to be equal with God: but made himself of no reputation.'" *(beat)* "It is the opposite direction." · Ys Affection +4 · Harvest +2 [S] Phil 2:5-7
+
+## F-35 "He walked"
+
+*Doran and the LEAD · The Shore, after Crane · Chapter 28 · Values: Zeal, Repair, Grief*
+
+*(Only if Doran is in the party. He's watching the road up, where Crane walked
+away toward his Prince.)*
+
+**DORAN:** He trained me. *(beat)* Crane. When I was nineteen. He taught me how to stand at a door so the family inside sees you before they hear you. *(beat)* "Fear first. Then the knock."
+
+**LEAD:** You're not him.
+
+**DORAN:** I was exactly him. *(beat)* Then three times someone spared me, and someone prayed for me by name at a fire, and a light knocked me off my feet in Gehenna. *(beat)* Nobody did that for Crane.
+
+> **CHOICE**
+> 1. "Pray for him, then." → *(Doran does. It's short and awkward and the first prayer he's said aloud for someone else.)* · Doran Resolve +5 · Harvest +2
+> 2. "It's too late for him." → **DORAN:** "The book says it's too late when it's too late. *(beat)* Not before." · Doran Affection +2
+> 3. "You're here. That's what matters." → Doran Affection +4
+
+## F-36 "On her shoulders"
+
+*Ilka and Tobin · The road up from the Shore · After 28(c), only if Tobin is rescued · Values: Family, Rescue, Joy*
+
+*(The long climb. Ilka hasn't put Tobin down since the pen, though he's ten and
+far too big. He's asleep. Then he isn't.)*
+
+**TOBIN:** *(into her neck)* Ilka. *(beat)* I can walk.
+
+**ILKA:** No.
+
+**TOBIN:** I *can.*
+
+**ILKA:** I know you can. *(beat)* No.
+
+**TOBIN:** *(after a while)* I carved Mum's name too. Once. In Sheol. *(beat)* Was that all right?
+
+**ILKA:** *(stopping)* ...Yes. *(beat)* Yes, it was. *(beat)* I saw her, Tobin. Across the Chasm. *(beat)* She looked well.
+
+**TOBIN:** *(very quietly)* Did she say anything?
+
+> **CHOICE** *(Ilka)*
+> 1. "She said she'll see us." → **TOBIN:** "Good." *(He goes back to sleep.)* · Ilka Resolve +10 · requires S-04 "The Hundredth Sheep"; otherwise "I couldn't hear her. But I think she was saying that."
+> 2. "I couldn't hear. But she was smiling." → **TOBIN:** "She always smiled when she was cross. Remember?" **ILKA:** *(laughing, crying)* "I remember." · Ilka Resolve +8
+
+## F-37 "Varo"
+
+*Tamsin and Calder · Gehenna, the foundries · Chapter 24, only if Tamsin joined and Calder is in the party · Values: Revenge, Mercy*
+
+*(The bible's clash pair. Captain Varo, who led the raid on Reedwater, is in the
+foundries. Tamsin has been waiting a year for this.)*
+
+**TAMSIN:** *(stringing her bow)* He's in there. Varo. *(beat)* I'm going in alone.
+
+**CALDER:** No, you're not.
+
+**TAMSIN:** You'll *sing* at him?
+
+**CALDER:** *(quietly)* My wife died of a fever the Concord wouldn't treat because we were unmarked. *(beat)* I know which officer signed the order. I've known for a year. *(beat)* He lives in Port Cassia. I walked past his house twice.
+
+**TAMSIN:** *(beat)* And?
+
+**CALDER:** And I walked past it. *(beat)* I'm not telling you what to do. I'm telling you you're not going alone.
+
+> **CHOICE** *(the LEAD)*
+> 1. "We all go." → *(At the foundries, Tamsin finds Varo chained among the workers he once commanded, half-dead. She cuts his chains. She doesn't look at him.)* · Tamsin Resolve +6 · Calder Affection +4 · the count in "Tamsin's Seventy-Seven" starts
+> 2. "Let her go alone." → **CALDER:** *(he goes anyway, ten paces behind)* · Tamsin Affection +2
+> 3. "Varo deserves it." → **CALDER:** "Probably. *(beat)* So do I, some days." · Tamsin Affection +3 · Calder Affection −3
+
+## F-38 "The count"
+
+*Pell and Ys · The Shore, after the last pens · Chapter 28 · Values: Rescue, Truth*
+
+*(Only if Pell is in the party. Pell and Ys sit on the jetty, going through
+the count, name by name.)*
+
+**PELL:** Read the ones we didn't get.
+
+**YS:** Pell...
+
+**PELL:** *Read* them. *(beat)* Somebody should say them out loud. Down here. Where they are.
+
+*(If all 412 were rescued, Ys says: "There are none." Pell looks at it for a
+long time, and then lies down on the jetty and laughs until she cries. If not,
+Ys reads them, one by one. Pell repeats every name.)*
+
+> **CHOICE** *(the LEAD)*
+> 1. Say the names with them. → Pell Affection +5 · Ys Affection +5
+> 2. "We'll come back for them." → **YS:** "The way is closing." **PELL:** "Then we'll *open* it." · Pell Resolve +4
+
+## F-39 "Empty"
+
+*Amos and the LEAD · The Shore, at the edge of the empty lake · Chapter 28 · Values: Fear, Hope, Faithfulness*
+
+*(The lake of fire, ready, empty. Amos stands looking at it a long time.)*
+
+**AMOS:** There's nobody in it.
+
+**LEAD:** Not yet.
+
+**AMOS:** *(nodding)* "Prepared for the devil and his angels." *(beat)* Not for us. Not made for us. *(beat)* I always held on to that verse. Everlasting fire, prepared for the devil. [S] Matt 25:41
+
+**LEAD:** And the people who end up in it?
+
+**AMOS:** *(very quietly)* Went where it wasn't meant for them. *(beat)* That's the saddest sentence I know. *(beat)* I've got a son out there somewhere.
+
+> **CHOICE**
+> 1. "Then we keep pulling people out. As long as there's a door." → **AMOS:** "Aye. As long as there's a door." · Amos Affection +5 · Amos Resolve +4
+> 2. Stand with him in silence. → · Amos Affection +4
 
 ---
 
