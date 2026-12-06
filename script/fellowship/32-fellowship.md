@@ -2227,3 +2227,353 @@ chirps. Badly, then less badly.)*
 > **CHOICE** *(the LEAD)*
 > 1. "You already are, Hesper." → Hesper Resolve +5 · Amos Affection +2 · Hesper's arc moves toward *In His Image*
 > 2. Leave them. → Hesper Resolve +3
+
+---
+
+# Lead-specific scenes (F-102 onward)
+
+*(Scenes that play only on one route, because the LEAD is the one the companion
+is talking to. The story bible plans about a third of all Fellowship scenes this
+way.)*
+
+## F-102 "Ensign"
+
+*Rhys and Ys · Rhys route · Act I · Values: Duty, Truth*
+
+**YS:** Ensign.
+
+**RHYS:** Ys, there's no fleet. You can call me Rhys.
+
+**YS:** I can. *(beat)* I would prefer not to. *(beat)* "Ensign" is the last thing in my memory that is still true. You are still the officer I was assigned to.
+
+**RHYS:** *(after a while)* ...All right. *(beat)* Ensign.
+
+> **CHOICE** *(Rhys)*
+> 1. "Then I'll try to deserve it." → Ys Affection +4 · Rhys Resolve +2
+> 2. "Just Rhys, when we're alone." → **YS:** "Just Rhys." *(beat)* "That felt strange. I will practise." · Ys Affection +3
+
+## F-103 "Son"
+
+*Rhys and Amos · Rhys route · Act I · Values: Belonging, Tradition*
+
+**RHYS:** You call me "son."
+
+**AMOS:** I call every lad under forty "son."
+
+**RHYS:** I know. *(beat)* Nobody's called me that since I was seven.
+
+**AMOS:** *(putting another log on the fire)* Well. *(beat)* Get used to it.
+
+> **CHOICE** *(Rhys)*
+> 1. "Thank you, Amos." → Amos Affection +4 · Rhys Resolve +3
+> 2. Say nothing; sit closer to the fire. → Amos Affection +3
+
+## F-104 "Manners"
+
+*Rhys and Calder · Rhys route · Act I · Only if Calder was saved · Values: Belonging, Beauty*
+
+**CALDER:** You say "thank you" to the goats.
+
+**RHYS:** I do not.
+
+**CALDER:** You said "excuse me" to one this morning. It was in your way. *(beat)* Concord manners. *(beat)* I like them. Nobody's ever excused themselves to a goat in Harrowmere.
+
+> **CHOICE** *(Rhys)*
+> 1. "It seemed rude not to." → Calder Affection +3 (he laughs)
+> 2. Thank the next goat out loud, on purpose. → Calder Affection +4 · Pell Affection +2 (if present)
+
+## F-105 "Lilies"
+
+*Rhys alone · Rhys route · Act II, the Avenue of Founders · Values: Memory, Grief*
+
+*(Rhys, alone at night, at his mother's statue. The lilies from last year are
+dried on the plinth. He doesn't put new ones down. He sits.)*
+
+**RHYS:** *(to the statue)* I'm back. *(beat)* I've been on the Cradle. There's a girl there who carves sheep. *(beat)* And an old man who calls me son. *(beat)* You'd hate them. *(beat)* No. You'd like them. That's worse.
+
+> **CHOICE**
+> 1. Put down new lilies. → Rhys Resolve +2
+> 2. Take the dried ones away and leave the plinth bare. → Rhys Resolve +3 · *(foreshadows 19(g))*
+
+## F-106 "Fellow officer"
+
+*Rhys and Juno · Rhys route · Act II · Only if Juno joined · Values: Duty, Order*
+
+*(The bible says Juno speaks to Rhys as a fellow officer and pulls hardest on
+him.)*
+
+**JUNO:** Ensign. *(beat)* You're the only one here who understands what we swore.
+
+**RHYS:** I swore to the fleet.
+
+**JUNO:** We both did. *(beat)* The fleet still exists, Kade. It's just not in the sky. It's in barracks. In Aurelion. Waiting for officers who know what they're doing.
+
+**RHYS:** *(slowly)* Are you asking me to go back?
+
+**JUNO:** *(beat)* I'm asking whether you've thought about it.
+
+> **CHOICE** *(Rhys)*
+> 1. "I swore to protect people. These are the people." → Juno Affection +3 · Rhys Resolve +4
+> 2. "Sometimes." → Juno Affection +4 · Harvest −2
+> 3. "No." → Juno Affection −2 · Rhys Resolve +2
+
+## F-107 "The pod"
+
+*Rhys and Doran · Rhys route · Act III · Only if Doran joined · Values: Repair, Duty*
+
+**DORAN:** I searched the wreck of the *Daystar* after it came down. *(beat)* I logged the survivors' bunks. *(beat)* Petty Officer Tolliver's boots were still under his.
+
+**RHYS:** *(very quiet)* I know. I took them.
+
+**DORAN:** *(looking at his feet)* ...Good. *(beat)* Good.
+
+> **CHOICE** *(Rhys)*
+> 1. "Dace would have liked you. He liked everyone." → Doran Affection +3 · Rhys Resolve +2
+> 2. "Why did you log them?" → **DORAN:** "Habit. *(beat)* I wanted someone to have written them down." · Doran Affection +3
+
+## F-108 "Grammar"
+
+*Rhys and Hesper · Rhys route · Act III · Values: Knowledge, Belonging*
+
+**HESPER:** "Me and Ilka went." *(beat)* You said that. Just now.
+
+**RHYS:** It's how they talk on the Cradle.
+
+**HESPER:** It's how *you* talk now. *(beat)* You used to say "Ilka and I." You said it beautifully. You said everything beautifully. Like a recording.
+
+**RHYS:** *(beat)* Is that bad?
+
+**HESPER:** *(smiling)* It's *wonderful.* *(beat)* You sound like a person.
+
+> **CHOICE** *(Rhys)*
+> 1. "You taught me to sound like a recording." → **HESPER:** "I did. *(beat)* I'm sorry." · Hesper Affection +4
+> 2. "Ilka and I thank you." → **HESPER:** *(laughing)* "Show-off." · Hesper Affection +3
+
+## F-109 "Mothers"
+
+*Rhys and Sable · Rhys route · Act III, after 19(g) · Only if Sable joined · Values: Honesty, Freedom*
+
+**SABLE:** My mother sold me for a debt when I was eight. *(beat)* Yours left for twelve years and came back with a halo. *(beat)* I think mine was more honest.
+
+**RHYS:** *(stiff)* That's not funny.
+
+**SABLE:** It isn't. *(beat)* I mean it. *(beat)* At least mine didn't lie to me about what she was.
+
+> **CHOICE** *(Rhys)*
+> 1. "I'm sorry, Sable." → **SABLE:** "Don't be. It made me a very good forger." · Sable Affection +4
+> 2. "Mine still might come out." → **SABLE:** *(gently, for him)* "...Yeah. Maybe she might." · Sable Affection +3 · Rhys Resolve +2
+
+## F-110 "Read me"
+
+*Rhys and Veyla · Rhys route · Act II or later · Only if Veyla joined · Values: Honesty, Freedom*
+
+**RHYS:** Read me. *(beat)* The way you used to. Without the stone.
+
+**VEYLA:** I don't do that anymore.
+
+**RHYS:** Please. *(beat)* I need to know if I'm... if I'm going to go to her. When she asks.
+
+**VEYLA:** *(after a long time)* ...You want to. *(beat)* You want to so much it shows in your hands. *(beat)* But you keep looking at the shepherd before you answer anything. *(beat)* That's all I can see. That's not the future. That's just now.
+
+> **CHOICE** *(Rhys)*
+> 1. "That's enough." → Veyla Affection +4 · Rhys Resolve +3
+> 2. "I'll stop looking at her, then." → **VEYLA:** "Don't." · Veyla Affection +2
+
+## F-111 "Wrong way round"
+
+*Rhys and Ilka · Rhys route · Act I · Values: Belonging, Wonder*
+
+*(Ilka teaching Rhys to herd. He walks straight at the sheep, as his mother
+did. They scatter.)*
+
+**ILKA:** No, no. You *walk at them.* Don't walk at them.
+
+**RHYS:** Then how do I...
+
+**ILKA:** Walk *beside* them. Where they can see you. *(beat)* They don't follow the one who chases. They follow the one they know.
+
+**RHYS:** *(beat)* There was a woman who did that. On a river. When you were little. You told me.
+
+**ILKA:** *(beat)* ...Yes.
+
+> **CHOICE** *(Rhys)*
+> 1. Try again, beside them. → *(It works, a bit.)* · Ilka Affection +4
+> 2. "She sounds like my mother." → **ILKA:** *(a long look)* "Lots of people can't herd." · Ilka Affection +2 · *(plants S-02)*
+
+## F-112 "Ilka Venn"
+
+*Ilka and Ys · Ilka route · Act I · Values: Truth, Belonging*
+
+**ILKA:** Why do you always say my whole name?
+
+**YS:** You introduced yourself that way. At the pod. "I'm Ilka Venn." *(beat)* It is the only data I was given.
+
+**ILKA:** You can just say Ilka.
+
+**YS:** I could. *(beat)* But Ilka Venn is the person who pulled me out of the reeds. *(beat)* I would like to keep all of her.
+
+> **CHOICE** *(Ilka)*
+> 1. "Then keep it." → Ys Affection +4
+> 2. "Say 'Ilka' once. For me." → **YS:** "Ilka." *(beat)* "That was very short." · Ys Affection +3
+
+## F-113 "Elders"
+
+*Ilka and Amos · Ilka route · Act I · Values: Tradition, Faith*
+
+**AMOS:** You'll be an elder one day.
+
+**ILKA:** I'm eighteen.
+
+**AMOS:** I was nineteen. Selah said I was too young. *(beat)* She was right. I did it anyway. *(beat)* There's not many of us left, girl. Somebody'll have to read on the Sabbath.
+
+**ILKA:** *(very quietly)* Dad was going to be an elder.
+
+**AMOS:** I know. *(beat)* He'd have hated it. *(beat)* He'd have been good at it.
+
+> **CHOICE** *(Ilka)*
+> 1. "Then I'll read. When it's time." → Amos Affection +4 · Ilka Resolve +3
+> 2. "Not yet, Amos." → **AMOS:** "No. Not yet." · Amos Affection +3
+
+## F-114 "Home"
+
+*Ilka and Grael · Ilka route · Act III · Values: Gratitude, Belonging*
+
+**GRAEL:** You told me to go home. *(beat)* In the tombs. When I begged to come with you.
+
+**ILKA:** I know. *(beat)* I'm sorry. Then home went into the ground.
+
+**GRAEL:** *(shaking his head)* You were right. *(beat)* I went home. I told them. My father wept. *(beat)* I had one week of home. *(beat)* It was the best week.
+
+> **CHOICE** *(Ilka)*
+> 1. "We'll get them back. Your father too." → Grael Affection +5 · Grael Resolve +3
+> 2. "Tell me about the week." → *(He does, slowly. Honey. His father's bees. A bed.)* · Grael Affection +6
+
+## F-115 "Shiny things"
+
+*Ilka and Sable · Ilka route · Act II · Only if Sable joined · Values: Freedom, Honesty, Generosity*
+
+*(The bible says Sable flirts with Ilka and tempts her to steal. A market stall
+in Aurelion. A silver hairpin.)*
+
+**SABLE:** That would look *lovely* on you. *(beat)* And it would look lovely *off* the stall, too, if you see what I mean.
+
+**ILKA:** *(trying not to laugh)* Stop it.
+
+**SABLE:** Nobody's watching. *(beat)* Go on. One shiny thing. For the shepherd who never has anything shiny.
+
+> **CHOICE** *(Ilka)*
+> 1. Take it. → Harvest −3 · Sable Affection +4 · Ys: "Theft. A hairpin."
+> 2. Buy it. → **SABLE:** "With *money?* Who *are* you?" · costs 40 credits · Sable Affection +2
+> 3. "Buy it for the refugee girl at the cistern." → **SABLE:** *(beat)* "...You're impossible." *(He does.)* · Harvest +2 · Sable Affection +3
+
+## F-116 "Loud"
+
+*Ilka and Calder · Ilka route · Act I · Only if Calder was saved · Values: Grief, Mercy*
+
+*(The bible says Calder comforts Ilka's grief.)*
+
+**CALDER:** You don't cry.
+
+**ILKA:** I cry. *(beat)* Just not where Tobin could see. *(beat)* And now there's no Tobin to see.
+
+**CALDER:** *(starting to play, very softly)* Then I'll play loud. *(beat)* Nobody can hear you over a harp.
+
+*(He plays. After a while, Ilka cries. Nobody hears.)*
+
+> **CHOICE**
+> 1. Let him play until she's done. → Calder Affection +5 · Ilka Resolve +5
+
+## F-117 "Lost"
+
+*Ilka and Rhys · Ilka route · Act I · Values: Honesty, Belonging*
+
+*(The bible says Rhys, as a companion on Ilka's route, is quieter and more
+openly lost.)*
+
+**RHYS:** I don't know what I'm doing here.
+
+**ILKA:** You're walking. *(beat)* That's what you're doing. You're walking with us.
+
+**RHYS:** I mean... *(beat)* I'm an officer of a fleet that's gone, on a world I'd never heard of, with a girl who talks to sheep. *(beat)* I don't know what I *am.*
+
+**ILKA:** *(beat)* "The Lord is my shepherd." *(beat)* That's who you are. One of the sheep. *(beat)* That's all any of us are. [S] Ps 23:1
+
+> **CHOICE** *(Ilka)*
+> 1. "And you're our friend." → Rhys Affection +5 · Rhys Resolve +3
+> 2. "You'll find out." → Rhys Affection +3
+
+## F-118 "Trust"
+
+*Ilka and Veyla, or Ilka and Tamsin · Ilka route · Act II · Values: Forgiveness, Trust*
+
+{If Veyla}
+**VEYLA:** You don't trust me.
+
+**ILKA:** I don't know you yet. *(beat)* That's different.
+
+**VEYLA:** What would it take?
+
+**ILKA:** *(holding out the waterskin)* Fill this at the spring and bring it back. *(beat)* That's how it starts. Little things. *(beat)* Then big ones.
+{End}
+
+{If Tamsin}
+**TAMSIN:** You trust too easily. *(beat)* That oracle in the tower. You'd have forgiven her before she said sorry.
+
+**ILKA:** Maybe.
+
+**TAMSIN:** That's *dangerous.*
+
+**ILKA:** *(beat)* So's not trusting anyone. *(beat)* You're very alone, Tamsin.
+{End}
+
+> **CHOICE** *(Ilka)*
+> 1. "We'll take it slowly." → Affection +4
+> 2. "I'm here, anyway." → Affection +3 · Resolve +2
+
+## F-119 "Behind me"
+
+*Ilka and Juno · Ilka route · Act II · Only if Juno joined · Values: Protection, Faith*
+
+**JUNO:** You pray before every fight.
+
+**ILKA:** Yes.
+
+**JUNO:** What do you say?
+
+**ILKA:** *(beat)* That we'll all come back. *(beat)* And if we don't, that someone else will bring the ones we couldn't.
+
+**JUNO:** *(after a while)* ...Say one for my marines. In Aurelion. *(beat)* They don't pray. Someone should.
+
+> **CHOICE** *(Ilka)*
+> 1. Pray for them now, out loud, by name. *(Juno gives the names.)* → Juno Affection +5 · Juno Resolve +4
+> 2. "I'll pray for them every night." → Juno Affection +4
+
+## F-120 "Hands"
+
+*Ilka and Doran · Ilka route · Act III · Only if Ilka was Doran's Ananias · Values: Mercy, Repair*
+
+**DORAN:** Your hands were shaking. *(beat)* When you put them on my head.
+
+**ILKA:** I wasn't talking to God. *(beat)* I was still angry. About my mother. *(beat)* I did it anyway.
+
+**DORAN:** *(beat)* Then that's the bravest thing anyone's done for me. *(beat)* Doing it angry.
+
+> **CHOICE** *(Ilka)*
+> 1. "I'm talking to Him again now." → Doran Affection +5 · Ilka Resolve +3
+> 2. "Don't make me regret it." → **DORAN:** "I won't." *(beat)* "I'll spend every day making sure." · Doran Affection +4
+
+## F-121 "Tobin's bed"
+
+*Ilka alone · Ilka route · Act I, Harrowmere's ruins · Values: Grief, Hope*
+
+*(The edge of the swallowed town. The Venn house is gone. Ilka has found a
+single thing on the surface: Tobin's blanket, caught on a fence.)*
+
+**ILKA:** *(folding it, very carefully)* You always kicked this off. *(beat)* I'd come in and put it back. Every night. *(beat)* You never knew.
+
+*(She puts it in her pack.)*
+
+**ILKA:** I'll bring it down. *(beat)* You'll be cold. *(beat)* You always get cold.
+
+> **CHOICE**
+> 1. Keep it. → [ITEM] **Tobin's Blanket** (key item). In 28(c), if Tobin is rescued, Ilka puts it round him. · Ilka Resolve +4
