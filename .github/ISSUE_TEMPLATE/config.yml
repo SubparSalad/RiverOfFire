@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Player guides
+    url: https://github.com/subparsalad/riveroffire/tree/main/guides
+    about: Controls, strategy, secrets and FAQ. Check here before filing a question.

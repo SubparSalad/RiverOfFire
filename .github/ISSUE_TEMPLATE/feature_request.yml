@@ -1,0 +1,23 @@
+name: Feature or content idea
+description: Suggest a feature, balance change or piece of content.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [Combat or balance, Story or dialogue, World or dungeon, Crafting or items, UI or controls, Art or audio, Tools or CI, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should change, and why it makes the game better.
+    validations:
+      required: true
+  - type: textarea
+    id: docs
+    attributes:
+      label: Design documents it touches
+      description: Which part of docs/ (story bible, combat spec, style guide, content scope) this agrees with or changes. Story elements need an [S], [T] or [G] tag.
