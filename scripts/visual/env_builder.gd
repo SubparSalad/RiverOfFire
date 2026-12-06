@@ -461,7 +461,10 @@ static func tree(parent: Node3D, pos: Vector3, height: float, rng: RandomNumberG
 		root.add_child(mi)
 		if kind != "cypress" and c.x != 0.0:
 			var limb := cylinder(root, height * 0.012, height * 0.025, Vector2(c.x, c.z).length() * 1.2, Vector3(c.x * 0.5, c.y - c.w * 0.6, c.z * 0.5), "bark", 5)
-			limb.look_at_from_position(limb.position, Vector3(c.x, c.y, c.z), Vector3.UP)
+			# Aim the limb in the tree's own space (look_at_from_position would
+			# set a global transform and pile every tree's limbs at the origin).
+			var dir: Vector3 = (Vector3(c.x, c.y, c.z) - limb.position).normalized()
+			limb.basis = Basis.looking_at(dir, Vector3.UP)
 			limb.rotate_object_local(Vector3.RIGHT, PI * 0.5)
 	_leaf_cards(root, clumps, rng, kind == "cypress", kind == "cypress")
 	if collide:

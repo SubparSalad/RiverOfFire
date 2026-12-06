@@ -240,6 +240,7 @@ func _test_world_map() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	_test_clutter_density()
+	_test_tree_limbs_stay_on_tree()
 
 
 ## Grass, trees and a cloud sky in an open-air prologue scene.
@@ -288,6 +289,24 @@ func _test_clutter_density() -> void:
 	check(counts["ultra"] == 2000, "Ultra draws every grass tuft (%d)" % counts["ultra"])
 	check(counts["ultra"] > counts["deck"] and counts["deck"] > counts["low"] and counts["low"] > 200,
 		"grass density follows the preset (ultra %d, deck %d, low %d)" % [counts["ultra"], counts["deck"], counts["low"]])
+
+
+## Every part of a tree (trunk, limbs, leaves) stays beside that tree, even
+## far from the world origin. Limbs once piled up at the origin, on the well.
+func _test_tree_limbs_stay_on_tree() -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	var far := 0.0
+	for kind: String in ["oak", "olive", "cypress"]:
+		var at := Vector3(60.0, 0.0, -45.0)
+		var tree: Node3D = EnvBuilder.tree(holder, at, 6.0, rng, kind, false)
+		for n: Node in tree.find_children("*", "MeshInstance3D", true, false):
+			var mi := n as MeshInstance3D
+			far = maxf(far, Vector2(mi.global_position.x - at.x, mi.global_position.z - at.z).length())
+	holder.queue_free()
+	check(far < 6.0, "tree limbs and leaves stay on their tree (farthest part %.1f m out)" % far)
 
 
 func _test_field() -> void:
