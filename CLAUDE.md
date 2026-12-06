@@ -35,6 +35,20 @@ https://claude.ai/artifact/LWyvRTp2xznZtExPEf9nna, content scope
 https://claude.ai/artifact/FeACwZNzm9DzbZNZ5fiaTe. If you can read the live
 doc and it has changed, refresh the copy in `docs/` in the same PR.
 
+## The game script
+
+`script/` holds the whole game script, one Markdown file per chapter, in the
+Star Ocean 2 script format (see `script/README.md` for the format key, the
+LEAD/CO-LEAD convention and the [S]/[T]/[G] tags). It follows the story bible
+and the content scope. Rules when touching dialogue:
+
+- Lines already in the build (for example `scripts/town/town.gd`) are kept word
+  for word in the script; `script/continuity.md` lists every place the two
+  differ and the script's own decisions. Update it when either side changes.
+- Scripture is quoted in the KJV, with the reference beside the line.
+- New speakers go in `script/speakers.txt`. `python3 tools/lint_script.py`
+  checks the whole script and runs in CI (`.github/workflows/script-lint.yml`).
+
 ## Fixed rules
 
 1. **Tag every story element** as **[S]** scripture, **[T]** later tradition,
@@ -113,6 +127,8 @@ scripts/ui/          theme, camp menu, battle HUD, Prayer ring
 scripts/visual/      pixel_art (sprites), sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
 docs/                design documents
+script/              the full game script, one file per chapter
+tools/               lint_script.py (script checks)
 tests/               smoke test, screenshot renderer
 ```
 
