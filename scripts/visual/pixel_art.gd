@@ -249,12 +249,13 @@ class Painter:
 		var nrm := Vector2(-dir.y, dir.x)
 		var out := PackedVector2Array()
 		var steps := 4
+		# Round cap at b from +nrm over the tip to -nrm, then at a back again.
 		for i in steps + 1:
-			var ang := PI * 0.5 - PI * i / steps
-			out.append(b + (nrm * cos(ang) * -1.0 + dir * sin(ang)) * wb * 0.5)
+			var ang := PI * i / steps
+			out.append(b + (nrm * cos(ang) + dir * sin(ang)) * wb * 0.5)
 		for i in steps + 1:
-			var ang := PI * 0.5 - PI * i / steps
-			out.append(a + (nrm * cos(ang) - dir * sin(ang)) * wa * 0.5)
+			var ang := PI * i / steps
+			out.append(a + (-nrm * cos(ang) - dir * sin(ang)) * wa * 0.5)
 		return out
 
 	func images() -> Array:
