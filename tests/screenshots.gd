@@ -1,0 +1,208 @@
+extends Node
+## Renders a few frames of the slice to PNG so the look can be reviewed
+## without opening the editor. Needs a real renderer (not --headless):
+##   godot --path . res://tests/screenshots.tscn -- --out=/tmp/shots --prefix=hd
+## CI runs it under Xvfb with Mesa's software Vulkan driver.
+
+const FieldScene := preload("res://scenes/field.tscn")
+const BattleScene := preload("res://scenes/battle.tscn")
+const TitleScene := preload("res://scenes/main.tscn")
+const TownScene := preload("res://scenes/town.tscn")
+const WorldScene := preload("res://scenes/world_map.tscn")
+const PixelArt := preload("res://scripts/visual/pixel_art.gd")
+
+var out_dir := "user://screenshots"
+var prefix := "shot"
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.substr(6)
+		elif a.begins_with("--prefix="):
+			prefix = a.substr(9)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	GameState.auto_advance = true
+	GameState.encounters_enabled = false
+
+	_sprite_sheets()
+
+	var title = TitleScene.instantiate()
+	add_child(title)
+	await _settle(2.5)
+	await _shot("title")
+	title.queue_free()
+	await get_tree().process_frame
+
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await _settle(2.5)
+	await _shot("town_square")
+	town.leader.position = Vector3(-6.5, 0, -1.0)
+	town.leader.seed_trail(Vector3(0, 0, 1))
+	town._place_camera(true)
+	await _settle(1.2)
+	await _shot("town_inn")
+	town.leader.position = Vector3(1.5, 0, 3.5)
+	town.leader.seed_trail(Vector3(0, 0, 1))
+	town._place_camera(true)
+	await _settle(1.0)
+	await _shot("town_well")
+	town.menu.open()
+	await _settle(0.4)
+	await _shot("camp_menu")
+	town.menu._show_page("Status", false)
+	await _settle(0.3)
+	await _shot("camp_status")
+	GameState.recruit("pell")
+	GameState.add_item("tempered_blade")
+	GameState.add_item("scale_coat")
+	GameState.add_item("reed_bundle", 2)
+	GameState.add_item("iron_scrap", 3)
+	GameState.quest_start("lost_ewe")
+	town.menu._refresh_party()
+	town.menu._show_page("Equip", false)
+	await _settle(0.3)
+	await _shot("camp_equip")
+	town.menu._show_page("Quests", false)
+	await _settle(0.3)
+	await _shot("camp_quests")
+	town.menu._show_page("Craft", false)
+	await _settle(0.3)
+	await _shot("camp_craft")
+	town.menu.close()
+	GameState.say([["Elder Miriam", "You're going down after them. I can see it on you, child."]])
+	await _settle(0.6)
+	await _shot("town_dialogue")
+	town.queue_free()
+	await get_tree().process_frame
+
+	GameState.world_pos = Vector3(-30, 0, 18)
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	await _shot("world_town")
+	world.leader.position = Vector3(25, 0, -24)
+	world.leader.seed_trail(Vector3(0, 0, 1))
+	world._place_camera(true)
+	await _settle(1.5)
+	await _shot("world_crater")
+	world.queue_free()
+	await get_tree().process_frame
+	# After the Porter: Tamsin's camp in the north woods.
+	GameState.boss_defeated = true
+	GameState.quest_start("tamsins_trail")
+	GameState.world_pos = Vector3(-10, 0, -34)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.0)
+	await _shot("world_camp")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# A random encounter with the new enemy classes and all four members.
+	GameState.new_game()
+	GameState.recruit("pell")
+	GameState.recruit("tamsin")
+	GameState.current_formation = ["warder@leader", "jackal", "inquisitor", "locust"]
+	GameState.encounter_opening = "normal"
+	var rb = BattleScene.instantiate()
+	rb.encounter = "random"
+	rb.auto_return = false
+	rb.all_ai = true
+	add_child(rb)
+	await _settle(4.0)
+	await _shot("battle_random")
+	var Fx := preload("res://scripts/visual/fx.gd")
+	rb.add_child(Fx.holy_light(rb.party[1].position))
+	rb.add_child(Fx.explosion(rb.enemies[0].position, 2.5) if rb.enemies.size() > 0 else Node3D.new())
+	rb.add_child(Fx.tech_burst(rb.party[0].position))
+	await _settle(0.25)
+	await _shot("battle_effects")
+	rb.queue_free()
+	await get_tree().process_frame
+
+	GameState.new_game()
+	GameState.flags["intro"] = true
+	var field = FieldScene.instantiate()
+	add_child(field)
+	for e in field.enemies:
+		e.grace = 999.0
+	await _settle(3.0)
+	await _shot("field_start")
+	# Stand near the gates without triggering the boss scene.
+	GameState.boss_defeated = true
+	GameState.flags["epilogue"] = true
+	field.door.position.y = -3.6
+	field.leader.position = Vector3(0, 0, -40)
+	field.leader.seed_trail(Vector3(0, 0, 1))
+	field._place_camera(true)
+	await _settle(1.5)
+	await _shot("field_gates")
+	field.queue_free()
+	await get_tree().process_frame
+
+	GameState.new_game()
+	var battle = BattleScene.instantiate()
+	battle.encounter = "boss_gall"
+	battle.auto_return = false
+	add_child(battle)
+	await _settle(2.5)
+	await _shot("boss_veiled")
+	battle.boss.expose_disguise(battle.party_member("ilka"))
+	await _settle(1.5)
+	await _shot("boss_exposed")
+	battle.prayer = 300.0
+	battle.ring.open()
+	await RenderingServer.frame_post_draw
+	await _shot("prayer_ring")
+	battle.ring.close()
+	get_tree().quit(0)
+
+
+## Every sprite sheet on one dark sheet at 2x, nearest-neighbour.
+func _sprite_sheets() -> void:
+	var ids := ["rhys", "ilka", "tamsin", "pell", "warder", "inquisitor", "jackal", "locust", "ewe", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
+		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]
+	var imgs: Array[Image] = []
+	var w := 0
+	var h := 0
+	for id: String in ids:
+		var img: Image = PixelArt.sheet(id)["image"]
+		img = img.duplicate() as Image
+		img.convert(Image.FORMAT_RGBA8)
+		imgs.append(img)
+		w = maxi(w, img.get_width())
+		h += img.get_height() + 8
+	var out := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0.09, 0.08, 0.1))
+	var y := 0
+	for img in imgs:
+		out.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(0, y))
+		y += img.get_height() + 8
+	out.resize(w * 2, h * 2, Image.INTERPOLATE_NEAREST)
+	var path := "%s/%s_sprites.png" % [out_dir, prefix]
+	out.save_png(path)
+	var small: Image = out.duplicate()
+	small.resize(960, int(960.0 * out.get_height() / out.get_width()), Image.INTERPOLATE_NEAREST)
+	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.8)
+	print("screenshot sprites -> %s" % path)
+
+
+func _settle(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+	await RenderingServer.frame_post_draw
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var path := "%s/%s_%s.png" % [out_dir, prefix, name]
+	var err := img.save_png(path)
+	# Small JPEG preview alongside, for quick review in CI logs.
+	var small: Image = img.duplicate()
+	small.resize(960, int(960.0 * img.get_height() / img.get_width()), Image.INTERPOLATE_BILINEAR)
+	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.72)
+	print("screenshot %s -> %s (%s)" % [name, path, error_string(err)])
