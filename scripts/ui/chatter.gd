@@ -104,9 +104,9 @@ func bubble(over: Node3D, text: String, color: Color = UiTheme.PARCHMENT) -> Lab
 	l.add_to_group("chatter_bubble")
 	l.text = text
 	l.font = UiTheme.font("bold")
-	l.font_size = 40
+	l.font_size = 64
 	l.pixel_size = 0.0036
-	l.outline_size = 14
+	l.outline_size = 20
 	l.outline_modulate = Color(0.05, 0.035, 0.03, 0.92)
 	l.modulate = color
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
