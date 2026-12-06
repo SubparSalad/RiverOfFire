@@ -218,7 +218,7 @@ static func _paint(img: Image, c: Dictionary, look: Dictionary) -> void:
 		for y in range(int(my - 4), int(hy + hry - 1)):
 			for x in range(int(hx - hrx * 0.8), int(hx + hrx * 0.8)):
 				if (x * 7 + y * 13) % 3 == 0 and _alpha(img, x, y) > 0.5:
-					_put(img, x, y, _get(img, x, y).darkened(0.14))
+					_put(img, x, y, _pixel_at(img, x, y).darkened(0.14))
 	if look.get("scar", false):
 		_line(img, Vector2(hx + 12, ey - 9), Vector2(hx + 16, ey + 7), skin.lerp(Color(0.8, 0.5, 0.5), 0.5), 1)
 
@@ -278,7 +278,7 @@ static func _shade_ellipse(img: Image, cx: float, cy: float, rx: float, ry: floa
 				continue
 			var shaded := col.lightened(maxf(-(dx + dy) * 0.5, 0.0) * k).darkened(maxf((dx + dy) * 0.5, 0.0) * k)
 			if alpha < 1.0:
-				shaded = _get(img, x, y).lerp(shaded, alpha) if _alpha(img, x, y) > 0.0 else shaded
+				shaded = _pixel_at(img, x, y).lerp(shaded, alpha) if _alpha(img, x, y) > 0.0 else shaded
 			_put(img, x, y, shaded)
 
 
@@ -297,14 +297,14 @@ static func _put(img: Image, x: int, y: int, col: Color) -> void:
 	img.set_pixel(x, y, col)
 
 
-static func _get(img: Image, x: int, y: int) -> Color:
+static func _pixel_at(img: Image, x: int, y: int) -> Color:
 	if x < 0 or y < 0 or x >= W or y >= H:
 		return Color(0, 0, 0, 0)
 	return img.get_pixel(x, y)
 
 
 static func _alpha(img: Image, x: int, y: int) -> float:
-	return _get(img, x, y).a
+	return _pixel_at(img, x, y).a
 
 
 ## A one-pixel dark line around the silhouette, like the sprites have.
