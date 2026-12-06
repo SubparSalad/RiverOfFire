@@ -1,0 +1,29 @@
+# Continuity notes
+
+Choices the script makes where the story bible or content scope leave room, and
+places where the script and the current build disagree. Each one says what the
+script does and why. Change the bible or the build, then update this file.
+
+## Decisions the script makes
+
+| # | Topic | What the script does | Why |
+| --- | --- | --- | --- |
+| C1 | Scripture translation | Characters quote the **KJV**. Lines marked **(WEB)** use the World English Bible. | Both are public domain (bible, Voice rules). KJV is what people who learned scripture by heart in hand-copied books would most plausibly speak. |
+| C2 | Halvard and the Decarchy | In the Prelude the Decarchy has nine magnates and an empty tenth chair, offered to Ilsabet. After she vanishes, Halvard takes it. | The bible needs Halvard as Ilsabet's first officer in the Prelude and as one of the Ten later. The empty chair does both and foreshadows Ilsabet's fate. [G] |
+| C3 | The Venn family | Ilka's father **Caleb Venn**, a shepherd, died on the high pasture two years before the Opening; her mother **Miriam** died of fever four years before. Tobin is **nine**. Ilka raises him with Amos's help. | The bible says Ilka's mother died "years ago" and Tobin is her younger brother; the ages fit Ilka being six in the Prelude. Only Miriam appears across the chasm. [G] |
+| C4 | Ys's origin | On Rhys's route Rhys carries Ys out in the escape pod; on Ilka's route Ilka finds Ys guarding Rhys beside the pod. | The bible says Ys is "pulled from the wreck in a salvaged maintenance frame." Both versions keep that. |
+| C5 | Act I order | Crash → swallowing → Ashgate and the Lake → route chapter (Tombs or Wreck) → locusts (five months) → borrowed name → seraphs descend → Wellspring rig and Halvard → the angel. | Bible Act I beats 1-7, with the borrowed name placed before the seraphs as the bible lists it. |
+| C6 | Grael's timing | Grael is delivered after Harrowmere is swallowed. Told "go home," he answers that his home went into the ground, and Ilka sends him to Ashgate instead. He joins the party in Sheol (Chapter 22). | The bible's Act III beat says Grael joins in Sheol; the route note says his home is gone when Harrowmere is swallowed. |
+| C7 | The seraphs and the five months | The locust torment ends at five months as Revelation 9 says, and the Ten arrive just then to take credit for it. | Keeps the seraphs' "healing" a lie without making scripture's timeline depend on them. [S] Rev 9:5 for the five months, [G] the timing trick. |
+| C8 | Act II order | Ebenhold → the oracle-house (Veyla or Tamsin) → Port Cassia (first Mark checkpoint, Sable forges papers) → the gate of Aurelion (Juno or Sable) → Corve → Vend → Amos's denial → the Witnesses → the uprooting → Ilsabet → war in heaven and the Seal → the burning. | The content scope's dungeon order (Port Cassia 6, oracle-house 7, Aurelion 8). Sable has to forge the papers before Juno can arrest him for it at the gate. |
+| C9 | Who is swallowed | Every NPC in Harrowmere's chapel in Chapter 04 is one of the 412 and comes back as a rescued captive in Act III. | The bible says every rescued person is a named NPC. |
+
+## Where the script and the build differ
+
+| # | Build (vertical slice) | Script | Suggested fix |
+| --- | --- | --- | --- |
+| B1 | Bethabara's elder is **Elder Miriam**. Ilka's mother is also **Miriam**. | The script keeps the build's name and gives Ilka a line about it in Chapter 21 ("She has my mother's name"). | Either keep it and use the line, or rename the elder (for example **Elder Shiphrah**) in `scripts/town/town.gd`. |
+| B2 | The slice's intro card says the swallowing was "seven days ago" and the seraphs have just come down. | In the full game the Gates are reached at the start of Act III, months after the swallowing. Chapter 21's Bethabara scenes are written for that. | When Act III is built, change the slice's intro cards; the dialogue itself mostly fits as written. |
+| B3 | Bram's mother is **Hannah** (red shawl). Ashgate's coin-keeper is **Widow Hanna**. | The script keeps both and makes them different people, one from a farm, one from Ashgate. | Consider renaming one if testers mix them up. |
+| B4 | The build has Ilka quote Psalm 23:4 in a modern wording ("Even though I walk...") and "The Lord is my shepherd; I shall not want" (KJV). | The script quotes Psalm 23 in the KJV throughout ("Yea, though I walk..."). | Change the waystone line in `scripts/field/field.gd` to the KJV. |
+| B5 | The build calls the denarius the currency ("ten denarii"). | The script uses denarii as the Way's currency and "credits" for the Concord's. | None; both are used on purpose. |
