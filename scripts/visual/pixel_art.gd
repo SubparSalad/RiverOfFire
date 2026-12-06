@@ -806,12 +806,23 @@ static func _gall(p: Painter, ox: int, oy: int, pose: String) -> void:
 		p.limb(knee, ankle, 15.0, 13.0, iron, 0.1)
 		p.fill(Painter.ellipse_pts(ankle.x + k * 2.0, ankle.y + 1.0, 10.0, 6.0, 12), Color8(36, 32, 34), 0.2)
 	# Greatcoat.
+	# A-line greatcoat: broad shoulders, a cinched waist, a heavy skirt that
+	# flares to a ragged hem, split at the front over the plated legs.
+	var sway := lean * 0.6
 	var coat_poly := PackedVector2Array([
-		Vector2(neck.x - 28.0, sh_y), Vector2(neck.x + 28.0, sh_y),
-		Vector2(hip.x + 26.0, hip.y + 8.0), Vector2(hip.x + 30.0, fy - 22.0),
-		Vector2(hip.x - 30.0, fy - 22.0), Vector2(hip.x - 26.0, hip.y + 8.0),
+		Vector2(neck.x - 29.0, sh_y + 2.0), Vector2(neck.x + 29.0, sh_y + 2.0),
+		Vector2(hip.x + 21.0, hip.y - 4.0), Vector2(hip.x + 25.0, hip.y + 10.0),
+		Vector2(hip.x + 36.0 + sway, fy - 16.0), Vector2(hip.x + 28.0 + sway, fy - 20.0),
+		Vector2(hip.x + 22.0 + sway, fy - 14.0), Vector2(hip.x + 14.0 + sway, fy - 19.0),
+		Vector2(hip.x + 6.0, hip.y + 14.0), Vector2(hip.x - 6.0, hip.y + 14.0),
+		Vector2(hip.x - 14.0 + sway, fy - 19.0), Vector2(hip.x - 22.0 + sway, fy - 14.0),
+		Vector2(hip.x - 28.0 + sway, fy - 20.0), Vector2(hip.x - 36.0 + sway, fy - 16.0),
+		Vector2(hip.x - 25.0, hip.y + 10.0), Vector2(hip.x - 21.0, hip.y - 4.0),
 	])
 	p.fill(coat_poly, coat, 0.1)
+	# Lapels and a high collar.
+	p.fill(PackedVector2Array([Vector2(neck.x - 14, sh_y - 4), Vector2(neck.x - 4, sh_y + 2), Vector2(neck.x - 10, sh_y + 30), Vector2(neck.x - 18, sh_y + 6)]), coat.lightened(0.12), 0.25)
+	p.fill(PackedVector2Array([Vector2(neck.x + 14, sh_y - 4), Vector2(neck.x + 4, sh_y + 2), Vector2(neck.x + 10, sh_y + 30), Vector2(neck.x + 18, sh_y + 6)]), coat.lightened(0.12), 0.25)
 	# Harness straps and the brass chest plate with the Concord star.
 	p.fill(PackedVector2Array([Vector2(neck.x - 22, sh_y + 2), Vector2(neck.x - 16, sh_y + 2), Vector2(hip.x + 18, hip.y - 2), Vector2(hip.x + 12, hip.y - 2)]), leather, 0.3)
 	p.fill(PackedVector2Array([Vector2(neck.x + 16, sh_y + 2), Vector2(neck.x + 22, sh_y + 2), Vector2(hip.x - 12, hip.y - 2), Vector2(hip.x - 18, hip.y - 2)]), leather, 0.3)
