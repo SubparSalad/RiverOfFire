@@ -92,6 +92,7 @@ blocks.
 | 33 | [Secret Fellowship Scenes](fellowship/33-secret-fellowship.md) | All | The seven hidden scenes |
 | 34 | [Naioth](side/34-naioth.md) | Optional | The tutorial school |
 | 35 | [Side Stories](side/35-side-stories.md) | All | Hand-written side quests |
+| 36 | [More Side Stories](side/36-more-side-stories.md) | All | The harvest towns, Ebenhold's walls, Vesper, the Valley of Dry Bones, Adullam |
 
 ## Checking the script
 

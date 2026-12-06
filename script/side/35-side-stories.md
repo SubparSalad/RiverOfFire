@@ -586,4 +586,4 @@ needs at least 300 of the 339 from the first six realms.)*
 | The Hundredth Sheep | I to IV | S-04 in [Chapter 33](../fellowship/33-secret-fellowship.md) |
 | Rejoice With Me | III | S-03 in [Chapter 33](../fellowship/33-secret-fellowship.md) |
 | The One You Didn't Choose | III | S-06 in [Chapter 33](../fellowship/33-secret-fellowship.md) |
-| Five Loaves, Gleaner's Kindness, The Siege of Ebenhold, Nehemiah's Wall, Salt That Lost Its Saltiness, Arena Ranks, The Thirty-Seven, Grav-Chariot Races, The Bones Live, Adullam's Outlaws | II to IV | Not yet scripted. Planned in the content scope; written in a later pass. |
+| Five Loaves, Gleaner's Kindness, The Siege of Ebenhold, Nehemiah's Wall, Salt That Lost Its Saltiness, Arena Ranks, The Thirty-Seven, Grav-Chariot Races, The Bones Live, Adullam's Outlaws | II to IV | [Chapter 36](36-more-side-stories.md) |
