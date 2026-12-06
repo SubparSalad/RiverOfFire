@@ -2,14 +2,14 @@
 
 Two-person scenes at campfires and in towns · Every scene the chapters point to
 
-> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
+> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] Matt 5:13 (ye are the salt of the earth) · [S] John 19:39 (Nicodemus brought spices) · [S] John 1:28 (Bethabara beyond Jordan) · [S] Rev 16:16 (Armageddon) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
 
 **How Fellowship works** (story bible). In towns and at campfires, the player
 splits the party and walks around to find two-person scenes. Each scene offers
 two or three responses that change affection, and some change Resolve. The
 story bible plans about 150 scenes, 7 of them secret, a third of them
-lead-specific. This file holds every scene the chapters point to, F-01 to F-47; the rest
-are added in later passes. The seven secret scenes are in
+lead-specific. This file holds every scene the chapters point to (F-01 to F-47) and the
+town and route scenes (F-48 onward); more are added in later passes. The seven secret scenes are in
 [Chapter 33](33-secret-fellowship.md).
 
 Each scene header gives who, where, when, and the values its choices are tagged
@@ -1251,3 +1251,248 @@ Gehenna: the name of everyone he hunted.)*
 > **CHOICE**
 > 1. "I'll help." → Doran Affection +5 · Doran's epilogue card gains a scene
 > 2. "You were forgiven, Doran." → **DORAN:** "I know." *(beat)* "That's why I can carry it." · Doran Affection +4 · Doran Resolve +5
+
+---
+
+# Town scenes and route scenes (F-48 onward)
+
+*(Scenes that aren't tied to one chapter. Each one opens in a town once the
+pair has met, and stays open until the end of the act named.)*
+
+## F-48 "The fleet song"
+
+*Rhys and Calder · Ashgate or Kinneret Landing · Act I · Rhys route, only if Calder was saved · Values: Memory, Beauty, Belonging*
+
+**RHYS:** *(humming, without noticing)* ...
+
+**CALDER:** What's that? *(beat)* That tune.
+
+**RHYS:** Fleet anthem. *(beat)* "Bright the Star That Guides Us Home." *(embarrassed)* We sang it at every launch. It's terrible.
+
+**CALDER:** *(picking it out on the harp, slower)* It's not terrible. It's just played too fast. *(beat)* Everything the Concord does is played too fast.
+
+> **CHOICE** *(Rhys)*
+> 1. Sing it slow, with him. → Calder Affection +4 · Rhys Resolve +2
+> 2. "Play something of yours instead." → Calder Affection +3
+
+## F-49 "Bad with sheep"
+
+*Ilka and Amos · Harrowmere's ruins · Act I · Ilka route · Values: Tradition, Grief*
+
+*(The fold above the swallowed town. The surviving sheep are thin. Ilka
+counts them.)*
+
+**ILKA:** There was a lady, once. When I was six. She couldn't herd to save her life. Walked straight at them.
+
+**AMOS:** The shiny coat. I remember. *(beat)* Your mother laughed for a week.
+
+**ILKA:** I gave her my sheep. The carved one. *(beat)* I wonder if she still has it.
+
+**AMOS:** *(after a while)* People keep odd things.
+
+> **CHOICE**
+> 1. "Tell me about Mum and the lady." → Amos tells it. · Amos Affection +3 · plants "The Carved Sheep"
+> 2. "Let's get them in before dark." → *(Shepherd's Count plays once.)* · Amos Affection +2
+
+## F-50 "Dace"
+
+*Rhys and Ys · The* Daystar *wreck · Act I · Rhys route · Values: Grief, Duty*
+
+*(The wreck's bunkroom, where Dace Tolliver held the lever. The bunk is still
+there. His boots are under it.)*
+
+**YS:** Petty Officer Tolliver. He made me tell him the time in three time zones every morning. *(beat)* He did not need to know it. He liked the sound.
+
+**RHYS:** He stayed. At the lever. So the pod would go.
+
+**YS:** He asked me to tell you it was paperwork with gravity. *(beat)* I did not understand. I recorded it anyway.
+
+> **CHOICE** *(Rhys)*
+> 1. Take his boots. → [ITEM] **Dace's Boots** (shoes of readiness). · Rhys Resolve +3
+> 2. Leave them where they are. → Ys Affection +3 · Rhys Resolve +2
+
+## F-51 "Hanna's rules"
+
+*The LEAD and Widow Hanna · Ashgate · Acts I to III · after the first coin reward · Values: Diligence, Joy*
+
+**HANNA:** Lamp lit. Walk slow. Look under things. *(beat)* That's all there is to it. That's the whole of it.
+
+**LEAD:** That's how you find coins?
+
+**HANNA:** That's how you find *anything.* *(beat)* Husbands. Children. Yourself, on a bad day. Lamp lit, walk slow, look under things.
+
+> **CHOICE**
+> 1. "What did you lose?" → **HANNA:** "Everything, once. *(beat)* Found most of it again. Not all." · Harvest +1
+> 2. Help her sweep. → [ITEM] **Hanna's Broom** (sweep radius up). · Hanna's coin rewards come one step earlier
+
+## F-52 "Pirates"
+
+*Pell and Sable · Port Cassia · Act II · only if both are in the party · Values: Freedom, Wonder*
+
+**PELL:** Are you a *pirate?*
+
+**SABLE:** I'm a *forger.* It's completely different. Pirates are *rude.*
+
+**PELL:** Can you forge me a pass that says I'm twenty?
+
+**SABLE:** I could. *(beat)* I won't. *(beat)* Twenty's dreadful. Stay twelve as long as you can, kid.
+
+> **CHOICE** *(the LEAD)*
+> 1. "Teach her to forge, Sable." → Harvest −1 · Pell Affection +3 · Sable Affection +3 · Ys: "Instruction in forgery."
+> 2. "Teach her to pick locks instead." → **SABLE:** "...That's *worse,* actually." · Pell Affection +4
+> 3. "Teach her to tell when someone's lying." → **SABLE:** "Oh, *that* I can do." · Pell Affection +3 · Sable Affection +4 · Harvest +1
+
+## F-53 "Statues"
+
+*Rhys and Juno · Aurelion, the Avenue of Founders · Act II · only if Juno is in the party · Values: Order, Honesty*
+
+*(The Avenue's statues. One of them is Fleet Marshal Ilsabet Kade, in bronze,
+looking up. Fresh lilies at its foot. Rhys's.)*
+
+**JUNO:** I stood guard on this avenue for a year. *(beat)* I saluted her every morning.
+
+**RHYS:** So did I. *(beat)* Different reasons.
+
+**JUNO:** Were they? *(beat)* I saluted because she was the best officer the fleet ever had. *(beat)* You saluted because she was your mother. *(beat)* That's the same reason, Ensign. It's just closer.
+
+> **CHOICE** *(Rhys)*
+> 1. "Do you think she's alive?" → **JUNO:** *(beat)* "I think the Concord tells us a lot of things." · Juno Affection +3 · Rhys Resolve +1
+> 2. Put down new lilies. → Juno Affection +2 · Rhys Affection with the LEAD +2 (Ilka route)
+
+## F-54 "Starball"
+
+*Rhys alone, or Rhys and the LEAD · The Kade apartment · Act II · Values: Memory*
+
+*(The Starball panel. The crown beside RHYS. His mother's score, one point
+higher, beside his.)*
+
+**RHYS:** I was seven. I lost by one. *(beat)* She never let me win.
+
+> **CHOICE**
+> 1. Play. → *(Starball. Beat her score by any margin, and the crown moves. Rhys looks at it for a long time.)* **RHYS:** "...Doesn't feel like I thought it would." · Rhys Resolve +3
+> 2. Leave the score as it is. → **RHYS:** "Let her have it. For now." · Rhys Resolve +2
+
+## F-55 "Vesper"
+
+*Juno or Sable, and the LEAD · Vesper, the Arena boxes · Act II · Values: Freedom, Order*
+
+{If Juno}
+**JUNO:** I won the title on leave. Three years ago. *(beat)* I thought I was good at something. *(beat)* I was good at hurting people in front of a crowd that paid for it.
+
+**LEAD:** You were good at fighting.
+
+**JUNO:** *(watching the crowd)* There's a difference. I'm learning it.
+{End}
+
+{If Sable}
+**SABLE:** I had a box here. Gold leaf. Wine on tap. *(beat)* Bought it with passes I sold to people who are probably in a pit now.
+
+**LEAD:** You're paying them back.
+
+**SABLE:** *(not looking at the arena)* I'm paying *some* of them back. *(beat)* The pit doesn't take cheques.
+{End}
+
+> **CHOICE**
+> 1. "Let's go." → Affection +2
+> 2. "Watch one more fight. Then we go." → *(They watch. Neither enjoys it.)* · Affection +3 · Resolve +2
+
+## F-56 "Mirrowfield's festival"
+
+*The whole party · Mirrowfield's harvest festival · Act III, on the surface between realms · Values: Fellowship, Joy, Generosity*
+
+*(Mirrowfield holds its harvest festival anyway, with half the usual grain,
+because Boaz Hale says festivals are for bad years too. The cooking contest.)*
+
+**BOAZ HALE:** One dish per party. Judged by me. I'm hungry and I'm fair.
+
+**AMOS:** *(rolling up his sleeves)* Lentils.
+
+**EVERYONE:** No.
+
+> **CHOICE** *(the LEAD picks the cook)*
+> 1. Amos → Lentils. Third place. **AMOS:** "Robbed." · Amos Affection +3
+> 2. Ilka → Shepherd's pie with no shepherd and no pie. Second place. · Ilka Affection +3
+> 3. Ys → **YS:** "I have followed the recipe exactly." First place. **BOAZ HALE:** "...That's *unsettling.*" · Ys Affection +4
+
+## F-57 "Salt"
+
+*Grael and the LEAD · Saltmarch, the salt pans · Act III · Ilka route · Values: Gratitude, Gentleness*
+
+*(Grael standing in the white salt pans, barefoot, very still.)*
+
+**GRAEL:** In the tombs I cut myself on stones. *(beat)* Here the salt stings the old cuts. *(beat)* It does not hurt like the stones. It hurts like healing.
+
+**LEAD:** "Ye are the salt of the earth." [S] Matt 5:13
+
+**GRAEL:** *(thinking about it for a long time)* ...I would like to be salt. *(beat)* Useful. And it stings a little. *(beat)* That is all right.
+
+> **CHOICE**
+> 1. "You already are." → Grael Affection +5
+> 2. Stand in the pans with him. → Grael Affection +3 · Grael Resolve +3
+
+## F-58 "The ruins"
+
+*Rhys and Hesper · Aurelion's ruins · Act III · Rhys route · Values: Knowledge, Grief*
+
+*(The burnt city. Hesper's old laboratory, open to the sky.)*
+
+**HESPER:** Forty years of notes. *(beat)* All of it ash. *(beat)* I thought I'd mind more.
+
+**RHYS:** You saved your sabotage notes.
+
+**HESPER:** I saved two hundred and nine lines. Out of four million. *(beat)* Turns out those were the ones that mattered.
+
+> **CHOICE** *(Rhys)*
+> 1. "You'll write new ones." → **HESPER:** "Grammar, Rhys. 'You will write *better* ones.'" · Hesper Affection +4
+> 2. Help her look through the ash. → *(They find one thing intact: the first lesson she ever taught him, in his handwriting, aged six.)* · Hesper Affection +5 · Rhys Resolve +2
+
+## F-59 "Hesper's notes"
+
+*Ilka and Rhys · Aurelion's ruins · Act III · Ilka route · Values: Grief, Truth*
+
+*(On Ilka's route, Hesper died when Aurelion burned. Her sabotage notes are
+found in the ruins.)*
+
+**RHYS:** *(reading)* She was going to break it. The Image. From inside. *(beat)* She taught me to read. She never told me she was doing this.
+
+**ILKA:** Maybe she was going to.
+
+**RHYS:** *(folding the notes very carefully)* She came to my door, once. At night. I was too scared to let her in. *(beat)* I told her to come back in daylight.
+
+> **CHOICE** *(Ilka)*
+> 1. "Then we finish what she started." → *(Ys takes the notes. In Act IV they weaken the Image.)* · Rhys Resolve +4
+> 2. "Nicodemus came by night too. He's still in the book." → **RHYS:** "...Is he?" **ILKA:** "Carrying spices to the tomb. At the end." [S] John 19:39 · Rhys Affection +4
+
+## F-60 "Bethabara's well"
+
+*Rhys and Ilka · Bethabara, by the well · Act III · Values: Rest, Hope*
+
+*(The well in Bethabara's square, the evening before the Gates. Elder Miriam's
+town.)*
+
+**ILKA:** This is where John baptised. *(beat)* Bethabara. "Beyond Jordan." [S] John 1:28
+
+**RHYS:** It's a well.
+
+**ILKA:** It's a *very* old well.
+
+**RHYS:** *(looking in)* ...There's water in it. *(beat)* There's water in it, Ilka. On the Cradle. In the dry year.
+
+> **CHOICE**
+> 1. Drink. → both Resolve +3
+> 2. Fill every flask the party has. → [ITEM] **Bethabara Water** ×6 · both Affection +2
+
+## F-61 "Megiddo's Edge"
+
+*The CO-LEAD and Ys · Megiddo's Edge · Act IV · Values: Truth, Service*
+
+**YS:** Armageddon. *(beat)* Har-Megiddo. The mountain of Megiddo. *(beat)* I have checked. It is not very tall. [S] Rev 16:16
+
+**CO-LEAD:** Is that a joke?
+
+**YS:** It is an observation. *(beat)* I find it reassuring. Everything big that happens here happens on a small hill.
+
+> **CHOICE**
+> 1. "So did the cross." → **YS:** "...I will log that." · Ys Affection +4
+> 2. "Get some rest, Ys." → **YS:** "I do not rest. *(beat)* I will try." · Ys Affection +2
+
