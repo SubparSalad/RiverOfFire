@@ -171,6 +171,39 @@ in her hands.)*
 
 ---
 
+## 7(e2) THE LAKE ROAD · THE INQUISITOR (Doran, first meeting)
+
+*(On the road back from the farmhouse. A Concord armoured skimmer blocks the
+road. Six warders. In front of them, a tall man in a long black inquisitor's
+coat with a silver ledger-ring at the collar, a spear across his back, a face
+like a closed door. DORAN VASK.)*
+
+**DORAN:** Amos Orrick. Elder of the Way, Harrowmere. Ilka Venn, reader. *(beat)* And a Concord deserter, and a stolen ship's brain. *(he unslings the spear)* I've been sent to bring in agitators of the Way while the Cradle is in crisis. You've been sheltering the unregistered from Concord relief. *(beat)* You've been telling people this is in a *book.*
+
+**AMOS:** It is in a book.
+
+**DORAN:** That's what makes it sedition. *(beat)* Come quietly and I'll see you fed.
+
+**ILKA:** Who sent you?
+
+**DORAN:** The Concord sent me. The Concord is order. Without order, the weak die first. *(beat)* I've seen it. I won't see it again.
+
+[BATTLE] **Doran Vask, Inquisitor** (first of three fights). He fights with a
+spear, fast and precise. The fight ends when he kneels.
+
+**DORAN:** *(on one knee, bleeding, furious with himself)* Finish it.
+
+> **CHOICE** Doran is beaten.
+> 1. **Spare him.** "Go home, Inquisitor." → sets `doran_spared_1` · Harvest +3 · **DORAN:** "I'll find you again." **AMOS:** "We'll be easy to find. We're the ones feeding people."
+> 2. **Kill him.** → Harvest −5 · Doran's hidden recruitment is lost for this run · he does not appear again
+
+*(If spared, he leaves with his warders. He looks back once.)*
+
+[CODEX] **Doran Vask.** Concord inquisitor. "Breathing out threatenings and
+slaughter." [S] Acts 9:1
+
+---
+
 ## 7(f) THE FIFTH MONTH · THE SKY CHANGES
 
 **[CARD]** The fifth month.
