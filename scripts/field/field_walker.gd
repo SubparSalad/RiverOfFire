@@ -26,6 +26,8 @@ var scripted_dir := Vector3.ZERO
 var height_fn := Callable()
 
 var _facing := "front"
+## The last direction moved on the ground plane (the minimap arrow).
+var heading := Vector3(0, 0, 1)
 var _flip := false
 
 
@@ -119,6 +121,7 @@ func _animate(move: Vector3) -> void:
 			_:
 				sprite.hold(PixelArt.FRONT_WALK[0])
 		return
+	heading = Vector3(move.x, 0.0, move.z).normalized()
 	_facing = SpriteRig.facing_for(move)
 	match _facing:
 		"back":

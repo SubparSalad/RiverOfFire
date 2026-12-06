@@ -22,6 +22,7 @@ const KEYS := {
 	"interact": [KEY_E, KEY_ENTER],
 	"toggle_ps1": [KEY_F2],
 	"flee": [KEY_L],
+	"minimap": [KEY_M],
 	"pause": [KEY_ESCAPE, KEY_TAB],
 }
 
@@ -35,6 +36,7 @@ const PADS := {
 	"interact": [JOY_BUTTON_A],
 	"pause": [JOY_BUTTON_START],
 	"flee": [JOY_BUTTON_BACK],
+	"minimap": [JOY_BUTTON_BACK],
 	"move_left": [JOY_BUTTON_DPAD_LEFT],
 	"move_right": [JOY_BUTTON_DPAD_RIGHT],
 	"move_up": [JOY_BUTTON_DPAD_UP],

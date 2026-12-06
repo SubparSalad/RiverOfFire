@@ -16,6 +16,7 @@ extends CanvasLayer
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
+const Portraits := preload("res://scripts/visual/portraits.gd")
 
 signal closed
 
@@ -187,8 +188,14 @@ func _refresh_party() -> void:
 	var w := mini(520, int(1240.0 / maxf(1.0, GameState.party_order.size())) - 40)
 	for id: String in GameState.party_order:
 		var m: Dictionary = GameState.party[id]
+		# Each member's painted face beside their bars, as in SO2's menus.
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 12)
+		cell.add_child(_portrait_rect(Portraits.face(id), Vector2(84, 84), "face_" + id))
 		var col := VBoxContainer.new()
-		col.custom_minimum_size = Vector2(w, 0)
+		col.custom_minimum_size = Vector2(w - 96, 0)
+		cell.add_child(col)
+		w -= 96
 		var lead := "   (leader)" if id == GameState.leader_id else ""
 		col.add_child(UiTheme.label("%s%s" % [m["name"], lead], 32, UiTheme.speaker_color(m["name"]), "bold"))
 		col.add_child(UiTheme.label("Lv %d   %s" % [m["level"], m["title"]], 24, UiTheme.DIM))
@@ -203,7 +210,8 @@ func _refresh_party() -> void:
 		v_bar.value = m["vigor"]
 		col.add_child(UiTheme.label("%s  %d / %d" % [res, m["vigor"], m["max_vigor"]], 24))
 		col.add_child(v_bar)
-		_party_box.add_child(col)
+		_party_box.add_child(cell)
+		w += 96
 	var t := int(GameState.play_time)
 	var where: String = {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(GameState.location, "")
 	_info.text = "%s\nDenarii  %d\nTime  %d:%02d\nSwallowed  %d / 412" % [where, GameState.denarii, t / 3600, (t / 60) % 60, GameState.swallowed_rescued]
@@ -341,6 +349,7 @@ func _page_status() -> void:
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 60)
 	_content.add_child(cols)
+	cols.add_child(_portrait_rect(Portraits.portrait(id), Vector2(256, 320), "portrait_" + id))
 	var left := VBoxContainer.new()
 	cols.add_child(left)
 	var need: int = m["level"] * 40
@@ -368,6 +377,20 @@ func _page_status() -> void:
 		_status_member += 1
 		_show_page("Status", true))
 	_content.add_child(nav)
+
+
+## A palette-snapped portrait or face, scaled with hard pixel edges.
+func _portrait_rect(tex: Texture2D, size: Vector2, node_name: String) -> TextureRect:
+	var r := TextureRect.new()
+	r.name = node_name
+	r.add_to_group("portrait")
+	r.texture = tex
+	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = size
+	r.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	return r
 
 
 func _gear_bonus_text(gid: String) -> String:

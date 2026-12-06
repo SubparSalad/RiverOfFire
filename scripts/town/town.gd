@@ -14,6 +14,8 @@ const FieldWalker := preload("res://scripts/field/field_walker.gd")
 const Npc := preload("res://scripts/town/npc.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Minimap := preload("res://scripts/ui/minimap.gd")
+const Chatter := preload("res://scripts/ui/chatter.gd")
 
 const EXIT_Z := -25.0
 const INN_COST := 10
@@ -698,6 +700,22 @@ func _open_shop() -> void:
 
 # --- HUD -------------------------------------------------------------------------------
 
+## Minimap markers: townsfolk, a star on anyone with a quest for you, the
+## stall and the inn, and the north gate.
+func _minimap_markers() -> Array:
+	var out: Array = []
+	for id: String in people:
+		if not is_instance_valid(people[id]):
+			continue
+		var n: Node3D = people[id]
+		var quest: bool = (id == "bram" and (not GameState.quests.has("lost_ewe") or GameState.quest_active("lost_ewe", 1))) \
+			or (id == "pell" and not GameState.quest_done("pells_junk_run"))
+		var col := UiTheme.GOLD if quest else (Color(0.62, 0.42, 0.85) if id == "lydia" else UiTheme.PARCHMENT)
+		out.append([n.global_position, col, "star" if quest else "dot"])
+	out.append([Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"])
+	return out
+
+
 func _build_hud() -> void:
 	_hud = CanvasLayer.new()
 	_hud.layer = 5
@@ -713,10 +731,28 @@ func _build_hud() -> void:
 	_prompt.anchor_bottom = 0.7
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(_prompt)
-	var hint := UiTheme.label("%s  Camp menu     North gate: the Dry River" % GameState.btn("menu"), 24, UiTheme.DIM)
+	var mm := Minimap.new()
+	_hud.add_child(mm)
+	mm.setup(leader, 56.0)
+	mm.markers_fn = _minimap_markers
+	var chatter := Chatter.new()
+	add_child(chatter)
+	chatter.setup("town", leader, _walkers, people)
+	var hint := UiTheme.label("%s  Camp menu     %s  Map     North gate: the Dry River" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
 	hint.anchor_bottom = 0.99
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hud.add_child(hint)
+
+
+## Who is walking for which party member, for chatter bubbles.
+func _walkers() -> Dictionary:
+	var d := {}
+	if is_instance_valid(leader):
+		d[leader.member_id] = leader
+	for f in followers:
+		if is_instance_valid(f):
+			d[(f as FieldWalker).member_id] = f
+	return d

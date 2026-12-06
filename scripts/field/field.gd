@@ -16,6 +16,8 @@ const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const SeraphVeil := preload("res://scripts/visual/seraph_veil.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Minimap := preload("res://scripts/ui/minimap.gd")
+const Chatter := preload("res://scripts/ui/chatter.gd")
 
 const GATES_Z := -50.0
 const DOOR_Z := -22.0
@@ -438,13 +440,33 @@ func _build_hud() -> void:
 	_prompt.anchor_bottom = 0.7
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(_prompt)
-	var hint := UiTheme.label("%s  Camp menu" % GameState.btn("menu"), 24, UiTheme.DIM)
+	var mm := Minimap.new()
+	_hud.add_child(mm)
+	mm.setup(leader, 48.0)
+	mm.markers_fn = _minimap_markers
+	var chatter := Chatter.new()
+	add_child(chatter)
+	chatter.setup("gates", leader, _walkers, {})
+	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
 	hint.anchor_bottom = 0.99
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hud.add_child(hint)
+
+
+## Minimap markers: the waystone, the sealed door, the gates and the way out.
+func _minimap_markers() -> Array:
+	var out: Array = [[GameState.WAYSTONE_POS, UiTheme.GOLD, "dot"], [Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"]]
+	if not GameState.door_open:
+		out.append([Vector3(0, 0, DOOR_Z), Color(0.6, 0.6, 0.66), "door"])
+	if not GameState.boss_defeated:
+		out.append([Vector3(0, 0, GATES_Z), Color(0.93, 0.45, 0.2), "star"])
+	for e in enemies:
+		if is_instance_valid(e):
+			out.append([(e as Node3D).global_position, Color(0.9, 0.25, 0.2), "dot"])
+	return out
 
 
 func _update_hud() -> void:
@@ -502,3 +524,14 @@ func _show_end_card() -> void:
 	while not (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact")):
 		await get_tree().process_frame
 	GameState.go_to("town")
+
+
+## Who is walking for which party member, for chatter bubbles.
+func _walkers() -> Dictionary:
+	var d := {}
+	if is_instance_valid(leader):
+		d[leader.member_id] = leader
+	for f in followers:
+		if is_instance_valid(f):
+			d[(f as FieldWalker).member_id] = f
+	return d

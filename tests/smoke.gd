@@ -16,6 +16,8 @@ const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const EnemyFighter := preload("res://scripts/battle/enemy_fighter.gd")
+const Portraits := preload("res://scripts/visual/portraits.gd")
+const ChatterData := preload("res://scripts/data/chatter.gd")
 
 const SCRIPTS := [
 	"res://scripts/main.gd",
@@ -48,6 +50,10 @@ const SCRIPTS := [
 	"res://scripts/data/quests.gd",
 	"res://scripts/data/encounters.gd",
 	"res://scripts/visual/fx.gd",
+	"res://scripts/visual/portraits.gd",
+	"res://scripts/ui/minimap.gd",
+	"res://scripts/ui/chatter.gd",
+	"res://scripts/data/chatter.gd",
 ]
 
 var failures: Array[String] = []
@@ -63,6 +69,7 @@ func _ready() -> void:
 	_test_scripts_load()
 	_test_input_map()
 	_test_pixel_art()
+	_test_portraits()
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_town()
@@ -188,6 +195,10 @@ func _test_camp_menu() -> void:
 		menu._show_page(p, false)
 		await get_tree().process_frame
 		check(menu._content.get_child_count() > 0, "camp menu page " + p)
+	menu._show_page("Status", false)
+	await get_tree().process_frame
+	var faces := menu.get_tree().get_nodes_in_group("portrait").filter(func(n: Node) -> bool: return menu.is_ancestor_of(n))
+	check(faces.size() >= GameState.party_order.size() + 1, "the camp menu shows each member's face and a Status portrait (%d)" % faces.size())
 	menu.close()
 	await get_tree().process_frame
 	check(not menu.is_open() and not get_tree().paused, "camp menu closes and resumes")
@@ -213,6 +224,19 @@ func _test_town() -> void:
 	check(GameState.denarii == money - TownScript.INN_COST, "the inn costs %d denarii" % TownScript.INN_COST)
 	check(GameState.flags.get("fellowship_inn", false), "first night at the inn plays the Fellowship scene")
 	_check_open_world_dressing(town, "Bethabara", 8, 20)
+	_check_minimap(town, 6)
+	var chatter = town.get_node_or_null("Chatter")
+	check(chatter != null, "Bethabara has field chatter")
+	if chatter:
+		var b: Label3D = chatter.bubble(town.leader, "Fig trees.")
+		check(b.is_in_group("chatter_bubble") and b.get_parent() == town.leader, "a chatter bubble shows over the leader")
+		chatter.bubble(town.leader, "Again.")
+		await get_tree().process_frame
+		check(town.leader.get_children().filter(func(n: Node) -> bool: return n.is_in_group("chatter_bubble") and not n.is_queued_for_deletion()).size() == 1,
+			"a new bubble replaces the old one")
+	GameState.quest_start("lost_ewe")
+	var toasts := get_tree().get_nodes_in_group("quest_toast")
+	check(toasts.size() >= 1 and (toasts[-1] as Control).anchor_right == 1.0, "the quest toast is centred on screen")
 	town.queue_free()
 	await get_tree().process_frame
 
@@ -237,6 +261,7 @@ func _test_world_map() -> void:
 	leader.position = WorldScript.CRATER_POS + Vector3(-8, 0, 8)
 	check(world._nearest_place() == "crater", "the crater can be entered from the map")
 	_check_open_world_dressing(world, "valley", 30, 12)
+	_check_minimap(world, 2)
 	world.queue_free()
 	await get_tree().process_frame
 	_test_clutter_density()
@@ -269,6 +294,60 @@ func _check_open_world_dressing(scene: Node, where: String, min_grass_chunks: in
 			sm = env.sky.sky_material as ShaderMaterial
 		sky_ok = sm != null and String(sm.shader.resource_path).ends_with("day_sky.gdshader")
 	check(sky_ok, "%s has the painted day sky with clouds" % where)
+
+
+## One minimap, with its markers, centred on the leader.
+func _check_minimap(scene: Node, min_markers: int) -> void:
+	var maps := get_tree().get_nodes_in_group("minimap").filter(func(n: Node) -> bool: return scene.is_ancestor_of(n))
+	check(maps.size() == 1, "%s has a minimap" % scene.name)
+	if maps.is_empty():
+		return
+	var mm = maps[0]
+	check(mm.marker_count() >= min_markers, "the minimap marks places and people (%d)" % mm.marker_count())
+	var centre: Vector2 = mm.to_map(scene.leader.global_position)
+	var inner: Vector2 = mm._overlay.size * 0.5
+	check(centre.distance_to(inner) < 1.5, "the minimap is centred on the leader")
+
+
+## Portraits: every speaker with one gets a palette-snapped 128x160 bust,
+## and the dialogue box shows it beside the text.
+func _test_portraits() -> void:
+	print("[portraits]")
+	var pal := {}
+	for c: Color in PixelArt.palette():
+		pal[c.to_rgba32() | 0xFF] = true
+	var ok := true
+	var off_palette := 0
+	for speaker: String in Portraits.SPEAKERS:
+		var tex: Texture2D = Portraits.for_speaker(speaker)
+		if tex == null or tex.get_width() != Portraits.W or tex.get_height() != Portraits.H:
+			ok = false
+			continue
+		var img := tex.get_image()
+		for y in range(0, Portraits.H, 7):
+			for x in range(0, Portraits.W, 5):
+				var c := img.get_pixel(x, y)
+				if c.a > 0.5 and not pal.has(c.to_rgba32() | 0xFF):
+					off_palette += 1
+	check(ok, "every speaker has a 128x160 portrait")
+	check(off_palette == 0, "portraits snap to the master palette (%d stray pixels)" % off_palette)
+	var a: Image = Portraits.portrait("rhys").get_image()
+	var b: Image = Portraits.portrait("ilka").get_image()
+	check(a.get_data() != b.get_data(), "Rhys and Ilka have different faces")
+	check(Portraits.for_speaker("") == null and Portraits.for_speaker("???") == null, "narration and the unknown have no portrait")
+	GameState._show_portrait("Ilka")
+	check(GameState._dlg_portrait.visible, "the dialogue box shows Ilka's portrait")
+	check(GameState._dlg_portrait.texture == Portraits.for_speaker("Ilka"), "it is Ilka's face")
+	GameState._show_portrait("")
+	check(not GameState._dlg_portrait.visible, "narration hides the portrait")
+	var two := ChatterData.exchanges("world", ["rhys", "ilka"])
+	var four := ChatterData.exchanges("world", ["rhys", "ilka", "tamsin", "pell"])
+	check(not two.is_empty() and four.size() > two.size(), "chatter grows with the party (%d, then %d)" % [two.size(), four.size()])
+	var stray := false
+	for ex: Array in two:
+		for line: Array in ex:
+			stray = stray or not (line[0] in ["rhys", "ilka"])
+	check(not stray, "chatter only uses members who are there")
 
 
 func _test_clutter_density() -> void:
@@ -343,6 +422,7 @@ func _test_field() -> void:
 	GameState.resolve = 60
 	await field._try_door()
 	check(GameState.door_open, "door opens when the party stands firm")
+	_check_minimap(field, 3)
 	field.queue_free()
 	await get_tree().process_frame
 
@@ -623,6 +703,8 @@ func _test_recruits_in_battle() -> void:
 	add_child(battle)
 	await wait_until(func() -> bool: return battle.is_running(), 3.0)
 	check(battle.party.size() == 4, "four members fight")
+	var cards := get_tree().get_nodes_in_group("ally_card").filter(func(n: Node) -> bool: return battle.is_ancestor_of(n))
+	check(cards.size() == 4, "the battle HUD has a face card for each member (%d)" % cards.size())
 	var tamsin = battle.party_member("tamsin")
 	var pell = battle.party_member("pell")
 	check(tamsin.is_ranged() and pell.is_ranged(), "Tamsin and Pell fight from range")

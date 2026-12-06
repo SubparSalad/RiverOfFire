@@ -123,8 +123,10 @@ scripts/town/        Bethabara and its NPCs
 scripts/world/       world map
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
-scripts/ui/          theme, camp menu, battle HUD, Prayer ring
-scripts/visual/      pixel_art (sprites), sprite_rig, env_builder, seraph_veil
+scripts/ui/          theme, camp menu, battle HUD, Prayer ring, minimap, chatter bubbles
+scripts/data/        gear, quests, encounters, chatter lines (data only)
+scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
+                     sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
 docs/                design documents
 script/              the full game script, one file per chapter

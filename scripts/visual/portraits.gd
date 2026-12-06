@@ -1,0 +1,324 @@
+extends RefCounted
+## Painted bust portraits for dialogue, menus and the battle HUD [G].
+##
+## Each portrait is painted at 128x160 from the same colours as the
+## character's sprite (PixelArt.CHARACTERS / NPCS), with soft light from the
+## upper left, then snapped to the master palette like every sprite sheet.
+## A real painted portrait can replace one by returning its texture from
+## portrait() under the same id.
+
+const PixelArt := preload("res://scripts/visual/pixel_art.gd")
+
+const W := 128
+const H := 160
+## Where the face sits in the portrait, for HUD crops.
+const FACE_RECT := Rect2(30, 34, 68, 68)
+
+## Who speaks with which face. Speakers not listed get no portrait.
+const SPEAKERS := {
+	"Rhys": "rhys", "Rhys Kade": "rhys",
+	"Ilka": "ilka", "Ilka Venn": "ilka",
+	"Tamsin": "tamsin", "Tamsin Reed": "tamsin",
+	"Pell": "pell", "Pell Ashgrove": "pell",
+	"Elder Miriam": "npc_elder", "Hosea": "npc_innkeeper", "Lydia": "npc_merchant",
+	"Bram": "npc_child", "Joss": "npc_deserter", "Hannah": "npc_hannah", "Ezra": "npc_kneeler",
+	"Widow Ada": "npc_ada", "Taddeus Gall": "gall",
+}
+
+## Extra features per face: age (child / adult / old), hood, goggles,
+## stubble, scar, collar (high Concord collar), shawl.
+const LOOKS := {
+	"rhys": {"age": "adult", "collar": true},
+	"ilka": {"age": "young", "shawl": true},
+	"tamsin": {"age": "adult", "hood": true, "scar": true},
+	"pell": {"age": "child", "goggles": true},
+	"npc_elder": {"age": "old", "shawl": true},
+	"npc_innkeeper": {"age": "adult", "stubble": true, "broad": true},
+	"npc_merchant": {"age": "adult", "shawl": true},
+	"npc_child": {"age": "child"},
+	"npc_deserter": {"age": "adult", "stubble": true, "collar": true},
+	"npc_hannah": {"age": "adult", "shawl": true},
+	"npc_kneeler": {"age": "adult"},
+	"npc_ada": {"age": "old", "shawl": true},
+	"gall": {"age": "old", "stubble": true, "scar": true, "collar": true, "broad": true},
+}
+
+## Colours for faces that have no sprite of their own.
+const EXTRA := {
+	"npc_ada": {"skin": Color8(206, 164, 132), "hair": Color8(170, 164, 156), "hair_long": true,
+		"coat": Color8(84, 76, 70), "under": Color8(150, 140, 120), "trim": Color8(170, 150, 120),
+		"mantle": Color8(110, 100, 90), "eyes": Color8(60, 60, 50)},
+	"gall": {"skin": Color8(196, 156, 128), "hair": Color8(150, 150, 150), "hair_long": false,
+		"coat": Color8(40, 40, 48), "under": Color8(90, 90, 96), "trim": Color8(214, 176, 82),
+		"mantle": Color(), "eyes": Color8(90, 100, 110)},
+}
+
+static var _cache := {}
+
+
+## The portrait for a speaker's display name, or null.
+static func for_speaker(speaker: String) -> Texture2D:
+	if not SPEAKERS.has(speaker):
+		return null
+	return portrait(SPEAKERS[speaker])
+
+
+static func has_portrait(id: String) -> bool:
+	return LOOKS.has(id)
+
+
+## A square crop of the face, for small HUD slots.
+static func face(id: String) -> Texture2D:
+	var key := "face:" + id
+	if _cache.has(key):
+		return _cache[key]
+	var at := AtlasTexture.new()
+	at.atlas = portrait(id)
+	at.region = FACE_RECT
+	_cache[key] = at
+	return at
+
+
+static func portrait(id: String) -> Texture2D:
+	if _cache.has(id):
+		return _cache[id]
+	var c: Dictionary = _colours(id)
+	var look: Dictionary = LOOKS.get(id, {"age": "adult"})
+	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	_paint(img, c, look)
+	_outline(img)
+	PixelArt.quantize(img)
+	var tex := ImageTexture.create_from_image(img)
+	_cache[id] = tex
+	return tex
+
+
+static func _colours(id: String) -> Dictionary:
+	if PixelArt.CHARACTERS.has(id):
+		return PixelArt.CHARACTERS[id]
+	if PixelArt.NPCS.has(id):
+		return PixelArt.NPCS[id]
+	return EXTRA.get(id, PixelArt.NPCS["npc_innkeeper"])
+
+
+# --- painting --------------------------------------------------------------------
+
+static func _paint(img: Image, c: Dictionary, look: Dictionary) -> void:
+	var age: String = look.get("age", "adult")
+	var child := age == "child"
+	var old := age == "old"
+	var skin: Color = c["skin"]
+	var hair: Color = c["hair"]
+	var coat: Color = c["coat"]
+	var mantle: Color = c.get("mantle", Color())
+	var has_mantle: bool = mantle.a > 0.0 and (mantle.r + mantle.g + mantle.b) > 0.01
+	# Head geometry: children have rounder, lower, larger-eyed faces.
+	var hx := 64.0
+	var hy := 80.0 if child else 76.0
+	var hrx := 25.0 if child else 24.0
+	var hry := 28.0 if child else 31.0
+	var shoulder_w := 62.0 if look.get("broad", false) else (46.0 if child else 56.0)
+
+	# Hood or long hair falls behind the head and shoulders.
+	if look.get("hood", false) and has_mantle:
+		_shade_ellipse(img, hx, hy - 2, hrx + 13, hry + 16, mantle, 0.35)
+	if c.get("hair_long", false):
+		var hl_end := 138.0
+		for y in range(int(hy - 10), int(hl_end)):
+			var t := (y - (hy - 10)) / (hl_end - (hy - 10))
+			var half := hrx + 6.0 - t * 6.0
+			for x in range(int(hx - half), int(hx + half) + 1):
+				_put(img, x, y, _lit(hair, x, y, hx, hy, 0.55) * (0.92 + 0.08 * sin(x * 0.9)))
+
+	# Shoulders and coat.
+	for y in range(118, H):
+		var t := float(y - 118) / float(H - 118)
+		var half := shoulder_w * (0.55 + 0.45 * sqrt(t))
+		for x in range(int(hx - half), int(hx + half) + 1):
+			_put(img, x, y, _lit(coat, x, y, hx, 150.0, 0.5))
+	# The open collar shows the shirt beneath.
+	var under: Color = c.get("under", coat)
+	for y in range(118, 150):
+		var half := (150 - y) * 0.45 if not look.get("collar", false) else (150 - y) * 0.3
+		for x in range(int(hx - half), int(hx + half) + 1):
+			_put(img, x, y, _lit(under, x, y, hx, 130.0, 0.4))
+	var trim: Color = c.get("trim", coat.lightened(0.3))
+	if look.get("collar", false):
+		# A high Concord collar with trim.
+		for k: int in [-1, 1]:
+			_line(img, Vector2(hx + k * 10, 114), Vector2(hx + k * 22, 132), coat.darkened(0.2), 4)
+			_line(img, Vector2(hx + k * 6, 120), Vector2(hx, 150), trim, 2)
+	else:
+		for k: int in [-1, 1]:
+			_line(img, Vector2(hx + k * 14, 118), Vector2(hx, 150), trim.darkened(0.15), 2)
+
+	# Neck.
+	for y in range(int(hy + hry - 8), 128):
+		for x in range(int(hx - 10), int(hx + 11)):
+			_put(img, x, y, skin.darkened(0.22 + 0.1 * float(y - (hy + hry - 8)) / 20.0))
+
+	# A shawl or mantle across the shoulders.
+	if look.get("shawl", false) and has_mantle:
+		for y in range(120, 146):
+			var t := float(y - 120) / 26.0
+			var half := shoulder_w * (0.62 + 0.4 * t)
+			for x in range(int(hx - half), int(hx + half) + 1):
+				var dx := absf(x - hx)
+				if dx > 10.0 + t * 8.0 or y > 138:
+					var fold := 0.9 + 0.1 * sin((x + y * 0.5) * 0.45)
+					_put(img, x, y, _lit(mantle, x, y, hx, 120.0, 0.45) * fold)
+
+	# The face: an egg, narrower at the chin.
+	for y in range(int(hy - hry), int(hy + hry) + 1):
+		var v := (y - hy) / hry
+		var taper := 1.0 - (0.32 if not child else 0.2) * maxf(v, 0.0) * maxf(v, 0.0) * 1.6
+		var half := hrx * sqrt(maxf(0.0, 1.0 - v * v)) * taper
+		if v > 0.0:
+			half = maxf(half, 0.0)
+		for x in range(int(hx - half), int(hx + half) + 1):
+			var col := _lit(skin, x, y, hx - 6, hy - 10, 0.35)
+			# Soft shadow under the cheekbone on the far side.
+			if x > hx + half * 0.5:
+				col = col.darkened(0.08)
+			_put(img, x, y, col)
+	# Ears.
+	for k: int in [-1, 1]:
+		_shade_ellipse(img, hx + k * (hrx + 1), hy + 4, 4, 7, skin.darkened(0.12), 0.2)
+
+	# Eyes, brows, nose, mouth.
+	var ey := hy + (4.0 if child else 2.0)
+	var ex := 10.0 if child else 10.5
+	var eye_r := 3.6 if child else 3.0
+	var iris: Color = c.get("eyes", Color8(60, 50, 40))
+	for k: int in [-1, 1]:
+		var cx := hx + k * ex
+		_shade_ellipse(img, cx, ey, eye_r + 2.4, eye_r * 0.95, Color(0.95, 0.93, 0.9), 0.05)
+		_shade_ellipse(img, cx + 0.5, ey + 0.3, eye_r, eye_r, iris, 0.25)
+		_shade_ellipse(img, cx + 0.5, ey + 0.3, eye_r * 0.45, eye_r * 0.45, Color(0.06, 0.05, 0.06), 0.0)
+		_put(img, int(cx - 1), int(ey - 1), Color(1, 1, 1))
+		_line(img, Vector2(cx - eye_r - 2.6, ey - eye_r + 0.4), Vector2(cx + eye_r + 2.6, ey - eye_r + 0.4), Color(0.12, 0.08, 0.08), 1)
+		var brow := hair.darkened(0.3) if not old else hair.darkened(0.15)
+		_line(img, Vector2(cx - 5.5, ey - 7.5 + (1.0 if k == 1 else 0.0)), Vector2(cx + 5, ey - 8), brow, 2)
+	_line(img, Vector2(hx + 1, ey + 2), Vector2(hx + 2.5, ey + 12), skin.darkened(0.2), 1)
+	_put(img, int(hx), int(ey + 13), skin.darkened(0.28))
+	_put(img, int(hx + 3), int(ey + 13), skin.darkened(0.28))
+	var my := ey + (18.0 if child else 20.0)
+	_line(img, Vector2(hx - 5, my), Vector2(hx + 5, my), skin.darkened(0.42).lerp(Color(0.55, 0.2, 0.2), 0.3), 1)
+	_line(img, Vector2(hx - 3, my + 2), Vector2(hx + 3, my + 2), skin.darkened(0.12), 1)
+	# Cheeks.
+	_shade_ellipse(img, hx - 13, ey + 9, 4, 2.5, skin.lerp(Color(0.85, 0.4, 0.4), 0.25), 0.0, 0.5)
+	_shade_ellipse(img, hx + 13, ey + 9, 4, 2.5, skin.lerp(Color(0.85, 0.4, 0.4), 0.25), 0.0, 0.4)
+	if old:
+		for k: int in [-1, 1]:
+			_line(img, Vector2(hx + k * 16, ey + 1), Vector2(hx + k * 19, ey + 3), skin.darkened(0.2), 1)
+			_line(img, Vector2(hx + k * 7, my - 4), Vector2(hx + k * 9, my + 2), skin.darkened(0.18), 1)
+		_line(img, Vector2(hx - 7, ey - 13), Vector2(hx + 7, ey - 13), skin.darkened(0.12), 1)
+	if look.get("stubble", false):
+		for y in range(int(my - 4), int(hy + hry - 1)):
+			for x in range(int(hx - hrx * 0.8), int(hx + hrx * 0.8)):
+				if (x * 7 + y * 13) % 3 == 0 and _alpha(img, x, y) > 0.5:
+					_put(img, x, y, _get(img, x, y).darkened(0.14))
+	if look.get("scar", false):
+		_line(img, Vector2(hx + 12, ey - 9), Vector2(hx + 16, ey + 7), skin.lerp(Color(0.8, 0.5, 0.5), 0.5), 1)
+
+	# Hair over the top of the head, with a fringe.
+	var top := hy - hry - 5
+	for y in range(int(top), int(hy - 6)):
+		var v := (y - (hy - 8)) / (hry + 3)
+		var half := (hrx + 4) * sqrt(maxf(0.0, 1.0 - v * v))
+		for x in range(int(hx - half), int(hx + half) + 1):
+			# The fringe: hair reaches lower in locks across the brow.
+			var lock := 4.0 + 5.0 * absf(sin(x * 0.42)) if y > hy - hry + 6 else 99.0
+			var brow_line := hy - hry + 10 + lock
+			if y > brow_line and absf(x - hx) < hrx - 3:
+				continue
+			_put(img, x, y, _lit(hair, x, y, hx - 10, top, 0.5) * (0.92 + 0.1 * sin(x * 1.3 + y * 0.2)))
+	# Side locks framing the face.
+	for k: int in [-1, 1]:
+		for y in range(int(hy - hry + 6), int(hy + (12 if c.get("hair_long", false) else -2))):
+			for w in 5:
+				var x := int(hx + k * (hrx - 1 + w * 0.8))
+				_put(img, x, y, _lit(hair, x, y, hx - 10, top, 0.5))
+	# A highlight sheen on the hair.
+	for x in range(int(hx - 14), int(hx - 2)):
+		_put(img, x, int(top + 7 + (x - hx + 14) * 0.15), hair.lightened(0.28))
+
+	if look.get("hood", false) and has_mantle:
+		# The hood's rim over the hair.
+		for y in range(int(top - 6), int(hy + 14)):
+			var v := (y - hy) / (hry + 14)
+			var half := (hrx + 11) * sqrt(maxf(0.0, 1.0 - v * v))
+			for x: float in [hx - half, hx - half + 1, hx - half + 2, hx + half - 2, hx + half - 1, hx + half]:
+				_put(img, int(x), y, _lit(mantle, int(x), y, hx, top, 0.4).darkened(0.1))
+		for x in range(int(hx - hrx - 4), int(hx + hrx + 5)):
+			for dy in 5:
+				var y := int(top - 4 + dy + absf(x - hx) * 0.18)
+				_put(img, x, y, _lit(mantle, x, y, hx, top, 0.4))
+	if look.get("goggles", false):
+		var gy := top + 10
+		_line(img, Vector2(hx - hrx - 2, gy), Vector2(hx + hrx + 2, gy), Color(0.2, 0.16, 0.12), 3)
+		for k: int in [-1, 1]:
+			_shade_ellipse(img, hx + k * 9, gy, 7, 6, trim.darkened(0.3), 0.1)
+			_shade_ellipse(img, hx + k * 9 - 1, gy - 1, 4.5, 4, trim.lightened(0.2), 0.3)
+
+
+## A colour lit from the upper left of (lx, ly): lighter there, darker away.
+static func _lit(col: Color, x: float, y: float, lx: float, ly: float, k: float) -> Color:
+	var d := clampf(((x - lx) * 0.8 + (y - ly) * 0.6) / 60.0, -1.0, 1.0)
+	return col.lightened(maxf(-d, 0.0) * k * 0.5).darkened(maxf(d, 0.0) * k)
+
+
+static func _shade_ellipse(img: Image, cx: float, cy: float, rx: float, ry: float, col: Color, k: float, alpha := 1.0) -> void:
+	for y in range(int(cy - ry), int(cy + ry) + 1):
+		for x in range(int(cx - rx), int(cx + rx) + 1):
+			var dx := (x + 0.5 - cx) / rx
+			var dy := (y + 0.5 - cy) / ry
+			if dx * dx + dy * dy > 1.0:
+				continue
+			var shaded := col.lightened(maxf(-(dx + dy) * 0.5, 0.0) * k).darkened(maxf((dx + dy) * 0.5, 0.0) * k)
+			if alpha < 1.0:
+				shaded = _get(img, x, y).lerp(shaded, alpha) if _alpha(img, x, y) > 0.0 else shaded
+			_put(img, x, y, shaded)
+
+
+static func _line(img: Image, a: Vector2, b: Vector2, col: Color, width: int) -> void:
+	var steps := int(maxf(absf(b.x - a.x), absf(b.y - a.y))) + 1
+	for s in steps + 1:
+		var q := a.lerp(b, float(s) / float(steps))
+		for w in width:
+			_put(img, int(q.x) + w - width / 2, int(q.y), col)
+
+
+static func _put(img: Image, x: int, y: int, col: Color) -> void:
+	if x < 0 or y < 0 or x >= W or y >= H:
+		return
+	col.a = 1.0
+	img.set_pixel(x, y, col)
+
+
+static func _get(img: Image, x: int, y: int) -> Color:
+	if x < 0 or y < 0 or x >= W or y >= H:
+		return Color(0, 0, 0, 0)
+	return img.get_pixel(x, y)
+
+
+static func _alpha(img: Image, x: int, y: int) -> float:
+	return _get(img, x, y).a
+
+
+## A one-pixel dark line around the silhouette, like the sprites have.
+static func _outline(img: Image) -> void:
+	var edge := Color(0.07, 0.05, 0.06)
+	var marks: Array[Vector2i] = []
+	for y in H:
+		for x in W:
+			if img.get_pixel(x, y).a > 0.0:
+				continue
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var q := Vector2i(x, y) + d
+				if q.x >= 0 and q.y >= 0 and q.x < W and q.y < H and img.get_pixel(q.x, q.y).a > 0.0:
+					marks.append(Vector2i(x, y))
+					break
+	for m: Vector2i in marks:
+		img.set_pixel(m.x, m.y, edge)
