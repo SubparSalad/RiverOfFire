@@ -2,14 +2,15 @@
 
 Two-person scenes at campfires and in towns · Every scene the chapters point to
 
-> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] Matt 5:13 (ye are the salt of the earth) · [S] John 19:39 (Nicodemus brought spices) · [S] John 1:28 (Bethabara beyond Jordan) · [S] Rev 16:16 (Armageddon) · [S] Ps 30:5 (weeping may endure for a night) · [S] Gal 6:2 (bear ye one another's burdens) · [S] Mic 7:19 (cast all their sins into the depths of the sea) · [S] Mark 5:4 (no man could tame him) · [S] 1 Sam 16:23 (David's harp; the evil spirit departed) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
+> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] Matt 5:13 (ye are the salt of the earth) · [S] John 19:39 (Nicodemus brought spices) · [S] John 1:28 (Bethabara beyond Jordan) · [S] Rev 16:16 (Armageddon) · [S] Ps 30:5 (weeping may endure for a night) · [S] Gal 6:2 (bear ye one another's burdens) · [S] Mic 7:19 (cast all their sins into the depths of the sea) · [S] Mark 5:4 (no man could tame him) · [S] 1 Sam 16:23 (David's harp; the evil spirit departed) · [S] Exod 35:3 and Ps 92:1 (the sabbath) · [S] Josh 4:6 (what mean ye by these stones?) · [S] 2 Kgs 4:3 (borrow not a few) · [S] John 21:6, 21:11 (the right side of the ship; an hundred and fifty and three) · [S] Gal 6:7 (whatsoever a man soweth) · [S] Matt 18:20 (where two or three are gathered) · [S] 2 Cor 11:14 (an angel of light) · [S] Num 13:30-33 and Josh 14:10-12 (Caleb and the giants) · [S] Ps 23:1 (the LORD is my shepherd) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
 
 **How Fellowship works** (story bible). In towns and at campfires, the player
 splits the party and walks around to find two-person scenes. Each scene offers
 two or three responses that change affection, and some change Resolve. The
 story bible plans about 150 scenes, 7 of them secret, a third of them
 lead-specific. This file holds every scene the chapters point to (F-01 to F-47), the town
-and route scenes (F-48 to F-61) and the companion pair scenes (F-62 onward). The seven secret scenes are in
+and route scenes (F-48 to F-61), companion pairs (F-62 to F-101),
+lead-specific scenes (F-102 to F-121) and camp scenes (F-122 to F-145). The seven secret scenes are in
 [Chapter 33](33-secret-fellowship.md).
 
 Each scene header gives who, where, when, and the values its choices are tagged
@@ -2577,3 +2578,393 @@ single thing on the surface: Tobin's blanket, caught on a fence.)*
 
 > **CHOICE**
 > 1. Keep it. → [ITEM] **Tobin's Blanket** (key item). In 28(c), if Tobin is rescued, Ilka puts it round him. · Ilka Resolve +4
+
+---
+
+# Camp scenes: Sabbaths, waystones and the hidden things (F-122 onward)
+
+*(Short scenes tied to the game's systems rather than the story: Sabbath camps,
+waystone prayers, the hidden sets, crafting, fishing. Each opens the first time
+its system comes up with the named companion present.)*
+
+## F-122 "No fire kindled"
+
+*Amos and the LEAD · the first Sabbath camp · Values: Rest, Tradition*
+
+*(The player tries to craft at a Sabbath camp. The forge won't light.)*
+
+**AMOS:** Not today. *(beat)* "Ye shall kindle no fire throughout your habitations upon the sabbath day." [S] Exod 35:3
+
+**LEAD:** We're in a war, Amos.
+
+**AMOS:** Aye. *(beat)* And He still rested on the seventh day. With the whole world to run. *(beat)* Sit down. You'll make it better tomorrow.
+
+> **CHOICE**
+> 1. Rest. → Resolve +3 · the next day's masterwork chance rises
+> 2. "Just this once?" → **AMOS:** "That's what everyone says." · no change
+
+## F-123 "The seventh day"
+
+*Ilka and Rhys · any Sabbath camp after F-122 · Values: Rest, Belonging*
+
+**RHYS:** What do you *do* on a Sabbath?
+
+**ILKA:** Nothing. *(beat)* Well. Eat. Sing. Read. Sleep in the afternoon. *(beat)* Visit people.
+
+**RHYS:** That sounds... *(beat)* That sounds like a holiday.
+
+**ILKA:** It *is* a holiday. Every week. *(beat)* The Concord took it away. They said it was inefficient.
+
+> **CHOICE**
+> 1. "Teach me to do nothing." → *(They lie in the grass. Rhys can't keep still for twenty minutes. Then he falls asleep.)* · both Affection +4 · both Resolve +3
+> 2. "Read me something." → *(Ilka reads Ps 92, "A Psalm or Song for the sabbath day.")* · both Resolve +3 [S] Ps 92:1
+
+## F-124 "Waystone"
+
+*The LEAD and the CO-LEAD · the first waystone in a realm · Values: Prayer, Faith*
+
+**CO-LEAD:** Do you think anyone's heard us? *(beat)* Down here?
+
+**LEAD:** Ilka says He's here too.
+
+**CO-LEAD:** I know what she says. *(beat)* I'm asking what *you* think.
+
+> **CHOICE**
+> 1. "I think so." → Resolve +3 · Affection +2
+> 2. "I don't know. I pray anyway." → Resolve +4 · Affection +3
+> 3. "Not sure." → Affection +1
+
+## F-125 "First coin"
+
+*Pell and the LEAD · the first Lost Coin found with Pell present · Values: Rescue, Wonder*
+
+**PELL:** *(diving for it)* COIN! *(beat)* How many is that?
+
+**LEAD:** One.
+
+**PELL:** How many are there?
+
+**LEAD:** Hanna says fifty.
+
+**PELL:** *(very serious)* Then we're finding all fifty. *(beat)* Nobody gets left behind. *(beat)* Even coins.
+
+> **CHOICE**
+> 1. "Deal." → Pell Affection +3 · *(Pell nags about every unfound coin from now on)*
+> 2. "We'll see." → **PELL:** "We *will* see. Because we'll *find* them." · Pell Affection +2
+
+## F-126 "Stones"
+
+*Ys and the LEAD · the first Stone of Remembrance raised · Values: Memory, Truth*
+
+**YS:** A standing stone. *(beat)* Twelve, the book says. At the Jordan. So the children would ask. [S] Josh 4:6
+
+**LEAD:** What's in this one?
+
+**YS:** *(a flashback has just played)* A memory of the twelve missing years. *(beat)* I find these very satisfying. *(beat)* They are records that were *hidden.* Now they are not.
+
+> **CHOICE**
+> 1. "Then let's find all twelve." → Ys Affection +3 · *(Ys begins planning Ys's Psalm)*
+> 2. "What do the children ask?" → **YS:** "'What mean ye by these stones?' *(beat)* Someone should be able to answer." · Ys Affection +3
+
+## F-127 "Jars"
+
+*Amos and the LEAD · the first Empty Jar found · Values: Faith, Generosity*
+
+**AMOS:** A jar. Empty. *(beat)* "Borrow thee vessels abroad... borrow not a few." [S] 2 Kgs 4:3
+
+**LEAD:** It's a jar, Amos.
+
+**AMOS:** It's an *empty* jar. *(beat)* The widow's oil only stopped when she ran out of jars. *(beat)* Not when He ran out of oil. *(beat)* Collect every one. Make room.
+
+> **CHOICE**
+> 1. "Every one." → Amos Affection +3
+> 2. "Why do the jars matter?" → **AMOS:** "Because He fills what you bring Him. *(beat)* Bring Him more." · Amos Affection +3 · Resolve +2
+
+## F-128 "The lamb"
+
+*Ilka and the LEAD · the first time the Hundredth Sheep is heard · Act I · Values: Rescue, Hope*
+
+*(A bleat, off the road, never seen.)*
+
+**ILKA:** *(stopping dead)* That's a Harrowmere bleat.
+
+**LEAD:** How can you tell?
+
+**ILKA:** *(already walking toward it)* How can you tell your mother's voice? *(beat)* It's one of *ours.*
+
+*(The bleat moves away. Then stops.)*
+
+> **CHOICE**
+> 1. Follow it. → *(It's gone.)* · Ilka Affection +2 · *(the lamb will be heard again)*
+> 2. "We'll come back for it." → **ILKA:** "Promise." · Ilka Affection +3
+
+## F-129 "Masterwork"
+
+*The best crafter and the LEAD · the first Bezalel's Masterwork · Values: Craft, Joy*
+
+**BEST CRAFTER:** *(by role; holding up the thing they made)* ...That's not what I meant to make. *(beat)* That's *better* than what I meant to make.
+
+**LEAD:** It's a masterwork.
+
+**BEST CRAFTER:** I rested yesterday. That's all I did differently. *(beat)* I just rested.
+
+[S] Exod 31:3 · Bezalel was filled with the Spirit "in wisdom, and in understanding, and in knowledge, and in all manner of workmanship."
+
+> **CHOICE**
+> 1. "Rest more often." → Affection +3
+> 2. "Show the others." → everyone's Affection +1
+
+## F-130 "Right side"
+
+*Amos and the LEAD · Galilee's Rest, after a night of fishing with nothing · Values: Faith, Wonder*
+
+*(The fishing mini-game. A whole night, nothing. Dawn. A stranger on the
+shore, far off, calls out.)*
+
+**THE STRANGER ON THE SHORE:** Cast on the right side.
+
+*(If the player does, the net fills. The stranger is gone. The game never
+explains it.)* [S] John 21:6
+
+**AMOS:** *(hauling, staring at the shore, very pale)* ...I've heard that before. *(beat)* Not heard it. *Read* it. *(beat)* Count them. *(beat)* Count the fish.
+
+> **CHOICE**
+> 1. Count. → *(If the haul is 153, the Fisher's Rod unlocks.)* · Amos Resolve +5
+> 2. Look at the shore. → *(Nobody. A small fire of coals, and bread on it.)* · Amos Resolve +5 · Harvest +2
+
+## F-131 "Gleaning"
+
+*Ilka and Juno · the first gleaning run after the Mark · Values: Humility, Order*
+
+**JUNO:** I'm a decorated officer. *(beat)* I'm picking up wheat off the ground.
+
+**ILKA:** So did Ruth. *(beat)* She ended up in the line of kings.
+
+**JUNO:** *(beat)* ...Is that a promise?
+
+**ILKA:** It's a story. *(beat)* Pick up the wheat, Captain.
+
+> **CHOICE**
+> 1. Glean together. → Juno Affection +3 · Ilka Affection +2
+> 2. "Juno, take the far field." → **JUNO:** "Yes, ma'am." · Juno Affection +2
+
+## F-132 "Relic"
+
+*Veyla and the LEAD · the first time the LEAD equips a sorcery relic · Values: Freedom, Shame*
+
+**VEYLA:** *(going white)* Take it off.
+
+**LEAD:** It's stronger than anything we've got.
+
+**VEYLA:** I know. *(beat)* That's how they get you. *(beat)* It doesn't feel like a chain. It feels like a gift. *(beat)* Take it off.
+
+> **CHOICE**
+> 1. Take it off and burn it. → Harvest +3 · Veyla Affection +5 [S] Acts 19:19
+> 2. Keep it on. → Harvest −2 · Veyla Affection −4 · *(Veyla brings it up at every camp)*
+
+## F-133 "The theft"
+
+*Ys and the LEAD · the first theft · Values: Truth, Order*
+
+**YS:** Theft. A loaf.
+
+**LEAD:** We're starving, Ys.
+
+**YS:** That is also true. *(beat)* I will log both. *(beat)* I log everything that is true.
+
+> **CHOICE**
+> 1. "Then log that I'll pay it back." → *(If the loaf is repaid, Ys logs that too.)* · Ys Affection +3
+> 2. "Don't log it." → **YS:** "I cannot not log it." · Ys Affection −1
+
+## F-134 "Alms"
+
+*Grael and the LEAD · the first alms given with Grael present · Ilka route · Values: Gratitude, Generosity*
+
+*(The LEAD gives coin to a beggar. Grael watches. Then he gives the beggar his
+own bread.)*
+
+**LEAD:** That was your supper.
+
+**GRAEL:** I had nothing, once. *(beat)* Someone gave me a coat. *(beat)* I would like to be the coat.
+
+> **CHOICE**
+> 1. Give him your bread. → Grael Affection +4 · Harvest +1
+> 2. "You're the best of us, Grael." → **GRAEL:** *(troubled)* "No. *(beat)* I am only grateful." · Grael Affection +3
+
+## F-135 "Counsel"
+
+*The LEAD and the companion with the highest affection · the first time Counsel is used · Values: Trust*
+
+**COMPANION:** You asked what I'd do. *(beat)* Nobody asks.
+
+**LEAD:** I'm asking.
+
+**COMPANION:** *(by character; one line each)*
+- **AMOS:** "Do what's right and then go to bed."
+- **ILKA / RHYS (CO-LEAD):** "Do the thing you'd want to have done, after."
+- **YS:** "I would tell the truth. It is the only thing I know how to do."
+- **PELL:** "Whatever gets them *out.*"
+- **CALDER:** "The kind thing. Even if it's slow."
+- **SABLE:** "The thing that costs you. *(beat)* That's how you know it's not a con."
+- **JUNO:** "Follow orders. *(beat)* The right ones."
+- **GRAEL:** "Help the person in front of you."
+
+> **CHOICE**
+> 1. "Thank you." → Affection +3
+
+## F-136 "Harvest"
+
+*Amos and the LEAD · the first time the Harvest field visibly changes · Values: Faith, Honesty*
+
+**AMOS:** "Whatsoever a man soweth, that shall he also reap." [S] Gal 6:7
+
+**LEAD:** That sounds like a threat.
+
+**AMOS:** It sounds like *farming.* *(beat)* You plant wheat, you get wheat. Plant tares, you get tares. *(beat)* And the field doesn't care whether you're sorry. *(beat)* That's why you need a Lord of the harvest who does.
+
+> **CHOICE**
+> 1. "Then I'd better plant wheat." → Amos Affection +3 · Harvest +1
+> 2. "And if I've planted tares?" → **AMOS:** "Then you ask Him to come early with the sickle. And you keep planting wheat." · Amos Affection +3
+
+## F-137 "Resolve"
+
+*Calder and a companion whose Resolve is below 20 · Values: Mercy, Endurance*
+
+*(Calder sits down beside whoever is struggling, and plays. He doesn't ask
+anything.)*
+
+**COMPANION:** *(eventually)* Why are you playing for me?
+
+**CALDER:** Because you look like I did. *(beat)* For a year. After Liora. *(beat)* Nobody played for me. *(beat)* I'd like someone to have.
+
+> **CHOICE** *(the LEAD)*
+> 1. Sit with them. → that companion's Resolve +8 · Calder Affection +3
+> 2. Leave them to Calder. → that companion's Resolve +6
+
+## F-138 "Prayer ring"
+
+*The CO-LEAD and the LEAD · the first joint prayer in battle · Values: Prayer, Trust*
+
+**CO-LEAD:** *(breathless, after the fight)* We prayed at the same time. *(beat)* Did you feel that?
+
+**LEAD:** Something.
+
+**CO-LEAD:** "Where two or three are gathered together in my name, there am I in the midst of them." *(beat)* I always thought that was about church. *(beat)* It's about *this.* [S] Matt 18:20
+
+> **CHOICE**
+> 1. "It's about both." → Affection +4 · Resolve +3
+> 2. "Let's do it again." → Affection +3
+
+## F-139 "Discernment"
+
+*Ilka and Rhys · the first time Discernment exposes a disguise · Values: Truth, Courage*
+
+**RHYS:** It was a man. *(beat)* Under the light. Just a man in a rig.
+
+**ILKA:** They always are. The ones with halos. *(beat)* "Satan himself is transformed into an angel of light." [S] 2 Cor 11:14
+
+**RHYS:** Then what does a *real* one look like?
+
+**ILKA:** *(beat)* Terrible. *(beat)* And the first thing it says is "don't be afraid."
+
+> **CHOICE**
+> 1. "I hope we never see one." → **ILKA:** "I hope we do." · Ilka Affection +3
+> 2. "Show me how you saw through it." → *(Ilka explains. Rhys's Discernment improves.)* · Rhys Resolve +2
+
+## F-140 "The Exchange, after"
+
+*Sable and the LEAD · after the Exchange closes to the unmarked · Values: Freedom, Generosity*
+
+**SABLE:** I made a fortune on that board. *(beat)* Now I can only watch it.
+
+**LEAD:** Do you miss it?
+
+**SABLE:** *(watching the board scroll: "...and souls of men")* I miss being good at something. *(beat)* I don't miss what I was good at.
+
+> **CHOICE**
+> 1. "You're good at giving it back." → Sable Affection +4
+> 2. "Let's go." → Sable Affection +2
+
+## F-141 "Starball, again"
+
+*Rhys and Ilka · Act II, the Kade apartment, after F-54 · Values: Memory, Joy*
+
+**ILKA:** Show me.
+
+**RHYS:** It's a Concord game. You'll hate it.
+
+*(She plays. She's terrible. She plays again. She's slightly less terrible.
+Rhys laughs, really laughs, for the first time in Aurelion.)*
+
+**ILKA:** *(furious)* It's *rigged.*
+
+**RHYS:** It's not rigged. You're just *bad.*
+
+> **CHOICE**
+> 1. Let her win. → **ILKA:** "You let me win." **RHYS:** "My mother never did. I'm breaking the family tradition." · both Affection +5
+> 2. Beat her. → **ILKA:** "Again." · both Affection +4
+
+## F-142 "Arena"
+
+*Juno and the LEAD · Vesper, after Rank 1 · Values: Order, Humility*
+
+**JUNO:** You beat my old record. *(beat)* By eleven seconds.
+
+**LEAD:** Are you angry?
+
+**JUNO:** *(considering)* ...No. *(beat)* I'm relieved. *(beat)* It was the only thing I had that the Concord gave me. *(beat)* Now it's yours. *(beat)* I'm free of it.
+
+> **CHOICE**
+> 1. "Want it back? We can fight." → **JUNO:** "No. *(beat)* Thank you." · Juno Affection +4
+> 2. "You were the champion. You still are." → Juno Affection +3
+
+## F-143 "Raid"
+
+*Amos and the LEAD · the first Anakim beaten · Values: Courage, Faith*
+
+*(The first giant falls. Ahiman, in the Tombs.)*
+
+**AMOS:** *(on his knees, breathing hard)* "We were in our own sight as grasshoppers, and so we were in their sight." *(beat)* The spies said that. About these. [S] Num 13:33
+
+**LEAD:** We beat one.
+
+**AMOS:** Aye. *(beat)* Caleb said "let us go up at once." Forty years later he asked for the giants' mountain. At eighty-five. [S] Num 13:30 · [S] Josh 14:10-12
+
+**LEAD:** Is that a hint?
+
+**AMOS:** It's a *plan.*
+
+> **CHOICE**
+> 1. "Then let's find the rest." → Amos Affection +3 · the Anakim hunts board opens at Ashgate
+> 2. "Let's rest first." → **AMOS:** "Caleb would approve. He was old." · Amos Affection +2
+
+## F-144 "One hundred and fifty-three"
+
+*Ys and the LEAD · after the 153-fish catch · Values: Wonder, Truth*
+
+**YS:** One hundred and fifty-three. *(beat)* I counted twice. *(beat)* The net did not break.
+
+**LEAD:** Is that the number in the book?
+
+**YS:** Yes. *(beat)* "An hundred and fifty and three: and for all there were so many, yet was not the net broken." *(beat)* I do not know why I find that so reassuring. *(beat)* I think it is the net. [S] John 21:11
+
+> **CHOICE**
+> 1. "Everyone fits." → **YS:** "Yes. *(beat)* That is what I meant." · Ys Affection +5
+> 2. "It's just a number, Ys." → **YS:** "Yes. A very specific one." · Ys Affection +2
+
+## F-145 "The last waystone"
+
+*The LEAD and every companion · the last waystone before the Gathering Field · Act IV · Values: Prayer, Fellowship*
+
+*(The last save point before the battle. The whole party at the stone. Nobody
+says who should pray.)*
+
+**AMOS:** *(if present)* I'm not doing it. I did the last one.
+
+**PELL:** *(if present)* I'll do it. *(beat)* Dear God. Please let us bring them all home. *(beat)* And please let the bird fly. *(beat)* Amen.
+
+**EVERYONE:** Amen.
+
+> **CHOICE**
+> 1. Pray too. → everyone's Resolve +5
+> 2. Say "Amen" and stand up. → everyone's Resolve +4
