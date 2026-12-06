@@ -27,7 +27,7 @@ const FLASH_LEAD := 12
 const SHUT_INTERVAL := [24.0, 20.0, 16.0]
 const SHUT_CHANNEL := 4.5
 const SHUT_HITS_NEEDED := [6, 7, 8]
-const EXPOSE_TIME := 20.0
+const EXPOSE_TIME := 25.0
 
 var disguised := true
 var phase := 1
@@ -49,10 +49,10 @@ func setup_boss() -> void:
 	display_name = "Taddeus Gall"
 	team = 1
 	is_king = true
-	max_hp = 2600
+	max_hp = 1800
 	hp = max_hp
 	atk = 34
-	defense = 10
+	defense = 6
 	move_speed = 1.9
 	radius = 1.3
 	poise = 0.85

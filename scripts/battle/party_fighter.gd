@@ -135,6 +135,12 @@ func _think(delta: float) -> void:
 		vigor = minf(float(max_vigor), vigor + rate * delta)
 	if target == null or not is_instance_valid(target) or not target.is_alive():
 		target = battle.nearest_opponent(self)
+	# A queued Stand Firm fires on time even from an attack's recovery.
+	if not controlled and _pending_backstep >= 0:
+		_pending_backstep -= 1
+		if _pending_backstep < 0 and state in ["idle", "run", "attack", "shoot"]:
+			start_backstep()
+			return
 	match state:
 		"run":
 			_run_to_target()
@@ -590,11 +596,6 @@ func _ai_move(move: Vector3, speed_k: float = 1.0) -> void:
 
 
 func _ai_free() -> void:
-	if _pending_backstep >= 0:
-		_pending_backstep -= 1
-		if _pending_backstep < 0:
-			start_backstep()
-			return
 	_ai_tick += 1
 	var period := 6 if _boss_channelling() else 12
 	var decide := (_ai_tick + _ai_offset) % period == 0
@@ -689,7 +690,7 @@ func _ai_gifts() -> bool:
 				if a != null:
 					var r: float = float(a.hp) / float(a.max_hp)
 					want = r < (0.55 if careful else 0.4)
-					urgent = r < 0.25
+					urgent = r < 0.4
 			"laying_on_hands":
 				var hurt := 0
 				for f in battle.opponents_of(1):
@@ -706,6 +707,10 @@ func _ai_gifts() -> bool:
 			continue
 		if cast_gift(id):
 			return true
+	# No gift to spare: someone badly hurt gets bread or balm from the pack.
+	var hurt = battle.most_hurt_ally()
+	if hurt != null and float(hurt.hp) / float(hurt.max_hp) < (0.4 if careful else 0.3):
+		return battle.ai_use_item(self, hurt)
 	return false
 
 

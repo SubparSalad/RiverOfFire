@@ -293,6 +293,30 @@ func enemy_nearest_to(f):
 	return best
 
 
+## An AI ally eats from the pack: the smallest item that covers the wound.
+## Shared 6 s cooldown so the party doesn't burn the whole bag at once.
+var _item_cd := 0.0
+
+func ai_use_item(user, ally) -> bool:
+	if _item_cd > _time or ally == null or not ally.is_alive():
+		return false
+	var missing: int = ally.max_hp - ally.hp
+	var pick := ""
+	for id: String in ["bread", "balm"]:
+		if GameState.item_count(id) > 0:
+			pick = id
+			if int(GameState.ITEMS[id]["hp"]) >= missing * 0.6:
+				break
+	if pick == "":
+		return false
+	GameState.add_item(pick, -1)
+	_item_cd = _time + 6.0
+	ally.heal(int(GameState.ITEMS[pick]["hp"]))
+	show_skill_name(user, GameState.ITEMS[pick]["name"])
+	Sfx.play("gift", 1.3)
+	return true
+
+
 func party_hp_ratio() -> float:
 	var hp_sum := 0
 	var max_sum := 0
@@ -355,7 +379,7 @@ func on_break(who) -> void:
 	Sfx.play("break")
 	popup_number(who, "BREAK", Color(1.0, 0.82, 0.48))
 	if who.team == 1:
-		add_prayer(4.0)
+		add_prayer(10.0)
 		hitstop(8)
 		Engine.time_scale = _base_time_scale * 0.3
 		_slow_until = Time.get_ticks_msec() + 250
@@ -501,7 +525,7 @@ func _process(delta: float) -> void:
 		if _endure_t >= 5.0:
 			_endure_t = 0.0
 			if opponents_of(1).size() == party.size():
-				add_prayer(2.0)
+				add_prayer(10.0)
 	var now := Time.get_ticks_msec()
 	if _hitstop_until > 0 and now >= _hitstop_until:
 		_hitstop_until = 0
