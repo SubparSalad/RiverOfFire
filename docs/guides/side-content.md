@@ -61,6 +61,8 @@ Cutaways are optional scenes that cut away to people the party is not with, at t
 | The Crane Line | In the Gates, before you reach the gates | The Porter and the Prince's chancellor |
 | Marks on the Wall | Anywhere, after the Porter falls | Tobin and Nell |
 
+Act I has four more, each offered only during its stretch of the story: **The Admiral's Report** (after the *Daystar* falls), **In the Dark** (after Harrowmere is swallowed), **The Inquisitor's Ledger** (after the locusts) and **Try the Spirits** (after the seraphs' sermon).
+
 ## Planned content 🗺️
 
 Nothing below is in the current build yet. In the full game the slice's quests above are joined by the following.

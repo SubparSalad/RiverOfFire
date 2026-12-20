@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_admirals_report"
+title = "The Admiral's Report"
+place = ""
+members = []
+requires = ["daystar_fell"]
+forbids = ["locusts"]
+lines = [["", "High over the Dry River, in a room of glass and gold, an old admiral stands at attention before a man who is pouring two cups of tea."], ["Halvard", "The Daystar is down in the Scar, Minister. Hull broken in three. The Keystone was in the forward hold."], ["Morrow", "Sit, Oren. You've stood for twelve years. Sit for one cup."], ["Halvard", "The crew manifest lists an ensign missing. Kade. Rhys Kade."], ["Morrow", "Ilsabet's boy.", "..."], ["Morrow", "Then he is alive until someone proves otherwise. Find the Keystone, Admiral. And find him gently."], ["Halvard", "...Gently, Minister?"], ["Morrow", "A frightened boy runs. A grateful one comes home. Drink your tea."], ["", "Below them, over the Scar, the smoke has not stopped rising."]]
+order = 10
+source = "[G] cutaway M-01 \"The Admiral's Report\" (script/side/39-cutaways.md); [G] Admiral Oren Halvard, the Sword of Dawn, and Aurelian Morrow (story bible, the uprooted three and Above the council); [S] Rev 9:1 (a star fallen from heaven, alluded to)"
+location = "A Concord sky-city, over the Dry River"
+backdrop = "concord"

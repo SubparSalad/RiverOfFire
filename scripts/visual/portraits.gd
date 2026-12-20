@@ -25,6 +25,7 @@ const SPEAKERS := {
 	"Widow Ada": "npc_ada", "Taddeus Gall": "gall",
 	# Cutaways (data/cutaways/): people the party is not with.
 	"Tobin": "tobin", "Nell": "nell", "Halloran Crane": "crane",
+	"Halvard": "halvard", "Morrow": "morrow", "Doran": "doran",
 }
 
 ## Extra features per face: age (child / adult / old), hood, goggles,
@@ -46,6 +47,9 @@ const LOOKS := {
 	"tobin": {"age": "child"},
 	"nell": {"age": "child", "shawl": true},
 	"crane": {"age": "old", "collar": true},
+	"halvard": {"age": "old", "stubble": true, "collar": true, "broad": true},
+	"morrow": {"age": "adult", "collar": true},
+	"doran": {"age": "adult", "stubble": true, "scar": true, "collar": true},
 }
 
 ## Colours for faces that have no sprite of their own.
@@ -70,6 +74,18 @@ const EXTRA := {
 	"crane": {"skin": Color8(200, 168, 146), "hair": Color8(214, 210, 200), "hair_long": false,
 		"coat": Color8(24, 22, 28), "under": Color8(60, 58, 66), "trim": Color8(214, 176, 82),
 		"mantle": Color(), "eyes": Color8(120, 130, 140)},
+	# Admiral Oren Halvard, the Sword of Dawn [G]: Concord navy white and gold.
+	"halvard": {"skin": Color8(196, 150, 120), "hair": Color8(190, 186, 176), "hair_long": false,
+		"coat": Color8(200, 196, 186), "under": Color8(60, 66, 80), "trim": Color8(214, 176, 82),
+		"mantle": Color(), "eyes": Color8(70, 90, 110)},
+	# Aurelian Morrow, the Prince [G]: soft grey, too well made.
+	"morrow": {"skin": Color8(214, 178, 150), "hair": Color8(40, 32, 30), "hair_long": false,
+		"coat": Color8(84, 84, 92), "under": Color8(200, 196, 186), "trim": Color8(170, 150, 110),
+		"mantle": Color(), "eyes": Color8(60, 140, 150)},
+	# Doran Vask, the inquisitor [G]: black field coat, Concord teal at the collar.
+	"doran": {"skin": Color8(186, 144, 116), "hair": Color8(24, 20, 20), "hair_long": false,
+		"coat": Color8(30, 28, 30), "under": Color8(60, 56, 54), "trim": Color8(63, 163, 181),
+		"mantle": Color(), "eyes": Color8(50, 44, 40)},
 }
 
 ## Party members, whose portraits wear the act's palette swap like their

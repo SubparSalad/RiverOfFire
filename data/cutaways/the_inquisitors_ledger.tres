@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_inquisitors_ledger"
+title = "The Inquisitor's Ledger"
+place = ""
+members = []
+requires = ["locusts"]
+forbids = ["angel_seen"]
+lines = [["", "Night on the Lake road. In a Concord tent, by one lamp, a man writes in a black ledger."], ["Doran", "Amos Orrick. Elder. Harrowmere. Sedition. Ilka Venn. Reader. Sedition."], ["Doran", "A Concord deserter. A stolen ship's mind. A child. Twelve, perhaps."], ["", "His pen stops over the last line. He looks at it for a long time."], ["Doran", "...Children don't commit sedition. Children are led into it."], ["Doran", "Then the ones who lead them answer for it. Order first. Without order the weak die first."], ["", "He writes the line anyway. Then he sits a while with his hand flat on the page, as if it were warm."]]
+order = 30
+source = "[G] cutaway M-03 \"The Inquisitor's Ledger\" (script/side/39-cutaways.md); [S] Acts 9:1 (breathing out threatenings and slaughter, alluded to); [G] Doran Vask's ledger (story bible, Hidden: Doran Vask; Chapter 7(e2))"
+location = "A Concord tent on the Lake road"
+backdrop = "dusk"

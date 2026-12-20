@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "try_the_spirits"
+title = "Try the Spirits"
+place = ""
+members = []
+requires = ["seraphs_sermon"]
+forbids = ["angel_seen"]
+lines = [["", "Far to the east, in a green town the seraphs never visited, the voice from the sky has reached even here."], ["Hosea", "Half the street is on its knees, Miriam. They say the angels will heal the land. Lift the plague."], ["Elder Miriam", "Do they say what the angels want for it?"], ["Hosea", "...Only that we kneel."], ["Elder Miriam", "\"Beloved, believe not every spirit, but try the spirits whether they are of God.\" First John, chapter four."], ["Elder Miriam", "An angel of the Lord says \"Fear not.\" These say \"Kneel.\" I am old, Hosea, and I know the difference between being comforted and being bought."], ["Hosea", "So we stand?"], ["Elder Miriam", "We stand. And we put the soup on. Whoever is coming down that road will be hungry."]]
+order = 40
+source = "[G] cutaway M-04 \"Try the Spirits\" (script/side/39-cutaways.md); [S] 1 John 4:1 (KJV, quoted by Elder Miriam); [S] Luke 2:10 (\"Fear not\", KJV, quoted by Elder Miriam); [S] 2 Cor 11:14 (an angel of light, alluded to); [G] Bethabara, which the seraphs never visited (Chapter 21(a))"
+location = "The chapel steps, Bethabara"
+backdrop = "green"

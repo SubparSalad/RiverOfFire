@@ -1576,6 +1576,7 @@ func _test_skits() -> void:
 		check(prompt.offered == "the_goats" and String(prompt._text.text).begins_with("◆  Meanwhile: The Goats"), "the prompt offers the cutaway as Meanwhile (%s)" % prompt._text.text)
 		await prompt.play_offered()
 		check(GameState.flags.get("cutaway_the_goats", false) and not GameState.flags.has("skit_the_goats"), "playing the cutaway marks it seen")
+		await wait(0.4)
 		prompt.refresh()
 		check(prompt.offered == "green_things" and prompt._plate.visible, "the prompt shows the skit on offer")
 		check(String(prompt._text.text).contains("Green Things") and String(prompt._text.text).contains(GameState.btn("skit")), "the prompt names the skit and its button (%s)" % prompt._text.text)
@@ -1606,6 +1607,12 @@ func _test_skits() -> void:
 	check(c.cutaway and c.card != null and c._root.get_node_or_null("Backdrop") != null, "a cutaway opens on a card over a painted backdrop")
 	check(c.busts.has("Taddeus Gall") and c.busts.has("Halloran Crane"), "a cutaway stands busts for people outside the party")
 	c.queue_free()
+	GameState.flags["daystar_fell"] = true
+	check(Skits.can_play(GameState, "the_admirals_report", "world"), "an Act I cutaway opens with its story step")
+	GameState.flags["locusts"] = true
+	check(not Skits.can_play(GameState, "the_admirals_report", "world"), "an Act I cutaway is never offered after its window")
+	GameState.flags.erase("daystar_fell")
+	GameState.flags.erase("locusts")
 	GameState.flags["reunion"] = true
 	check(not Skits.can_play(GameState, "the_goats", "town") and Skits.condition(GameState, "reunion"), "a cutaway ends with its story step")
 	GameState.flags.erase("reunion")
