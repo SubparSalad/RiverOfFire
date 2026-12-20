@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f122"
+place = "camp"
+member = "amos"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Amos and the LEAD; the first Sabbath camp, Values: Rest, Tradition."
+lines = [["Amos", "Not today. \"Ye shall kindle no fire throughout your habitations upon the sabbath day.\""], ["@lead", "We're in a war, Amos."], ["Amos", "Aye. And He still rested on the seventh day. With the whole world to run. Sit down. You'll make it better tomorrow."]]
+order = 222
+source = "[G] F-122 \"No fire kindled\" (script/fellowship/32-fellowship.md); quotes [S] Exod 35:3"
+acts = []
+route = ""
+needs = []
+requires = ["sabbath_camp"]
+region = ""
+chooser = "@lead"
+choices = [{"text": "Rest.", "say": false, "speaker": "@lead", "reply": [], "affection": [], "resolve": 3, "harvest": 0, "flags": ["sabbath_rested"]}, {"text": "Just this once?", "say": true, "speaker": "@lead", "reply": [["Amos", "That's what everyone says."]], "affection": [], "resolve": 0, "harvest": 0, "flags": []}]

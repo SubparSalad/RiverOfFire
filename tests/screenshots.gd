@@ -275,6 +275,32 @@ func _ready() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 
+	# A camp rest at the valley's waystone in Act I, Pell along: the camp
+	# fire beside the party and a Fellowship scene (F-64, Big sister) in the
+	# dialogue box, on its first spoken line.
+	GameState.new_game()
+	GameState.act = 1
+	GameState.recruit("pell")
+	GameState.attune_waystone("dry_river")
+	GameState.world_pos = Waystones.arrival("dry_river")
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	GameState.auto_advance = false
+	world.rest_at_waystone("dry_river")
+	await _settle(2.0)
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.8)
+	await _shot("world_camp_rest")
+	GameState.auto_advance = true
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.6)
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
 	# A random encounter with the new enemy classes and all four members.
 	GameState.new_game()
 	GameState.recruit("pell")

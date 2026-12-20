@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f50"
+place = "daystar_wreck"
+member = "rhys"
+partner = "ys"
+affection = 0
+resolve = 0
+situation = "Rhys and Ys; The Daystar wreck, Act I. The wreck's bunkroom, Dace Tolliver's bunk. It is still there. His boots are under it."
+lines = [["", "The wreck's bunkroom, Dace Tolliver's bunk. It is still there. His boots are under it."], ["Ys", "Ensign Tolliver. He made me tell him the time in three time zones every morning. He did not need to know it. He liked the sound."], ["Rhys", "He stayed. At the lever. So the pod would go."], ["Ys", "He asked me to tell you it was paperwork with gravity. I did not understand. I recorded it anyway."]]
+order = 150
+source = "[G] F-50 \"Dace\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "rhys"
+needs = []
+requires = []
+region = ""
+chooser = "rhys"
+choices = [{"text": "Take his boots.", "say": false, "speaker": "rhys", "reply": [], "affection": [], "resolve": 3, "harvest": 0, "flags": ["item_daces_boots"]}, {"text": "Leave them where they are.", "say": false, "speaker": "rhys", "reply": [], "affection": [["ys", "@chooser", 3]], "resolve": 2, "harvest": 0, "flags": []}]

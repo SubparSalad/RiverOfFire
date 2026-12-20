@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f64"
+place = "camp"
+member = "ilka"
+partner = "pell"
+affection = 0
+resolve = 0
+situation = "Ilka and Pell; Act I, Only if Pell was saved. Pell braiding Ilka's hair, badly, by firelight."
+lines = [["", "Pell braiding Ilka's hair, badly, by firelight."], ["Pell", "Tobin let me do his once. He cried."], ["Ilka", "He cries at everything."], ["Pell", "...We'll find him. Nobody gets left behind. That's my rule, but you can have it."]]
+order = 164
+source = "[G] F-64 \"Big sister\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "ilka"
+choices = [{"text": "Thank you, Pell.", "say": true, "speaker": "ilka", "reply": [], "affection": [["pell", "@chooser", 4]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "Hug her.", "say": false, "speaker": "ilka", "reply": [["Pell", "You're squashing the braid."]], "affection": [["pell", "@chooser", 5]], "resolve": 0, "harvest": 0, "flags": []}]

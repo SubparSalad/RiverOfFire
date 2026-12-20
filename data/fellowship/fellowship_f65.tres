@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f65"
+place = "camp"
+member = "rhys"
+partner = "pell"
+affection = 0
+resolve = 0
+situation = "Rhys and Pell; Act I, Only if Pell was saved. He relaxes his shoulders; it's visibly difficult."
+lines = [["Pell", "Why do you stand like that?"], ["Rhys", "Like what?"], ["Pell", "Like a toy soldier. Like someone wound you up."], ["", "He relaxes his shoulders; it's visibly difficult."], ["Rhys", "...Better?"], ["Pell", "No. Now you look like a toy soldier who's tired."]]
+order = 165
+source = "[G] F-65 \"Toy soldier\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "rhys"
+choices = [{"text": "Teach me to stand like you, then.", "say": true, "speaker": "rhys", "reply": [["", "Pell slouches spectacularly. Rhys copies. Ilka laughs for the first time since Harrowmere."]], "affection": [["pell", "@chooser", 4], ["ilka", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "It's how I was trained.", "say": true, "speaker": "rhys", "reply": [["Pell", "Who trained you? I'll untrain you."]], "affection": [["pell", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": []}]

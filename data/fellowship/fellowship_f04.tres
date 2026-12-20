@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f04"
+place = "ashgate_inn"
+member = "pell"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Pell and the LEAD; Ashgate, the salvage heap, Chapter 5. Pell sits cross-legged in a heap of Concord scrap with a clockwork bird in her lap. Its wings are new: two hammered-flat spoons."
+lines = [["", "Pell sits cross-legged in a heap of Concord scrap with a clockwork bird in her lap. Its wings are new: two hammered-flat spoons."], ["Pell", "It wants to fly. It's never flown. It's a wind-up. It's not even supposed to want."], ["@lead", "Then why are you building it wings?"], ["Pell", "Because it keeps falling off things. Like it's trying. Things that try that hard should get wings."], ["", "She winds it. It flaps, jumps, falls off the scrap heap, and lands on its back, legs going."], ["Pell", "SEE?"]]
+order = 104
+source = "[G] F-04 \"The bird with ambitions\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "@lead"
+choices = [{"text": "Use the drone motor from the wreck.", "say": true, "speaker": "@lead", "reply": [["Pell", "That's cheating. ...Give it here."]], "affection": [["@member", "@partner", 4]], "resolve": 0, "harvest": 0, "flags": ["pell_ambitious_bird"]}, {"text": "Some things aren't meant to fly.", "say": true, "speaker": "@lead", "reply": [["Pell", "You don't know that. It doesn't know that."]], "affection": [["@member", "@partner", -2]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Teach me how it works.", "say": true, "speaker": "@lead", "reply": [["", "Pell explains for twenty minutes without breathing."]], "affection": [["@member", "@partner", 3]], "resolve": 0, "harvest": 0, "flags": ["pell_engineering_lesson"]}]

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f127"
+place = "camp"
+member = "amos"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Amos and the LEAD; the first Empty Jar found, Values: Faith, Generosity."
+lines = [["Amos", "A jar. Empty. \"Borrow thee vessels abroad... borrow not a few.\""], ["@lead", "It's a jar, Amos."], ["Amos", "It's an empty jar. The widow's oil only stopped when she ran out of jars. Not when He ran out of oil. Collect every one. Make room."]]
+order = 227
+source = "[G] F-127 \"Jars\" (script/fellowship/32-fellowship.md); quotes [S] 2 Kgs 4:3"
+acts = []
+route = ""
+needs = []
+requires = ["empty_jar_found"]
+region = ""
+chooser = "@lead"
+choices = [{"text": "Every one.", "say": true, "speaker": "@lead", "reply": [], "affection": [["amos", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Why do the jars matter?", "say": true, "speaker": "@lead", "reply": [["Amos", "Because He fills what you bring Him. Bring Him more."]], "affection": [["amos", "@chooser", 3]], "resolve": 2, "harvest": 0, "flags": []}]

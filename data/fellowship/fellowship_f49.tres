@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f49"
+place = "camp"
+member = "ilka"
+partner = "amos"
+affection = 0
+resolve = 0
+situation = "Ilka and Amos; Harrowmere's ruins, Act I. The fold above the swallowed town. The surviving sheep are thin. Ilka counts them."
+lines = [["", "The fold above the swallowed town. The surviving sheep are thin. Ilka counts them."], ["Ilka", "There was a lady, once. When I was six. She couldn't herd to save her life. Walked straight at them."], ["Amos", "The shiny coat. I remember. Your mother laughed for a week."], ["Ilka", "I gave her my sheep. The carved one. I wonder if she still has it."], ["Amos", "People keep odd things."]]
+order = 149
+source = "[G] F-49 \"Bad with sheep\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "ilka"
+needs = []
+requires = ["harrowmere_swallowed"]
+region = "dry_river"
+chooser = "ilka"
+choices = [{"text": "Tell me about Mum and the lady.", "say": true, "speaker": "ilka", "reply": [["", "Amos tells it."]], "affection": [["amos", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": ["carved_sheep_planted"]}, {"text": "Let's get them in before dark.", "say": true, "speaker": "ilka", "reply": [], "affection": [["amos", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": ["shepherds_count_once"]}]

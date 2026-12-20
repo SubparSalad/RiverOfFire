@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f123"
+place = "camp"
+member = "ilka"
+partner = "rhys"
+affection = 0
+resolve = 0
+situation = "Ilka and Rhys; any Sabbath camp after F-122, Values: Rest, Belonging."
+lines = [["Rhys", "What do you do on a Sabbath?"], ["Ilka", "Nothing. Well. Eat. Sing. Read. Sleep in the afternoon. Visit people."], ["Rhys", "That sounds... That sounds like a holiday."], ["Ilka", "It is a holiday. Every week. The Concord took it away. They said it was inefficient."]]
+order = 223
+source = "[G] F-123 \"The seventh day\" (script/fellowship/32-fellowship.md); quotes [S] Ps 92:1"
+acts = []
+route = ""
+needs = []
+requires = ["sabbath_camp", "fellowship_f122"]
+region = ""
+chooser = "rhys"
+choices = [{"text": "Teach me to do nothing.", "say": true, "speaker": "rhys", "reply": [["", "They lie in the grass. Rhys can't keep still for twenty minutes. Then he falls asleep."]], "affection": [["@member", "@partner", 4]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "Read me something.", "say": true, "speaker": "rhys", "reply": [["", "Ilka reads Ps 92, \"A Psalm or Song for the sabbath day.\""]], "affection": [], "resolve": 3, "harvest": 0, "flags": []}]

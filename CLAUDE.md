@@ -163,7 +163,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
 | `data/party/` | `scripts/data/res/member_data.gd` | `GameState.MEMBERS` and `RECRUITS` (starting stats, gifts, tactic, starting gear) |
 | `data/chatter/` | `scripts/data/res/chatter_data.gd` | `Chatter.PARTY` (field banter per place); townsfolk mutters are the `mutters` field of their `data/npcs/` file |
-| `data/fellowship/` | `scripts/data/res/fellowship_data.gd` | the town's `FELLOWSHIP` (inn scenes: pair, Affection, Resolve, lines word for word) |
+| `data/fellowship/` | `scripts/data/res/fellowship_data.gd` | `Fellowship.SCENES` (`scripts/data/fellowship.gd`: `pick(place, state)` takes the first that can play) and the town's `FELLOWSHIP`; `GameState.play_fellowship()` plays one. Place: `bethabara_inn` (Hosea's inn), `camp` (Rest here at an attuned world map waystone), or a town or dungeon not built yet (`ashgate_inn`, `kinneret_inn`, `daystar_wreck`, the smoke test's pending list). Pair (`@lead` / `@co_lead` allowed), Affection, Resolve, lines word for word (a third entry `route:` or `party:` makes a line conditional), acts, route, needs, requires (story flags), region, and the responses with their affection, Resolve, Harvest and flags |
 | `data/skills/` | `scripts/data/res/skill_data.gd` | `GameState.SKILLS` (the Skills page; each rank raises one stat) |
 | `data/specialties/` | `scripts/data/res/specialty_data.gd` | `GameState.SPECIALTIES` (open at rank 1 of every skill; recipes name one in `craft` and a `level`) |
 | `data/bosses/` | `scripts/data/res/boss_data.gd` | the king's script (`BossGall.NUM`: HP, Ward, phase timings, move power; see `docs/design/tuning.md`) |
@@ -210,7 +210,8 @@ scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      places, endings (pick, rescue tier, companion cards),
                      waystones, fishing (window, pool, judge), collectibles (the
-                     hidden sets), chatter lines (data only)
+                     hidden sets), fellowship (which scene plays where),
+                     chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
@@ -311,3 +312,12 @@ tests/               smoke test, screenshot renderer
   lens can raise the gear stat `glint_radius` (`GameState.glint_radius()`).
   The build has no night: the glint shows by the party's lamp whenever its
   region's look keeps the lamp lit (every act after the Prelude).
+- Fellowship scenes play at a rest: Hosea's inn and camps at world map
+  waystones (`world_map.gd` `rest_at_waystone()`). The script's party split
+  (walking around a town to find a pair) is not built. Act I's 31 scenes wait
+  on things other Phase 2 work adds: member files for Ys, Amos and Calder,
+  places for Ashgate, Kinneret Landing and the *Daystar*'s wreck, and story
+  flags nothing sets yet (`harrowmere_swallowed`, `locusts`, `drowned_chapel`,
+  `seraphs_sermon`, `angel_seen`, `hanna_reward_1`, `sabbath_camp`,
+  `lost_coin_found`, `empty_jar_found`, `hundredth_sheep_heard`). The lead is
+  `ending_state()`'s, and per-character Resolve is the party's one Resolve.
