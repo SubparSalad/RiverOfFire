@@ -157,7 +157,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/ammo/` | `scripts/data/res/ammo_data.gd` | `Gear.AMMO` |
 | `data/materials/` | `scripts/data/res/material_data.gd` | `Gear.MATERIALS` |
 | `data/recipes/` | `scripts/data/res/recipe_data.gd` | `Gear.RECIPES` (the Craft page) |
-| `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log; each stage's entry in `targets` is where the objective marker points: `place:`, `spot:`, `region:`, `npc:<town>/<id>` or `pos:<location>:x,z`, see `scripts/ui/objective_marker.gd`) |
+| `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log; each stage's entry in `targets` is where the objective marker points: `place:`, `spot:`, `region:`, `npc:<town>/<id>` or `pos:<location>:x,z`, see `scripts/ui/objective_marker.gd`). A quest with `scenes` is a side story that plays from its file alone (`scripts/data/side_stories.gd`: a scene per stage at its `pos:` point, `requires`, `opens`, acts, `reward`); scenes call `SideStories.open_due`, `near` and `play` |
 | `data/enemies/` | `scripts/data/res/enemy_data.gd` | `EnemyFighter.KINDS` (Commons and Uniques; tiers stay rules in code) |
 | `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
 | `data/party/` | `scripts/data/res/member_data.gd` | `GameState.MEMBERS` and `RECRUITS` (starting stats, gifts, tactic, starting gear) |
