@@ -7,14 +7,11 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
-<<<<<<< HEAD
 - **Pause in battle.** Press Menu [Options] or Esc during a fight: the battle stops and a pause menu shows each member's HP and Vigor, with Resume, Retry, Options and Quit to Title (press twice to quit).
 - **Menus feel right on a pad.** Holding the D-pad or stick now keeps moving through a menu, the right stick scrolls long pages (quest notes, the Log, ending cards), a menu that lost its selection gets it back on the next press, and unplugging your controller mid-play opens the camp menu and waits.
 - **Button prompts for your pad.** Every prompt (dialogue, the HUD hints, the Prayer ring, the title screen, the end card) now names the buttons of the pad you are holding: Xbox, PlayStation, Nintendo or the Steam Deck, read from the current bindings. Prompts swap between keys and pad the moment you switch, even on hints already on screen.
-=======
 - **Act I side stories on the world map.** Mending Nets at Kinneret Landing (fetch twine, mend three nets, 40 denarii), Locust Season at a farmhouse by the Lake (hold the door, Harvest +3) and The Man at the Tombs (bring Grael clothes from the Concord station). They open only in Act I: until Act I is built, reach them through the debug room's act switch.
 - **Side story: Tobin's Trail.** After praying at the Gates' waystone, the quest log follows Tobin's carved marks. Once the gates are held, look low inside the porter's arch (a gold star on the minimap) for his second mark. The trail waits at 2 / 14 for the realms below.
->>>>>>> origin/main
 - **Endings in the debug room.** The debug room names the ending your run would reach, sets the rescue count (+50, up to 412) and the flags and Marks the endings read, and opens a parchment card for each of the ten named endings: what happens, its scripture card, the rescue tier, a companion card for each party member and the last image. No ending plays yet.
 - **Waystone fast travel.** Each world map region now has a pilgrim's waystone: on the road out of Bethabara, by the Lake's landing and on the tombs track. Press A beside one to pray and attune it; from any attuned waystone, **Travel** takes the party to another attuned one in an open region, Bethabara's and the Gates' camp included. Attuned waystones show pale blue on the minimap and are kept in saves.
 - **An objective marker.** A gold diamond shows where the objective line sends you: it floats over the spot with the distance in metres, or sits at the screen edge pointing the way when the spot is out of view, and the minimap marks it too. In town it points at the person you need or the way out; in the Gates at the waystone, the door and the gates; on the world map at the place, or the pass into the next region.
