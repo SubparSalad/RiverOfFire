@@ -1,0 +1,29 @@
+Requiem: The Ten Kings — playable build
+========================================
+
+Linux / Steam Deck (desktop mode)
+  tar -xzf RequiemTheTenKings-linux.tar.gz
+  ./RequiemTheTenKings.x86_64
+
+Windows
+  Unzip, then run RequiemTheTenKings.exe. Windows may warn that the file is
+  from an unknown publisher (the build is not signed): choose "More info",
+  then "Run anyway".
+
+Web
+  The web build must be served over http, not opened as a file. In the
+  folder that holds index.html, run:
+    python3 -m http.server 8060
+  then open http://localhost:8060 in Chrome, Edge or Firefox. The web build
+  uses the lighter Compatibility renderer, so it looks simpler than the
+  desktop builds. Saves stay in the browser.
+
+Controls
+  A controller is recommended (Xbox, PlayStation and Steam Deck work).
+  Keyboard: WASD to move, J to attack / confirm, K to back step / cancel,
+  Tab or Esc for the camp menu.
+
+Saves
+  Three slots plus an autosave. On Linux they live in
+  ~/.local/share/godot/app_userdata/<game folder>/saves/, on Windows in
+  %APPDATA%\Godot\app_userdata\<game folder>\saves\.
