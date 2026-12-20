@@ -40,7 +40,10 @@ const REGEN_IDLE := 1.5
 const REGEN_BUSY := 0.5
 
 var member_id := "rhys"
+## True while a player drives this member; pilot is that player's index
+## (0 = player 1, see the Coop autoload), -1 for the AI.
 var controlled := false
+var pilot := -1
 var tactic := "attack_nearest"
 var gifts: Array = []
 var target = null
@@ -188,20 +191,20 @@ func _think(delta: float) -> void:
 
 
 func _player_free() -> void:
-	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var v: Vector2 = battle.move_vector_for(self)
 	var move := Vector3(v.x, 0.0, v.y)
 	var run := move_speed if v.length() > 0.5 else move_speed * 0.4
 	velocity = move.normalized() * run if move.length() > 0.1 else Vector3.ZERO
 	if move.length() > 0.1:
 		facing = move.normalized()
 	_walk_anim(move)
-	if battle.consume("backstep"):
+	if battle.consume_for(self, "backstep"):
 		start_backstep()
-	elif battle.consume("attack"):
+	elif battle.consume_for(self, "attack"):
 		start_attack()
-	elif battle.consume("art_1"):
+	elif battle.consume_for(self, "art_1"):
 		start_art(1)
-	elif battle.consume("art_2"):
+	elif battle.consume_for(self, "art_2"):
 		start_art(2)
 
 
@@ -265,7 +268,7 @@ func _run_to_target() -> void:
 	if target == null:
 		set_state("idle")
 		return
-	if controlled and Input.get_vector("move_left", "move_right", "move_up", "move_down").length() > 0.6 and ticks > 6:
+	if controlled and battle.move_vector_for(self).length() > 0.6 and ticks > 6:
 		set_state("idle")
 		return
 	var d := distance_to_node(target)
@@ -304,11 +307,11 @@ func _run_attack() -> void:
 			Sfx.play("hit", 1.1)
 	# Hits 1 and 2 cancel into an Art or a Backstep after they land.
 	if _hit_done and _chain < 2 and controlled:
-		if battle.consume("backstep"):
+		if battle.consume_for(self, "backstep"):
 			start_backstep()
 			return
 		for slot in [1, 2]:
-			if battle.consume("art_%d" % slot):
+			if battle.consume_for(self, "art_%d" % slot):
 				start_art(slot)
 				return
 	if ticks >= 6 + recover:

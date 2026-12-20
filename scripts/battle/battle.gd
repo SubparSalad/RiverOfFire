@@ -35,7 +35,10 @@ var all_ai := false
 var party: Array = []
 var enemies: Array = []
 var boss = null
+## Player 1's member (camera, HUD main panel, leader). In co-op every
+## player's member is in pilots, by player index.
 var controlled = null
+var pilots: Array = []
 var prayer := 0.0
 var wisdom_time := 0.0
 ## 0..1 while the Porter channels "Shut the Gates", -1 when hidden.
@@ -46,7 +49,9 @@ var hud
 var ring
 var camera: Camera3D
 
-var _buffer := {}
+## Buffered presses per player: player index -> {action: seconds left}.
+var _buffers := {}
+var _pilot_rings: Array[MeshInstance3D] = []
 var _ring_marker: MeshInstance3D
 var _target_marker: Label3D
 var _shake := 0.0
@@ -99,6 +104,9 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = _base_time_scale
+	Coop.join_open = false
+	if Coop.changed.is_connected(_assign_pilots):
+		Coop.changed.disconnect(_assign_pilots)
 	if get_tree():
 		get_tree().paused = false
 
@@ -173,6 +181,8 @@ func _spawn_party() -> void:
 		i += 1
 	var lead = party_member(GameState.leader_id)
 	set_controlled(lead if lead else party[0])
+	_assign_pilots()
+	Coop.changed.connect(_assign_pilots)
 
 
 func _spawn_enemies() -> void:
@@ -506,72 +516,171 @@ func on_boss_phase(p: int) -> void:
 
 # --- input --------------------------------------------------------------------------
 
+## Player 1's buffered press (kept for callers from before co-op).
 func consume(action: String) -> bool:
-	if _buffer.get(action, 0.0) > 0.0:
-		_buffer.erase(action)
+	return _consume_player(0, action)
+
+
+## A buffered press for the member who, if a player drives them.
+func consume_for(who, action: String) -> bool:
+	if all_ai or who == null or not who.controlled:
+		return false
+	return _consume_player(int(who.pilot), action)
+
+
+func _consume_player(player: int, action: String) -> bool:
+	var buf: Dictionary = _buffers.get(player, {})
+	if buf.get(action, 0.0) > 0.0:
+		buf.erase(action)
 		return true
 	return false
 
 
-## Like consume, but only for the controlled member.
-func consume_for(who, action: String) -> bool:
-	return who == controlled and not all_ai and consume(action)
+## The stick (or keys) of the player driving who; zero for the AI.
+func move_vector_for(who) -> Vector2:
+	if all_ai or who == null or not who.controlled:
+		return Vector2.ZERO
+	var inp = Coop.input(int(who.pilot))
+	return inp.vector() if inp else Vector2.ZERO
 
 
+func pilot_of(player: int):
+	return pilots[player] if player >= 0 and player < pilots.size() else null
+
+
+## Player 1 takes f (the classic single-player switch).
 func set_controlled(f) -> void:
+	set_pilot(0, f)
+
+
+## Gives member f to a player. A member another player drives is not taken
+## from them: the two swap.
+func set_pilot(player: int, f) -> void:
+	while pilots.size() <= player:
+		pilots.append(null)
+	var old = pilots[player]
+	if f != null:
+		var other := pilots.find(f)
+		if other >= 0 and other != player:
+			pilots[other] = old
+	pilots[player] = f
 	for p in party:
 		p.controlled = false
-	controlled = f
-	if f and not all_ai:
-		f.controlled = true
-		GameState.leader_id = f.member_id
-
-
-func switch_member(step: int) -> void:
-	var alive := opponents_of(1)
-	if alive.size() < 2:
+		p.pilot = -1
+	if all_ai:
+		controlled = pilots[0]
 		return
-	var idx := alive.find(controlled)
-	set_controlled(alive[(idx + step + alive.size()) % alive.size()])
-	_buffer.clear()
+	for i in pilots.size():
+		var m = pilots[i]
+		if m != null and is_instance_valid(m):
+			m.controlled = true
+			m.pilot = i
+	controlled = pilots[0]
+	if controlled:
+		GameState.leader_id = controlled.member_id
 
 
-func cycle_target(step: int) -> void:
-	if controlled == null:
+## Matches pilots to Coop's players: player 1 keeps their member, the others
+## take the member they picked in the lobby if it is free, else the next
+## living one in party order. Players beyond the living members wait.
+func _assign_pilots() -> void:
+	var n: int = Coop.count()
+	var want: Array = pilots.slice(0, n)
+	while want.size() < n:
+		want.append(null)
+	for i in n:
+		var cur = want[i]
+		if cur != null and (not is_instance_valid(cur) or not cur.is_alive()):
+			want[i] = null
+	for i in n:
+		if want[i] != null:
+			continue
+		var pick = null
+		var pref: String = Coop.players[i]["member"]
+		var m = party_member(pref) if pref != "" else null
+		if m != null and m.is_alive() and not want.has(m):
+			pick = m
+		if pick == null:
+			for f in party:
+				if f.is_alive() and not want.has(f):
+					pick = f
+					break
+		want[i] = pick
+	pilots = want
+	for k: int in _buffers.keys():
+		if k >= n:
+			_buffers.erase(k)
+	set_pilot(0, pilots[0] if n > 0 else null)
+
+
+## Cycles a player through the living members nobody else drives.
+func switch_member(step: int, player: int = 0) -> void:
+	var cur = pilot_of(player)
+	var free: Array = []
+	for f in opponents_of(1):
+		if f == cur or not pilots.has(f):
+			free.append(f)
+	if free.size() < 2:
+		return
+	var idx := free.find(cur)
+	set_pilot(player, free[(idx + step + free.size()) % free.size()])
+	_buffers.erase(player)
+
+
+func cycle_target(step: int, player: int = 0) -> void:
+	var who = pilot_of(player)
+	if who == null or not is_instance_valid(who):
 		return
 	var foes := opponents_of(0)
 	if foes.is_empty():
 		return
 	foes.sort_custom(func(a, b) -> bool: return a.position.x < b.position.x)
-	var idx := foes.find(controlled.target)
-	controlled.target = foes[(idx + step + foes.size()) % foes.size()]
+	var idx := foes.find(who.target)
+	who.target = foes[(idx + step + foes.size()) % foes.size()]
 
 
 func _read_input() -> void:
-	if ring.is_open() or all_ai:
-		_buffer.clear()
+	var blocked: bool = ring.is_open() or all_ai or phase != "fight"
+	var flee_held := false
+	for i in Coop.count():
+		var inp = Coop.input(i)
+		var presses: Array[String] = inp.take_presses()
+		if blocked:
+			continue
+		var buf: Dictionary = _buffers.get(i, {})
+		_buffers[i] = buf
+		var mod: bool = inp.pressed("switch_mod")
+		var who = pilot_of(i)
+		for a: String in presses:
+			if a in BUFFERED:
+				if mod and (a == "art_1" or a == "art_2"):
+					switch_member(-1 if a == "art_1" else 1, i)
+					continue
+				buf[a] = BUFFER_TIME
+			match a:
+				"switch_prev":
+					switch_member(-1, i)
+				"switch_next":
+					switch_member(1, i)
+				"target_next":
+					cycle_target(1, i)
+				"target_prev":
+					cycle_target(-1, i)
+				"target_nearest":
+					if who != null and is_instance_valid(who):
+						who.target = nearest_opponent(who)
+				"prayer_ring":
+					# One ring for the whole party: any player may open it.
+					if not ring.is_open():
+						ring.open()
+		if inp.pressed("flee"):
+			flee_held = true
+	if blocked:
+		_buffers.clear()
+		_flee_t = 0.0
 		return
-	var mod := Input.is_action_pressed("switch_mod")
-	for a: String in BUFFERED:
-		if Input.is_action_just_pressed(a):
-			if mod and (a == "art_1" or a == "art_2"):
-				switch_member(-1 if a == "art_1" else 1)
-				continue
-			_buffer[a] = BUFFER_TIME
-	if Input.is_action_just_pressed("switch_prev"):
-		switch_member(-1)
-	elif Input.is_action_just_pressed("switch_next"):
-		switch_member(1)
-	if Input.is_action_just_pressed("target_next"):
-		cycle_target(1)
-	elif Input.is_action_just_pressed("target_prev"):
-		cycle_target(-1)
-	elif Input.is_action_just_pressed("target_nearest") and controlled:
-		controlled.target = nearest_opponent(controlled)
-	if Input.is_action_just_pressed("prayer_ring") and phase == "fight":
-		ring.open()
 	# Flee: hold Back (pad) or L. Only from ordinary random encounters.
-	if can_flee() and Input.is_action_pressed("flee"):
+	if can_flee() and flee_held:
 		_flee_t += get_process_delta_time() / maxf(Engine.time_scale, 0.001)
 		if hud:
 			hud.bark("", "Fleeing...  %d%%" % int(100.0 * minf(_flee_t / FLEE_HOLD, 1.0)))
@@ -607,16 +716,20 @@ func flee() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var real_delta := delta / maxf(Engine.time_scale, 0.001)
-	for a: String in _buffer.keys():
-		_buffer[a] -= real_delta
-		if _buffer[a] <= 0.0:
-			_buffer.erase(a)
-	if phase == "fight":
-		_read_input()
-	if controlled == null or not controlled.is_alive():
-		var alive := opponents_of(1)
-		if not alive.is_empty():
-			set_controlled(alive[0])
+	for buf: Dictionary in _buffers.values():
+		for a: String in buf.keys():
+			buf[a] -= real_delta
+			if buf[a] <= 0.0:
+				buf.erase(a)
+	Coop.join_open = phase == "fight" and not all_ai
+	_read_input()
+	if pilots.size() != Coop.count():
+		_assign_pilots()
+	else:
+		for p in pilots:
+			if p == null or not is_instance_valid(p) or not p.is_alive():
+				_assign_pilots()
+				break
 	if wisdom_time > 0.0:
 		wisdom_time -= delta
 	# Threat halves about every 4 seconds; spent dangers drop off.
@@ -661,9 +774,24 @@ func _update_camera(snap: bool) -> void:
 		camera.attributes = EnvBuilder.make_camera_attributes()
 		add_child(camera)
 	var focus := Vector3(0, 1.0, -1.0)
-	if controlled and is_instance_valid(controlled):
-		focus = focus.lerp(controlled.position + Vector3(0, 1.0, 0), 0.45)
-	var want := focus + Vector3(0, 15.0, 12.5)
+	# Co-op: frame every player's member, pulling back as they spread.
+	var sum := Vector3.ZERO
+	var n := 0
+	var lo := Vector3(INF, 0, INF)
+	var hi := Vector3(-INF, 0, -INF)
+	for p in pilots:
+		if p != null and is_instance_valid(p) and p.is_alive():
+			sum += p.position
+			n += 1
+			lo = Vector3(minf(lo.x, p.position.x), 0, minf(lo.z, p.position.z))
+			hi = Vector3(maxf(hi.x, p.position.x), 0, maxf(hi.z, p.position.z))
+	var zoom := 1.0
+	if n > 0:
+		focus = focus.lerp(sum / n + Vector3(0, 1.0, 0), 0.45)
+		if n > 1:
+			var spread: float = maxf(hi.x - lo.x, (hi.z - lo.z) * 1.4)
+			zoom = 1.0 + clampf((spread - 8.0) / 14.0, 0.0, 1.0) * 0.35
+	var want := focus + Vector3(0, 15.0, 12.5) * zoom
 	camera.position = want if snap else camera.position.lerp(want, 0.06)
 	camera.look_at(camera.position + (focus - want).normalized(), Vector3.UP)
 	if _shake > 0.0:
@@ -705,6 +833,24 @@ func _update_markers() -> void:
 	_ring_marker.visible = c != null and is_instance_valid(c) and c.is_alive() and not all_ai
 	if _ring_marker.visible:
 		_ring_marker.position = c.position + Vector3(0, 0.05, 0)
+	# Co-op: a ring in each other player's colour under their member.
+	while _pilot_rings.size() < pilots.size():
+		var r := MeshInstance3D.new()
+		r.mesh = _ring_marker.mesh
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Coop.color(_pilot_rings.size())
+		r.material_override = m
+		r.scale = _ring_marker.scale
+		r.name = "PilotRing%d" % (_pilot_rings.size() + 1)
+		add_child(r)
+		_pilot_rings.append(r)
+	for i in _pilot_rings.size():
+		var p = pilots[i] if i < pilots.size() else null
+		var ring_i := _pilot_rings[i]
+		ring_i.visible = i > 0 and p != null and is_instance_valid(p) and p.is_alive() and not all_ai
+		if ring_i.visible:
+			ring_i.position = p.position + Vector3(0, 0.05, 0)
 	var t = c.target if c != null and is_instance_valid(c) else null
 	_target_marker.visible = t != null and is_instance_valid(t) and t.is_alive()
 	if _target_marker.visible:
