@@ -75,3 +75,33 @@ the boss's face, Ilka wants to step out and pray.
 3. Run it again. A first-boss change should keep the AI-only probe winning
    with 30% to 70% party HP left. Below that it is too hard for a player who
    is learning; above that the boss teaches nothing.
+
+## Roster: how enemy and boss numbers scale with level
+
+The slice's enemies were tuned by hand around level 12. Every roster enemy
+(`data/enemies/`, Bestiary group) starts from one of eight archetypes at
+level 12 and grows like the party's own stat (combat spec, "Growth curves"),
+so a fight takes about as many hits at any level. `Bestiary.scale()` holds
+the same curve.
+
+| Archetype | HP | ATK | DEF | Ward pips | EXP | Modelled on |
+|---|---|---|---|---|---|---|
+| Swarm | 70 | 26 | 1 | 1 | 16 | the slice's locust |
+| Skirmisher | 110 | 30 | 2 | 1 | 22 | jackal |
+| Spirit | 140 | 38 | 3 | 1 | 35 | unclean spirit |
+| Shooter | 170 | 34 | 6 | 2 | 40 | rig drone |
+| Caster | 200 | 36 | 6 | 2 | 50 | inquisitor |
+| Brute | 260 | 40 | 10 | 3 | 45 | warder |
+| Heavy (elite) | 360 | 44 | 14 | 4 | 70 | |
+| Captain | 420 | 44 | 12 | 5 | 95 | combat spec: Captains have 4 to 6 pips |
+
+| Number | Growth from level 12 to level L |
+|---|---|
+| HP, ATK, DEF | party stat at L divided by party stat at 12 |
+| EXP | (L / 12) ^ 2.3, the exponent of the EXP curve |
+| Money | L / 12 |
+| Ward pips, speed | do not grow |
+
+Bosses start from the Porter (1800 HP, 34 ATK, 600 EXP at level 14, which is
+1607 HP at level 12) and multiply HP by kind: mid-boss 0.5, king 1.0, raid
+giant 2.2, unwinnable 5.0. Ward: mid-boss 6 pips, king 10, giant 12.
