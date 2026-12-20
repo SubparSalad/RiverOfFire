@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ezra"
+sheet = "npc_kneeler"
+name = "Ezra"
+position = Vector3(6.5, 0, -18.5)
+persona = "Ezra, a townsman kneeling in the street toward the seraph light on the horizon. He believes the shining angels will heal the land; he saw a neighbour's sight restored. Defensive, sincere, a little ashamed."
+order = 7
+source = "[G] a townsman drawn to the seraph light; angels of light lie (2 Cor 11:14 [S])"

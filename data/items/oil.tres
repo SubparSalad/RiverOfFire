@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "oil"
+name = "Lamp Oil"
+desc = "Restores 40 Vigor or Battery."
+price = 25
+vigor = 40
+order = 3
+source = "[G] after the lamps and oil of Matt 25:3-4 [S]"

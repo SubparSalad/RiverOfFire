@@ -30,6 +30,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - Menus and dialogue use wrought-iron frames on dark Ash panels with gold leaf only on the selection, and a parchment frame for reading surfaces.
 
 ### Under the hood
+- Items, Bethabara's townsfolk and Lydia's stock now live in resource files under `data/`, so content can be added without touching code (roadmap Phase 1).
 - The repository is reorganized: design documents in `docs/design/`, player guides in `docs/guides/`, with a `docs/README.md` index. Godot skips `docs/`, `script/` and `tools/` through `.gdignore` files.
 - Other games are no longer named anywhere in the repository; the design intent is described in neutral terms instead.
 

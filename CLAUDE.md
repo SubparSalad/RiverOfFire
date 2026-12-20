@@ -23,6 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
+data/            content as Godot resource files (items, townsfolk, shops)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -140,6 +141,22 @@ than gdparse: `:=` needs a typed right-hand side, so write `var x: float = ...`
 whenever the value comes from an untyped variable, an Array or Dictionary
 element, `duplicate()`, or an `and` / `or` with an untyped operand.
 
+## Content files
+
+Content is moving out of code into resource files under `data/` (content
+scope, Phase 1). Each file is one thing, its `id` matches the file name, and
+it carries a `source` tag ([S]/[T]/[G], rule 1). Adding a file adds the
+content; `scripts/data/content.gd` loads every file in a folder.
+
+| Folder | Script | Read by |
+|---|---|---|
+| `data/items/` | `scripts/data/res/item_data.gd` | `GameState.ITEMS` (camp menu, battle, shops) |
+| `data/npcs/<town>/` | `scripts/data/res/npc_data.gd` | the town's `PEOPLE` (who stands where; their lines stay in the town script) |
+| `data/shops/` | `scripts/data/res/shop_data.gd` | the shop screen (title and stock) |
+
+Still in code, to move next: gear, materials and recipes (`scripts/data/gear.gd`),
+quests (`scripts/data/quests.gd`), encounters, chatter, the Porter's numbers.
+
 ## Map of the code
 
 ```
@@ -152,7 +169,9 @@ scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
                      minimap, chatter bubbles
-scripts/data/        gear, quests, encounters, chatter lines (data only)
+scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
+                     chatter lines (data only)
+data/                items, townsfolk, shops as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame

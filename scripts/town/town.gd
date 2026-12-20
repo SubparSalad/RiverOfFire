@@ -16,6 +16,7 @@ const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
+const Content := preload("res://scripts/data/content.gd")
 
 const EXIT_Z := -25.0
 const INN_COST := 10
@@ -23,23 +24,9 @@ const INN_COST := 10
 ## Gates' waystone, it carries them straight back down (script 21(m), return routes).
 const WAYSTONE := Vector3(5.5, 0, -19.0)
 
-## id: [sprite sheet, name, position, persona for AI dialogue]
-const PEOPLE := {
-	"miriam": ["npc_elder", "Elder Miriam", Vector3(11.0, 0, -6.0),
-		"Elder Miriam, white-haired keeper of Bethabara's chapel. Steady, kind, plain-spoken. Knows scripture and the old pilgrim roads. She knows the old pilgrims set waystones even on the road down, and that prayer at them steadies a frightened heart. She distrusts the seraphs because they demand worship."],
-	"hosea": ["npc_innkeeper", "Hosea", Vector3(-10.5, 0, -3.5),
-		"Hosea, Bethabara's innkeeper. Big, warm, grumbles while giving away soup to refugees for free. Makes jokes about Rhys's Concord manners. Rents beds for ten denarii."],
-	"lydia": ["npc_merchant", "Lydia", Vector3(-2.0, 0, -12.5),
-		"Lydia, a seller of purple cloth who also trades bread, lamp oil and medicine at the market. Shrewd, generous, a believer. Has a sharp eye for a bargain and for liars."],
-	"bram": ["npc_child", "Bram", Vector3(3.2, 0, 2.6),
-		"Bram, a boy of nine from one of Harrowmere's outlying farms. His mother Hannah, who wears a red shawl, was at the Harrowmere market when the ground opened. He has been feeding the family goats alone. Brave, hopeful, frightened underneath."],
-	"joss": ["npc_deserter", "Joss", Vector3(-7.0, 0, 3.5),
-		"Joss, a Concord rig welder who deserted the drilling crew at the crater. Nervous, cynical, decent. He knows the bright one at the gates calls himself the Porter, runs the Concord prisons and the rig, and that his light hums because projectors hum: someone who looks straight through it will see a man in a harness. He also knows the rig drones flash red before they fire, and that stepping back right at the flash makes the shot miss."],
-	"pell": ["pell", "Pell", Vector3(14.5, 0, 4.0),
-		"Pell Ashgrove, twelve, a salvage scavenger from Harrowmere's outskirts who builds bombs out of Concord wreckage. Blunt, curious, fearless, asks the questions adults avoid. Wants Concord iron scrap and wants to come along."],
-	"ezra": ["npc_kneeler", "Ezra", Vector3(6.5, 0, -18.5),
-		"Ezra, a townsman kneeling in the street toward the seraph light on the horizon. He believes the shining angels will heal the land; he saw a neighbour's sight restored. Defensive, sincere, a little ashamed."],
-}
+## id: [sprite sheet, name, position, persona for AI dialogue], loaded from
+## the resource files in res://data/npcs/bethabara/ (one NpcData per file).
+var PEOPLE: Dictionary = Content.npcs("bethabara")
 
 var leader: FieldWalker
 var followers: Array[FieldWalker] = []
@@ -760,7 +747,8 @@ func _open_shop() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	_shop.add_child(vb)
-	vb.add_child(UiTheme.title_label("Lydia's Stall", 40))
+	var shop: Resource = Content.shop("lydia")
+	vb.add_child(UiTheme.title_label(String(shop.get("title")), 40))
 	var purse := UiTheme.label("", 28, UiTheme.GOLD)
 	vb.add_child(purse)
 	var desc := UiTheme.label("", 24, UiTheme.DIM)
@@ -772,7 +760,9 @@ func _open_shop() -> void:
 		for iid: String in buttons:
 			var it: Dictionary = GameState.ITEMS[iid]
 			buttons[iid].text = "%s   %d d   (have %d)" % [it["name"], it["price"], GameState.item_count(iid)]
-	for iid: String in GameState.ITEMS:
+	for iid: String in shop.get("stock"):
+		if not GameState.ITEMS.has(iid):
+			continue
 		var it: Dictionary = GameState.ITEMS[iid]
 		var b := UiTheme.button("", 28)
 		b.pressed.connect(func() -> void:
