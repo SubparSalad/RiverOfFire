@@ -18,7 +18,13 @@ page.on("console", (m) => {
 page.on("pageerror", (e) => log.push(`[pageerror] ${e.message}`));
 await page.goto(url);
 await page.waitForTimeout(40000);
-await page.screenshot({ path: "web_title.png" });
+// The screenshot is a courtesy: software WebGL can keep the page too busy
+// to answer in time, which says nothing about the game.
+try {
+  await page.screenshot({ path: "web_title.png", timeout: 60000 });
+} catch (e) {
+  console.log(`No screenshot: ${e.message.split("\n")[0]}`);
+}
 await browser.close();
 console.log(log.join("\n"));
 const bad = log.filter((l) => /SCRIPT ERROR|Parse Error|\[pageerror\]/.test(l));
