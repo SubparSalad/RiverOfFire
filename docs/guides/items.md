@@ -11,6 +11,8 @@ Sold at **Lydia's stall** in Bethabara. Use them from the camp menu (Items), or 
 | **Lamp Oil** | 25 d | Restores 40 Vigor or Battery | [G] (the wise virgins' oil, Matt 25:4 [S]) |
 | **Myrrh** | 90 d | Raises a fallen ally with half their HP | [G] |
 
+**Only these four items are sold.** Gear is found, dropped or crafted.
+
 **Starting pack:** 4 Barley Loaf, 1 Balm of Gilead, 2 Lamp Oil, 1 Myrrh, 120 denarii.
 
 **Value per denarius**
@@ -34,14 +36,103 @@ Items used from the menu are only spent if they do something: a heal on a full-H
 
 ## Currency
 
-- **Denarii** ✅: the coin of the towns of the Way in the slice. Enemies don't drop money yet.
+- **Denarii** ✅: the coin of the towns of the Way in the slice. Enemies now drop a little (see the [bestiary](bestiary.md#enemies-in-the-current-build-)); Leaders drop double. Fleeing a random fight costs 5% of your purse.
 - 🗺️ **Concord credits** before the Mark, then **barter goods** for the unmarked from Act II (story bible economy). Concord shops and inns refuse the unmarked; gleaning, barter, black markets and Sable's forgeries take their place.
 
 ---
 
+## Gear ✅
+
+Open the camp menu's **Equip** page to change what each member wears. Each member has **seven slots**: a weapon (their own line), the **five worn pieces of the Armor of God** (Eph 6:14–17 **[S]**: belt, breastplate, shoes, shield, helmet) and one **charm**. A piece adds its numbers to the wearer's own; the page shows Attack, Defense, Faith and HP. The piece's tier colours its name:
+
+| Tier | Colour |
+|---|---|
+| Common | White |
+| Fine | Green |
+| Masterwork | Blue |
+| Unique | Gold |
+| Witness | Pale silver |
+| Sorcery relic | Dark red |
+
+Only Common, Fine, Masterwork and Unique pieces exist in the build; Witness gear and sorcery relics are planned. The pieces are **[G]**; their names point at scripture where marked.
+
+### Weapons
+
+Each character has their own weapon line, and a weapon is used only by its owner. Lydia does not sell gear. In the slice the only new weapon you can get is the Almond Rod; the other Fine weapons are in the game data for a later shop and have no source yet.
+
+| Weapon | User | Tier | Attack | Other | Source |
+|---|---|---|---|---|---|
+| Phase-Blade | Rhys | Common | 0 | Starting weapon | **[G]** |
+| Tempered Phase-Blade | Rhys | Fine | +7 | No source in the slice yet | **[G]** |
+| Shepherd's Staff | Ilka | Common | 0 | Staff and sling, after David (1 Sam 17:40) | **[S]** reference |
+| Olivewood Staff | Ilka | Fine | +5 | Faith +4. No source in the slice yet | **[G]** |
+| Almond Rod | Ilka | Masterwork | +9 | Faith +10. Crafted (see below); it recalls Aaron's rod that budded (Num 17:8) | **[S]** reference, **[G]** item |
+| Hunter's Bow | Tamsin | Common | 0 | Starting weapon | **[G]** |
+| Yew Longbow | Tamsin | Fine | +7 | A heavier draw. No source in the slice yet | **[G]** |
+| Scrap Satchel | Pell | Common | 0 | Starting weapon | **[G]** |
+| Rig-Plate Satchel | Pell | Fine | +6 | Bigger bangs. No source in the slice yet | **[G]** |
+
+### Armour and charms
+
+| Slot | Common piece | Fine piece |
+|---|---|---|
+| Belt of Truth | Rope Girdle (Def +1) | Leather Girdle (Def +3, HP +20) |
+| Breastplate of Righteousness | Quilted Jerkin (Def +3) | Bronze Scale Coat (Def +7), scale armour as in 1 Sam 17:5 **[S]** reference |
+| Shoes of Readiness | Sandals (Def +1) | Pilgrim Boots (Def +2, Speed +0.3), ready feet (Eph 6:15) **[S]** reference |
+| Shield of Faith | Wicker Buckler (Def +2) | Oxhide Shield (Def +5, Faith +2), it puts out flaming darts (Eph 6:16) **[S]** reference |
+| Helmet of Salvation | Felt Cap (Def +1) | Bronze Helm (Def +4, HP +30) |
+| Charm | none | Olive-Leaf Token (Max HP +40), a dove's leaf (Gen 8:11) **[S]** reference |
+
+**Starting gear.** Rhys: Phase-Blade, Quilted Jerkin, Sandals. Ilka: Shepherd's Staff, Rope Girdle, Sandals. Tamsin: Hunter's Bow, Rope Girdle, Sandals, Felt Cap. Pell: Scrap Satchel, Sandals, Felt Cap.
+
+### Unique charms
+
+Each is dropped by one of the four Uniques (see the [bestiary](bestiary.md#the-four-uniques-)). They are the only Unique-tier gear in the build.
+
+| Charm | Dropped by | Effect |
+|---|---|---|
+| **Sabbath Stone** | The One Who Waited | Faith +6; Prayer fills 25% faster |
+| **Pedometer Charm** | Tally | Random encounters come half as often |
+| **Humility Band** | The Grinder | Attack +8, Defense +8; EXP halved |
+| **Band of Patience** | Again | The Stand Firm window is 4 frames longer |
+
+## Ammunition ✅
+
+Ilka's sling, Tamsin's bow and Pell's bombs fire **ammunition**. Each starts with an unlimited basic kind; better kinds are spent one per shot from your pack, and when a stack runs out the member falls back to the unlimited kind. Choose what each member loads on the **Equip** page, under their gear. Power is a multiplier on the shot's damage; Ward is a multiplier on its damage to enemy Ward pips.
+
+| Ammunition | User | Power | Ward | Effect | Supply |
+|---|---|---|---|---|---|
+| River Stones | Ilka | ×1.0 | ×1.0 | Unlimited | Starting |
+| Flint Stones | Ilka | ×1.25 | ×1.3 | | Crafted |
+| Iron Shot | Ilka | ×1.45 | ×1.6 | | Crafted |
+| Reed Arrows | Tamsin | ×1.0 | ×1.0 | Unlimited | Starting |
+| Barbed Arrows | Tamsin | ×1.3 | ×1.6 | Bleed: extra Ward damage, tears at a guard | Crafted |
+| Fire Arrows | Tamsin | ×1.2 | ×1.0 | Burn: sets the target alight for 3 s | Crafted |
+| Scrap Bombs | Pell | ×1.0 | ×1.2 | Unlimited. Blast: hits everything near the impact | Starting |
+| Powder Kegs | Pell | ×1.6 | ×2.0 | Blast | Crafted |
+
+River Stones: smooth stones from the brook (1 Sam 17:40) **[S]** reference. All the others **[G]**.
+
+## Loot and drops ✅
+
+Every defeated enemy can leave **denarii** and **materials**; each enemy's list is in the [bestiary](bestiary.md#enemies-in-the-current-build-). Veterans drop their items one and a half times as often. A **Leader** also always drops one **Fine** piece, chosen at random from: Leather Girdle, Bronze Scale Coat, Pilgrim Boots, Oxhide Shield, Bronze Helm and Olive-Leaf Token. The victory screen lists what you got.
+
+### Crafting materials
+
+| Material | Dropped by | Notes |
+|---|---|---|
+| Iron Scrap | Rig Drone, Concord Warder | Plate and wire from Concord machines **[G]** |
+| Jackal Hide | Jackal | Tough, rank-smelling **[G]** |
+| Reed Bundle | Jackal | Straight river reed for shafts **[G]** |
+| Flint | Concord Warder | Knapped flint **[G]** |
+| Locust Wing | Pit Locust | Thin as glass, and it rattles (Rev 9:9) **[S]** reference |
+| Ashen Cloth | Unclean Spirit, Marked Inquisitor | Torn from a Marked robe; it smells of incense **[G]** |
+
+Lamp Oil, also dropped by Marked Inquisitors, is both a healing item and an ingredient. See [Crafting](crafting/README.md) for what these make.
+
 ## The Armor of God 🗺️
 
-The six equipment slots are named for Ephesians 6:13–17 **[S]**. The slots appear on the Status page today ✅; equipment for them is planned.
+The six equipment slots are named for Ephesians 6:13–17 **[S]**. The five worn pieces and the weapon are in the build ✅ (above); the table below is the full game's plan for what each slot will do, and its numbers may change.
 
 | Slot | Item type | Main stats | Combat job |
 |---|---|---|---|

@@ -1,15 +1,15 @@
 # World atlas
 
-The world has three layers: **the Cradle** (Earth's surface, nine regions plus the Gathering Field), **orbit** (Aurelion and Vesper), and **below** (seven realms, entered through the Gates of Hades). There are no random battles: every enemy is visible on the map.
+The world has three layers: **the Cradle** (Earth's surface, nine regions plus the Gathering Field), **orbit** (Aurelion and Vesper), and **below** (seven realms, entered through the Gates of Hades). Regular fights are **random encounters** that depend on the terrain you walk (see the [bestiary](bestiary.md#random-encounters-)); roads are safest, forests and riverbeds and dungeons are the most dangerous, and towns are safe. Bosses, Uniques and quest quarry are visible and fought by touch.
 
 ## In the current build ✅
 
 | Place | Type | What is there |
 |---|---|---|
-| **Bethabara** | Town of the Way | Elder Miriam, Hosea's inn (rest 10 d, save), Lydia's stall, Bram, Joss, Ezra; Hannah after the boss. The north gate leads to the world map |
-| **The Dry River** | World map | The green river country between Bethabara (south west, on its plateau) and the crater; a roaming band of warders; the Concord's sky city on the horizon |
+| **Bethabara** | Town of the Way | Elder Miriam, Hosea's inn (rest 10 d, save), Lydia's stall, Bram, Joss, Ezra, Pell; Hannah after the boss. The **waystone** by the north gate takes you down to the Gates once you have prayed at the Gates' waystone. The north gate leads to the world map. The safe ring around town has no random fights |
+| **The Dry River** | World map | The green river country between Bethabara (south west, on its plateau) and the crater; random encounters (jackals, warders, drones, spirits, and near the crater locusts and inquisitors); the lost ewe's stream; Tamsin's camp in the north woods after the Porter; the Uniques' meeting places; the Concord's sky city on the horizon |
 | **Harrowmere Crater** | Dungeon entrance | Walk into its ring and press A to descend |
-| **I. The Gates of Hades** | Dungeon | A hall under the Dry River: three enemy groups, the waystone, the Resolve bulkhead, the bronze gates and the Porter |
+| **I. The Gates of Hades** | Dungeon | A hall under the Dry River: random encounters at the dungeon rate, the waystone (which also offers the way home once the Porter is beaten), the Resolve bulkhead, the bronze gates and the Porter |
 
 Bethabara is the slice's town and isn't in the original town list. The [content scope](../design/content-scope.md#changes-the-slice-needs) adds it as a fourteenth town, a town of the Way where the lead rests before the Gates in Act III. Bethabara is where John baptized (John 1:28) **[S]**.
 

@@ -1,6 +1,6 @@
 # Music 🗺️
 
-> ✅ playable · 🗺️ planned. Crafting is not in the current build (0.4.0); everything on this page is from the design documents and may change.
+> ✅ playable · 🗺️ planned. Only Smithing, Weaving and Engineering have recipes in the current main build (see the [overview](README.md#what-you-can-craft-now-)); everything on this page is from the design documents and may change.
 
 Songs and instruments.
 

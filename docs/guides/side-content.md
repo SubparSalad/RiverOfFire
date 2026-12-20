@@ -1,6 +1,40 @@
-# Side content 🗺️
+# Side content
 
-> Planned. Nothing on this page is in the current build (0.4.0) beyond the town conversations in Bethabara. Sources: the [content scope](../design/content-scope.md#side-quests) and [story bible](../design/story-bible.md#town-mini-games).
+The first section, the quests and Uniques of the slice, is in the current build ✅. Everything after it is planned 🗺️. Sources for the plans: the [content scope](../design/content-scope.md#side-quests) and [story bible](../design/story-bible.md#town-mini-games).
+
+## The slice's quests and Uniques ✅
+
+Open the camp menu's **Quests** page to see them. Quests are either **Main** (they carry the story and cannot be skipped) or **Optional** (everything else, and the way companions join). Each shows its current objective underneath. Finished quests stay in the list, dimmed, with a tick. The first unfinished **Main** quest's objective is also shown as the line at the top left of the screen.
+
+### Main quests ✅
+
+| Quest | Stages | Source |
+|---|---|---|
+| **The Dry River Expedition** | 1. Rest at Hosea's inn in Bethabara before the road. 2. Cross the valley of the Dry River to the smoking crater. 3. Go down through the crater to the Gates of Hades | The ground opened under Harrowmere and took 412 people alive (Num 16:31–33) **[S]** reference; the expedition **[G]** |
+| **The Seal** | 1. Pray at the waystone and open the sealed door. 2. Hold the gates against the Porter. 3. Bring the rescued home to Bethabara | "The gates of hell shall not prevail against it" (Matt 16:18) **[S]**; the Porter and his rig **[G]** |
+
+### Optional quests ✅
+
+| Quest | Where | What happens | Reward |
+|---|---|---|---|
+| **The Lost Ewe** | Bethabara, then the stream on the world map | Bram's ewe Dulcie has strayed. Find her caught in a thornbush by the stream, then bring her home to Bram. After Luke 15:4–6 **[S]**; Bram's flock **[G]** | 60 denarii and an Olive-Leaf Token (charm, Max HP +40); Harvest +3 |
+| **Pell's Junk Run** | Bethabara | Bring Pell 3 Iron Scrap from Concord machines in the valley **[G]** | **Pell joins the party** |
+| **Tamsin's Trail** | The north woods of the world map; starts when the Porter is beaten | Find Tamsin's camp, hunt the jackal pack's Leader in the eastern scrub, return to the camp **[G]** | **Tamsin joins the party** |
+
+### The four Uniques ✅
+
+⚠️ Spoilers for how to find them. Uniques are named one-off foes with a hidden trigger. They appear in the Quests page, in gold, only once met. Full numbers and their lines are in the [bestiary](bestiary.md#the-four-uniques-).
+
+| Unique | Trigger | Drop |
+|---|---|---|
+| The One Who Waited | Leave the controller idle on the world map for 10 minutes | Sabbath Stone (charm) |
+| Tally | Walk 10,000 metres on unsafe ground | Pedometer Charm (charm) |
+| Again | Retry the same boss three times | Band of Patience (charm) |
+| The Grinder | Win 50 random fights in the valley while 10 levels above it | Humility Band (charm) |
+
+## Planned content 🗺️
+
+Nothing below is in the current build yet. In the full game the slice's quests above are joined by the following.
 
 ## Repeatable activities
 

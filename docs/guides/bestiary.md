@@ -4,10 +4,16 @@ The rule of every realm: **the party never fights the souls of the dead.** They 
 
 ## Enemies in the current build ✅
 
-| Enemy | Faction | HP | ATK | DEF | Ward | EXP | Where |
-|---|---|---|---|---|---|---|---|
-| **Rig Drone** | Concord machine | 170 | 34 | 6 | 2 | 40 | Gates of Hades; world map; Porter phase 2 |
-| **Unclean Spirit** | Unclean spirit | 140 | 38 | 3 | 1 | 35 | Gates of Hades; world map; Porter phase 3 |
+Every enemy has a **family** (Concord machine or soldier, fallen spirit, the Marked, beast) and a **tier** (Common, Veteran, Leader, Unique). Money is in denarii.
+
+| Enemy | Family | HP | ATK | DEF | Ward | EXP | Money | Drops (chance) | Where |
+|---|---|---|---|---|---|---|---|---|---|
+| **Rig Drone** | Concord | 170 | 34 | 6 | 2 | 40 | 6–14 | Iron Scrap (35%) | Valley, Gates; Porter phase 2 |
+| **Concord Warder** | Concord | 260 | 40 | 10 | 3 | 45 | 10–22 | Iron Scrap (50%), Flint (25%) | Valley, crater edge, Gates |
+| **Unclean Spirit** | Spirit | 140 | 38 | 3 | 1 | 35 | 4–10 | Ashen Cloth (15%) | Valley, crater edge, Gates; Porter phase 3 |
+| **Pit Locust** | Spirit | 70 | 26 | 1 | 1 | 16 | 1–4 | Locust Wing (35%) | Crater edge, Gates |
+| **Jackal** | Beast | 110 | 30 | 2 | 1 | 22 | 2–6 | Jackal Hide (45%), Reed Bundle (20%) | Valley |
+| **Marked Inquisitor** | The Marked | 200 | 36 | 6 | 2 | 50 | 14–30 | Ashen Cloth (50%), Lamp Oil (20%) | Crater edge, Gates |
 
 ### Rig Drone ✅
 A Concord drilling drone, armed for the rig's defence.
@@ -15,20 +21,114 @@ A Concord drilling drone, armed for the rig's defence.
 - **Attack:** a ranged bolt with a **red flash**. It can be Stood Firm.
 - **Strategy:** two pips make it the better Break target. Close the distance with Arc Lunge; it can't kite a Broken body. Stand Firm its shots for free Prayer.
 
+### Concord Warder ✅
+A prison guard with a shock baton **[G]**.
+- **Behaviour:** walks in and swings a heavy, telegraphed blow.
+- **Strategy:** the toughest common enemy, with the most HP and DEF. Break it (three pips) before trading blows, and Stand Firm the swing.
+
 ### Unclean Spirit ✅
 "When the unclean spirit has gone out of a person, it passes through waterless places seeking rest" (Matt 12:43) **[S]**.
-- **Behaviour:** fast (the fastest enemy in the slice), hits hard, takes turns with other spirits so no more than two wind up on one member.
+- **Behaviour:** fast, hits hard, takes turns with other spirits so no more than two wind up on one member.
 - **Attack:** a lunging strike with a **red flash**.
 - **Strategy:** only 140 HP and 1 pip. One basic chain kills it; one Stand Firm Breaks it. Don't let it reach a kneeling Ilka.
 
-### Encounter groups ✅
+### Pit Locust ✅
+A locust from the pit, crowned and scorpion-tailed (Rev 9:3–10) **[S]**.
+- **Behaviour:** the fastest lunger, but frail. Comes in threes and fours.
+- **Strategy:** one hit kills it. Use a sweeping Art (Shepherd's Sweep) on a pack.
 
-| Group | Where | Enemies |
+### Jackal ✅
+Jackals haunt ruins (Isa 13:22) **[S]**; this beast is **[G]**.
+- **Behaviour:** runs in fast, winds up, and lunges at speed.
+- **Strategy:** weak alone, dangerous in threes. Stand Firm the lunge; their hides and reeds feed [crafting](crafting/README.md).
+
+### Marked Inquisitor ✅
+One of the **Marked** **[G]**. Sorcery belongs to the enemy (Deut 18:10–12) **[S]**.
+- **Behaviour:** keeps its distance and throws slow grey sorcery.
+- **Mercy:** the first time its HP falls below a quarter, there is a 60% chance it **yields** and leaves the fight, **spared**. Sparing raises Resolve by 1 and **Harvest by 2** (Matt 5:7 **[S]**). A Unique of the Marked never yields.
+- **Strategy:** chase it down with Arts; it will not stand and fight.
+
+### Families ✅
+
+| Family | Members in the slice | Identity |
 |---|---|---|
-| Drones | Gates of Hades, near the entrance | Rig Drone ×2 |
-| Spirits | Gates of Hades, middle | Unclean Spirit ×3 |
-| Mixed | Gates of Hades, before the gates | Rig Drone, Unclean Spirit, Rig Drone |
-| Warders | The Dry River (world map) | Unclean Spirit, Rig Drone |
+| **Concord** | Rig Drone, Concord Warder | Machines and soldiers; they drop Iron Scrap and Flint |
+| **Spirit** | Unclean Spirit, Pit Locust | Fast lungers that drop Ashen Cloth and Locust Wings |
+| **The Marked** | Marked Inquisitor | Casters that can yield |
+| **Beast** | Jackal | Fast, drop hide and reeds |
+
+### Tiers ✅
+
+| Tier | How to recognise it | Rules |
+|---|---|---|
+| **Common** | Red-brown rim | The base numbers above |
+| **Veteran** | Magenta rim, "Veteran" in its name | **+50% HP**, one more Ward pip, EXP ×1.6, and its drops come 1.5 times as often |
+| **Leader** | Gold rim, larger body, "Leader" in its name | **×2 HP**, one more Ward pip, EXP ×2.5, double money. While it stands unbroken its allies hit **20% harder**. It **always drops one Fine item** (see [Items](items.md#loot-and-drops-)). Break it first |
+| **Unique** | Gold rim and a tinted body | One-off named foes with a line before and after the fight. See [the four Uniques](#the-four-uniques-) |
+
+### Random encounters ✅
+
+Regular fights are **random**. There are no visible patrols in the hall of the Gates or on the world map; the only enemies you can see are Uniques and the jackal pack in Tamsin's quest.
+
+- **The danger meter.** A hidden meter fills with every metre you walk, outside safe ground, and a fight starts when it passes a random threshold of **70 to 150**. At the base rate that is one fight every 70 to 150 metres of walking. The meter then resets.
+- **Terrain changes the rate.** Roads ×0.5, open ground ×1, forests and riverbeds ×1.25, the Gates of Hades ×1.5. Bethabara's surroundings (the safe ring around town), the waystone camp and the entrance of the Gates, and the ground just before the Porter's gates are **safe**. The Gates are also safe once the Porter is beaten.
+- **Grace.** After a battle, a scene or leaving town you get **40 metres** of walking with no fight.
+- **Ambush (1 in 8).** The enemies act first, and your party is staggered and pushed back. The screen announces **AMBUSH!**
+- **First strike (1 in 8).** The enemies start reeling for a moment and you get the first blows. The screen announces **FIRST STRIKE!**
+- **Fleeing.** Hold **Back / View** (pad) or **L** (keyboard) for one second. You escape at the cost of **5% of your denarii** (at least 1 if you carry any), and get 40 metres of grace. You can only flee a random encounter, not a boss, a Unique or a quest fight.
+- **The Pedometer Charm** (a Unique's drop) halves the rate.
+
+Groups differ by area. The odds below are in percent.
+
+**The valley of the Dry River** (around Bethabara and along the river)
+
+| Chance | Group |
+|---|---|
+| 30 | Jackal ×2 |
+| 20 | Jackal ×3 |
+| 18 | Rig Drone, Concord Warder |
+| 12 | Concord Warder ×2 |
+| 10 | Unclean Spirit, Jackal |
+| 5 | Rig Drone ×2, Concord Warder |
+| 5 (rare) | **Warder Leader**, Rig Drone, Concord Warder |
+
+**The Crater's Edge** (the ground within about 26 metres of the crater, where the dark has broken through)
+
+| Chance | Group |
+|---|---|
+| 30 | Pit Locust ×3 |
+| 25 | Unclean Spirit, Pit Locust |
+| 20 | Rig Drone, Concord Warder |
+| 15 | Marked Inquisitor, Concord Warder |
+| 5 | **Veteran** Pit Locust, Pit Locust ×3 |
+| 5 (rare) | **Inquisitor Leader**, Unclean Spirit, Pit Locust |
+
+**The Gates of Hades**
+
+| Chance | Group |
+|---|---|
+| 25 | Rig Drone ×2 |
+| 25 | Unclean Spirit ×3 |
+| 20 | Rig Drone, Unclean Spirit, Rig Drone |
+| 12 | Marked Inquisitor, Unclean Spirit |
+| 8 | **Veteran** Concord Warder, Rig Drone |
+| 5 | Pit Locust ×2, **Veteran** Unclean Spirit |
+| 5 (rare) | **Warder Leader**, Marked Inquisitor, Rig Drone |
+
+The old fixed groups are gone. The Porter's warders no longer roam the river.
+
+### The four Uniques ✅
+
+Uniques are named foes **[G]** that find you; you cannot look for them directly. Each is a strong one-off (950, 820, 520 and 1100 HP) with 3 or 4 Ward pips, and each **always drops a charm** and a fixed purse. A defeated Unique stays defeated. Once you have met one, it is listed in the camp menu's Quests page, in gold, under the Optional quests.
+
+| Unique | How it appears | HP | EXP | Drop |
+|---|---|---|---|---|
+| **The One Who Waited** (spirit) | Leave the controller idle on the world map, not moving, for **10 minutes**. It says: *"I thought you had gone."* | 950 | 400 | **Sabbath Stone**: Faith +6, Prayer fills 25% faster |
+| **Tally** (Concord drone) | Walk **10,000 metres** in total on ground that is not safe (outside Bethabara's safe ring and the Gates' safe zones). It says: *"Ten thousand steps. You're looking for something."* | 820 | 380 | **Pedometer Charm**: random encounters half as often |
+| **Again** (spirit) | **Retry the same boss three times.** It joins the fight on the next attempt. It says: *"Again? All right. Again."* | 520 | 300 | **Band of Patience**: the Stand Firm window is 4 frames longer |
+| **The Grinder** (the Marked) | Win **50 random fights in the valley** while your party is **10 levels above** the valley's level (10), so level 20 or higher. It says: *"Oh. You again. Still here, killing the same drones?"* | 1100 | 500 | **Humility Band**: Attack and Defense +8, but EXP halved |
+
+Three of the four appear on the world map as a visible foe beside your leader (look for the gold star on the minimap) and start a fight when touched. The Uniques are optional, and each rewards a way of playing the game: patience, wandering, persistence and grinding. Their quest entries stay hidden until you meet them.
 
 ## Kings in the current build ✅
 

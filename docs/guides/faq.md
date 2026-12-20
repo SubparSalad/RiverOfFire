@@ -21,7 +21,22 @@ He is in seraph disguise (Radiance: 10% damage, no Ward damage). Ilka must cast 
 It needs Resolve 50. Each defeat costs 10. Pray at the waystone (+10 each time) and try again.
 
 **I ran out of money.**
-Hosea gives you the bed free if you're short. The waystone heals for free.
+Hosea gives you the bed free if you're short. The waystone heals for free. Enemies drop denarii, and fleeing a fight costs 5% of your purse, so fight rather than run when you are broke.
+
+**I don't see any enemies. Why does a fight start out of nowhere?**
+Regular fights are random encounters that start as you walk. Roads and the ground around Bethabara are safer; the Gates are the most dangerous. See [Random encounters](bestiary.md#random-encounters-). Hold Back / L for a second to flee.
+
+**How do I get Pell and Tamsin?**
+Pell joins through her quest in Bethabara (bring her 3 Iron Scrap). Tamsin joins after you beat the Porter: find her camp in the north woods of the world map and hunt the jackal pack's Leader. See the [walkthrough](walkthrough.md).
+
+**How do I get back to the Gates, or back home?**
+Pray at the waystone in the Gates once. After that, the waystone by Bethabara's north gate takes you down. After the Porter is beaten, the Gates' waystone also offers the return to Bethabara.
+
+**A strange named enemy appeared.**
+That is a Unique. See [the four Uniques](bestiary.md#the-four-uniques-).
+
+**Where is the minimap, and where did I read that dialogue?**
+Press M (Back / View on a pad) to toggle the minimap. The camp menu's Log page keeps everything said this session.
 
 ## Saves
 
@@ -58,6 +73,19 @@ An optional mode, off by default, where townsfolk and party banter are written l
 
 **How do I turn it on?**
 Options → AI dialogue, and paste an Anthropic API key, or set `ANTHROPIC_API_KEY` before launching. The key is stored in `settings.cfg` on your machine, never in the game files. A Steam release will route this through a server so players don't need a key.
+
+## Testing and the debug room
+
+**How do I start the debug room?**
+Launch the game with `godot --path . -- --debug` (or add `--debug` after the `--` in a built game's launch options). A **Debug** page then appears in the camp menu (Start / Tab), just before Quit to Title. Every control on it is a button, so it works on a pad. It lets testers:
+
+- add or remove Pell and Tamsin (a button for each), and raise the whole party's level by 5;
+- step the hidden **Harvest** up by 20 (it wraps from the top to −100), and each pair's affection up by 10 (it wraps to 0 at 100);
+- toggle story flags: the Porter defeated, the Concord bulkhead open, and the prologue, intro, waystone seen, epilogue and reunion flags;
+- raise **Resolve** by 10 (it wraps);
+- add 500 denarii or 5 of every crafting material, jump to Bethabara, the valley or the Gates, and start the Porter fight.
+
+Everything done there is real: it changes the save if you then save, so use a throwaway save. Harvest and affection are otherwise hidden in play, so this is the only way to see them.
 
 ## Reporting problems
 

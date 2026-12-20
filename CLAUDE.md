@@ -173,7 +173,3 @@ tests/               smoke test, screenshot renderer
 - The per-act party palette swap exists (`PixelArt.sheet_for_act(id, act)`,
   data in `PixelArt.ACT_SWAPS`), but no scene uses it yet; party sprites
   still show their base colours in every act.
-- The player guides in `docs/guides/` were written against the 0.4.0 slice.
-  Later features (random encounters, gear and ammo, crafting, the quest log,
-  recruits, portraits, the minimap, field chatter, the dialogue log) are not
-  yet described there, and the crafting guide still calls crafting planned.

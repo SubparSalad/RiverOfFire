@@ -1,6 +1,6 @@
 # Strategy guide
 
-How the battle system works, how to play it well, and a full plan for every boss in the current build. Numbers are from build 0.4.0 unless marked 🗺️ (planned, from the [combat spec](../design/combat-spec.md)).
+How the battle system works, how to play it well, and a full plan for every boss in the current build. Numbers are from the current main build (0.4.0 plus the Unreleased changes) unless marked 🗺️ (planned, from the [combat spec](../design/combat-spec.md)).
 
 ## The core loop ✅
 
@@ -191,11 +191,11 @@ These are designed in the [combat spec](../design/combat-spec.md) but not yet in
 | System | What it adds |
 |---|---|
 | **Hymn Gauge** | Three tiers filled by kills, crits and Breaks; bonuses set by your formation; music layers come in as it fills. Drops to 0 when you are Broken, Downed, fail a Stand or are Surprised |
-| **Ambush and Surprised** | Touch a field enemy from behind: they start stunned 3 s. Get touched from behind: you start stunned 2 s |
+| **Ambush by touching from behind** | Touch a field enemy from behind: they start stunned 3 s. Get touched from behind: you start stunned 2 s. (In the build today, random encounters instead open as an **Ambush** or a **First strike** one time in eight each: see the [bestiary](bestiary.md#random-encounters-)) |
 | **Linked Arts** | Double-press an Art slot to chain a second Art, skipping aftercast, at +15% power |
 | **Arts proficiency** | +10% power and −5% cost at 50 / 150 / 300 / 600 uses |
 | **Called to Aid** | Benched companions strike once from the D-pad |
 | **Cover and Zeal** | Allies with affection 60+ take hits for each other; 80+ get +40% ATK when their partner falls |
 | **Status effects** | Burn, Poison, Torment, Doubt, Forgetting, Silence, Zeal |
 | **Difficulty** | Pilgrim (Stand Firm 1–14), Faithful (1–10), Martyr (1–8) |
-| **Fleeing** | 4 s minus SPD bonus without being hit; impossible against kings |
+| **Fleeing, full rules** | 4 s minus SPD bonus without being hit; impossible against kings. (In the build today you hold Back / L for one second to flee a random encounter, at a cost of 5% of your denarii) |

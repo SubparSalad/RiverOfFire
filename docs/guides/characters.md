@@ -17,6 +17,29 @@ Two selectable leads and eleven companions. A run can recruit nine (the two lead
 | Gifts | Wisdom | Healing, Laying on of Hands, Discernment |
 | Default tactic | Attack the nearest enemy | Stay back and support |
 
+### Pell and Tamsin in the slice ✅
+
+Two companions can join the party in the slice, each through an Optional quest. They join at the party's current level and start at **affection 10** with everyone already in the party (see [Harvest and affection in the slice](endings.md#harvest-in-the-slice-)). Both default to **Stay back and support**.
+
+| | Pell Ashgrove | Tamsin Reed |
+|---|---|---|
+| Title | Salvage Scavenger | Huntress of the Ash Wastes |
+| Age | 12 | 22 |
+| HP | 210 | 250 |
+| ATK / DEF | 20 / 7 | 22 / 8 |
+| Faith | 18 | 12 |
+| Art resource | Vigor, 90 | Vigor, 90 |
+| Starting weapon | Scrap Satchel | Hunter's Bow |
+| Ammunition | Scrap Bombs (unlimited), Powder Kegs | Reed Arrows (unlimited), Barbed and Fire Arrows |
+| Arts, slot 1 (close / far) | Flashbang / Lob | Point-Blank / Hail of Arrows |
+| Arts, slot 2 (close / far) | Decoy Drone / Cluster Charge | Pinning Shot / Seventy-Seven |
+| How to recruit | **Pell's Junk Run**, in Bethabara, before the descent or any time after | **Tamsin's Trail**, on the world map, after the Porter is beaten |
+
+- **Pell** is a salvage scavenger from Harrowmere's outskirts, blunt, curious and fearless, who builds bombs out of Concord wreckage **[G]**. In the full game she is the Harrowmere choice's Pell (see the recruit choices below); in the slice she joins in her own quest. Bring her **3 Iron Scrap** (rig drones and Concord warders drop it). She mentions Calder, who is among the swallowed. Her arc is shaped on "become like children" (Matt 18:3) **[S]** reference, character **[G]**.
+- **Tamsin** is a huntress whose village, Reedwater, was destroyed. She tracks what has been taking Bethabara's goats and asks you to hunt the jackal pack's Leader. In the full game she is the oracle-house choice's Tamsin; her arc is shaped on forgiving "seventy times seven" (Matt 18:21–22) **[S]** reference, character **[G]**.
+- **Inn scenes.** After each joins, the next rest at Hosea's inn plays a short Fellowship scene once: *Junk Run* for Pell (with Rhys), *Tamsin's Trail* for Tamsin (with Rhys). Each raises that pair's affection by 3. Pell's plays first if both are waiting. The script is in [chapter 37](../../script/side/37-slice-recruits.md).
+- Both are written for the slice. In the full game the recruit choices below decide who comes along.
+
 **Levelling** ✅: each level needs level × 40 EXP and gives +6% max HP, +2 ATK and +1 DEF. 🗺️ The full game uses the combat spec's curve (EXP = 24 × L^2.3, levels 1 to 99).
 
 ---

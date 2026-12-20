@@ -1,6 +1,6 @@
-# Engineering 🗺️
+# Engineering ✅ 🗺️
 
-> ✅ playable · 🗺️ planned. Crafting is not in the current build (0.4.0); everything on this page is from the design documents and may change.
+> ✅ playable · 🗺️ planned. A few recipes of this craft are playable in the current main build (0.4.0 plus the Unreleased changes), through the camp menu's **Craft** page. They need no skills yet. Everything else on this page is from the design documents and may change.
 
 Rebuilt Concord technology.
 
@@ -13,7 +13,15 @@ Rebuilt Concord technology.
 | **Used for** | Battle tools, Battery cells and Ys's frame modules. |
 | **Leads to** | Writing + Engineering → **Scribe's Press**; Engineering + Smithing → **Restoration** |
 
-## Recipes named in the design
+## Recipes in the build ✅
+
+Materials drop from enemies (see [Items](../items.md#loot-and-drops-)); Lamp Oil is sold at Lydia's stall. No skills are needed yet.
+
+| Recipe | Makes | Needs |
+|---|---|---|
+| Powder Kegs | 10 Powder Kegs for Pell (blast, ×1.6 power) | 1 Iron Scrap, 1 Lamp Oil |
+
+## Recipes named in the design 🗺️
 
 | Recipe | Effect | Basis |
 |---|---|---|
