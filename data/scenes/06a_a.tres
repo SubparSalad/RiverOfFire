@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06a_a"
+chapter = "06"
+heading = "6A(a)"
+title = "THE WILDERNESS OF TOMBS · APPROACH"
+place = "The Wilderness of Tombs"
+route = "ilka"
+steps = [{"direction": "Limestone hills full of cut tombs, old beyond counting. Wind. Broken chains hang from rocks along the path, rusted, snapped, many of them. Below the hills, a Concord livestock station: long sheds, a fence, and a herd of pigs, two thousand or so, rooting in the dust."},
+{"line": ["Amos", "That's the Concord's pork. They ship it up to the sky-cities. Can't keep pigs in Aurelion, apparently, it upsets the neighbours."], "emote": ""},
+{"line": ["Rhys", "Can't keep pigs in Aurelion because the air plant would fail."], "emote": ""},
+{"line": ["Amos", "Same thing."], "emote": ""},
+{"direction": "A scream from the hills. Long, raw, not quite a word. Then words: names."},
+{"line": ["The Voice in the Tombs", "ADA. JOEL. HANNAH. TOBIN. TOBIN VENN. TOBIN."], "emote": "", "notes": ["far off"]},
+{"direction": "Ilka stops dead."},
+{"line": ["Ilka", "He's saying Tobin's name."], "emote": ""},
+{"line": ["Amos", "He's saying all of them."], "emote": ""},
+{"codex": "Memorial: the broken chains. Chains men put on the man of the tombs over eleven years. He broke every one.", "name": "Memorial: the broken chains", "tags": "[S] Mark 5:3-4"}]
+post = []
+next = ""
+order = 601
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

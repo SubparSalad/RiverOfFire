@@ -143,6 +143,11 @@ var boss_defeated := false
 var leader_pos := START_POS
 var current_encounter := ""
 var leader_id := "rhys"
+## The lead the player chose on New Game, "rhys" or "ilka" (script/README.md,
+## "Who is LEAD"): the game script's LEAD is this one, CO-LEAD the other, and
+## the endings read it. Saves made before the choice load as Rhys. [G]
+var lead := "rhys"
+const LEADS: Array[String] = ["rhys", "ilka"]
 var denarii := 0
 var inventory := {}
 ## Where the party is: "town", "world" or "gates" (the field scene).
@@ -290,6 +295,7 @@ func new_game() -> void:
 	leader_pos = START_POS
 	current_encounter = ""
 	leader_id = "rhys"
+	lead = "rhys"
 	denarii = 120
 	inventory = {"bread": 4, "balm": 1, "oil": 2, "myrrh": 1}
 	location = "town"
@@ -1018,13 +1024,13 @@ func change_affection(a: String, b: String, amount: int) -> void:
 
 
 ## The member closest to the lead (Counsel speaks first at big choices).
-func closest_to(lead: String) -> String:
+func closest_to(who: String) -> String:
 	var best := ""
 	var best_v := -1
 	for id: String in party_order:
-		if id != lead and affection_of(id, lead) > best_v:
+		if id != who and affection_of(id, who) > best_v:
 			best = id
-			best_v = affection_of(id, lead)
+			best_v = affection_of(id, who)
 	return best
 
 
@@ -1037,22 +1043,53 @@ func change_resolve(amount: int) -> void:
 ## the lead, Harvest, the Swallowed rescued, the story flags, the companions
 ## who took the Mark ("marked_<id>" flags; the lead's own Mark is the
 ## "lead_marked" flag, so the lead is never in that list), and the party's
-## names, Resolve and affection. [G] The slice has no choice of lead yet, so
-## the walking leader stands in for it when it is Rhys or Ilka (Rhys
-## otherwise): making Ilka the leader previews her route.
+## names, Resolve and affection. The lead is the one chosen on New Game
+## (`lead`; the debug room's Lead button switches it).
 func ending_state() -> Dictionary:
-	var lead: String = leader_id if leader_id == "rhys" or leader_id == "ilka" else "rhys"
+	var lead_id: String = lead if lead in LEADS else "rhys"
 	var marked: Array[String] = []
 	var names := {}
 	for id: String in party_order:
 		names[id] = String(party[id]["name"]) if party.has(id) else id
-		if id != lead and flags.get("marked_" + id, false):
+		if id != lead_id and flags.get("marked_" + id, false):
 			marked.append(id)
 	return {
-		"lead": lead, "harvest": harvest, "rescued": swallowed_rescued, "flags": flags.duplicate(),
+		"lead": lead_id, "harvest": harvest, "rescued": swallowed_rescued, "flags": flags.duplicate(),
 		"marked": marked, "party": party_order.duplicate(), "names": names, "resolve": resolve,
 		"affection": affection.duplicate(),
 	}
+
+
+## The chosen lead's first name ("Rhys"): who the script's LEAD is.
+func lead_name() -> String:
+	return _first_name(lead)
+
+
+## The other lead, the script's CO-LEAD ("ilka" when Rhys leads).
+func co_lead() -> String:
+	return "ilka" if lead == "rhys" else "rhys"
+
+
+func co_lead_name() -> String:
+	return _first_name(co_lead())
+
+
+func _first_name(id: String) -> String:
+	if MEMBERS.has(id):
+		return String(MEMBERS[id]["name"]).split(" ")[0]
+	return id.capitalize()
+
+
+## Makes `id` the lead; anything but "rhys" or "ilka" is ignored.
+func set_lead(id: String) -> void:
+	if id in LEADS:
+		lead = id
+
+
+## Saves made before the lead choice have none: they load as Rhys.
+func _load_lead(d: Dictionary) -> void:
+	var id := String(d.get("lead", "rhys"))
+	lead = id if id in LEADS else "rhys"
 
 
 func restore_party() -> void:
@@ -1273,6 +1310,23 @@ func use_item(id: String, member_id: String) -> String:
 func start_game() -> void:
 	new_game()
 	await change_scene(TOWN_SCENE)
+
+
+## New Game with the lead chosen on the title screen: the lead walks first
+## and stands first in the party.
+func start_game_as(id: String) -> void:
+	new_game_as(id)
+	await change_scene(TOWN_SCENE)
+
+
+## A new game with `id` as the lead, without leaving the scene.
+func new_game_as(id: String) -> void:
+	new_game()
+	set_lead(id)
+	if party.has(lead):
+		leader_id = lead
+		party_order.erase(lead)
+		party_order.insert(0, lead)
 
 
 func go_to(where: String) -> void:
@@ -1666,6 +1720,7 @@ func save_game() -> bool:
 	d["fish_log"] = fish_log
 	d["collected"] = collected
 	_save_dungeons(d)
+	d["lead"] = lead
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -1731,6 +1786,7 @@ func load_game() -> bool:
 	_load_fishing(d)
 	_load_collected(d)
 	_load_dungeons(d)
+	_load_lead(d)
 	var order: Array = d.get("party_order", ["rhys", "ilka"])
 	party_order.clear()
 	for id: Variant in order:
@@ -1958,6 +2014,7 @@ func choose(question: String, options: Array, speaker: String = "") -> int:
 		var b := UiTheme.button(String(options[i]), 30)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2(220, 0)
+		_fit_choice(b, options)
 		b.pressed.connect(func() -> void: choice_made.emit(i))
 		b.focus_entered.connect(func() -> void: Sfx.play("tick", 1.0, -10.0))
 		_dlg_choices.add_child(b)
@@ -1971,6 +2028,24 @@ func choose(question: String, options: Array, speaker: String = "") -> int:
 	dialogue_active = false
 	_dlg_closed_ms = Time.get_ticks_msec()
 	return picked
+
+
+## Long options (the game script's choices run to a sentence each) wrap and
+## share the row, so three fit the box at 1280x800, and a box grown taller
+## rises instead of running off the screen. Short ones keep their width.
+func _fit_choice(b: Button, options: Array) -> void:
+	var total := 0
+	var longest := 0
+	for o: Variant in options:
+		total += String(o).length()
+		longest = maxi(longest, String(o).length())
+	var wide := longest > 32 or total > 80
+	_dlg_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if wide else Control.GROW_DIRECTION_END
+	if not wide:
+		return
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(160, 0)
 
 
 ## Talks to an NPC: AI-written lines when the player turned that on, the

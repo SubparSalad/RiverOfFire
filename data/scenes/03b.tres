@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "03b"
+chapter = "03"
+heading = "3(b)"
+title = "THE SCAR · THE LIP OF THE SHAFT"
+place = "The Scar"
+route = ""
+steps = [{"direction": "The party walks toward the hole. The ground is hot. The rig's workers have fled; their huts stand open. A Concord drill head hangs over the hole, its cable snapped. The hole itself is round, perfectly round, and bottomless to the eye. Smoke pours up from it. Somewhere very far below, something like breath."},
+{"line": ["Ys", "The edges of this shaft are smooth. They were not made by the impact. They were already here. Something sealed them, and the Keystone has... opened the seal."], "emote": ""},
+{"line": ["Amos", "The Shut Place. We told her. We told your mother, boy. \"You don't knock on a door you didn't build.\""], "emote": ""},
+{"line": ["Rhys", "What's down there?"], "emote": ""},
+{"line": ["Ilka", "\"And he opened the bottomless pit; and there arose a smoke out of the pit, as the smoke of a great furnace; and the sun and the air were darkened by reason of the smoke of the pit.\""], "emote": "", "notes": ["quietly"]},
+{"line": ["Rhys", "What's that from?"], "emote": ""},
+{"line": ["Ilka", "Revelation. Chapter nine."], "emote": ""},
+{"line": ["Rhys", "That's... a story, though. Isn't it?"], "emote": ""},
+{"line": ["Ilka", "You tell me."], "emote": "", "notes": ["she looks at the sun, brown in the smoke"]},
+{"choice": {"prompt": "Rhys looks into the shaft.", "options": [{"text": "It's a natural formation. There's an explanation.", "effects": [{"resolve": 0, "who": "rhys"}, {"affection": ["ilka", "lead", -1]}], "steps": [{"line": ["Ys", "There may be, Ensign. I do not have it."], "emote": ""}], "result": "Rhys Resolve +0 · Ilka Affection −1", "raw": "\"It's a natural formation. There's an explanation.\" → **YS:** \"There may be, Ensign. I do not have it.\" · Rhys Resolve +0 · Ilka Affection −1", "number": 1}, {"text": "I don't know what that is.", "effects": [{"affection": ["ilka", "lead", 2]}, {"affection": ["amos", "lead", 1]}], "steps": [], "result": "Ilka Affection +2 (Honesty) · Amos Affection +1", "raw": "\"I don't know what that is.\" → Ilka Affection +2 (Honesty) · Amos Affection +1", "number": 2}, {"text": "Say nothing. Step back from the edge.", "effects": [{"resolve": 1, "who": "rhys"}], "steps": [], "result": "Rhys Resolve +1", "raw": "Say nothing. Step back from the edge. → Rhys Resolve +1", "number": 3}]}},
+{"direction": "From the shaft, a sound like voices, very far away. Ilka grabs Rhys's sleeve without thinking."},
+{"line": ["Ilka", "Did you hear that?"], "emote": ""},
+{"line": ["Rhys", "Names. It sounded like names."], "emote": ""},
+{"line": ["Amos", "Back. Everyone back from the edge. \"Yea, though I walk through the valley of the shadow of death, I will fear no evil.\" Say it, Ilka."], "emote": "", "notes": ["he steps between them and the hole, crook raised, like a man between sheep and a wolf"]},
+{"line": ["Ilka", "\"...for thou art with me; thy rod and thy staff they comfort me.\""], "emote": ""},
+{"direction": "The voices fade. Or stop listening."}]
+post = []
+next = ""
+order = 302
+source = "[S] Rev 9:1-2 (the star, the key, the smoke of the pit, the sun darkened) · [S] Rev 16:12 (the dried river, placed earlier by the game: [G]) · [S] Luke 10:33-34 (Amos's reason for helping a Concord stranger) · [S] Ps 23:4 (Ilka's prayer at the scar) · [G] the crash, the Keystone fused into the seal, Ys's frame, the scar, Amos's first meeting with Rhys"

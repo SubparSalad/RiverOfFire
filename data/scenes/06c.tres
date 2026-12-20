@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06c"
+chapter = "06"
+heading = "6C"
+title = "ASHGATE · THE ROUTES MEET"
+place = "Ashgate"
+route = ""
+steps = [{"direction": "Back in Ashgate. It has grown: twelve tents now, a new well, rig workers (and, on Rhys's route, the Daystar's survivors) on one side, farm folk on the other, and, for the first time, they are sitting at the same fire."},
+{"if": "route:ilka", "text": "Ilka route", "steps": [{"direction": "Grael stands by the fire in his clothes, talking. People are listening. Some are crying. A rig worker has put a blanket round his shoulders."}, {"line": ["Grael", "...and she said, \"In the name of Jesus,\" and they went. All of them. Into the pigs. I'm sorry about the pigs."], "emote": "", "notes": ["beat"]}, {"line": ["Rig Worker", "Those were Concord pigs, mate. Nobody here's sorry about the pigs."], "emote": ""}, {"direction": "Laughter. Real laughter, the first in Ashgate."}]},
+{"if": "route:rhys", "text": "Rhys route", "steps": [{"direction": "Lt. Ferro sits with her leg splinted, giving orders to rig workers, who are following them."}, {"line": ["Ferro", "Kade. They need a chain of command. I've appointed myself. You're my second."], "emote": ""}, {"line": ["Rhys", "I'm an ensign."], "emote": ""}, {"line": ["Ferro", "You're the only one who reads the manual."], "emote": ""}]},
+{"line": ["Hanna", "More people every day. I'll need a bigger broom."], "emote": "", "notes": ["sweeping"]},
+{"line": ["Amos", "Something's wrong with the smoke."], "emote": "", "notes": ["to the party"]},
+{"direction": "Everyone looks. The smoke from the shaft is moving differently. It is thickening at the edges, separating into shapes. A sound comes from it, faint, like a lot of wings far away, like chariots."}]
+post = []
+next = "07"
+order = 610
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

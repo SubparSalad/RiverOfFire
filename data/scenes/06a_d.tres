@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06a_d"
+chapter = "06"
+heading = "6A(d)"
+title = "THE TOMBS · AFTER"
+place = "The Tombs"
+route = "ilka"
+steps = [{"direction": "Grael sits. Ilka wraps her cloak round him. Amos gives him water. He drinks like someone who has forgotten how."},
+{"line": ["Grael", "I could hear you coming. Before. I could hear everything. I couldn't make it stop. What's your name?"], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "Ilka."], "emote": ""},
+{"line": ["Grael", "Ilka. Ilka. Thank you. I'm Grael. I think. It's been a long time since anyone asked."], "emote": "", "notes": ["he says it carefully, like a new word", "beat"]},
+{"line": ["Amos", "Grael Hart? Your father kept bees on the north slope."], "emote": ""},
+{"line": ["Grael", "...Yes. Yes, he did."], "emote": "", "notes": ["slowly"]},
+{"line": ["Amos", "I knew him. I knew you, as a boy. When you went mad, we... We put the chains on you. Then we stopped coming. I'm sorry."], "emote": "", "notes": ["kneeling in front of him, heavily", "beat"]},
+{"line": ["Grael", "You came today."], "emote": "", "notes": ["looking at him for a long moment"]},
+{"direction": "Side quest The Man at the Tombs: the party brings Grael clothes from the Concord station's stores. He dresses slowly."},
+{"line": ["Grael", "Let me come with you. Please. I can carry things. I can... I'll be quiet. I've been loud long enough."], "emote": "", "notes": ["dressed, sitting, \"in his right mind\""]},
+{"choice": {"prompt": "Grael asks to come.", "options": [{"text": "Go home, Grael. Tell them what the Lord did for you.", "effects": [{"resolve": 3, "who": "ilka"}, {"affection": ["grael", "lead", 5]}], "steps": [], "result": "(the scene continues as below) · Ilka Resolve +3 · Grael Affection +5", "raw": "\"Go home, Grael. Tell them what the Lord did for you.\" → (the scene continues as below) · Ilka Resolve +3 · Grael Affection +5", "number": 1}, {"text": "Come with us.", "effects": [], "steps": [{"line": ["Grael", "No. You don't mean it. You're being kind. I've had people be kind at me before they put the chains on. Tell me the true thing."], "emote": "", "notes": ["he starts to stand, then stops", "he sits"]}], "result": "→ loop back to the choice with only option 1", "raw": "\"Come with us.\" → **GRAEL:** *(he starts to stand, then stops)* \"No. You don't mean it. You're being kind. I've had people be kind at me before they put the chains on.\" *(he sits)* \"Tell me the true thing.\" → loop back to the choice with only option 1", "number": 2}]}},
+{"line": ["Ilka", "\"Go home to thy friends, and tell them how great things the Lord hath done for thee, and hath had compassion on thee.\""], "emote": ""},
+{"line": ["Grael", "My home went into the ground. I heard it. I was screaming it."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "...Then go to the ones who are left. Ashgate. The farm people, the rig workers. Tell them. They need to hear someone came back."], "emote": "", "notes": ["beat; that lands"]},
+{"line": ["Grael", "Ashgate. I'll tell them. All of it. When you go down, I'll know. I'll know when you go down. I'll come after."], "emote": "", "notes": ["standing", "he nods", "beat"]},
+{"system": "Grael has gone to Ashgate. You will see him again.", "name": "Grael"},
+{"direction": "Grael walks away down the path, barefoot in new clothes, carefully, like a man who has not walked anywhere on purpose in eleven years. The chains along the path stay still."}]
+post = []
+next = ""
+order = 604
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

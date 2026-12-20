@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "04d"
+chapter = "04"
+heading = "4(d)"
+title = "HARROWMERE, SWALLOWED · THE CHASE (DUNGEON 2)"
+place = "Harrowmere, Swallowed"
+route = ""
+steps = [{"direction": "A real-time escape. The ground splits into a mouth across the whole town. Houses tilt and slide in. The square drops. The player runs toward the edge of town, west, while the ground opens behind and in front. There are no enemies; the danger is the ground. People are falling into the earth on every side, and the party can do almost nothing. The camera does not dwell on faces, only on movement and dust."},
+{"line": ["Amos", "WEST! TO THE FOLD! Get to high ground!"], "emote": "", "notes": ["roaring"]},
+{"line": ["Ilka", "TOBIN! TOBIN!"], "emote": ""},
+{"direction": "She turns back toward the square. Amos catches her arm."},
+{"line": ["Ilka", "He's at the smithy, let go of me..."], "emote": ""},
+{"direction": "Through the dust: the square has dropped two metres and is still going down. Tobin is on it, with dozens of others, holding onto the well's rope. He sees Ilka."},
+{"line": ["Tobin", "ILKA!"], "emote": "", "notes": ["far away"]},
+{"direction": "The square goes down into the dark. All of it. The well, the market, Tobin."},
+{"line": ["Ilka", "..."], "emote": "", "notes": ["a sound, not a word"]},
+{"direction": "Amos lifts her off her feet and carries her. She fights him the whole way."},
+{"line": ["Rhys", "Ys! Is there anything..."], "emote": ""},
+{"line": ["Ys", "No. Ensign. No. Run."], "emote": ""},
+{"direction": "Near the western edge, two people at once, on opposite sides of a widening crack: on the left, PELL, clinging to the edge with her junk sliding past her into the dark, reaching up. On the right, CALDER, on his knees at the edge, holding the wrist of a small girl who is hanging over the drop. He pulls the girl up and pushes her toward the party. Then the edge under him starts to give."},
+{"direction": "The lead can reach one of them. Not both. The game gives the player four seconds. If the timer runs out, the lead reaches whoever is closer, and it is Pell."},
+{"choice": {"prompt": "Pull out one.", "options": [{"text": "Pell", "effects": [{"join": "pell"}], "steps": [], "result": "Pell joins the party. Calder is swallowed (found alive in Sheol, Chapter 22)", "raw": "**Pell.** → Pell joins the party. Calder is swallowed (found alive in Sheol, Chapter 22).", "number": 1}, {"text": "Calder", "effects": [{"join": "calder"}], "steps": [], "result": "Calder joins the party. Pell is swallowed (found alive in Sheol, Chapter 22)", "raw": "**Calder.** → Calder joins the party. Pell is swallowed (found alive in Sheol, Chapter 22).", "number": 2}]}},
+{"if": "party:pell", "text": "If Pell", "steps": [{"direction": "The lead grabs Pell's wrist and hauls. She comes up over the edge, kicking. Across the crack, Calder looks up at them. He doesn't call out. He lifts one hand, the way he does when he plays the greeting, and then the edge goes, and he goes with it, and the harp goes after him, and its strings sound once, all together, as it falls."}, {"line": ["Pell", "CALDER! Calder, I can build something, I can build a rope..."], "emote": "", "notes": ["screaming"]}]},
+{"if": "party:calder", "text": "If Calder", "steps": [{"direction": "The lead grabs Calder's collar and throws him back from the edge. Across the crack, Pell is losing her grip. She looks up at the lead. She doesn't cry. She shouts."}, {"line": ["Pell", "IT'S OKAY! I'LL BUILD SOMETHING! I'LL BUILD SOMETHING DOWN THERE!"], "emote": ""}, {"direction": "The edge goes. The junk goes. Pell goes. A small clockwork bird skitters across the ground and stops at Calder's knee. It flaps once."}]},
+{"direction": "The party reaches the sheepfold on the slope. They turn."},
+{"direction": "The whole town is gone. Where Harrowmere stood is a wide plain of broken earth, still settling. Then, with a long grinding sound, the earth closes. It closes over the mouth like lips. The ground is flat. Dust drifts. A sheep bleats somewhere. The chapel bell is gone."},
+{"direction": "No music."}]
+post = []
+next = ""
+order = 404
+source = "[S] Num 16:31-33 (the earth opens its mouth and swallows people alive; the game borrows the image, not the reason: [G]) · [S] John 11:35 (the shortest verse, Amos's answer) · [G] Harrowmere's swallowing, the 412, the Pell or Calder choice, the market day"

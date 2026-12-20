@@ -1,0 +1,30 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "09f"
+chapter = "09"
+heading = "9(f)"
+title = "THE RIG · AFTER THE FIGHT"
+place = "The Rig"
+route = ""
+steps = [{"direction": "The party on the deck, beaten flat. The Sword of Dawn stands over them, its flaming sword lowered toward Rhys's throat. Rhys looks up into the light."},
+{"line": ["The Sword of Dawn", "The Concord boy."], "emote": ""},
+{"line": ["Rhys", "I know that voice."], "emote": "", "notes": ["hoarse"]},
+{"direction": "A long pause. The sword doesn't move."},
+{"line": ["The Sword of Dawn", "Your mother would've wanted you alive, Rhys. Go home."], "emote": "", "notes": ["and for a moment, under the choir, a single tired man's voice"]},
+{"line": ["Rhys", "...Uncle Oren?"], "emote": ""},
+{"direction": "The sword lifts away. The seraph rises, its light going with it. The deck goes dark except for the sparking consoles."},
+{"line": ["The Sword of Dawn", "You'll kneel in the end. Everyone does. Even she did."], "emote": "", "notes": ["the choir again, already far away", "beat"]},
+{"direction": "Gone."},
+{"line": ["Rhys", "Oren Halvard. That was Oren Halvard. He came to my birthdays. He taught me to swim."], "emote": "", "notes": ["on his hands and knees"]},
+{"line": ["Amos", "He also didn't kill you. Hold on to that one. You might need it."], "emote": "", "notes": ["sitting up, bloody"]},
+{"line": ["Ilka", "\"Even she did.\" Who's \"she\"?"], "emote": "", "notes": ["still on her knees", "she looks at Rhys"]},
+{"line": ["Rhys", "..."], "emote": "", "notes": ["he doesn't answer"]},
+{"codex": "The Sword of Dawn. One of the Ten. His projection carries a flaming sword, an image stolen from the cherubim at Eden's gate. Beneath the light: a voice Rhys knows.", "name": "The Sword of Dawn", "tags": "[S] Gen 3:24 for the image · [G] the Ten's disguises"}]
+post = []
+next = "10"
+order = 906
+source = "[S] 2 Cor 11:14 (Satan masquerades as an angel of light) · [S] Isa 6:2 (true seraphs cover their faces with two wings) · [S] 2 Thess 2:9 (signs and lying wonders) · [S] Rev 9:5 (the five months end on their own) · [S] Gen 3:24 (the flaming sword at Eden, stolen by Halvard's projection) · [S] 1 John 4:1 (try the spirits) · [G] the seraph projections, the Sword of Dawn, the Rig Overseer, the unwinnable fight, Ezra's neighbour"

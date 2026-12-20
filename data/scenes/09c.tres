@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "09c"
+chapter = "09"
+heading = "9(c)"
+title = "THE ROAD TO THE SCAR · TOWNS DIVIDED"
+place = "The Road to the Scar"
+route = ""
+steps = [{"direction": "The world map, golden under the seraphs. Some towns of the Way are full of people on their knees; others have shut their gates. Short NPC lines in passing."},
+{"line": ["Pilgrim", "They say if the whole Cradle kneels, they'll bring Harrowmere back up. Did you hear? They'll bring the swallowed back!"], "emote": ""},
+{"line": ["Ilka", "Who said that?"], "emote": "", "notes": ["stopping dead"]},
+{"line": ["Pilgrim", "Everyone's saying it!"], "emote": ""},
+{"direction": "Ilka stands very still."},
+{"line": ["Rhys", "Ilka."], "emote": ""},
+{"line": ["Ilka", "I know. I know. But what if..."], "emote": "", "notes": ["beat"]},
+{"line": ["Amos", "If they could bring Tobin up, girl, they'd have done it first and asked for thanks after. That's what the real thing does. It feeds you and then tells you who it was."], "emote": ""},
+{"direction": "Ilka Resolve −3. Then, after a pause, +3. She keeps walking."},
+{"line": ["Woman of the Way at a Gate", "We've shut our gates. The elders read First John four. \"Beloved, believe not every spirit, but try the spirits whether they are of God.\" So we're trying them. So far they've failed."], "emote": "", "notes": ["she looks up"]}]
+post = []
+next = ""
+order = 903
+source = "[S] 2 Cor 11:14 (Satan masquerades as an angel of light) · [S] Isa 6:2 (true seraphs cover their faces with two wings) · [S] 2 Thess 2:9 (signs and lying wonders) · [S] Rev 9:5 (the five months end on their own) · [S] Gen 3:24 (the flaming sword at Eden, stolen by Halvard's projection) · [S] 1 John 4:1 (try the spirits) · [G] the seraph projections, the Sword of Dawn, the Rig Overseer, the unwinnable fight, Ezra's neighbour"

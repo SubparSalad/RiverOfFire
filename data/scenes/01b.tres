@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "01b"
+chapter = "01"
+heading = "1(b)"
+title = "THE DAYSTAR · MAIN CORRIDOR"
+place = "The Daystar"
+route = "rhys"
+steps = [{"direction": "Explorable. White corridors, gold trim, banners: THE CONCORD · ONE PEOPLE · ONE LIGHT. At a junction, a bronze statue of ILSABET KADE in her dress uniform, one hand raised. Fresh flowers at its feet."},
+{"line": ["Crewman", "Morning, Kade. Saying hello to your mum?"], "emote": ""},
+{"line": ["Rhys", "It's a statue, Pellam. It doesn't say hello back."], "emote": ""},
+{"line": ["Crewman", "Twelve years and they still put flowers out. That's a hero, that is."], "emote": ""},
+{"line": ["Old Engineer", "The Marshal? I served with her at Cael. She ran into a burning hangar for a cook. A cook. Nobody does that for a cook."], "emote": ""},
+{"line": ["Rhys", "I know. I've read the report."], "emote": ""},
+{"line": ["Old Engineer", "Reports don't smell of smoke, son."], "emote": ""},
+{"direction": "Rhys stops at the statue."},
+{"choice": {"prompt": "At the statue:", "options": [{"text": "Straighten the flowers.", "effects": [{"resolve": 2, "who": "rhys"}], "steps": [], "result": "Rhys Resolve +2", "raw": "Straighten the flowers. → Rhys Resolve +2", "number": 1}, {"text": "Salute.", "effects": [], "steps": [], "result": "no change", "raw": "Salute. → no change", "number": 2}, {"text": "Walk past. Don't look.", "effects": [], "steps": [{"line": ["Ys", "You walked faster past the statue, Ensign. I note it without comment."], "emote": ""}], "result": "no change", "raw": "Walk past. Don't look. → no change. **YS:** \"You walked faster past the statue, Ensign. I note it without comment.\"", "number": 3}]}},
+{"line": ["Ys", "Ensign, Lieutenant Ferro requests you on the bridge. She says \"now,\" and then a word I am not permitted to repeat."], "emote": ""}]
+post = [["Crewman", "Lost with all hands. My dad cried. He never cried."]]
+next = ""
+order = 102
+source = "[S] Rev 9:1 (a star falls from heaven and is given the key to the Abyss) · [S] Isa 14:12 (the name *Daystar*; reading that verse as Satan is [T]) · [G] the *Daystar*, the Keystone, Captain Sallow, Dace, Lt. Ferro, Ys as the ship intelligence, the warder saboteurs"

@@ -32,6 +32,8 @@ extends RefCounted
 ##   data/collectibles/<id>.tres   CollectibleData -> collectibles(), Collectibles.ALL (Lost Coins and Empty Jars)
 ##   data/coin_rewards/<id>.tres   CoinRewardData -> coin_rewards(), Collectibles.REWARDS (Widow Hanna's rewards)
 ##   data/dungeons/<id>.tres       DungeonData -> dungeons(), Dungeons.DUNGEONS (the dungeon kit: rooms, doors, hazards, lights, enemies, beats)
+##   data/scenes/<id>.tres         SceneData  -> scenes(), scene(id): the game script's scenes, made from
+##                                 script/ by tools/script_to_scenes.py (never edited by hand)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -175,6 +177,19 @@ static func town_layout(id: String) -> Dictionary:
 ## Every dungeon built by the dungeon kit (scenes/dungeon.tscn): id -> DungeonData.to_dict().
 static func dungeons() -> Dictionary:
 	return table("dungeons")
+
+
+## Every scene of the game script, in story order: id -> SceneData.to_dict().
+static func scenes() -> Dictionary:
+	return table("scenes")
+
+
+## One scene ("04c"), or {} when there is none.
+static func scene(id: String) -> Dictionary:
+	var path := ROOT.path_join("scenes").path_join(id + ".tres")
+	if id == "" or not ResourceLoader.exists(path):
+		return {}
+	return load(path).call("to_dict")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().

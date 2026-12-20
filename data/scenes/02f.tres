@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "02f"
+chapter = "02"
+heading = "2(f)"
+title = "HARROWMERE · THE VENN HOUSE · AFTERNOON"
+place = "Harrowmere"
+route = "ilka"
+steps = [{"direction": "The Sabbath meal: barley bread, a few olives, the spoon of honey. Tobin gets the honey. Ilka is carving a new sheep with a small knife, by the window."},
+{"line": ["Tobin", "Is that for me?"], "emote": ""},
+{"line": ["Ilka", "You've got one."], "emote": ""},
+{"line": ["Tobin", "It's getting old. One ear fell off and I drew it back on."], "emote": ""},
+{"line": ["Ilka", "That's why it's got a black ear. It's always had a black ear."], "emote": "", "notes": ["smiling"]},
+{"line": ["Tobin", "Did you make one for Mam?"], "emote": ""},
+{"line": ["Ilka", "I made one for a lady once. When I was six. A Concord lady with a shiny coat, who came with a hurt man. Mam stitched him."], "emote": ""},
+{"line": ["Tobin", "A Concord lady? Here?"], "emote": ""},
+{"line": ["Ilka", "She was the worst shepherd I ever saw. She walked straight at the sheep. But she climbed down the bank for our lost ewe when nobody asked her to. So I gave her one."], "emote": "", "notes": ["laughing"]},
+{"line": ["Tobin", "What was her name?"], "emote": ""},
+{"line": ["Ilka", "I don't know. Something hard. I was six."], "emote": "", "notes": ["trying to remember"]},
+{"direction": "Writer's note: this is the only mention of Ilsabet on Ilka's route before Act II. Do not stress it."},
+{"choice": {"prompt": "Tobin asks: \"Do you miss Mam?\"", "options": [{"text": "Every day.", "effects": [{"resolve": 2, "who": "ilka"}], "steps": [{"line": ["Tobin", "Me too. But I don't remember her voice anymore."], "emote": ""}, {"line": ["Ilka", "It sounded like reading."], "emote": ""}], "result": "Ilka Resolve +2", "raw": "\"Every day.\" → Ilka Resolve +2. **TOBIN:** \"Me too. But I don't remember her voice anymore.\" **ILKA:** \"It sounded like reading.\"", "number": 1}, {"text": "She's with the Lord, Tobin.", "effects": [], "steps": [{"line": ["Tobin", "That's what Amos says. It doesn't make me not miss her."], "emote": ""}, {"line": ["Ilka", "No. It doesn't."], "emote": ""}], "raw": "\"She's with the Lord, Tobin.\" → **TOBIN:** \"That's what Amos says. It doesn't make me not miss her.\" **ILKA:** \"No. It doesn't.\"", "number": 2}, {"text": "Eat your bread.", "effects": [{"resolve": -1, "who": "ilka"}], "steps": [{"line": ["Tobin", "That means yes."], "emote": ""}], "result": "Ilka Resolve −1", "raw": "\"Eat your bread.\" → **TOBIN:** \"That means yes.\" Ilka Resolve −1", "number": 3}]}}]
+post = []
+next = ""
+order = 206
+source = "[S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk"

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00i"
+chapter = "00"
+heading = "0(i)"
+title = "THE RIVER BANK · THE LOST EWE"
+place = "The River Bank"
+route = ""
+steps = [{"direction": "A short search along the bank at dusk. Bleating, off-screen. The player follows the sound. The ewe with the black ear is stuck in a thornbush on a mud shelf."},
+{"line": ["Ilka (age 6)", "There! She's stuck! She went in the thorns, the silly."], "emote": ""},
+{"line": ["Ilsabet", "Wait there. The bank's soft."], "emote": "", "notes": ["she climbs down, gets the ewe free, gets scratched, and carries it up across her shoulders"]},
+{"line": ["Ilka (age 6)", "You carried her like the shepherd. In the story."], "emote": ""},
+{"line": ["Ilsabet", "Which story?"], "emote": ""},
+{"line": ["Ilka (age 6)", "\"What man of you, having an hundred sheep, if he lose one of them, doth not leave the ninety and nine in the wilderness, and go after that which is lost, until he find it?\" And then he puts it on his shoulders. Rejoicing."], "emote": "", "notes": ["reciting carefully, like a lesson", "beat"]},
+{"line": ["Ilsabet", "Who wrote that?"], "emote": ""},
+{"line": ["Ilka (age 6)", "Luke. But Jesus said it."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilsabet", "We don't have that book where I live."], "emote": "", "notes": ["not unkindly"]},
+{"line": ["Ilka (age 6)", "Then how do you know where to go when you're lost?"], "emote": "", "notes": ["appalled"]},
+{"direction": "Ilsabet has no answer. The ewe bleats."},
+{"direction": "Back at the fold. Ilka digs in her apron and holds out a small wooden sheep, crudely carved, one ear blacked with charcoal."},
+{"line": ["Ilka (age 6)", "It's her. I made it. You can have it, because you got her out."], "emote": ""},
+{"line": ["Ilsabet", "I can't take your sheep."], "emote": ""},
+{"line": ["Ilka (age 6)", "It's a gift. You have to take gifts. That's manners."], "emote": ""},
+{"line": ["Ilsabet", "Then thank you. I'll keep it safe."], "emote": "", "notes": ["she takes it"]},
+{"item": "Received Carved Sheep (key item). \"A child's carving. One ear is blackened with charcoal.\" It cannot be sold or dropped.", "name": "Carved Sheep", "tags": "[G]"}]
+post = []
+next = ""
+order = 9
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

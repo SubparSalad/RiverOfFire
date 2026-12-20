@@ -5,11 +5,15 @@ on:
     paths:
       - "script/**"
       - "tools/lint_script.py"
+      - "tools/script_to_scenes.py"
+      - "data/scenes/**"
       - ".github/workflows/script-lint.yml"
   pull_request:
     paths:
       - "script/**"
       - "tools/lint_script.py"
+      - "tools/script_to_scenes.py"
+      - "data/scenes/**"
       - ".github/workflows/script-lint.yml"
 
 jobs:
@@ -31,3 +35,6 @@ jobs:
           python-version: "3.12"
       - name: Lint the game script
         run: python3 tools/lint_script.py
+      # data/scenes/ is made from the script by the converter, never by hand.
+      - name: Check the scene files match the script
+        run: python3 tools/script_to_scenes.py --check

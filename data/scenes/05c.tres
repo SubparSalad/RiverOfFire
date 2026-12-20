@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "05c"
+chapter = "05"
+heading = "5(c)"
+title = "ASHGATE · MAREN AND THE WATER"
+place = "Ashgate"
+route = ""
+steps = [{"direction": "Maren, the girl from Harrowmere, sits by the empty water tank."},
+{"line": ["Maren", "The tank's dry. The Concord trucks brought the water. They stopped."], "emote": ""},
+{"line": ["Amos", "The river's gone, so the wells are going. \"Behold, I will stand before thee there upon the rock in Horeb; and thou shalt smite the rock, and there shall come water out of it.\""], "emote": "", "notes": ["he looks up at the rocky bluff"]},
+{"line": ["Rhys", "That's... a strategy?"], "emote": ""},
+{"line": ["Amos", "It's a memory. There used to be a spring on this bluff, before the Concord capped it for their tank. Old Ashgate folk will know where."], "emote": ""},
+{"direction": "Side quest Water From the Rock. Hanna knows where the old spring was. Ys finds the cap with its sensors. Amos breaks the Concord cap off with his mace. Water comes up, thin and clean."},
+{"line": ["Maren", "It's cold!"], "emote": "", "notes": ["cupping her hands"]},
+{"line": ["Hanna", "Forty years I told them the spring was there. Forty years they said \"the tank's more efficient.\""], "emote": ""},
+{"codex": "Memorial: the struck rock.", "name": "Memorial: the struck rock", "tags": "[S] Exod 17:6"}]
+post = []
+next = ""
+order = 503
+source = "[S] Luke 15:8-9 (Widow Hanna's coins) · [S] Exod 17:6 (water from the rock) · [S] Mark 1:19 (mending nets) · [S] John 6:9 (five barley loaves and two small fishes) · [S] 1 Sam 19:18-20 (Naioth, Samuel's school) · [G] Ashgate, Widow Hanna, Joss, Maren, Kinneret Landing, Old Zebedee, the boy Ari, Teacher Selah"

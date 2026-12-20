@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06a_e"
+chapter = "06"
+heading = "6A(e)"
+title = "THE TOMBS · THE GIANT'S LAIR (DUNGEON 4, PART 2)"
+place = "The Tombs"
+route = "ilka"
+steps = [{"direction": "Deeper in the hills, a tomb cut far too big. Bones of cattle, a fire pit the size of a house. Footprints in the dust, each as long as Amos is tall."},
+{"line": ["Amos", "Anakim. There are giants on the Cradle. There were always giants in the hill country. \"And there we saw the giants, the sons of Anak, which come of the giants: and we were in our own sight as grasshoppers.\""], "emote": "", "notes": ["he sounds almost pleased"]},
+{"line": ["Rhys", "Grasshoppers."], "emote": ""},
+{"line": ["Amos", "Numbers thirteen. The spies came back terrified. Two of them didn't."], "emote": ""},
+{"line": ["Ys", "Which two?"], "emote": ""},
+{"line": ["Amos", "The two who went in anyway."], "emote": ""},
+{"battle": "Boss: Ahiman, son of Anak (raid enemy, first of the Anakim).", "name": "Boss: Ahiman, son of Anak", "tags": "[S] Num 13:22 for the name"},
+{"direction": "After the fight, the giant flees deeper into the hills, wounded."},
+{"line": ["Amos", "He'll be back. They always come back."], "emote": ""},
+{"system": "Raid enemies: the Anakim roam the Cradle. Bounties are posted at Ashgate.", "name": "Raid enemies:"}]
+post = []
+next = "06c"
+order = 605
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

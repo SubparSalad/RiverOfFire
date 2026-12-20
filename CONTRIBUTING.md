@@ -17,6 +17,7 @@ Thanks for helping build *Requiem: The Ten Kings*. This page is the short versio
 2. Make the change, with a test (see below).
 3. Add a line to [`CHANGELOG.md`](CHANGELOG.md) under **Unreleased**.
 4. If you changed numbers, items, enemies, controls or content that players see, update the matching guide in [`guides/`](docs/guides/README.md).
+   If you changed the game script (`script/`), run `python3 tools/script_to_scenes.py` and commit the scene files it writes in `data/scenes/`; never edit those by hand (see [`script/README.md`](script/README.md#how-chapters-become-scenes-in-the-game)).
 5. Open a pull request to `main` and fill in the template.
 6. **Once every CI check passes, the PR is merged into `main`.** `main` must always open and run in Godot.
 

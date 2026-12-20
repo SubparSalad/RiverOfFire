@@ -86,6 +86,7 @@ Launch the game with `godot --path . -- --debug` (or add `--debug` after the `--
 - see which of the ten endings the run would reach, set the rescue count (+50, up to 412), toggle the flags the endings read and each member's Mark, and open any ending's card (see [Testing endings in the debug room](endings.md#testing-endings-in-the-debug-room-));
 - add 500 denarii or 5 of every crafting material, jump to Bethabara, the valley or the Gates, and start the Porter fight;
 - walk a story dungeon from its entrance (**Go to: the Daystar**, Rhys's Opening) or start its boss fight at once (**Fight the fire-control drone**); the fight returns to the dungeon.
+- switch the **lead** between Rhys and Ilka, and **play any scene** of the game script from the Prelude to the end of Act I (the list under *The game script*, each with its number and heading): the menu closes and the scene plays where you stand, in the dialogue box, with its cards and choices. Its choices really change Harvest, affection and story flags, and a scene that brings someone into the party (Pell, in 4(d)) really recruits them. Stage directions are not shown.
 
 Everything done there is real: it changes the save if you then save, so use a throwaway save. Harvest and affection are otherwise hidden in play, so this is the only way to see them.
 

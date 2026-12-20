@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00a"
+chapter = "00"
+heading = "0(a)"
+title = "TITLE"
+place = ""
+route = ""
+steps = [{"direction": "Black. A single held note. Text fades up, white on black."},
+{"card": "Twelve years before the star fell."},
+{"direction": "Fade to fireworks."}]
+post = []
+next = ""
+order = 1
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

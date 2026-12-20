@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "07f"
+chapter = "07"
+heading = "7(f)"
+title = "THE FIFTH MONTH · THE SKY CHANGES"
+place = "The Fifth Month"
+route = ""
+steps = [{"card": "The fifth month."},
+{"direction": "The party camps on a ridge above the Dry River. The locust swarms are thinner. The pain of the stings is fading. Ilka is reading by firelight. Rhys is cleaning his blade. It is the first quiet night in a long time."},
+{"line": ["Rhys", "They're thinning out."], "emote": ""},
+{"line": ["Ilka", "Five months. It said five months. It was right."], "emote": "", "notes": ["she closes the book"]},
+{"line": ["Rhys", "You're always saying that like it surprises you."], "emote": ""},
+{"line": ["Ilka", "It always does a bit. Is that bad?"], "emote": "", "notes": ["beat"]},
+{"line": ["Rhys", "I don't know. I've never believed anything that was right before."], "emote": ""},
+{"direction": "Hooves on the road below. A rider from Kinneret Landing, OLD ZEBEDEE'S grandson, on a mule, lathered."},
+{"line": ["Zebedee's Grandson", "Is that the Harrowmere lot? Grandad sent me. There's a man in the old chapel by the water. The drowned one. He was a fisherman. Since the swarm he's been... he's not himself. He threw three men into the lake. He knows things. He says your names."], "emote": ""},
+{"line": ["Rhys", "Our names."], "emote": "", "notes": ["standing, buckling his blade"]},
+{"line": ["Zebedee's Grandson", "He says the Concord boy's name most."], "emote": ""}]
+post = []
+next = "08"
+order = 707
+source = "[S] Rev 9:3-10 (the locusts: their look, their command, five months) · [S] Rev 9:6 (men seek death and do not find it) · [S] Luke 15:4 (the Hundredth Sheep is first heard) · [G] the Concord broadcast, the Lake family, the \"Stung\" status, the montage"

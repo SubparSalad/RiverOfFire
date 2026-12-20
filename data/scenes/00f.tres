@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00f"
+chapter = "00"
+heading = "0(f)"
+title = "THE RIVER COUNTRY · FIRST DUNGEON"
+place = "The River Country"
+route = ""
+steps = [{"direction": "Explorable. The tutorial for real-time combat plays here. The river is wide, slow and green. Reeds. Herons lift off as the party walks. Bright sky. This is the only time the river is seen like this. The Memorial \"the last reeds\" is here and missable."},
+{"line": ["Ilsabet", "Look at that. A river nobody built."], "emote": ""},
+{"line": ["Suri", "It's beautiful. Why did anyone leave?"], "emote": ""},
+{"line": ["Halvard", "Same reason anyone leaves anything. Somewhere else was richer."], "emote": ""},
+{"direction": "Wild boars and river wolves attack. The combat tutorial runs. Halvard is AI-controlled with the \"Protect the leader\" tactic."},
+{"system": "Attack, dodge, and Stand Firm: block at the last moment before a hit lands to shrug it off and open the enemy to a counter.", "name": "Stand Firm"},
+{"direction": "Midway, a glint in the reeds. A Lost Coin."},
+{"system": "Something glints. Walk slowly with the lamp lit to find hidden things. Press Sweep to clear rubble or ash.", "name": "Something glints"},
+{"direction": "If the player picks it up:"},
+{"line": ["Ilsabet", "An old coin. Hand-struck. Someone lost this a long time ago."], "emote": ""},
+{"line": ["Halvard", "Keep it. Spend it on the boy."], "emote": ""},
+{"codex": "Lost Coins: 1 / 50. \"Either what woman having ten pieces of silver, if she lose one piece, doth not light a candle, and sweep the house, and seek diligently till she find it?\" (Luke 15:8, KJV)", "name": "Lost Coins: 1 / 50", "tags": "[S] Luke 15:8"},
+{"direction": "TEO is clawed by a river wolf near the end of the path."},
+{"line": ["Teo", "Ow. Ow. Gran was right, the whole planet bites."], "emote": ""},
+{"line": ["Suri", "It's deep. I can close it, but not here. Is there a town?"], "emote": ""},
+{"line": ["Halvard", "Smoke over that rise. And sheep. A lot of sheep."], "emote": "", "notes": ["squinting"]}]
+post = []
+next = ""
+order = 6
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

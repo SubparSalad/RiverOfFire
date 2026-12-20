@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "05d"
+chapter = "05"
+heading = "5(d)"
+title = "THE LAKE ROAD"
+place = ""
+route = ""
+steps = [{"direction": "The world map opens: the Dry River basin, the Lake, the Wilderness of Tombs. The sky is brown everywhere. Ash on the roads."},
+{"line": ["Ys", "I have calculated that the swallowed are, on average, between two and nine kilometres below us. I do not know what is between us and them. I do know we cannot dig two kilometres with Amos's mace."], "emote": ""},
+{"line": ["Amos", "Not with that attitude."], "emote": ""},
+{"line": ["Ilka", "Joss said there's a gate. If there's a gate, there's a way through it. We need people who know what's down there, and we need to be strong enough to go."], "emote": ""},
+{"line": ["Rhys", "Then we need to know what we're fighting. The Concord did this. I want to know who signed it."], "emote": ""},
+{"system": "The road to Naioth is open from every waystone. Teacher Selah's school can teach anything the party has seen so far. Nothing done there counts.", "name": "The road to Naioth"}]
+post = []
+next = ""
+order = 504
+source = "[S] Luke 15:8-9 (Widow Hanna's coins) · [S] Exod 17:6 (water from the rock) · [S] Mark 1:19 (mending nets) · [S] John 6:9 (five barley loaves and two small fishes) · [S] 1 Sam 19:18-20 (Naioth, Samuel's school) · [G] Ashgate, Widow Hanna, Joss, Maren, Kinneret Landing, Old Zebedee, the boy Ari, Teacher Selah"

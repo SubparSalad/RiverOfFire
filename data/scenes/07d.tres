@@ -1,0 +1,30 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "07d"
+chapter = "07"
+heading = "7(d)"
+title = "THE MONTHS · MONTAGE"
+place = "The Months"
+route = ""
+steps = [{"direction": "Captions over short playable vignettes. The world map changes state: locusts drift in swarms across the sky; roads are empty; towns of the Way have their gates open and their barns full."},
+{"card": "The first month."},
+{"direction": "Ashgate. More refugees, more tents. Farm folk and rig workers dig a latrine together. Grael, on Ilka's route, carries water up from the struck rock all day, saying nothing, smiling."},
+{"card": "The second month."},
+{"direction": "Kinneret Landing. The fishermen take in a Concord family who arrived in an escape shuttle. The Concord father, in a torn business suit, learns to mend nets. He is terrible at it."},
+{"line": ["Old Zebedee", "Loose. Loose! You knot like a merchant!"], "emote": ""},
+{"line": ["Concord Father", "I am a merchant!"], "emote": ""},
+{"line": ["Old Zebedee", "Not out here you're not. Out here you're a man with a net."], "emote": ""},
+{"card": "The third month."},
+{"direction": "A campfire on the world map. The party, all stung, all tired. Fellowship scene F-06 \"Five months\" plays here: see Fellowship Scenes."},
+{"direction": "On the world map near the Lake, a sheep bleats somewhere off the road. It is never seen. If the player follows the sound, it moves away, and then stops."},
+{"system": "(Nothing. The game does not mark it.)"},
+{"line": ["Ilka", "That's one of ours. That's a Harrowmere bleat. I'd know it anywhere. It can't be."], "emote": "", "notes": ["if she is the leader, or in the party, when the bleat sounds", "beat", "beat"]},
+{"card": "The fourth month."}]
+post = []
+next = ""
+order = 704
+source = "[S] Rev 9:3-10 (the locusts: their look, their command, five months) · [S] Rev 9:6 (men seek death and do not find it) · [S] Luke 15:4 (the Hundredth Sheep is first heard) · [G] the Concord broadcast, the Lake family, the \"Stung\" status, the montage"

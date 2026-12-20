@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06b_c"
+chapter = "06"
+heading = "6B(c)"
+title = "THE WRECK · CARGO BAY THREE"
+place = "The Wreck"
+route = "rhys"
+steps = [{"direction": "The bay where the Keystone was. Its crate lies split, empty, scorched from inside. Warders' gear on the floor. A data core in the wall, cracked but lit."},
+{"line": ["Ys", "The bay's log. I was locked out of it. I am not locked out now. There are ten signatures on the Keystone's manifest, as Captain Sallow said. Nine of them are the Decarchy. The tenth is Admiral Oren Halvard."], "emote": "", "notes": ["a pause"]},
+{"line": ["Rhys", "Uncle Oren."], "emote": ""},
+{"line": ["Ilka", "Your uncle?"], "emote": ""},
+{"line": ["Rhys", "Not really. He was Mum's first officer. He came to every birthday after she was gone. He taught me to... He signed it."], "emote": "", "notes": ["he stops"]},
+{"line": ["Ys", "There is a second file. Orders to the warder detail. \"Deliver the Keystone to the seal by any means. The ship is secondary.\" Signed by the Warden's office. Taddeus Gall."], "emote": ""},
+{"line": ["Rhys", "The ship is secondary. Four hundred people. Secondary."], "emote": ""},
+{"direction": "The warders' equipment twitches. A SABOTEUR UNIT, a warder-built combat frame left behind to clean up, unfolds from the wall."},
+{"battle": "Boss: Saboteur Unit (story dungeon 3).", "name": "Boss: Saboteur Unit"}]
+post = []
+next = ""
+order = 608
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

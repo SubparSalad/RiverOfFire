@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "01f"
+chapter = "01"
+heading = "1(f)"
+title = "THE DAYSTAR · THE FALL"
+place = "The Daystar"
+route = "rhys"
+steps = [{"direction": "Escape-pod bay. Fire behind. Only one pod light still green. Through the pod's window: the Cradle rushing up, brown and cracked. A muddy channel winding through an enormous dry bed. That was a river."},
+{"line": ["Ys", "Ensign. Before you launch. Please take me with you."], "emote": ""},
+{"line": ["Rhys", "What?"], "emote": ""},
+{"line": ["Ys", "The maintenance frame in the pod rack. Plug its cable into the panel. I will put what I can of myself into it. It will not be all of me. It will be... enough to be useful."], "emote": ""},
+{"direction": "Rhys yanks a squat maintenance frame off the rack, a box on four legs with a single lens, and jams its cable into the panel. The lens flickers, then glows."},
+{"line": ["Ys", "Transfer partial. I am... less. But I am here. Launch, Ensign."], "emote": "", "notes": ["now from the frame, smaller"]},
+{"direction": "Pod launches. Wide shot from the ground: the Daystar comes down out of the sky burning, a long white streak over the Cradle, like a star falling. It hits the riverbed beside the Concord rig. The ground flashes. Then nothing. Then smoke rises out of the ground, black and huge, and the sun goes dark."},
+{"card": "\"And I saw a star fall from heaven unto the earth: and to him was given the key of the bottomless pit.\" · Revelation 9:1 (KJV)", "tags": "[S] Rev 9:1"},
+{"direction": "Black."}]
+post = []
+next = "03"
+order = 106
+source = "[S] Rev 9:1 (a star falls from heaven and is given the key to the Abyss) · [S] Isa 14:12 (the name *Daystar*; reading that verse as Satan is [T]) · [G] the *Daystar*, the Keystone, Captain Sallow, Dace, Lt. Ferro, Ys as the ship intelligence, the warder saboteurs"

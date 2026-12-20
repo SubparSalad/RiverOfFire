@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "08d"
+chapter = "08"
+heading = "8(d)"
+title = "KINNERET LANDING · THE PIER · AFTER"
+place = "Kinneret Landing"
+route = ""
+steps = [{"direction": "Nahum, wrapped in a blanket, being fed fish soup by Old Zebedee and swearing he'll never touch a drop of anything again, though he hadn't been drinking. Rhys sits at the end of the pier alone, dripping. The lead's camera goes to him. Fellowship, not optional."},
+{"if": "route:rhys", "text": "Rhys route", "steps": [{"direction": "Ilka comes and sits beside him. She has a cloth. She doesn't hand it to him; she starts cleaning the cut on his head herself."}]},
+{"if": "route:ilka", "text": "Ilka route", "steps": [{"direction": "The player, as Ilka, walks to the end of the pier and sits beside him. She has a cloth."}]},
+{"line": ["Rhys", "Don't."], "emote": ""},
+{"line": ["Ilka", "Hold still."], "emote": ""},
+{"line": ["Rhys", "I'm fine."], "emote": ""},
+{"line": ["Ilka", "You went through a wall. Hold still."], "emote": ""},
+{"direction": "Long pause."},
+{"line": ["Rhys", "It said my mother kneels now. It said someone offered her rest."], "emote": ""},
+{"line": ["Ilka", "It says what hurts. That's all it's for."], "emote": ""},
+{"line": ["Rhys", "I thought if I said the words right, it'd work. Like an override code. You say it, it works. I've heard you say it. I've watched it work."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "It's not a code. It's a name. You can only use someone's name like that if you belong to them."], "emote": "", "notes": ["beat"]},
+{"line": ["Rhys", "And I don't."], "emote": ""},
+{"line": ["Ilka", "I don't know. Do you?"], "emote": "", "notes": ["she is honest"]},
+{"line": ["Rhys", "I don't know what I believe. I don't know if I believe anything. I believe in... I believed in that."], "emote": "", "notes": ["beat", "he gestures at the sky, the Concord, everything"]},
+{"choice": {"prompt": "What does the lead say? (Different lines on each route.)", "options": [{"route": "ilka", "text": "Then start with 'I don't know.' That's more honest than most prayers I've heard.", "effects": [{"affection": ["rhys", "lead", 4]}, {"resolve": 3, "who": "rhys"}], "steps": [], "result": "Rhys Affection +4 · Rhys Resolve +3", "raw": "*Ilka route:* \"Then start with 'I don't know.' That's more honest than most prayers I've heard.\" → Rhys Affection +4 · Rhys Resolve +3", "number": 1}, {"route": "ilka", "text": "You will. When it costs you something.", "effects": [{"affection": ["rhys", "lead", 2]}], "steps": [{"line": ["Rhys", "That sounds like a threat."], "emote": ""}, {"line": ["Ilka", "It's a promise. They feel the same from the outside."], "emote": ""}], "result": "Rhys Affection +2", "raw": "*Ilka route:* \"You will. When it costs you something.\" → Rhys Affection +2 · **RHYS:** \"That sounds like a threat.\" **ILKA:** \"It's a promise. They feel the same from the outside.\"", "number": 2}, {"route": "rhys", "text": "Can I ask you to teach me? Not the words. The... other thing.", "effects": [{"affection": ["ilka", "lead", 4]}, {"flag": "rhys_reading"}], "steps": [{"line": ["Ilka", "I can't teach it. I can read to you, though. At night. If you want."], "emote": "", "notes": ["surprised, then not"]}], "result": "Ilka Affection +4 · sets rhys_reading (Ilka reads to him at camps in Act I and II)", "raw": "*Rhys route:* \"Can I ask you to teach me? Not the words. The... other thing.\" → **ILKA:** *(surprised, then not)* \"I can't teach it. I can read to you, though. At night. If you want.\" · Ilka Affection +4 · sets `rhys_reading` (Ilka reads to him at camps in Act I and II)", "number": 3}, {"route": "rhys", "text": "It doesn't matter. It didn't work. Let's go.", "effects": [{"affection": ["ilka", "lead", -2]}, {"resolve": -2, "who": "rhys"}], "steps": [{"line": ["Ilka", "It matters, Rhys."], "emote": ""}], "result": "Ilka Affection −2 · Rhys Resolve −2", "raw": "*Rhys route:* \"It doesn't matter. It didn't work. Let's go.\" → Ilka Affection −2 · Rhys Resolve −2 · **ILKA:** \"It matters, Rhys.\"", "number": 4}]}},
+{"line": ["Ilka", "There was a man in Mark's gospel. His son was sick, and he came to Jesus and said, \"Lord, I believe; help thou mine unbelief.\" Both at once. That was enough."], "emote": "", "notes": ["finishing with the cloth", "beat"]},
+{"line": ["Rhys", "That's the most Concord sentence I've ever heard from you. \"I believe, with caveats.\""], "emote": "", "notes": ["he almost laughs"]},
+{"line": ["Ilka", "It's not a caveat. It's an honest man."], "emote": "", "notes": ["standing"]}]
+post = []
+next = ""
+order = 804
+source = "[S] Acts 19:13-16 (the sons of Sceva: \"Jesus I know, and Paul I know; but who are ye?\", adapted so the spirit names Ilka) · [S] Acts 16:18 (casting out in the name of Jesus Christ) · [S] Mark 9:24 (\"help thou mine unbelief\") · [G] the drowned chapel, the fisherman Nahum, Rhys's attempt"

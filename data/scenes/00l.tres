@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00l"
+chapter = "00"
+heading = "0(l)"
+title = "THE SEAL · THE LAST CHOICE"
+place = "The Seal"
+route = ""
+steps = [{"direction": "Ilsabet alone. She sets a small recorder on the stone and opens it. It glows. She takes the carved sheep out of her pocket, looks at it, puts it back."},
+{"line": ["Ilsabet", "Recording. For Rhys Kade. Personal."], "emote": "", "notes": ["beat"]},
+{"choice": {"prompt": "What does Ilsabet say to her son?", "options": [{"text": "The promise", "effects": [{"flag": "message_promise"}], "steps": [{"line": ["Ilsabet", "Hello, love. I'm at the bottom of a very deep hole, on a world with a river nobody built. I'll be home before your birthday. I promised, and I never let anyone win, so I don't break promises either. Look after Hesper."], "emote": ""}], "result": "sets message_promise", "raw": "**The promise.** \"Hello, love. I'm at the bottom of a very deep hole, on a world with a river nobody built. I'll be home before your birthday. I promised, and I never let anyone win, so I don't break promises either. Look after Hesper.\" → sets `message_promise`", "number": 1}, {"text": "The apology", "effects": [{"flag": "message_apology"}], "steps": [{"line": ["Ilsabet", "Hello, love. I'm sorry. I'm sorry for every Concord Day I missed and every game I didn't finish. If I'm late again, it isn't because you weren't worth coming home for. It was never that. I'm sorry."], "emote": ""}], "result": "sets message_apology", "raw": "**The apology.** \"Hello, love. I'm sorry. I'm sorry for every Concord Day I missed and every game I didn't finish. If I'm late again, it isn't because you weren't worth coming home for. It was never that. I'm sorry.\" → sets `message_apology`", "number": 2}, {"text": "The warning", "effects": [{"flag": "message_warning"}], "steps": [{"line": ["Ilsabet", "Rhys. Listen. If I don't come back, don't come looking. Don't let them tell you I was a hero. Whatever is under this stone is not ours. Be good. Be kind. Stay away from the Decarchy."], "emote": ""}], "result": "sets message_warning", "raw": "**The warning.** \"Rhys. Listen. If I don't come back, don't come looking. Don't let them tell you I was a hero. Whatever is under this stone is not ours. Be good. Be kind. Stay away from the Decarchy.\" → sets `message_warning`", "number": 3}]}},
+{"direction": "The recorder clicks off. She holds it a moment, then puts it in her pocket beside the carved sheep instead of sending it. She never sends it. It is found in Act II, in her sealed quarters in Aurelion."},
+{"direction": "She steps onto the seal. The hum rises."},
+{"line": ["The Voice", "You have worked so hard. You carry all of them. The fleet. The worlds. The boy. Let me give you rest."], "emote": "", "notes": ["gently"]},
+{"direction": "Ilsabet closes her eyes. Her lips move. We do not hear the answer."},
+{"direction": "Cut to black."},
+{"direction": "Silence. Then, the sound of a river, fading."},
+{"card": "Fleet Marshal Ilsabet Kade, lost with all hands."},
+{"card": "Twelve years later."},
+{"direction": "The game asks the player to choose a lead."},
+{"choice": {"prompt": "Whose story do you follow?", "options": [{"text": "Rhys Kade", "effects": [{"chapter": "01"}, {"lead": "rhys"}], "steps": [], "result": "Chapter 01", "raw": "**Rhys Kade.** Ensign, Concord flagship *Daystar*. Nineteen. → Chapter 01", "number": 1}, {"text": "Ilka Venn", "effects": [{"chapter": "02"}, {"lead": "ilka"}], "steps": [], "result": "Chapter 02", "raw": "**Ilka Venn.** Shepherd's daughter, Harrowmere. Eighteen. → Chapter 02", "number": 2}]}}]
+post = []
+next = ""
+order = 12
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

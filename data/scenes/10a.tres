@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "10a"
+chapter = "10"
+heading = "10(a)"
+title = "THE SHEEPFOLD ABOVE HARROWMERE · DUSK"
+place = "The Sheepfold Above Harrowmere"
+route = ""
+steps = [{"direction": "The party limps back to the only part of Harrowmere still standing: the sheepfold on the slope, its wall broken in places, and the stub of a shepherd's hut. Below, the flat closed earth where the town was. Grass has started to grow on it. The seraphs' ring still burns in the sky, smaller now, further off."},
+{"line": ["Amos", "We'll sleep here. It's ours. It's the last thing that is."], "emote": ""},
+{"direction": "The party sets a fire. Everyone is hurt. Nobody speaks much."},
+{"line": ["Rhys", "\"Even she did.\""], "emote": "", "notes": ["to nobody"]},
+{"line": ["Ilka", "Rhys..."], "emote": ""},
+{"line": ["Rhys", "I'm going to walk."], "emote": ""},
+{"direction": "He walks off down the slope. Ys follows at a distance, without being asked."},
+{"line": ["Amos", "Let him. Wake me if the sky does anything new."], "emote": "", "notes": ["he lies down with a groan"]},
+{"direction": "Ilka sits alone by the broken wall. The player controls her for this scene on both routes."}]
+post = []
+next = ""
+order = 1001
+source = "[S] Rev 22:8-9 (the angel refuses worship: \"See thou do it not: for I am thy fellowservant... worship God\") · [S] Luke 1:13, 1:30, 2:10 (angels' first words, \"Fear not\") · [S] Heb 13:2 (angels unawares) · [S] Acts 8:26 (an angel tells Philip which road to take) · [S] 1 John 4:1 (test the spirits) · [G] the scene's setting, the angel's plain clothes and broken wall"

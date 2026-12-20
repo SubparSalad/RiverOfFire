@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00k"
+chapter = "00"
+heading = "0(k)"
+title = "THE DIG · THE WELLSPRING SURVEY SITE"
+place = "The Dig"
+route = ""
+steps = [{"direction": "Downriver. A Concord survey camp: lights, a drill frame, prefab huts. Corr's engineers have been here for weeks. The ground under the river ford is cut open in terraces going down. It is warm. The reeds near it are dead."},
+{"line": ["Survey Chief", "Marshal. You'll want to see the bottom. We've stopped sleeping in the lower huts."], "emote": "", "notes": ["he doesn't look well"]},
+{"line": ["Ilsabet", "Why?"], "emote": ""},
+{"line": ["Survey Chief", "The men hear things. Their names, mostly. It's the heat. It does things to the ears."], "emote": "", "notes": ["he laughs"]},
+{"direction": "Short dungeon down the terraces. Fewer enemies, more silence. The lights get redder as they go. Concord drill-drones guard the way, glitching."},
+{"line": ["Suri", "Marshal, my readings don't make sense. The heat isn't coming up. It's... pushing. Like something leaning on a door."], "emote": ""},
+{"line": ["Teo", "Someone said my name. Just now. In my gran's voice."], "emote": "", "notes": ["limping, against orders"]},
+{"line": ["Halvard", "Nobody said anything, Teo."], "emote": ""},
+{"line": ["Teo", "It said it was proud of me."], "emote": ""},
+{"direction": "At the bottom: THE SEAL. A wide disc of black stone set into the rock, warm, humming very low. Carved around its edge are marks nobody can read. Concord cables run to its rim. A drill head rests against it, unable to scratch it."},
+{"line": ["Halvard", "That's not natural stone."], "emote": ""},
+{"line": ["Ilsabet", "No. Somebody built this. Somebody shut it."], "emote": ""},
+{"direction": "A voice from below the stone. Only the player hears it clearly: warm, kind, tired on her behalf."},
+{"line": ["The Voice", "Ilsabet."], "emote": ""},
+{"line": ["Ilsabet", "Everyone back to the camp."], "emote": "", "notes": ["very still"]},
+{"line": ["Halvard", "Ils."], "emote": ""},
+{"line": ["Ilsabet", "That's an order, Oren. Take the crew up. I'll follow. I want a minute alone with it."], "emote": ""},
+{"line": ["Halvard", "...A minute."], "emote": "", "notes": ["long beat"]},
+{"direction": "They go. Halvard looks back once from the terrace. His face is unreadable."}]
+post = []
+next = ""
+order = 11
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

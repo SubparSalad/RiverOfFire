@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "02g"
+chapter = "02"
+heading = "2(g)"
+title = "HARROWMERE · THE FOLD · EVENING"
+place = "Harrowmere"
+route = "ilka"
+steps = [{"direction": "Ilka brings the flock in. The sky is orange. Pell is on the fold wall with the clockwork bird. Calder is walking home along the dry bank. Amos is lighting the chapel lamp."},
+{"battle": "Mini-game: Shepherd's Count, tier 2 (optional; the evening scene starts when the flock is in or the player skips).", "name": "Mini-game: Shepherd's Count, tier 2"},
+{"line": ["Pell", "Ilka. Ilka. Look up. Look up."], "emote": ""},
+{"direction": "High in the west, a point of light. It gets bigger. It is not moving like a star. It leaves a long white trail across the sky, burning."},
+{"line": ["Tobin", "A shooting star! Make a wish!"], "emote": "", "notes": ["running out of the house"]},
+{"line": ["Ilka", "That's not a star. That's coming down."], "emote": "", "notes": ["she grabs Tobin's shoulder"]},
+{"direction": "The light passes over Harrowmere so low the sheep scatter. The roar arrives a second late, and it is enormous. Every window in the town rattles. The light falls toward the west, toward the dry riverbed and the Concord dig, and goes behind the hill."},
+{"direction": "Silence."},
+{"direction": "Then a flash from behind the hill, white, then red. The ground shakes, hard. The chapel bell rings once on its own."},
+{"line": ["Amos", "Everyone inside! Ilka, get the boy in!"], "emote": "", "notes": ["running out"]},
+{"direction": "Behind the hill, smoke begins to rise. It is black and it does not stop. It rises like the smoke of a furnace, wider and wider, until it reaches the sun and the sun goes dull red, then brown, then out. The evening turns to night in a minute."},
+{"line": ["Tobin", "Ilka. Where did the sun go?"], "emote": "", "notes": ["very small"]},
+{"line": ["Ilka", "I don't know."], "emote": "", "notes": ["holding him, staring at the smoke"]},
+{"card": "\"And I saw a star fall from heaven unto the earth: and to him was given the key of the bottomless pit.\" · Revelation 9:1 (KJV)", "tags": "[S] Rev 9:1"},
+{"direction": "Black."}]
+post = []
+next = "03"
+order = 207
+source = "[S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk"

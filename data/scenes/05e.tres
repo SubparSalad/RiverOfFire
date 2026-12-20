@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "05e"
+chapter = "05"
+heading = "5(e)"
+title = "KINNERET LANDING · FIRST VISIT"
+place = "Kinneret Landing"
+route = ""
+steps = [{"direction": "A fishing village on a lake that is still a lake, though its shore has pulled back a long way. Boats on the mud. Nets on poles. The water is grey under the brown sky. The fishermen are working anyway."},
+{"line": ["Old Zebedee", "You lot from the fire? My nets've caught nothing three days. Fish don't like the dark. Can't blame 'em."], "emote": "", "notes": ["he spits"]},
+{"line": ["LEAD", "Can we help?"], "emote": ""},
+{"line": ["Old Zebedee", "You can mend a net? Twine's in the boatwright's shed if the Concord didn't steal it. Storm's coming. Can smell it."], "emote": "", "notes": ["he throws one at them"]},
+{"direction": "Side quest Mending Nets: fetch twine from the shed and mend three nets before the storm. The mending is a short timing mini-game."},
+{"line": ["Old Zebedee", "Hm. Bit loose. It'll do. You can fish off my pier anytime."], "emote": "", "notes": ["checking the work", "beat"]},
+{"system": "Fishing is open. 40 species live in the waters of the Cradle. Zebedee rewards you as you land them.", "name": "Fishing"},
+{"line": ["Fisher's Wife", "We've had people coming down the lake road for two days. Farm folk from round the Dry River. They're hungry. We're not much better."], "emote": ""}]
+post = []
+next = ""
+order = 505
+source = "[S] Luke 15:8-9 (Widow Hanna's coins) · [S] Exod 17:6 (water from the rock) · [S] Mark 1:19 (mending nets) · [S] John 6:9 (five barley loaves and two small fishes) · [S] 1 Sam 19:18-20 (Naioth, Samuel's school) · [G] Ashgate, Widow Hanna, Joss, Maren, Kinneret Landing, Old Zebedee, the boy Ari, Teacher Selah"
