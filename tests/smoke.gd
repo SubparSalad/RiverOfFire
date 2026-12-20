@@ -1180,14 +1180,20 @@ func _test_dialogue_flow() -> void:
 	check(GameState.flags.get("dialogue_test_chain", false) and GameState.dialogue_log.back() == ["Ilka", "Scene line six, chained on."],
 		"a say() chained on in the same frame is skipped too, its line logged")
 
-	# The skip stops at a choice, and fast-forward never answers one.
+	# The skip stops at a choice, and fast-forward never answers one. A say()
+	# that starts in the frame of a skip counts as chained on and is skipped
+	# too, so this new scene starts a frame later.
 	GameState.flags.erase("dialogue_test_pick")
+	await get_tree().process_frame
 	_scene_then_choice(scene)
 	await get_tree().process_frame
+	check(GameState.dialogue_active and GameState._dlg_text.text == "Scene line one.",
+		"a scene started a frame after a skip plays from its first line (%s)" % GameState._dlg_text.text)
 	_push_action("skip_scene")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	opts = _choice_buttons()
+	check(opts.size() == 2 and opts[1].text == "Skip", "the skip prompt comes up before the scene's own choice")
 	if opts.size() == 2:
 		opts[1].pressed.emit()
 	await get_tree().process_frame
