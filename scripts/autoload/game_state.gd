@@ -215,6 +215,10 @@ const FF_PER_CHAR := 0.01
 const SKIP_MIN_LINES := 4
 var _ff_time := 0.0
 var _ff_len := 0
+## Time the line showing has sat fully shown, for gameplay/auto_dialogue.
+var _auto_time := 0.0
+## True while the line showing is narration (its colour follows high contrast).
+var _dlg_narration := false
 var _dlg_can_skip := false
 var _skip_asked := false
 ## The frame a skip was confirmed in. A say() that the caller chains on in the
@@ -265,6 +269,7 @@ func _process(delta: float) -> void:
 	if not get_tree().paused:
 		play_time += delta
 	_fast_forward_step(delta)
+	_auto_dialogue_step(delta)
 	_hold_toasts()
 
 
@@ -802,7 +807,7 @@ func walk_steps(area: String, terrain: String, meters: float) -> bool:
 	if grace_steps > 0.0:
 		grace_steps -= meters
 		return false
-	var rate: float = Encounters.RATES.get(terrain, 1.0) * party_effect("encounter_rate")
+	var rate: float = Encounters.RATES.get(terrain, 1.0) * party_effect("encounter_rate") * Settings.encounter_rate()
 	danger += meters * rate
 	if danger < danger_threshold:
 		return false
@@ -1430,13 +1435,20 @@ func _show_line(speaker: String, text: String) -> bool:
 	_show_portrait(speaker)
 	_dlg_text.text = text
 	var narration := speaker == ""
+	_dlg_narration = narration
 	_dlg_text.add_theme_font_override("font", UiTheme.font("italic" if narration else "regular"))
-	_dlg_text.add_theme_color_override("font_color", Color(0.8, 0.76, 0.68) if narration else UiTheme.PARCHMENT)
-	_dlg_text.visible_ratio = 0.0
-	var t := create_tween()
-	t.tween_property(_dlg_text, "visible_ratio", 1.0, clampf(_dlg_text.text.length() * 0.018, 0.2, 1.6))
+	_dlg_text.add_theme_color_override("font_color", _dialogue_text_color(narration))
+	var t: Tween = null
+	var type_time := dialogue_type_time(_dlg_text.text.length())
+	if type_time > 0.0:
+		_dlg_text.visible_ratio = 0.0
+		t = create_tween()
+		t.tween_property(_dlg_text, "visible_ratio", 1.0, type_time)
+	else:
+		_dlg_text.visible_ratio = 1.0
 	_dlg_tween = t
 	_ff_time = 0.0
+	_auto_time = 0.0
 	_ff_len = text.length()
 	_skip_asked = false
 	_dlg_qol.text = dialogue_hints()
@@ -1447,7 +1459,8 @@ func _show_line(speaker: String, text: String) -> bool:
 		_dlg_waiting = false
 	else:
 		await dialogue_finished
-	t.kill()
+	if t != null:
+		t.kill()
 	_dlg_qol.visible = false
 	var asked := _skip_asked
 	_skip_asked = false
@@ -1497,6 +1510,90 @@ func _fast_forward_step(delta: float) -> void:
 	if _ff_time >= fast_forward_pause(_ff_len):
 		_dlg_waiting = false
 		dialogue_finished.emit()
+
+
+## Seconds the typewriter takes over a line of n characters at the text speed
+## setting (Settings.text_cps()); 0 shows the line whole at once. Normal (55
+## a second) is the old 0.018 s a character, held between 0.2 and 1.6 s; the
+## other speeds scale those bounds with it.
+func dialogue_type_time(n: int) -> float:
+	var cps: float = Settings.text_cps()
+	if cps <= 0.0:
+		return 0.0
+	return clampf(n / cps, 11.0 / cps, 88.0 / cps)
+
+
+## The read pause before auto dialogue moves on from a fully shown line of n
+## characters: fast-forward's pause, four times as long (1 s + 0.04 s a
+## character).
+func auto_dialogue_pause(n: int) -> float:
+	return 4.0 * fast_forward_pause(n)
+
+
+## gameplay/auto_dialogue: the line (or story card) waiting for the player
+## moves on by itself once it is fully shown and its read pause has passed.
+## Like fast-forward it only acts while _dlg_waiting, which choose() never
+## sets, so a choice always waits for the player. Tests' auto_advance and a
+## held fast-forward keep their own timing.
+func _auto_dialogue_step(delta: float) -> void:
+	if auto_advance or not dialogue_active or not _dlg_waiting or fast_forward_held():
+		return
+	if not bool(Settings.get_value("gameplay/auto_dialogue")):
+		return
+	if _dlg_panel.visible and _dlg_text.visible_ratio < 1.0:
+		return
+	_auto_time += delta
+	if _auto_time >= auto_dialogue_pause(_ff_len):
+		_dlg_waiting = false
+		dialogue_finished.emit()
+
+
+## Dialogue text colour: parchment, narration a dimmer warm grey; high
+## contrast makes both pure parchment.
+func _dialogue_text_color(narration: bool) -> Color:
+	if narration and not bool(Settings.get_value("access/high_contrast")):
+		return Color(0.8, 0.76, 0.68)
+	return UiTheme.PARCHMENT
+
+
+## Applies the dialogue box's accessibility settings: text scale (line and
+## speaker name), box opacity, and high contrast (near-black box, parchment
+## text with a heavy outline). Runs when the box is built and whenever one of
+## those settings changes.
+func apply_dialogue_settings() -> void:
+	if _dlg_panel == null:
+		return
+	var scale: float = Settings.text_scale()
+	var opacity: float = clampf(float(Settings.get_value("access/textbox_opacity")), 0.0, 1.0)
+	var contrast := bool(Settings.get_value("access/high_contrast"))
+	var text_size := maxi(UiTheme.px(roundi(34 * scale)), 24)
+	var name_size := maxi(UiTheme.px(roundi(32 * scale)), 24)
+	_dlg_text.add_theme_font_size_override("font_size", text_size)
+	_dlg_speaker.add_theme_font_size_override("font_size", name_size)
+	if contrast:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.02, 0.015, 0.02, opacity)
+		sb.border_color = UiTheme.PARCHMENT
+		sb.set_border_width_all(3)
+		sb.set_content_margin_all(26)
+		_dlg_panel.add_theme_stylebox_override("panel", sb)
+		_dlg_panel.self_modulate.a = 1.0
+		_dlg_text.add_theme_color_override("font_outline_color", Color.BLACK)
+		_dlg_text.add_theme_constant_override("outline_size", maxi(8, text_size / 4))
+	else:
+		_dlg_panel.add_theme_stylebox_override("panel", UiTheme.frame("panel"))
+		# The iron frame is painted at 90 percent; self_modulate fades the
+		# box alone, never its text.
+		_dlg_panel.self_modulate.a = clampf(opacity / 0.9, 0.0, 1.0)
+		_dlg_text.add_theme_color_override("font_outline_color", UiTheme.ASH_1)
+		_dlg_text.add_theme_constant_override("outline_size", maxi(4, text_size / 6))
+	_dlg_speaker.add_theme_constant_override("outline_size", maxi(4, name_size / 6))
+	_dlg_text.add_theme_color_override("font_color", _dialogue_text_color(_dlg_narration))
+
+
+func _on_setting_changed(key: String, _value: Variant) -> void:
+	if key in ["access/text_scale", "access/textbox_opacity", "access/high_contrast"]:
+		apply_dialogue_settings()
 
 
 ## Shows the whole line at once and stops its typewriter.
@@ -1610,6 +1707,7 @@ func story_cards(cards: Array) -> void:
 		var t := create_tween()
 		t.tween_property(lbl, "modulate:a", 1.0, 0.6)
 		_ff_time = 0.0
+		_auto_time = 0.0
 		_ff_len = card.length()
 		_dlg_waiting = true
 		if auto_advance:
@@ -1636,10 +1734,73 @@ func is_transitioning() -> bool:
 	return _transitioning
 
 
-## The key or pad button for an action, matching the last device used.
+## The key or pad button for an action, as a hint. The glyphs follow Settings "controls/prompts" (Xbox, PlayStation, Steam
+## Deck or keyboard; "auto" follows the last device) and the player's rebinds
+## (InputSetup.rebind). Pad buttons keep the "(A)" look. An entry the player
+## has not rebound, in the stock glyphs, reads exactly as BUTTONS says.
 func btn(action: String) -> String:
 	var pair: Array = BUTTONS.get(action, ["?", "?"])
-	return pair[1] if using_pad else pair[0]
+	var style: String = Settings.prompt_style(using_pad)
+	var pad := style != "keyboard"
+	var stock: String = pair[1] if pad else pair[0]
+	match action:
+		"move":
+			if pad:
+				return stock
+			var dirs := ["move_up", "move_left", "move_down", "move_right"]
+			if not _hint_rebound(dirs, false):
+				return stock
+			var keys: Array = []
+			for d: String in dirs:
+				keys.append(InputSetup.binding_text(d, false))
+			return " ".join(keys)
+		"switch":
+			if pad:
+				if InputSetup.codes("switch_prev", true).size() > 0 and InputSetup.codes("switch_next", true).size() > 0:
+					return "%s / %s" % [_pad_glyph("switch_prev", style), _pad_glyph("switch_next", style)]
+				if style == "xbox" and not _hint_rebound(["art_1", "art_2"], true):
+					return stock
+				return "%s + %s/%s" % [InputSetup.trigger_name(true, style), InputSetup.binding_text("art_1", true, style), InputSetup.binding_text("art_2", true, style)]
+			if not _hint_rebound(["switch_prev", "switch_next"], false):
+				return stock
+			return "%s / %s" % [InputSetup.binding_text("switch_prev", false), InputSetup.binding_text("switch_next", false)]
+		"target":
+			if pad:
+				if style == "xbox" and not _hint_rebound(["target_nearest"], true):
+					return stock
+				return "R-stick / %s" % InputSetup.binding_text("target_nearest", true, style)
+			if not _hint_rebound(["target_next", "target_nearest"], false):
+				return stock
+			return "%s / %s" % [InputSetup.binding_text("target_next", false), InputSetup.binding_text("target_nearest", false)]
+		"flee":
+			if not _hint_rebound(["flee"], pad) and (not pad or style == "xbox"):
+				return stock
+			return "Hold %s" % (_pad_glyph("flee", style) if pad else InputSetup.binding_text("flee", false))
+		"confirm", "cancel":
+			# The menu buttons (ui_accept / ui_cancel) are not rebindable.
+			if not pad or style == "xbox":
+				return stock
+			return "(%s)" % InputSetup.pad_name(JOY_BUTTON_A if action == "confirm" else JOY_BUTTON_B, style)
+	var real: String = "pause" if action == "menu" else action
+	if not InputSetup.is_rebindable(real):
+		return stock
+	if not _hint_rebound([real], pad) and (not pad or style == "xbox"):
+		return stock
+	return _pad_glyph(real, style) if pad else InputSetup.binding_text(real, false)
+
+
+## True when any of the actions has a rebound key (pad false) or button.
+func _hint_rebound(actions: Array, pad: bool) -> bool:
+	for a: String in actions:
+		if InputSetup.is_rebound(a, pad):
+			return true
+	return false
+
+
+## "(A)": an action's first pad button in a glyph style.
+func _pad_glyph(action: String, style: String) -> String:
+	var t: String = InputSetup.binding_text(action, true, style)
+	return t if t == "Unbound" else "(%s)" % t
 
 
 func _input(event: InputEvent) -> void:
@@ -1657,7 +1818,13 @@ func _input(event: InputEvent) -> void:
 
 
 func _continue_hint() -> String:
-	return "(A)" if using_pad else "E / Enter"
+	# Dialogue moves on with interact, attack or the menu's accept button.
+	var style: String = Settings.prompt_style(using_pad)
+	if style != "keyboard":
+		return btn("interact")
+	if not InputSetup.is_rebound("interact", false):
+		return "E / Enter"
+	return "%s / Enter" % InputSetup.binding_text("interact", false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1768,6 +1935,10 @@ func _build_ui() -> void:
 		if not _dlg_panel.visible:
 			_dlg_plate.visible = false
 			_dlg_portrait.visible = false)
+
+	apply_dialogue_settings()
+	if not Settings.changed.is_connected(_on_setting_changed):
+		Settings.changed.connect(_on_setting_changed)
 
 	_card_layer = Control.new()
 	_card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)

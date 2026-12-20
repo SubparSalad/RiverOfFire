@@ -84,15 +84,23 @@ func setup(target: Node3D, metres: float) -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.draw.connect(_draw_overlay)
 	add_child(_overlay)
-	visible = GameState.settings.get("minimap", true)
+	# gameplay/minimap is the default; M (the minimap action) flips it and
+	# writes it back, and the options screen's change shows at once.
+	visible = bool(Settings.get_value("gameplay/minimap"))
+	if not Settings.changed.is_connected(_on_setting_changed):
+		Settings.changed.connect(_on_setting_changed)
+
+
+func _on_setting_changed(key: String, value: Variant) -> void:
+	if key == "gameplay/minimap":
+		visible = bool(value)
 
 
 func _process(_delta: float) -> void:
 	if leader == null or not is_instance_valid(leader):
 		return
 	if InputMap.has_action("minimap") and Input.is_action_just_pressed("minimap") and GameState.can_interact():
-		visible = not visible
-		GameState.settings["minimap"] = visible
+		Settings.set_value("gameplay/minimap", not visible)
 	_cam.position = Vector3(leader.global_position.x, leader.global_position.y + 70.0, leader.global_position.z)
 	_overlay.queue_redraw()
 

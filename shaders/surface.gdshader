@@ -8,6 +8,7 @@
 // Projection is triplanar in world space, so meshes need no UVs.
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
+global uniform float ps1_jitter;
 
 uniform int pattern = 0;
 uniform float scale = 1.0;           // tiles per metre
@@ -149,6 +150,14 @@ vec3 surface(vec2 p) {
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	// PS1 mode (Settings, video/ps1_jitter): vertices snap to a coarse screen
+	// grid, the wobble of fixed-point hardware. 0 leaves them where they are.
+	vec4 ps1_clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	if (ps1_jitter > 0.0) {
+		vec2 ps1_grid = vec2(ps1_jitter * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, ps1_jitter) * 0.5;
+		ps1_clip.xy = round(ps1_clip.xy / ps1_clip.w * ps1_grid) / ps1_grid * ps1_clip.w;
+	}
+	POSITION = ps1_clip;
 }
 
 // One projection of the triplanar mapping: albedo, height and glow.
