@@ -123,7 +123,10 @@ func _build() -> void:
 	_commands = VBoxContainer.new()
 	_commands.add_theme_constant_override("separation", 6)
 	cmd_panel.add_child(_commands)
-	for p: String in PAGES:
+	var pages: Array = PAGES.duplicate()
+	if GameState.debug_mode:
+		pages.insert(pages.size() - 1, "Debug")
+	for p: String in pages:
 		var b := UiTheme.button(p, 28)
 		b.pressed.connect(_on_command.bind(p, b))
 		b.focus_entered.connect(func() -> void:
@@ -259,6 +262,8 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_quests()
 		"Log":
 			_page_log()
+		"Debug":
+			_page_debug()
 		"Status":
 			_page_status()
 		"Tactics":
@@ -556,6 +561,81 @@ func _page_log() -> void:
 	# Open at the newest line.
 	last.grab_focus.call_deferred()
 	scroll.set_deferred("scroll_vertical", 1 << 20)
+
+
+## The debug room (roadmap phase 1), shown with --debug: party picker,
+## Harvest and affection editors, story flags, money and materials, and
+## jumps to each scene. Every control is a button, so it works on a pad.
+func _page_debug() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 560)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_content.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var add := func(text: String, f: Callable) -> Button:
+		var b := UiTheme.button(text, 24)
+		b.pressed.connect(func() -> void:
+			f.call(b)
+			Sfx.play("tick")
+			_refresh_party())
+		list.add_child(b)
+		return b
+	list.add_child(UiTheme.label("Party", 26, UiTheme.GOLD, "bold"))
+	for id: String in GameState.RECRUITS:
+		add.call("%s:   %s" % [GameState.RECRUITS[id][0], "in the party" if GameState.party.has(id) else "away"], func(b: Button) -> void:
+			if GameState.party.has(id):
+				GameState.dismiss(id)
+			else:
+				GameState.recruit(id)
+			b.text = "%s:   %s" % [GameState.RECRUITS[id][0], "in the party" if GameState.party.has(id) else "away"])
+	add.call("Level up the party (+5)", func(_b: Button) -> void:
+		for id: String in GameState.party:
+			for i in 5:
+				GameState._level_up(GameState.party[id])
+		GameState.restore_party())
+	list.add_child(UiTheme.label("Harvest and affection (hidden in play)", 26, UiTheme.GOLD, "bold"))
+	add.call("Harvest:   %d   (press: +20, wraps)" % GameState.harvest, func(b: Button) -> void:
+		GameState.harvest = -100 if GameState.harvest >= 100 else mini(100, GameState.harvest + 20)
+		b.text = "Harvest:   %d   (press: +20, wraps)" % GameState.harvest)
+	for i in GameState.party_order.size():
+		for j in range(i + 1, GameState.party_order.size()):
+			var a: String = GameState.party_order[i]
+			var c: String = GameState.party_order[j]
+			var label := "%s & %s" % [GameState.party[a]["name"].split(" ")[0], GameState.party[c]["name"].split(" ")[0]]
+			add.call("%s:   %d" % [label, GameState.affection_of(a, c)], func(b: Button) -> void:
+				var v := GameState.affection_of(a, c)
+				GameState.change_affection(a, c, -v if v >= 100 else 10)
+				b.text = "%s:   %d" % [label, GameState.affection_of(a, c)])
+	list.add_child(UiTheme.label("Story flags", 26, UiTheme.GOLD, "bold"))
+	add.call("The Porter defeated:   %s" % GameState.boss_defeated, func(b: Button) -> void:
+		GameState.boss_defeated = not GameState.boss_defeated
+		b.text = "The Porter defeated:   %s" % GameState.boss_defeated)
+	add.call("Bulkhead open:   %s" % GameState.door_open, func(b: Button) -> void:
+		GameState.door_open = not GameState.door_open
+		b.text = "Bulkhead open:   %s" % GameState.door_open)
+	for f: String in ["prologue", "intro", "waystone_seen", "epilogue", "reunion"]:
+		add.call("%s:   %s" % [f, GameState.flags.get(f, false)], func(b: Button) -> void:
+			GameState.flags[f] = not GameState.flags.get(f, false)
+			b.text = "%s:   %s" % [f, GameState.flags[f]])
+	add.call("Resolve:   %d   (press: +10, wraps)" % GameState.resolve, func(b: Button) -> void:
+		GameState.resolve = 0 if GameState.resolve >= 100 else mini(100, GameState.resolve + 10)
+		b.text = "Resolve:   %d   (press: +10, wraps)" % GameState.resolve)
+	list.add_child(UiTheme.label("Supplies", 26, UiTheme.GOLD, "bold"))
+	add.call("+500 denarii", func(_b: Button) -> void: GameState.denarii += 500)
+	add.call("+5 of every material", func(_b: Button) -> void:
+		for mid: String in Gear.MATERIALS:
+			GameState.add_item(mid, 5))
+	list.add_child(UiTheme.label("Go to", 26, UiTheme.GOLD, "bold"))
+	for dest: Array in [["Bethabara", "town"], ["The valley", "world"], ["The Gates", "gates"]]:
+		add.call(String(dest[0]), func(_b: Button) -> void:
+			close()
+			GameState.go_to(String(dest[1])))
+	add.call("Fight the Porter", func(_b: Button) -> void:
+		close()
+		GameState.start_battle("boss_gall", Vector3.ZERO))
 
 
 func _page_tactics() -> void:

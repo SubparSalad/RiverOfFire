@@ -121,6 +121,7 @@ godot --path .                                   # play (title screen)
 godot --headless --path . --import               # first import
 godot --headless --path . res://tests/smoke.tscn # smoke test, exits 1 on any failed check
 godot --path . res://tests/screenshots.tscn -- --out=/tmp/shots --prefix=hd
+godot --path . -- --debug                         # play with the debug room in the camp menu
 ```
 
 CI (`.github/workflows/build.yml`) runs on every push: import, smoke test (it

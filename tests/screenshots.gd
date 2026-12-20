@@ -10,6 +10,7 @@ const TitleScene := preload("res://scenes/main.tscn")
 const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
+const TownScript := preload("res://scripts/town/town.gd")
 
 var out_dir := "user://screenshots"
 var prefix := "shot"
@@ -72,6 +73,9 @@ func _ready() -> void:
 	town.menu._show_page("Craft", false)
 	await _settle(0.3)
 	await _shot("camp_craft")
+	town.menu._show_page("Debug", false)
+	await _settle(0.3)
+	await _shot("camp_debug")
 	town.menu.close()
 	# Hold the dialogue box open (auto_advance would close it at once).
 	GameState.auto_advance = false
@@ -93,6 +97,11 @@ func _ready() -> void:
 	chat.bubble(town.followers[0], "Like something that isn't burning.", Color(0.6, 0.8, 1.0))
 	await _settle(0.5)
 	await _shot("town_chatter")
+	town.leader.position = TownScript.WAYSTONE + Vector3(-1.2, 0, 2.2)
+	town.leader.seed_trail(Vector3(0, 0, 1))
+	town._place_camera(true)
+	await _settle(1.0)
+	await _shot("town_waystone")
 	town.queue_free()
 	await get_tree().process_frame
 
