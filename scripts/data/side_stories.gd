@@ -115,8 +115,52 @@ static func play(gs: Node, id: String) -> void:
 	var i: int = gs.quest_stage(id)
 	var scenes: Array = q["scenes"]
 	if i >= 0 and i < scenes.size():
-		await gs.say(lines(gs, scenes[i]))
+		await run_scene(gs, scenes[i])
 	advance(gs, id)
+
+
+## Plays a scene: [speaker, line] pairs, and choices. A choice is the entry
+## ["CHOICE", question, options], each option {"text", "lines" (a scene played
+## after it is picked, which may hold a choice of its own), "reward" (paid as it is picked), "cost" (denarii it
+## needs and spends; an option the party cannot afford is not offered)}.
+## Returns the index of the last option picked in the full list, or -1.
+static func run_scene(gs: Node, scene: Array) -> int:
+	var picked := -1
+	var buffer: Array = []
+	for entry: Array in scene:
+		if entry.size() >= 3 and String(entry[0]) == "CHOICE":
+			if not buffer.is_empty():
+				await gs.say(lines(gs, buffer))
+				buffer = []
+			picked = await choose(gs, String(entry[1]), entry[2])
+		else:
+			buffer.append(entry)
+	if not buffer.is_empty():
+		await gs.say(lines(gs, buffer))
+	return picked
+
+
+## Offers a choice's affordable options, then plays and pays the one picked.
+## Returns its index in the full option list.
+static func choose(gs: Node, question: String, options: Array) -> int:
+	var shown: Array[int] = []
+	var texts: Array = []
+	for k in options.size():
+		var o: Dictionary = options[k]
+		if int(gs.denarii) >= int(o.get("cost", 0)):
+			shown.append(k)
+			texts.append(String(o.get("text", "")))
+	if shown.is_empty():
+		return -1
+	var at: int = await gs.choose(question, texts)
+	var pick: int = shown[clampi(at, 0, shown.size() - 1)]
+	var chosen: Dictionary = options[pick]
+	gs.denarii -= int(chosen.get("cost", 0))
+	pay(gs, chosen.get("reward", {}))
+	var after: Array = chosen.get("lines", [])
+	if not after.is_empty():
+		await run_scene(gs, after)
+	return pick
 
 
 ## A scene's lines with "LEAD" (the script's word for the walking leader)
@@ -124,6 +168,8 @@ static func play(gs: Node, id: String) -> void:
 static func lines(gs: Node, scene: Array) -> Array:
 	var out: Array = []
 	for l: Array in scene:
+		if l.size() < 2:
+			continue
 		var who := String(l[0])
 		if who == "LEAD":
 			who = String(gs.party.get(gs.leader_id, {}).get("name", "Rhys"))

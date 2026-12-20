@@ -44,6 +44,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - Menus and dialogue use wrought-iron frames on dark Ash panels with gold leaf only on the selection, and a parchment frame for reading surfaces.
 
 ### Under the hood
+- **Choices in side stories.** A side story's scene can offer a choice whose options play their own lines, pay their own reward or cost denarii (unaffordable options are hidden); Grael's "Let me come with you" now plays as scripted. The Mending Nets shed moved clear of the Lake waystone.
 - **Side stories as data.** A quest file in `data/quests/` can now carry its own scenes, stage points, conditions, opening rule, acts and reward (`scripts/data/side_stories.gd`), and plays with no code of its own.
 - The ten named lead endings and the three rescue tiers live in resource files (`data/endings/`, `data/ending_tiers/`), and `scripts/data/endings.gd` picks the ending a run reaches by priority, following the story bible's matrix, with simple marked rules where the matrix leaves a gap. The smoke test checks every ending file, the pick for crafted runs and the ending card viewer.
 - Bethabara's layout is a file (`data/town_layouts/bethabara.tres`, named by its place file): ground, houses, the inn and chapel, the well, Lydia's stall, the waystone, walls and the north gate, lamps, trees and grass. The town is built from it piece by piece and stands and collides exactly as before; the smoke test checks the counts and where the inn door, the shop counter, the gate and the waystone stand.
