@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, townsfolk, shops)
+data/            content as Godot resource files (items, gear, recipes, quests, townsfolk, shops)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -153,9 +153,16 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/items/` | `scripts/data/res/item_data.gd` | `GameState.ITEMS` (camp menu, battle, shops) |
 | `data/npcs/<town>/` | `scripts/data/res/npc_data.gd` | the town's `PEOPLE` (who stands where; their lines stay in the town script) |
 | `data/shops/` | `scripts/data/res/shop_data.gd` | the shop screen (title and stock) |
+| `data/gear/` | `scripts/data/res/gear_data.gd` | `Gear.GEAR` (stats go in its `stats` dictionary) |
+| `data/ammo/` | `scripts/data/res/ammo_data.gd` | `Gear.AMMO` |
+| `data/materials/` | `scripts/data/res/material_data.gd` | `Gear.MATERIALS` |
+| `data/recipes/` | `scripts/data/res/recipe_data.gd` | `Gear.RECIPES` (the Craft page) |
+| `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log) |
 
-Still in code, to move next: gear, materials and recipes (`scripts/data/gear.gd`),
-quests (`scripts/data/quests.gd`), encounters, chatter, the Porter's numbers.
+The tables keep their old names and shapes (`static var` in `gear.gd` and
+`quests.gd`), so code reads them as before. Still in code, to move next:
+encounters, chatter, starting equipment, the Porter's numbers, and the
+Fellowship scenes.
 
 ## Map of the code
 
@@ -171,7 +178,8 @@ scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
                      minimap, chatter bubbles
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      chatter lines (data only)
-data/                items, townsfolk, shops as .tres files
+data/                items, gear, ammo, materials, recipes, quests, townsfolk,
+                     shops as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame

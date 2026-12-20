@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ammo_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scrap_bomb"
+name = "Scrap Bombs"
+user = "pell"
+infinite = true
+power = 1.0
+ward = 1.2
+effect = "blast"
+price = 0
+desc = "A tin of nails and powder. Hits everything near the burst. [G]"
+order = 7
+source = "[G]"

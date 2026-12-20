@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "quilted_jerkin"
+name = "Quilted Jerkin"
+slot = "breastplate"
+user = ""
+tier = "common"
+price = 40
+stats = {"def": 3}
+desc = "Wool between linen."
+order = 12
+source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

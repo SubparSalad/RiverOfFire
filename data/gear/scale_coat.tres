@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scale_coat"
+name = "Bronze Scale Coat"
+slot = "breastplate"
+user = ""
+tier = "fine"
+price = 300
+stats = {"def": 7}
+desc = "Scale armour like Goliath's, if smaller (1 Sam 17:5). [S] reference"
+order = 13
+source = "[G] after [S] 1 Sam 17:5"

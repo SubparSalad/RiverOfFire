@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scrap_satchel"
+name = "Scrap Satchel"
+slot = "weapon"
+user = "pell"
+tier = "common"
+price = 0
+stats = {"atk": 0}
+desc = "Pell's bag of salvaged casings and fuses. [G]"
+order = 8
+source = "[G]"

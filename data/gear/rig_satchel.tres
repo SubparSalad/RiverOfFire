@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "rig_satchel"
+name = "Rig-Plate Satchel"
+slot = "weapon"
+user = "pell"
+tier = "fine"
+price = 250
+stats = {"atk": 6}
+desc = "Bombs packed in drilling-rig plate. Bigger bangs. [G]"
+order = 9
+source = "[G]"

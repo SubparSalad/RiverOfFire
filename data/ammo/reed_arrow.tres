@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ammo_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "reed_arrow"
+name = "Reed Arrows"
+user = "tamsin"
+infinite = true
+power = 1.0
+ward = 1.0
+effect = ""
+price = 0
+desc = "Fletched river reed. [G]"
+order = 4
+source = "[G]"

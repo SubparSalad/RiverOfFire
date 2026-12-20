@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ammo_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "river_stone"
+name = "River Stones"
+user = "ilka"
+infinite = true
+power = 1.0
+ward = 1.0
+effect = ""
+price = 0
+desc = "Smooth stones from the brook (1 Sam 17:40). [S] reference"
+order = 1
+source = "[G] after [S] 1 Sam 17:40"

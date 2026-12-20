@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "olive_token"
+name = "Olive-Leaf Token"
+slot = "charm"
+user = ""
+tier = "fine"
+price = 0
+stats = {"hp": 40}
+desc = "A dove's leaf in wax (Gen 8:11). Max HP +40. [S] reference"
+order = 20
+source = "[G] after [S] Gen 8:11"

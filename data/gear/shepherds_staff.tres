@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "shepherds_staff"
+name = "Shepherd's Staff"
+slot = "weapon"
+user = "ilka"
+tier = "common"
+price = 0
+stats = {"atk": 0}
+desc = "Staff and sling, after David (1 Sam 17:40). [S]"
+order = 3
+source = "[S] 1 Sam 17:40"

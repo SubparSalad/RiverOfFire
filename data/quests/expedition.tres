@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "expedition"
+title = "The Dry River Expedition"
+kind = "main"
+stages = PackedStringArray("Rest at Hosea's inn in Bethabara before the road.", "Cross the valley of the Dry River to the smoking crater.", "Go down through the crater to the Gates of Hades.")
+desc = "The ground opened under Harrowmere and took 412 people alive (Num 16:31-33) [S]. The trail leads to the crater east of Bethabara. [G]"
+order = 1
+source = "[G] after [S] Num 16:31-33"
