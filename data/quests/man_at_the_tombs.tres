@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "man_at_the_tombs"
+title = "The Man at the Tombs"
+kind = "optional"
+stages = PackedStringArray("Grael has nothing to wear but rags. Bring him clothes from the Concord station's stores, up the tombs track.", "Take the clothes to Grael at the tombs.")
+targets = PackedStringArray("pos:world:160,20", "pos:world:128,-6")
+desc = "Grael Hart lived among the tombs for eleven years, in chains he kept breaking. Now he sits, clothed and in his right mind (Mark 5:15) [S]."
+scenes = [[["", "The Concord station's stores are half looted. A crate of work clothes is still sealed: a shirt, trousers, a coat, boots."]], [["", "Grael dresses slowly."], ["Grael", "Let me come with you. Please. I can carry things. I can... I'll be quiet. I've been loud long enough."], ["Ilka", "\"Go home to thy friends, and tell them how great things the Lord hath done for thee, and hath had compassion on thee.\""], ["Grael", "My home went into the ground. I heard it. I was screaming it."], ["Ilka", "...Then go to the ones who are left. Ashgate. The farm people, the rig workers. Tell them. They need to hear someone came back."], ["Grael", "Ashgate. I'll tell them. All of it. ...When you go down, I'll know. I'll know when you go down. I'll come after."], ["", "Grael has gone to Ashgate. You will see him again."]]]
+prompts = PackedStringArray("Search the stores", "Give Grael the clothes")
+requires = PackedStringArray("", "")
+opens = "enter:world"
+act_min = 1
+act_max = 1
+reward = {"resolve": 3, "flags": ["grael_to_ashgate"]}
+order = 9
+source = "[G] (script 6A(d)); the man among the tombs, Mark 5:1-20 [S]; Ilka quotes Mark 5:19 (KJV)"
