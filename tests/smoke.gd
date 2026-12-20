@@ -115,6 +115,7 @@ func _ready() -> void:
 	await _test_flame_cursor()
 	_test_fonts()
 	_test_items_and_saves()
+	await _test_title()
 	await _test_camp_menu()
 	await _test_endings()
 	await _test_dialogue_flow()
@@ -827,6 +828,103 @@ func _test_items_and_saves() -> void:
 	check(GameState.affection_of("tamsin", "rhys") == 10 and GameState.closest_to("rhys") == "ilka", "a recruit starts at 10; Ilka is closest to Rhys")
 	check(GameState.dismiss("tamsin") and not GameState.party_order.has("tamsin"), "a recruit can leave the party")
 	check(not GameState.dismiss("ilka"), "a lead cannot be dismissed")
+
+
+## The title screen (scenes/main.tscn): the intro on black, the press prompt,
+## the menu with Continue first when a save exists, the New Game question,
+## Back, the KJV verses, palette colours and hints that follow the device.
+func _test_title() -> void:
+	print("[title]")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	var TitleScene: PackedScene = load("res://scenes/main.tscn")
+	var t = TitleScene.instantiate()
+	add_child(t)
+	await get_tree().process_frame
+	check(t.state == "intro" and t._black.color.a > 0.9 and t._panel.visible == false,
+		"the title opens on black in its intro, the menu hidden")
+	check(t.EPIGRAPH.contains("keys of hell and of death") and t.EPIGRAPH_REF == "Revelation 1:18"
+		and t._verse.text.contains("the gates of hell shall not prevail against it") and t._verse.text.contains("Matthew 16:18"),
+		"the intro and title quote Rev 1:18 and Matt 16:18 in the KJV")
+	var pal: Array = [UiT.BRONZE_5, UiT.BLOOD_5, UiT.BONE_4, UiT.BONE_5, UiT.GOLD, UiT.DIM]
+	var on_pal := true
+	for l: Label in [t._title, t._kings, t._verse, t._press, t._foot_left]:
+		on_pal = on_pal and pal.has(l.get_theme_color("font_color"))
+	check(on_pal, "title text colours come from the master palette")
+	var key := InputEventKey.new()
+	key.keycode = KEY_SPACE
+	key.pressed = true
+	get_viewport().push_input(key)
+	await get_tree().process_frame
+	check(t.state == "press" and t._press.visible, "any button skips the intro to the press prompt")
+	var up := InputEventKey.new()
+	up.keycode = KEY_SPACE
+	get_viewport().push_input(up)
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	get_viewport().push_input(pad)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(t.state == "menu" and t._panel.visible and not t._press.visible, "a pad button at the prompt opens the menu")
+	check(t._foot_right.text.contains("(A)") and t._foot_right.text.contains("(B)"), "the footer names pad buttons after a pad press")
+	check(GameState.has_save() and t._first.text == "Continue" and get_viewport().gui_get_focus_owner() == t._first,
+		"with a save, Continue comes first and takes focus")
+	check(t._summary != null and t._summary.text != "", "the save summary shows under Continue")
+	var names: Array = []
+	for b: Button in t._buttons:
+		names.append(b.text)
+	check(names == ["Continue", "New Game", "Options", "Quit"], "the menu lists Continue, New Game, Options, Quit (%s)" % [names])
+	var last: Button = t._buttons[-1]
+	check(t._first.get_node(t._first.focus_neighbor_top) == last and last.get_node(last.focus_neighbor_bottom) == t._first,
+		"the menu wraps from top to bottom")
+	t._buttons[1].grab_focus()
+	t._buttons[1].pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(t.state == "confirm" and t._confirm.visible and get_viewport().gui_get_focus_owner() == t._confirm_no,
+		"New Game over a save asks first, with Go back focused")
+	_push_action("ui_cancel")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(t.state == "menu" and not t._confirm.visible and get_viewport().gui_get_focus_owner() == t._buttons[1],
+		"Back from the question returns to New Game")
+	t._buttons[2].grab_focus()
+	t._buttons[2].pressed.emit()
+	await get_tree().process_frame
+	check(t._options.visible and GameState.menu_open, "Options opens the options page")
+	t._options.close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not GameState.menu_open and get_viewport().gui_get_focus_owner() == t._buttons[2], "closing Options returns focus to Options")
+	_push_action("ui_cancel")
+	await get_tree().process_frame
+	check(t.state == "press" and not t._panel.visible, "Back from the menu returns to the press prompt")
+	t.queue_free()
+	await get_tree().process_frame
+
+	# Without a save the menu starts at New Game and does not ask.
+	var had := FileAccess.file_exists(GameState.SAVE_PATH)
+	if had:
+		DirAccess.rename_absolute(GameState.SAVE_PATH, GameState.SAVE_PATH + ".bak")
+	GameState.using_pad = false
+	var t2 = TitleScene.instantiate()
+	add_child(t2)
+	await get_tree().process_frame
+	t2.open_menu()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var names2: Array = []
+	for b: Button in t2._buttons:
+		names2.append(b.text)
+	check(names2 == ["New Game", "Options", "Quit"] and t2._summary == null and get_viewport().gui_get_focus_owner() == t2._first,
+		"without a save the menu starts at New Game (%s)" % [names2])
+	check(t2._foot_right.text.contains("Enter") and t2._foot_right.text.contains("Esc"), "the footer names keys after a key press")
+	check(t2._foot_left.text.contains("v" + String(ProjectSettings.get_setting("application/config/version", ""))),
+		"the footer shows the build version")
+	t2.queue_free()
+	await get_tree().process_frame
+	if had:
+		DirAccess.rename_absolute(GameState.SAVE_PATH + ".bak", GameState.SAVE_PATH)
 
 
 func _test_camp_menu() -> void:

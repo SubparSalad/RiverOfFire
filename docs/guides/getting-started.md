@@ -4,12 +4,12 @@ Everything you need for your first half hour.
 
 ## Starting the game ✅
 
-From the **title screen**:
+The game opens on a verse in the dark, then the Gates of Hades rise out of it and the title is set over them. Press any button to skip this or, once it ends, to bring up the menu. Back (B / Esc) on the menu returns to the title.
 
 | Option | What it does |
 |---|---|
-| New Game | Starts in Bethabara on the evening before the descent |
-| Continue | Loads your save (one slot) |
+| Continue | Loads your save (one slot). Shown only when a save exists, and then it comes first, with where you are and your play time under it |
+| New Game | Starts in Bethabara on the evening before the descent. If you have a save, it asks first; the save is kept until you save over it |
 | Options | Graphics preset, retro filter, volume, AI dialogue |
 | Quit | Exits to the desktop |
 
