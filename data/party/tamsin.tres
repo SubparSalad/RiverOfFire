@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/member_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tamsin"
+name = "Tamsin Reed"
+title = "Huntress of the Ash Wastes"
+founding = false
+hp = 250
+atk = 22
+defense = 8
+faith = 12
+speed = 6.2
+vigor = 90
+gifts = []
+art_resource = "vigor"
+tactic = "stay_back_support"
+starting = {"weapon": "reed_bow", "belt": "rope_girdle", "shoes": "sandals", "helmet": "felt_cap"}
+order = 3
+source = "[G] Tamsin Reed, recruit (story bible, the cast)"

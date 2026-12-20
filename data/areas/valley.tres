@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "valley"
+name = "Valley of the Dry River"
+level = 10
+formations = [{"w": 30, "enemies": ["jackal", "jackal"]}, {"w": 20, "enemies": ["jackal", "jackal", "jackal"]}, {"w": 18, "enemies": ["drone", "warder"]}, {"w": 12, "enemies": ["warder", "warder"]}, {"w": 10, "enemies": ["spirit", "jackal"]}, {"w": 5, "enemies": ["drone", "drone", "warder"]}, {"w": 5, "enemies": ["warder@leader", "drone", "warder"], "rare": true}]
+order = 1
+source = "[G] the valley of the Dry River, around Bethabara; Bethabara beyond Jordan [S] John 1:28"

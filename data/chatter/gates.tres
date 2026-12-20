@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gates"
+exchanges = [[["ilka", "\"Yea, though I walk through the valley of the shadow of death...\" (Ps 23:4)"], ["rhys", "\"...I will fear no evil.\" Keep going."]], [["rhys", "That hum again. A generator, somewhere ahead."]], [["ilka", "Tobin? ...No. Just the stone settling."]], [["pell", "It's hot. Why is it hot? Rocks shouldn't be hot."], ["rhys", "These ones are."]], [["tamsin", "Nothing lives down here that wants us to."]], [["rhys", "Stay where I can see you."], ["ilka", "Says the man in the shiny coat."]]]
+order = 3
+source = "[G] party banter in each speaker's voice (story bible, the cast); scripture in it is KJV with the reference"

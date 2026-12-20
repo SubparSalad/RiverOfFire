@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "drone"
+name = "Rig Drone"
+family = "concord"
+ai = "shooter"
+hp = 170
+atk = 34
+defense = 6
+speed = 2.6
+experience = 40
+pips = 2
+hover = 0.7
+money = [6, 14]
+drops = [["iron_scrap", 0.35]]
+order = 1
+source = "[G] a Concord rig drone"

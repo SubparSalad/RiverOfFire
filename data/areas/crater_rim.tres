@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "crater_rim"
+name = "The Crater's Edge"
+level = 13
+formations = [{"w": 30, "enemies": ["locust", "locust", "locust"]}, {"w": 25, "enemies": ["spirit", "locust"]}, {"w": 20, "enemies": ["drone", "warder"]}, {"w": 15, "enemies": ["inquisitor", "warder"]}, {"w": 5, "enemies": ["locust@veteran", "locust", "locust", "locust"]}, {"w": 5, "enemies": ["inquisitor@leader", "spirit", "locust"], "rare": true}]
+order = 2
+source = "[G] the crater where the dark has broken through"

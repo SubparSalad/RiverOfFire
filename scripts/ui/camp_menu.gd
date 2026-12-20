@@ -587,12 +587,12 @@ func _page_debug() -> void:
 		return b
 	list.add_child(UiTheme.label("Party", 26, UiTheme.GOLD, "bold"))
 	for id: String in GameState.RECRUITS:
-		add.call("%s:   %s" % [GameState.RECRUITS[id][0], "in the party" if GameState.party.has(id) else "away"], func(b: Button) -> void:
+		add.call("%s:   %s" % [GameState.RECRUITS[id]["name"], "in the party" if GameState.party.has(id) else "away"], func(b: Button) -> void:
 			if GameState.party.has(id):
 				GameState.dismiss(id)
 			else:
 				GameState.recruit(id)
-			b.text = "%s:   %s" % [GameState.RECRUITS[id][0], "in the party" if GameState.party.has(id) else "away"])
+			b.text = "%s:   %s" % [GameState.RECRUITS[id]["name"], "in the party" if GameState.party.has(id) else "away"])
 	add.call("Level up the party (+5)", func(_b: Button) -> void:
 		for id: String in GameState.party:
 			for i in 5:

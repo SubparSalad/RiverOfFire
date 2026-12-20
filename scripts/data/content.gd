@@ -11,6 +11,11 @@ extends RefCounted
 ##   data/recipes/<id>.tres        RecipeData -> recipes(), Gear.RECIPES
 ##   data/quests/<id>.tres         QuestData  -> quests(), Quests.QUESTS
 ##   data/quests/uniques/<id>.tres QuestData  -> unique_quests(), Quests.UNIQUE_QUESTS
+##   data/enemies/<id>.tres        EnemyData  -> enemies(), EnemyFighter.KINDS
+##   data/areas/<id>.tres          AreaData   -> areas(), Encounters.AREAS
+##   data/party/<id>.tres          MemberData -> members(), GameState.MEMBERS
+##   data/chatter/<place>.tres     ChatterData -> chatter(), Chatter.PARTY
+##   NpcData.mutters               -> mutters(), Chatter.TOWNSFOLK
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -77,6 +82,43 @@ static func quests() -> Dictionary:
 
 static func unique_quests() -> Dictionary:
 	return table("quests/uniques")
+
+
+static func enemies() -> Dictionary:
+	return table("enemies")
+
+
+static func areas() -> Dictionary:
+	return table("areas")
+
+
+## Every party member, leads first: id -> MemberData.to_dict().
+static func members() -> Dictionary:
+	return table("party")
+
+
+## place -> exchanges, each an Array of [member id, line].
+static func chatter() -> Dictionary:
+	var out := {}
+	for r: Resource in _by_order(load_dir(ROOT.path_join("chatter"))):
+		out[String(r.get("id"))] = r.call("to_list")
+	return out
+
+
+## Townsperson id -> the lines they mutter as the party passes, from every
+## town under data/npcs/. People with nothing to mutter are left out.
+static func mutters() -> Dictionary:
+	var out := {}
+	var towns := Array(ResourceLoader.list_directory(ROOT.path_join("npcs")))
+	towns.sort()
+	for t: String in towns:
+		if not t.ends_with("/"):
+			continue
+		for r: Resource in _by_order(load_dir(ROOT.path_join("npcs").path_join(t.trim_suffix("/")))):
+			var lines: PackedStringArray = r.get("mutters")
+			if not lines.is_empty():
+				out[String(r.get("id"))] = Array(lines)
+	return out
 
 
 ## id -> [sheet, name, position, persona] for one town, in spawn order.

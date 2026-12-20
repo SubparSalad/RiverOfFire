@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "u_tally"
+name = "Tally"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 820
+atk = 42
+defense = 10
+speed = 3.0
+experience = 380
+pips = 4
+hover = 0.8
+unique = true
+tint = Color(1.0, 0.86, 0.45, 1.0)
+start_line = "Ten thousand steps. You're looking for something."
+end_line = "Ten thousand and one."
+money = [120, 120]
+drops = [["pedometer_charm", 1.0]]
+order = 8
+source = "[G] a Unique (content scope, \"Uniques\")"
