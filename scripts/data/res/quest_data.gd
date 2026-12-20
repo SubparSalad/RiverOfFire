@@ -39,7 +39,7 @@ extends Resource
 @export var act_min := 0
 @export var act_max := 4
 ## Side stories: paid when the last stage is played. Keys: "denarii",
-## "harvest", "resolve", "items" ({id: count}).
+## "harvest", "resolve", "items" ({id: count}), "flags" ([name], set true).
 @export var reward: Dictionary = {}
 ## Uniques: the hint shown in the log.
 @export var hint := ""

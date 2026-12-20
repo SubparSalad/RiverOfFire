@@ -115,8 +115,20 @@ static func play(gs: Node, id: String) -> void:
 	var i: int = gs.quest_stage(id)
 	var scenes: Array = q["scenes"]
 	if i >= 0 and i < scenes.size():
-		await gs.say(scenes[i])
+		await gs.say(lines(gs, scenes[i]))
 	advance(gs, id)
+
+
+## A scene's lines with "LEAD" (the script's word for the walking leader)
+## turned into the leader's name.
+static func lines(gs: Node, scene: Array) -> Array:
+	var out: Array = []
+	for l: Array in scene:
+		var who := String(l[0])
+		if who == "LEAD":
+			who = String(gs.party.get(gs.leader_id, {}).get("name", "Rhys"))
+		out.append([who, String(l[1])])
+	return out
 
 
 ## Moves a side story past its current stage without its scene (tests,
@@ -137,6 +149,8 @@ static func pay(gs: Node, reward: Dictionary) -> void:
 		gs.change_harvest(int(reward["harvest"]))
 	if reward.has("resolve"):
 		gs.change_resolve(int(reward["resolve"]))
+	for f: String in reward.get("flags", []):
+		gs.flags[f] = true
 	var items: Dictionary = reward.get("items", {})
 	for k: String in items:
 		gs.add_item(k, int(items[k]))

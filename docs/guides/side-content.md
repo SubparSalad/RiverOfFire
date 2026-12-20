@@ -15,12 +15,17 @@ Open the camp menu's **Quests** page to see them. Quests are either **Main** (th
 
 ### Optional quests ✅
 
+The three Act I side stories open on the world map only in Act I. The slice starts in Act III, so for now they are reached through the debug room's act switch.
+
 | Quest | Where | What happens | Reward |
 |---|---|---|---|
 | **The Lost Ewe** | Bethabara, then the stream on the world map | Bram's ewe Dulcie has strayed. Find her caught in a thornbush by the stream, then bring her home to Bram. After Luke 15:4–6 **[S]**; Bram's flock **[G]** | 60 denarii and an Olive-Leaf Token (charm, Max HP +40); Harvest +3 |
 | **Pell's Junk Run** | Bethabara | Bring Pell 3 Iron Scrap from Concord machines in the valley **[G]** | **Pell joins the party** |
 | **Tamsin's Trail** | The north woods of the world map; starts when the Porter is beaten | Find Tamsin's camp, hunt the jackal pack's Leader in the eastern scrub, return to the camp **[G]** | **Tamsin joins the party** |
 | **Tobin's Trail** | The Gates of Hades; opens when you first pray at the waystone | Tobin carved TOBIN V. on the waystone. After the Porter, find his second mark low inside the porter's arch (a gold star on the minimap). The trail then waits for the realms below (2 / 14) **[G]** | None yet: it counts toward Tobin's ending |
+| **Mending Nets** (Act I) | Kinneret Landing, the Lake's west shore | Old Zebedee's nets are torn and a storm is coming: fetch twine from the boatwright's shed, mend the three nets, show him **[G]** | 40 denarii; fishing opens (not built yet) |
+| **Locust Season** (Act I) | A farmhouse by the Lake, south of the water | A mother begs for her stung boy: seal the house and hold the door until the swarm passes. After Rev 9:4-5 **[S]** | Harvest +3 |
+| **The Man at the Tombs** (Act I) | The Wilderness of Tombs | Bring Grael clothes from the Concord station's stores up the track; he goes home to Ashgate to tell them. After Mark 5:15-20 **[S]** | Resolve +3 |
 
 ### The four Uniques ✅
 

@@ -7,6 +7,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- **Act I side stories on the world map.** Mending Nets at Kinneret Landing (fetch twine, mend three nets, 40 denarii), Locust Season at a farmhouse by the Lake (hold the door, Harvest +3) and The Man at the Tombs (bring Grael clothes from the Concord station). They open only in Act I: until Act I is built, reach them through the debug room's act switch.
 - **Side story: Tobin's Trail.** After praying at the Gates' waystone, the quest log follows Tobin's carved marks. Once the gates are held, look low inside the porter's arch (a gold star on the minimap) for his second mark. The trail waits at 2 / 14 for the realms below.
 - **Endings in the debug room.** The debug room names the ending your run would reach, sets the rescue count (+50, up to 412) and the flags and Marks the endings read, and opens a parchment card for each of the ten named endings: what happens, its scripture card, the rescue tier, a companion card for each party member and the last image. No ending plays yet.
 - **Waystone fast travel.** Each world map region now has a pilgrim's waystone: on the road out of Bethabara, by the Lake's landing and on the tombs track. Press A beside one to pray and attune it; from any attuned waystone, **Travel** takes the party to another attuned one in an open region, Bethabara's and the Gates' camp included. Attuned waystones show pale blue on the minimap and are kept in saves.
