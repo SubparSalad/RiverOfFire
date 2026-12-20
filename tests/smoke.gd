@@ -67,6 +67,8 @@ const SCRIPTS := [
 	"res://scripts/data/res/area_data.gd",
 	"res://scripts/data/res/member_data.gd",
 	"res://scripts/data/res/chatter_data.gd",
+	"res://scripts/data/res/fellowship_data.gd",
+	"res://scripts/data/res/boss_data.gd",
 	"res://scripts/ui/flame_cursor.gd",
 ]
 
@@ -161,7 +163,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 88 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 92 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -271,6 +273,28 @@ func _test_content() -> void:
 		and world_lines[0][2] == ["ilka", "Both. Matthew twelve, forty-three."], "chatter files keep every exchange in order")
 	check(ChatterData.TOWNSFOLK.size() == 7 and ChatterData.TOWNSFOLK.get("bram", []) == ["Ninety-nine... ninety-nine...", "Mam'll be home soon."],
 		"townsfolk mutters come from their own files (%d)" % ChatterData.TOWNSFOLK.size())
+	# Fellowship scenes and the Porter's numbers.
+	var inn := Content.fellowship("bethabara_inn")
+	var first: Dictionary = inn.get("fellowship_inn", {})
+	check(inn.keys() == ["fellowship_inn", "fellowship_pell_1", "fellowship_tamsin_1"], "the inn's Fellowship scenes load in play order (%s)" % [inn.keys()])
+	check(first.get("member", "") == "ilka" and first.get("with", "") == "rhys" and first.get("resolve", 0) == 5 and first.get("affection", 0) == 3
+		and (first.get("lines", []) as Array).size() == 6 and first["lines"][1] == ["Ilka", "You eat like a soldier. Elbows out, guarding the bowl."]
+		and String(first.get("situation", "")).begins_with("Late at night by the inn's fire"),
+		"the first night's scene keeps its pair, Resolve +5, Affection +3 and its lines word for word")
+	check(Content.fellowship("nowhere").is_empty(), "a place with no scenes has none")
+	const BossGall := preload("res://scripts/battle/boss_gall.gd")
+	var n := BossGall.NUM
+	check(n != null and n.name == "Taddeus Gall" and n.hp == 1800 and n.atk == 34 and n.defense == 6 and n.pips == 10 and n.experience == 600
+		and is_equal_approx(n.speed, 1.9) and is_equal_approx(n.poise, 0.85) and is_equal_approx(n.expose_time, 25.0),
+		"the Porter's file keeps his HP, attack, defence, Ward, EXP and exposure time")
+	check(n != null and Array(n.shut_interval) == [24.0, 20.0, 16.0] and Array(n.shut_hits) == [6, 7, 8] and is_equal_approx(n.shut_channel, 4.5)
+		and is_equal_approx(n.shut_first, 10.0) and is_equal_approx(n.shut_phase_cap, 6.0) and n.windup == Vector2i(44, 62)
+		and n.beat.size() == 3 and n.beat[0].is_equal_approx(Vector2(1.8, 2.8)) and n.beat[2].is_equal_approx(Vector2(1.0, 1.6))
+		and is_equal_approx(n.phase3_haste, 1.2), "the Porter's file keeps his phase timings")
+	check(n != null and is_equal_approx(n.hook_reach, 4.6) and is_equal_approx(n.hook_arc, 170.0) and is_equal_approx(n.hook_power, 1.3)
+		and is_equal_approx(n.hook_ward, 35.0) and is_equal_approx(n.hook_notice, 5.5) and is_equal_approx(n.chain_ward, 50.0)
+		and is_equal_approx(n.chain_speed, 24.0) and is_equal_approx(n.chain_min_range, 4.0) and Array(n.chain_cooldown) == [5.0, 5.0, 3.5]
+		and is_equal_approx(n.slam_power, 2.6) and is_equal_approx(n.slam_ward, 80.0), "the Porter's file keeps the power of each move")
 
 
 ## Content files point at each other by id. A writer editing one file should
@@ -333,6 +357,13 @@ func _test_content_links() -> void:
 			if line.strip_edges() == "":
 				bad.append("empty mutter for %s" % id)
 	check(bad.is_empty(), "every chatter line has a party speaker and words (bad: %s)" % [bad])
+	bad.clear()
+	for flag: String in TownScript.FELLOWSHIP:
+		var sc: Dictionary = TownScript.FELLOWSHIP[flag]
+		if not GameState.MEMBERS.has(sc["member"]) or not GameState.MEMBERS.has(sc["with"]) or sc["member"] == sc["with"] \
+				or (sc["lines"] as Array).is_empty():
+			bad.append(flag)
+	check(bad.is_empty(), "every Fellowship scene is about two party members and has lines (bad: %s)" % [bad])
 
 
 func _test_scripts_load() -> void:
@@ -809,11 +840,13 @@ func _test_recruit_fellowship() -> void:
 	GameState.new_game()
 	GameState.flags["prologue"] = true
 	GameState.flags["fellowship_inn"] = true
-	check(TownScript.RECRUIT_SCENES.size() == 2, "there are two recruit inn scenes")
+	var recruit_scenes := TownScript.FELLOWSHIP.keys().filter(func(f: String) -> bool:
+		return GameState.RECRUITS.has(TownScript.FELLOWSHIP[f]["member"]))
+	check(recruit_scenes == ["fellowship_pell_1", "fellowship_tamsin_1"], "there are two recruit inn scenes, Pell's first (%s)" % [recruit_scenes])
 	var town2 = TownScene.instantiate()
 	add_child(town2)
 	await wait(0.3)
-	check(town2._recruit_scene() == "", "no recruit scene without a recruit in the party")
+	check(town2._fellowship_scene() == "", "no recruit scene without a recruit in the party")
 	town2.queue_free()
 	await get_tree().process_frame
 

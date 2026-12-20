@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_pell_1"
+place = "bethabara_inn"
+member = "pell"
+partner = "rhys"
+affection = 3
+resolve = 0
+situation = "Late at night by the inn's fire in Bethabara. Pell, twelve, can't sit still and pesters Rhys, her toy soldier, while Ilka, her big sister in all but blood, eats."
+lines = [["", "That night, Pell can't sit still by the fire."], ["Pell", "Rhys. Rhys. Do Concord soldiers sleep in their boots? Is that a rule? Who checks?"], ["Rhys", "Nobody checks. You just learn to."], ["Pell", "Ilka, he sleeps in his boots. Like a tin soldier in a box. Wind him up and he marches."], ["Ilka", "Leave him be, Pell. Eat your soup."], ["Pell", "I'm going to make him a key. For his back. A big brass clinkwhistle key."], ["Rhys", "...Can it be a small one?"], ["", "Fellowship  ·  Pell and Rhys grow closer."]]
+order = 2
+source = "[G] F-S1 \"Clinkwhistle\" (script/side/37-slice-recruits.md)"

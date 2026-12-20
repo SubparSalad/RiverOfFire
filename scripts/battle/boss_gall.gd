@@ -5,7 +5,8 @@ extends "res://scripts/battle/combatant.gd"
 ## Gates of Hades. He fights to force the gates shut on the party.
 ##
 ## - Radiance (seraph disguise): 10% damage and no Ward damage. Discernment
-##   exposes him for 20 s; Radiance also returns at each phase change.
+##   exposes him for a while (expose_time); Radiance also returns at each
+##   phase change.
 ## - Ward: 10 pips. Break stuns him 2.5 s, then he is immune to Break for 6 s.
 ## - Hook Swing: wide sweep in front (red flash, counterable).
 ## - Chain Hook: chain at a distant member that drags them in (counterable).
@@ -19,15 +20,17 @@ extends "res://scripts/battle/combatant.gd"
 ## hangs back slinging, punishes whoever hurt him most, and varies his
 ## windups (the red flash still comes exactly 12 ticks before the hit).
 ## Each move has its own cooldown so he doesn't repeat himself.
+##
+## His numbers (HP, timings, move power) live in res://data/bosses/gall.tres
+## (BossData); docs/design/tuning.md compares them with the genre.
 
 const SeraphVeil := preload("res://scripts/visual/seraph_veil.gd")
 const Projectile := preload("res://scripts/battle/projectile.gd")
+const BossData := preload("res://scripts/data/res/boss_data.gd")
 
 const FLASH_LEAD := 12
-const SHUT_INTERVAL := [24.0, 20.0, 16.0]
-const SHUT_CHANNEL := 4.5
-const SHUT_HITS_NEEDED := [6, 7, 8]
-const EXPOSE_TIME := 25.0
+## The Porter's numbers, from his resource file.
+static var NUM: BossData = load("res://data/bosses/gall.tres") as BossData
 
 var disguised := true
 var phase := 1
@@ -35,7 +38,7 @@ var veil: SeraphVeil
 var target = null
 var exp_value := 600
 var gate_hits := 0
-var shut_timer := 10.0
+var shut_timer := NUM.shut_first
 var exposed_time := 0.0
 
 var _cd := 2.5
@@ -46,17 +49,18 @@ var _absorb_barked := false
 
 
 func setup_boss() -> void:
-	display_name = "Taddeus Gall"
+	display_name = NUM.name
 	team = 1
 	is_king = true
-	max_hp = 1800
+	max_hp = NUM.hp
 	hp = max_hp
-	atk = 34
-	defense = 6
-	move_speed = 1.9
+	atk = NUM.atk
+	defense = NUM.defense
+	move_speed = NUM.speed
+	exp_value = NUM.experience
 	radius = 1.3
-	poise = 0.85
-	set_ward_pips(10)
+	poise = NUM.poise
+	set_ward_pips(NUM.pips)
 	veil = SeraphVeil.new()
 	add_child(veil)
 	veil.setup(9.0, 3.0)
@@ -82,7 +86,7 @@ func expose_disguise(by) -> void:
 	if not disguised:
 		return
 	disguised = false
-	exposed_time = EXPOSE_TIME
+	exposed_time = NUM.expose_time
 	_apply_disguise_look()
 	veil.expose()
 	battle.flash_screen(Color(1.0, 0.98, 0.92), 0.5)
@@ -91,7 +95,7 @@ func expose_disguise(by) -> void:
 	battle.on_king_exposed()
 	if state == "channel" or state == "warn":
 		battle.gate_pressure = -1.0
-		shut_timer = SHUT_INTERVAL[phase - 1]
+		shut_timer = NUM.shut_interval[phase - 1]
 	if not is_broken():
 		set_state("staggered")
 		sprite.hold(4)
@@ -131,7 +135,7 @@ func _think(delta: float) -> void:
 	to.y = 0.0
 	var dist := to.length()
 	var dir := to.normalized() if dist > 0.01 else Vector3.LEFT
-	var speed_k := 1.0 if phase < 3 else 1.2
+	var speed_k := 1.0 if phase < 3 else NUM.phase3_haste
 	var hook_ticks := int(_windup / speed_k)
 	var chain_ticks := int(_windup * 0.8 / speed_k)
 	match state:
@@ -145,7 +149,7 @@ func _think(delta: float) -> void:
 			if ticks >= hook_ticks:
 				set_state("hook")
 				sprite.hold(3)
-				hit_arc(4.6, 170.0, 1.3, 5.0, 0.45, 35.0, true)
+				hit_arc(NUM.hook_reach, NUM.hook_arc, NUM.hook_power, NUM.hook_knockback, NUM.hook_stun, NUM.hook_ward, true)
 				battle.shake(0.25, 0.2)
 				Sfx.play("hit", 0.6)
 		"hook":
@@ -168,12 +172,12 @@ func _think(delta: float) -> void:
 				_begin_channel()
 		"channel":
 			velocity = Vector3.ZERO
-			battle.gate_pressure = clampf(state_time / SHUT_CHANNEL, 0.0, 1.0)
-			if gate_hits >= SHUT_HITS_NEEDED[phase - 1]:
+			battle.gate_pressure = clampf(state_time / NUM.shut_channel, 0.0, 1.0)
+			if gate_hits >= NUM.shut_hits[phase - 1]:
 				_channel_broken()
-			elif state_time >= SHUT_CHANNEL:
+			elif state_time >= NUM.shut_channel:
 				_slam_gates()
-			elif not _flashed and state_time >= SHUT_CHANNEL - FLASH_LEAD / 60.0:
+			elif not _flashed and state_time >= NUM.shut_channel - FLASH_LEAD / 60.0:
 				_flashed = true
 				battle.purple_flash(self)
 		_:
@@ -192,8 +196,8 @@ func _flash_check(windup_ticks: int) -> void:
 func _to_idle() -> void:
 	set_state("idle")
 	sprite.play([0, 1], 2.5)
-	var cds := [randf_range(1.8, 2.8), randf_range(1.4, 2.2), randf_range(1.0, 1.6)]
-	_cd = cds[phase - 1]
+	var beat: Vector2 = NUM.beat[phase - 1]
+	_cd = randf_range(beat.x, beat.y)
 	# Re-think the target each beat rather than locking on.
 	target = battle.pick_target(self, 1.5)
 
@@ -204,7 +208,7 @@ func _hook_catch(aim: Vector3) -> int:
 	for m in battle.opponents_of(team):
 		var off: Vector3 = m.position - position
 		off.y = 0.0
-		if off.length() <= 4.6 + m.radius and (off.length() < 0.5 or rad_to_deg(aim.angle_to(off.normalized())) <= 85.0):
+		if off.length() <= NUM.hook_reach + m.radius and (off.length() < 0.5 or rad_to_deg(aim.angle_to(off.normalized())) <= 85.0):
 			n += 1
 	return n
 
@@ -220,7 +224,7 @@ func _choose_action(dist: float, dir: Vector3) -> void:
 	var aim := dir
 	var near: Array = []
 	for m in battle.opponents_of(team):
-		if distance_to_node(m) < 5.5:
+		if distance_to_node(m) < NUM.hook_notice:
 			near.append(m)
 	if near.size() > 1:
 		var c := Vector3.ZERO
@@ -231,7 +235,7 @@ func _choose_action(dist: float, dir: Vector3) -> void:
 		if c.length() > 0.1:
 			aim = c.normalized()
 	var hook_score := -INF
-	if _move_cd["hook"] <= 0.0 and dist < 5.5:
+	if _move_cd["hook"] <= 0.0 and dist < NUM.hook_notice:
 		hook_score = 1.0 + _hook_catch(aim) * 1.5
 	# Chain: the praying, the far and the slingers.
 	var chain_score := -INF
@@ -239,7 +243,7 @@ func _choose_action(dist: float, dir: Vector3) -> void:
 	if _move_cd["chain"] <= 0.0:
 		for m in battle.opponents_of(team):
 			var d := distance_to_node(m)
-			if d < 4.0:
+			if d < NUM.chain_min_range:
 				continue
 			var sc := 0.5 + minf(d / 6.0, 1.5)
 			if m.state == "pray":
@@ -249,12 +253,12 @@ func _choose_action(dist: float, dir: Vector3) -> void:
 			if sc > chain_score:
 				chain_score = sc
 				chain_target = m
-	_windup = randi_range(44, 62)
+	_windup = randi_range(NUM.windup.x, NUM.windup.y)
 	if hook_score > chain_score and hook_score > -INF:
 		facing = aim
 		set_state("hook_windup")
 		sprite.hold(2)
-		_move_cd["hook"] = 1.5
+		_move_cd["hook"] = NUM.hook_cooldown
 		battle.telegraph_circle(position + aim * 2.4, 3.0, _windup / 60.0)
 	elif chain_target != null:
 		target = chain_target
@@ -263,7 +267,7 @@ func _choose_action(dist: float, dir: Vector3) -> void:
 		face_toward(chain_target.position)
 		set_state("chain_windup")
 		sprite.hold(2)
-		_move_cd["chain"] = 5.0 if phase < 3 else 3.5
+		_move_cd["chain"] = NUM.chain_cooldown[phase - 1]
 		battle.telegraph_line(position, position + to.normalized() * minf(to.length() + 1.0, 14.0), 0.9, _windup * 0.8 / 60.0)
 	else:
 		# Nothing worth throwing: lumber closer and think again soon.
@@ -276,12 +280,12 @@ func _fire_chain(dir: Vector3) -> void:
 	p.battle = battle
 	p.source = self
 	p.team = team
-	p.power = 1.0
+	p.power = NUM.chain_power
 	p.knockback = 0.0
-	p.stun = 0.5
-	p.ward_damage = 50.0
+	p.stun = NUM.chain_stun
+	p.ward_damage = NUM.chain_ward
 	p.lifetime = 0.9
-	p.velocity = dir * 24.0
+	p.velocity = dir * NUM.chain_speed
 	p.position = position + Vector3(0, 1.6, 0) + dir * 1.2
 	p.on_hit = _chain_pull
 	battle.add_child(p)
@@ -305,14 +309,14 @@ func _begin_channel() -> void:
 	_flashed = false
 	gate_hits = 0
 	battle.gate_pressure = 0.0
-	battle.gate_hits_needed = SHUT_HITS_NEEDED[phase - 1]
+	battle.gate_hits_needed = NUM.shut_hits[phase - 1]
 	battle.announce("THE GATES ARE CLOSING")
 	battle.bark("The Porter", "These gates are mine. Let them shut on you!")
 
 
 func _channel_broken() -> void:
 	battle.gate_pressure = -1.0
-	shut_timer = SHUT_INTERVAL[phase - 1]
+	shut_timer = NUM.shut_interval[phase - 1]
 	battle.announce("THE GATES HOLD")
 	battle.bark("Ilka", "They can't shut on us! Now, while he's open!")
 	battle.shake(0.35, 0.3)
@@ -323,14 +327,14 @@ func _channel_broken() -> void:
 
 func _slam_gates() -> void:
 	battle.gate_pressure = -1.0
-	shut_timer = SHUT_INTERVAL[phase - 1]
+	shut_timer = NUM.shut_interval[phase - 1]
 	sprite.hold(3)
 	battle.shake(0.8, 0.6)
 	battle.flash_screen(Color(0.77, 0.29, 0.18), 0.4)
 	battle.announce("THE GATES SLAM")
 	Sfx.play("slam")
 	for m in battle.opponents_of(team):
-		m.take_hit(self, 2.6, 3.0, 0.6, 80.0, false)
+		m.take_hit(self, NUM.slam_power, NUM.slam_knockback, NUM.slam_stun, NUM.slam_ward, false)
 	_to_idle()
 
 
@@ -352,7 +356,7 @@ func take_hit(attacker, power: float, knockback: float = 2.5, stun: float = 0.22
 
 func _enter_phase(p: int) -> void:
 	phase = p
-	shut_timer = minf(shut_timer, 6.0)
+	shut_timer = minf(shut_timer, NUM.shut_phase_cap)
 	battle.on_boss_phase(p)
 	if p == 2:
 		_restore_radiance("Did you think one light was all I had?")

@@ -16,6 +16,8 @@ extends RefCounted
 ##   data/party/<id>.tres          MemberData -> members(), GameState.MEMBERS
 ##   data/chatter/<place>.tres     ChatterData -> chatter(), Chatter.PARTY
 ##   NpcData.mutters               -> mutters(), Chatter.TOWNSFOLK
+##   data/fellowship/<flag>.tres   FellowshipData -> fellowship(place), the town's FELLOWSHIP
+##   data/bosses/<id>.tres         BossData   -> loaded by the king's script (boss_gall.gd)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -102,6 +104,15 @@ static func chatter() -> Dictionary:
 	var out := {}
 	for r: Resource in _by_order(load_dir(ROOT.path_join("chatter"))):
 		out[String(r.get("id"))] = r.call("to_list")
+	return out
+
+
+## The Fellowship scenes that play at a place, in play order: flag -> to_dict().
+static func fellowship(place: String) -> Dictionary:
+	var out := {}
+	for r: Resource in _by_order(load_dir(ROOT.path_join("fellowship"))):
+		if String(r.get("place")) == place:
+			out[String(r.get("id"))] = r.call("to_dict")
 	return out
 
 

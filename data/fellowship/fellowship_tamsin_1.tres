@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_tamsin_1"
+place = "bethabara_inn"
+member = "tamsin"
+partner = "rhys"
+affection = 3
+resolve = 0
+situation = "Late at night by the inn's fire in Bethabara. Tamsin, a huntress who lost her village of Reedwater, sits with her back to the wall and does not trust Rhys's Concord coat."
+lines = [["", "That night, Tamsin sits with her back to the wall, where she can see the door."], ["Rhys", "You can sit nearer the fire. Nobody here bites."], ["Tamsin", "You wear their coat. I've watched a fox walk like a dog before. It still takes the hens."], ["Rhys", "Fair. Watch me, then. See which way I run."], ["Tamsin", "...I will."], ["Ilka", "She watched you all through supper, Rhys. That's how she says thank you."], ["Tamsin", "It isn't. ...Pass the bread."], ["", "Fellowship  ·  Tamsin and Rhys grow closer."]]
+order = 3
+source = "[G] F-S2 \"Back to the wall\" (script/side/37-slice-recruits.md)"
