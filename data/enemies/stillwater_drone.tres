@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "stillwater_drone"
+name = "Stillwater Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 190
+atk = 36
+defense = 7
+speed = 2.4
+experience = 48
+pips = 2
+hover = 0.7
+tint = Color(0.72, 0.8, 0.9, 1)
+money = [8, 16]
+drops = [["iron_scrap", 0.35], ["grey_dust", 0.25]]
+order = 20
+source = "[G] a drone of Seren Valloux's Stillwater clinic, which hums the swallowed to sleep"

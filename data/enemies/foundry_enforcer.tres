@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "foundry_enforcer"
+name = "Foundry Enforcer"
+family = "concord"
+ai = "brute"
+sheet = "warder"
+hp = 340
+atk = 50
+defense = 12
+speed = 2.8
+experience = 66
+pips = 3
+humanoid = true
+tint = Color(1.0, 0.7, 0.5, 1)
+money = [16, 30]
+drops = [["foundry_slag", 0.45], ["iron_scrap", 0.3]]
+order = 24
+source = "[G] a Topheth Works enforcer who keeps the conveyors running"

@@ -354,6 +354,36 @@ sharpens.)*
 
 ---
 
+### Field chatter (in the build)
+
+*(Party banter while walking the realm, `data/chatter/sheol.tres`. An exchange plays only when everyone in it is in the party.)*
+
+**RHYS:** Are they... are these the swallowed?
+
+**ILKA:** No. No. These are the dead. Just the dead. All the dead.
+
+*(next)*
+
+**ILKA:** "Shall thy wonders be known in the dark? and thy righteousness in the land of forgetfulness?" (Ps 88:12)
+
+*(next)*
+
+**RHYS:** I... how does that one go? I've used it a thousand times.
+
+**ILKA:** I can't remember the next line. Of the psalm. I've known it since I was four.
+
+*(next)*
+
+**PELL:** Say my name. Out loud. Just so I hear it.
+
+**RHYS:** Pell. You're Pell.
+
+*(next)*
+
+**TAMSIN:** No tracks. Nothing here has walked anywhere in a long time.
+
+---
+
 ## Writer's notes
 
 - The charcoal fire is fixed text. Don't add lines between the three questions.

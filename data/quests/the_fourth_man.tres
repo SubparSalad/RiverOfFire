@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_fourth_man"
+title = "The Fourth Man"
+kind = "optional"
+stages = PackedStringArray("Find the three foundry workers who would not bow to the furnace-idol.", "Free all three before the furnace is fed.", "Bring them up to Topheth Works.")
+desc = "\"Lo, I see four men loose, walking in the midst of the fire\" (Dan 3:25) [S]. Three workers of Topheth Works would not bow. [G]"
+order = 34
+source = "[S] Dan 3:16-25; the foundry workers are [G]"

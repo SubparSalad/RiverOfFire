@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bridge_crawler"
+name = "Bridge Crawler"
+family = "concord"
+ai = "brute"
+sheet = "drone"
+hp = 300
+atk = 42
+defense = 12
+speed = 2.2
+experience = 58
+pips = 3
+hover = 0.3
+tint = Color(0.75, 0.55, 0.95, 1)
+money = [12, 24]
+drops = [["purple_plate", 0.4], ["iron_scrap", 0.4]]
+order = 22
+source = "[G] a purple-plated Concord crawler that tends the bridge-engine over the great gulf [S] Luke 16:26"

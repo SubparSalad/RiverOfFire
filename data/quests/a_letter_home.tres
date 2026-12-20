@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "a_letter_home"
+title = "A Letter Home"
+kind = "optional"
+stages = PackedStringArray("Take the letters the swallowed of Sheol have written.", "Carry each letter up to Ashgate.", "Give every letter to the family it was written for.")
+desc = "The swallowed who wake in Sheol remember someone at home. Carry their letters up. [G]"
+order = 30
+source = "[G]"

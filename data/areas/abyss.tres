@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "abyss"
+name = "V. The Abyss"
+level = 27
+formations = [{"w": 26, "enemies": ["bio_legionary", "bio_legionary"]}, {"w": 24, "enemies": ["harness_handler", "harness_handler", "harness_handler"]}, {"w": 20, "enemies": ["bio_legionary", "harness_handler", "harness_handler"]}, {"w": 12, "enemies": ["drone", "harness_handler"]}, {"w": 8, "enemies": ["bio_legionary@veteran", "harness_handler"]}, {"w": 5, "enemies": ["harness_handler@veteran", "bio_legionary", "drone"]}, {"w": 5, "enemies": ["bio_legionary@leader", "harness_handler", "drone"], "rare": true}]
+order = 13
+source = "[S] the bottomless pit, Rev 9:1-2; the formations are [G]"

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sulfur_hound"
+name = "Sulfur Hound"
+family = "beast"
+ai = "lunger"
+sheet = "jackal"
+hp = 260
+atk = 54
+defense = 6
+speed = 5.2
+experience = 70
+pips = 1
+lunge_speed = 12.0
+windup = 26
+tint = Color(1.0, 0.92, 0.5, 1)
+money = [4, 10]
+drops = [["brimstone", 0.45], ["jackal_hide", 0.3]]
+order = 31
+source = "[G] a hound bred on the sulfur ground of the Shore of the lake of fire [S] Rev 20:10"

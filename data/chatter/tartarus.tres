@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tartarus"
+exchanges = [[["ilka", "Chains of darkness. (2 Pet 2:4)"]], [["rhys", "Keep the lamps close. All of them."], ["pell", "I'm trimming the wick. Don't breathe on it."]], [["tamsin", "Something moved past the light. Don't follow it."]], [["ilka", "\"Reserved in everlasting chains under darkness unto the judgment of the great day.\" (Jude 6)"]]]
+order = 14
+source = "[S] 2 Pet 2:4, Jude 6; the banter is [G], lifted from Chapter 26 where it can be"

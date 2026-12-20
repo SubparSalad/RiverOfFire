@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "foundry_slag"
+name = "Foundry Slag"
+desc = "Glassy slag from the Topheth furnaces (Jer 7:31). [S] reference"
+order = 22
+source = "[G] after [S] Jer 7:31"

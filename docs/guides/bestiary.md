@@ -130,6 +130,27 @@ Uniques are named foes **[G]** that find you; you cannot look for them directly.
 
 Three of the four appear on the world map as a visible foe beside your leader (look for the gold star on the minimap) and start a fight when touched. The Uniques are optional, and each rewards a way of playing the game: patience, wandering, persistence and grinding. Their quest entries stay hidden until you meet them.
 
+
+## Act III realm enemies 🚧
+
+The Commons of the six realms below the Gates are in the game's data, each realm with its own encounter area, from Sheol at level 18 to the Shore at 33. Each reuses a slice body in its realm's colour. The realms themselves can't be walked yet.
+
+| Enemy | Family | HP | ATK | DEF | Ward | EXP | Money | Drops (chance) | Where |
+|---|---|---|---|---|---|---|---|---|---|
+| **Stillwater Drone** | Concord | 190 | 36 | 7 | 2 | 48 | 8–16 | Iron Scrap (35%), Grey Dust (25%) | Sheol |
+| **Fog-Face** | Spirit | 170 | 40 | 3 | 1 | 46 | 4–10 | Grey Dust (45%) | Sheol |
+| **Bridge Crawler** | Concord | 300 | 42 | 12 | 3 | 58 | 12–24 | Purple Plate (40%), Iron Scrap (40%) | The Great Chasm |
+| **Purple Guard** | Concord | 280 | 46 | 10 | 2 | 60 | 14–28 | Purple Plate (30%), Lamp Oil (15%) | The Great Chasm |
+| **Foundry Enforcer** | Concord | 340 | 50 | 12 | 3 | 66 | 16–30 | Foundry Slag (45%), Iron Scrap (30%) | Gehenna |
+| **Topheth Ember** | Spirit | 200 | 48 | 4 | 1 | 56 | 5–12 | Foundry Slag (30%), Ashen Cloth (20%) | Gehenna |
+| **Bio-Legionary** | Concord | 300 | 50 | 10 | 2 | 70 | 16–32 | Iron Scrap (40%), Balm (15%) | The Abyss |
+| **Harness Handler** | The Marked | 260 | 52 | 8 | 2 | 72 | 18–34 | Bottled Pit Smoke (40%), Locust Wing (30%) | The Abyss |
+| **Unbinder Saw** | Concord | 320 | 54 | 12 | 3 | 78 | 18–36 | Chain of Darkness (30%), Iron Scrap (40%) | Tartarus |
+| **Gloom** | Spirit | 240 | 56 | 5 | 1 | 74 | 6–14 | Chain of Darkness (25%), Lamp Oil (20%) | Tartarus |
+| **Marked Legionary** | The Marked | 380 | 58 | 14 | 3 | 86 | 20–40 | Brimstone (35%), Ashen Cloth (30%) | The Shore |
+| **Sulfur Hound** | Beast | 260 | 54 | 6 | 1 | 70 | 4–10 | Brimstone (45%), Jackal Hide (30%) | The Shore |
+| **Pen-Drone** | Concord | 300 | 56 | 12 | 2 | 76 | 16–32 | Iron Scrap (45%), Brimstone (20%) | The Shore |
+
 ## Kings in the current build ✅
 
 ### Taddeus Gall, the Porter

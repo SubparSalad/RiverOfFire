@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tartarus"
+name = "VI. Tartarus"
+level = 30
+formations = [{"w": 26, "enemies": ["unbinder_saw", "unbinder_saw"]}, {"w": 24, "enemies": ["gloom", "gloom", "gloom"]}, {"w": 20, "enemies": ["unbinder_saw", "gloom", "gloom"]}, {"w": 12, "enemies": ["spirit", "gloom"]}, {"w": 8, "enemies": ["unbinder_saw@veteran", "gloom"]}, {"w": 5, "enemies": ["gloom@veteran", "unbinder_saw", "spirit"]}, {"w": 5, "enemies": ["unbinder_saw@leader", "gloom", "spirit"], "rare": true}]
+order = 14
+source = "[S] cast down to hell and delivered into chains of darkness, 2 Pet 2:4; the formations are [G]"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "shore"
+exchanges = [[["rhys", "Then why is it here? Why is it lit?"]], [["tamsin", "Step on the dark rock. The yellow cracks burn."]], [["pell", "Those pens have numbers. Somebody kept a list."], ["ilka", "Then we take the list back up."]], [["ilka", "Tobin? ...No. Not yet. Keep going."]]]
+order = 15
+source = "[S] Rev 20:10; the banter is [G], lifted from Chapter 28 where it can be"

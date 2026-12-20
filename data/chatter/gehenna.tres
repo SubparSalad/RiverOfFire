@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gehenna"
+exchanges = [[["ilka", "Hinnom. The valley of the son of Hinnom. Topheth. Where they burned their children to Molech."], ["rhys", "Burned their..."]], [["ilka", "Daniel three. \"But if not.\" (Dan 3:18)"]], [["pell", "Keep moving. The floor's warmer every time I stop."], ["rhys", "Then don't stop."]], [["tamsin", "Small footprints. Lots of them. Going one way."]]]
+order = 12
+source = "[S] Jer 7:31, Dan 3:18; the banter is [G], lifted from Chapter 24 where it can be"

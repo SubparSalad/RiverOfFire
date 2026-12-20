@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gloom"
+name = "Gloom"
+family = "spirit"
+ai = "lunger"
+sheet = "spirit"
+hp = 240
+atk = 56
+defense = 5
+speed = 3.6
+experience = 74
+pips = 1
+hover = 0.3
+tint = Color(0.45, 0.42, 0.55, 1)
+money = [6, 14]
+drops = [["dark_link", 0.25], ["oil", 0.2]]
+order = 29
+source = "[G] a thing of the darkness that strikes where the lamps have burned down, in Tartarus [S] 2 Pet 2:4, Jude 6"

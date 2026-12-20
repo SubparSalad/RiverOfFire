@@ -287,3 +287,26 @@ plain. And a sound, faint, like the sea: an army. The whole world's armies.)*
 **[CARD]** End of Act III · *The Descent*
 
 → **Act IV. Chapter 29, The Gathering Field.**
+
+---
+
+### Field chatter (in the build)
+
+*(Party banter while walking the realm, `data/chatter/shore.tres`. An exchange plays only when everyone in it is in the party.)*
+
+**RHYS:** Then why is it here? Why is it lit?
+
+*(next)*
+
+**TAMSIN:** Step on the dark rock. The yellow cracks burn.
+
+*(next)*
+
+**PELL:** Those pens have numbers. Somebody kept a list.
+
+**ILKA:** Then we take the list back up.
+
+*(next)*
+
+**ILKA:** Tobin? ...No. Not yet. Keep going.
+

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pit_smoke"
+name = "Bottled Pit Smoke"
+desc = "Smoke from the pit, stoppered. It never settles (Rev 9:2). [S] reference"
+order = 23
+source = "[G] after [S] Rev 9:2"

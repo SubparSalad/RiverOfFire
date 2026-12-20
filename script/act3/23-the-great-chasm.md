@@ -232,6 +232,28 @@ says anything to her about it.)*
 
 ---
 
+### Field chatter (in the build)
+
+*(Party banter while walking the realm, `data/chatter/chasm.tres`. An exchange plays only when everyone in it is in the party.)*
+
+**RHYS:** He's trying to build a bridge. Across that.
+
+*(next)*
+
+**ILKA:** "Between us and you there is a great gulf fixed." (Luke 16:26)
+
+**RHYS:** I thought that was a parable.
+
+*(next)*
+
+**PELL:** That's not welded. That's bolted. Who bolts a bridge over a hole like that?
+
+*(next)*
+
+**TAMSIN:** Don't look across. Look at your feet.
+
+---
+
 ## Writer's notes
 
 - Miriam never speaks. Nothing crosses, not even a voice.

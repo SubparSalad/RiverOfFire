@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "holding_the_rig"
+title = "Holding the Rig"
+kind = "optional"
+stages = PackedStringArray("Go back up to the rig at the Gates of Hades.", "Bring oil, bread and balm to whoever stayed at the rig.", "Keep them supplied until the last realm.")
+desc = "One of the party stayed at the crater to hold the rig and the way up. They have to eat. [G]"
+order = 33
+source = "[G]"

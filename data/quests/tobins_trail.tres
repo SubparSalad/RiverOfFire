@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tobins_trail"
+title = "Tobin's Trail"
+kind = "optional"
+stages = PackedStringArray("Find the first sheep Tobin carved into the rock below the Gates.", "Follow his carved marks down through every realm.", "Find where the marks end.")
+desc = "Tobin Venn carved a little sheep wherever they took him. Follow it down. [G] Counts toward finding Tobin."
+order = 31
+source = "[G]"

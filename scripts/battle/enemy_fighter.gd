@@ -90,8 +90,10 @@ func setup_kind(k: String) -> void:
 		make_sprite(sheet, 0.06, 0.4)
 		sprite.play([0, 1], 9.0 if kind == "locust" else 6.0)
 	sprite.set_hover(float(data.get("hover", 0.3)))
+	# A Common may carry a tint too: the Act III realm kinds reuse a base
+	# sheet in their realm's colour (data/enemies/).
+	sprite.set_tint(data.get("tint", Color.WHITE))
 	if tier == "unique":
-		sprite.set_tint(data.get("tint", Color.WHITE))
 		sprite.set_rim(Color(1.0, 0.8, 0.3), 1.6)
 	elif tier == "leader":
 		sprite.set_rim(Color(1.0, 0.75, 0.25), 1.4)
