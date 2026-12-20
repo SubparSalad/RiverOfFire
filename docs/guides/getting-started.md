@@ -19,6 +19,8 @@ The game is built for a controller. Labels are Xbox / Steam Deck, with PlayStati
 
 On-screen prompts follow whatever you touched last: press a key and they name keys, press a pad button and they name that pad's buttons. Xbox and most other pads show A / B / X / Y, PlayStation pads show Cross / Circle / Square / Triangle and L1 / R1, Nintendo pads show their own letters (the bottom button is B), and the Steam Deck shows A / B / X / Y with L1 / R1. Prompts always show your current binding. Unplug every pad and they switch back to keys.
 
+In every menu, hold the D-pad or left stick to keep moving, and tilt the right stick to scroll a long page. If your controller disconnects during play, the game opens the camp menu and waits for you.
+
 ### In the field and in towns
 
 | Action | Controller | Keyboard |

@@ -119,6 +119,7 @@ func _ready() -> void:
 	await _test_endings()
 	await _test_dialogue_flow()
 	await _test_button_prompts()
+	await _test_pad_nav()
 	await _test_town()
 	await _test_town_layout()
 	await _test_recruit_fellowship()
@@ -1085,6 +1086,71 @@ func _test_endings() -> void:
 	GameState.debug_mode = false
 	GameState.new_game()
 	await get_tree().process_frame
+
+
+## Rule 4: a held D-pad repeats in menus, a lost focus comes back on the
+## next press, and unplugging the pad in use pauses play.
+func _test_pad_nav() -> void:
+	print("[pad nav]")
+	var nav: Node = GameState.pad_nav
+	var was_pad: bool = GameState.using_pad
+	var was_family: String = GameState.pad_family
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var box := VBoxContainer.new()
+	layer.add_child(box)
+	var btns: Array[Button] = []
+	for i in 6:
+		var b := Button.new()
+		b.text = "Row %d" % i
+		b.custom_minimum_size = Vector2(200, 30)
+		box.add_child(b)
+		btns.append(b)
+	await get_tree().process_frame
+	btns[0].grab_focus()
+	var down := InputEventJoypadButton.new()
+	down.button_index = JOY_BUTTON_DPAD_DOWN
+	down.pressed = true
+	var before: int = nav.repeats
+	Input.parse_input_event(down)
+	await get_tree().create_timer(0.75, true, false, true).timeout
+	var moved := btns.find(get_viewport().gui_get_focus_owner() as Button)
+	var up_ev := InputEventJoypadButton.new()
+	up_ev.button_index = JOY_BUTTON_DPAD_DOWN
+	up_ev.pressed = false
+	Input.parse_input_event(up_ev)
+	await get_tree().process_frame
+	check(nav.repeats > before and moved >= 2, "a held D-pad repeats down a menu (reached row %d, %d repeats)" % [moved, nav.repeats - before])
+	check(nav.held == "", "letting go stops the repeat")
+
+	btns[1].grab_focus()
+	await get_tree().process_frame
+	get_viewport().gui_release_focus()
+	_push_pad_button(JOY_BUTTON_DPAD_DOWN)
+	await get_tree().process_frame
+	check(get_viewport().gui_get_focus_owner() == btns[1], "a press with nothing focused gives focus back to the last control")
+
+	GameState.menu_open = false
+	nav._pad_in_use = 3
+	nav.send_pause = false
+	var sent: int = nav.pauses_sent
+	nav._on_joy_connection_changed(5, false)
+	check(nav.pauses_sent == sent, "unplugging a pad nobody is using does not pause")
+	nav._on_joy_connection_changed(3, false)
+	check(nav.pauses_sent == sent + 1, "unplugging the pad in use pauses")
+	nav.send_pause = true
+	await get_tree().process_frame
+	layer.queue_free()
+	GameState._set_device(was_pad, was_family)
+	await get_tree().process_frame
+
+
+func _push_pad_button(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
 
 
 ## Rule 4: prompts name the device last used, in that pad's own labels, read

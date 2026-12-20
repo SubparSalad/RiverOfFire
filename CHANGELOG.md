@@ -7,6 +7,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- **Menus feel right on a pad.** Holding the D-pad or stick now keeps moving through a menu, the right stick scrolls long pages (quest notes, the Log, ending cards), a menu that lost its selection gets it back on the next press, and unplugging your controller mid-play opens the camp menu and waits.
 - **Button prompts for your pad.** Every prompt (dialogue, the HUD hints, the Prayer ring, the title screen, the end card) now names the buttons of the pad you are holding: Xbox, PlayStation, Nintendo or the Steam Deck, read from the current bindings. Prompts swap between keys and pad the moment you switch, even on hints already on screen.
 - **Endings in the debug room.** The debug room names the ending your run would reach, sets the rescue count (+50, up to 412) and the flags and Marks the endings read, and opens a parchment card for each of the ten named endings: what happens, its scripture card, the rescue tier, a companion card for each party member and the last image. No ending plays yet.
 - **Waystone fast travel.** Each world map region now has a pilgrim's waystone: on the road out of Bethabara, by the Lake's landing and on the tombs track. Press A beside one to pray and attune it; from any attuned waystone, **Travel** takes the party to another attuned one in an open region, Bethabara's and the Gates' camp included. Attuned waystones show pale blue on the minimap and are kept in saves.

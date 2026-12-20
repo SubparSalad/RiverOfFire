@@ -18,6 +18,7 @@ const Content := preload("res://scripts/data/content.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
 const ButtonPrompts := preload("res://scripts/ui/button_prompts.gd")
+const PadNav := preload("res://scripts/ui/pad_nav.gd")
 
 const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
@@ -196,6 +197,8 @@ var using_pad := false
 var pad_family := "xbox"
 ## [Control, Callable] pairs that live_hint() keeps current.
 var _live_hints: Array = []
+## Menu repeat, lost-focus recovery, right-stick scroll, pause on unplug.
+var pad_nav: PadNav
 
 ## Every hint name a prompt may ask btn() for. Prompts are read live from the
 ## InputMap (ButtonPrompts), so a rebound key shows at once; these are the
@@ -274,6 +277,8 @@ func _ready() -> void:
 	UiTheme.install_default()
 	_build_ui()
 	add_child(FlameCursor.new())
+	pad_nav = PadNav.new()
+	add_child(pad_nav)
 	new_game()
 
 
