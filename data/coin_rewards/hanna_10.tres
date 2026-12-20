@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/coin_reward_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hanna_10"
+coins = 10
+name = "Two jars of Balm of Gilead"
+item = "balm"
+count = 2
+scene = ""
+order = 2
+source = "[S] the woman and her lost coin, Luke 15:8-10, and the widow's two mites, Luke 21:2; balm in Gilead, Jer 8:22 [S]; Widow Hanna and her rewards are [G]"

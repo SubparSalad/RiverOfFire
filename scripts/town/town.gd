@@ -28,6 +28,8 @@ const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
 const LayoutData := preload("res://scripts/data/res/town_layout_data.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const SpriteRig := preload("res://scripts/visual/sprite_rig.gd")
+const HiddenFinds := preload("res://scripts/field/hidden_finds.gd")
+const Collectibles := preload("res://scripts/data/collectibles.gd")
 
 ## This town's file (data/places/bethabara.tres): its name, townsfolk, shop,
 ## inn price, Fellowship scenes and chatter place.
@@ -77,6 +79,8 @@ var _busy := false
 var _time := 0.0
 var _rng := RandomNumberGenerator.new()
 var _shop: Control
+## The Lost Coins and Empty Jars in this town (data/collectibles/).
+var finds: HiddenFinds
 
 
 func _ready() -> void:
@@ -88,6 +92,7 @@ func _ready() -> void:
 	_spawn_people()
 	_spawn_party()
 	_build_hud()
+	_add_finds()
 	menu = CampMenu.new()
 	add_child(menu)
 	if GameState.flags.get("prologue", false) or not is_bethabara():
@@ -725,6 +730,16 @@ func _spawn_party() -> void:
 		f.position = leader.position + Vector3(0, 0, slot * 1.3)
 		followers.append(f)
 		slot += 1
+
+
+## Lost Coins and Empty Jars in this town (scripts/field/hidden_finds.gd).
+## Their prompts share the town's prompt line, after people and the waystone.
+func _add_finds() -> void:
+	finds = HiddenFinds.new()
+	finds.name = "HiddenFinds"
+	add_child(finds)
+	var busy := func() -> bool: return _busy
+	finds.setup(GameState.location, Collectibles.place_id(PLACE), leader, Callable(), _prompt, busy)
 
 
 # --- loop ----------------------------------------------------------------------------

@@ -10,6 +10,12 @@ const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 
 const CRUMB_SPACING := 0.22
 const MAX_CRUMBS := 200
+## Walking pace against the run (combat spec, "Field mapping": run by default,
+## L3 or Shift toggles walk). Slow enough for a Lost Coin to glint.
+const WALK_SCALE := 0.45
+
+## The walk toggle, shared by every scene's leader until it is pressed again.
+static var walking := false
 
 var member_id := "rhys"
 var is_leader := false
@@ -93,7 +99,15 @@ func _leader_move() -> Vector3:
 	if not input_enabled or not GameState.can_interact():
 		return Vector3.ZERO
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if walking:
+		v *= WALK_SCALE
 	return Vector3(v.x, 0.0, v.y)
+
+
+## The leader toggles walking (L3 / Shift) whenever the field takes input.
+func _unhandled_input(event: InputEvent) -> void:
+	if is_leader and input_enabled and event.is_action_pressed("walk") and GameState.can_interact():
+		walking = not walking
 
 
 func _follow_move(delta: float) -> Vector3:

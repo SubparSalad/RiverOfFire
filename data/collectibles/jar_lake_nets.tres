@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "jar_lake_nets"
+kind = "jar"
+location = "world"
+region = "lake"
+place = ""
+position = Vector3(-28, 0, -148)
+hidden_under = ""
+scope = "lake"
+hint = "Among the nets drying on the landing."
+order = 12
+source = "[S] the widow's empty vessels, 2 Kgs 4:1-7; the fishermen washing their nets, Luke 5:2 [S]; the jar left at the nets drying at the Lake's landing is [G]"

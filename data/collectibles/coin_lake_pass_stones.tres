@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_lake_pass_stones"
+kind = "coin"
+location = "world"
+region = "lake"
+place = ""
+position = Vector3(10.5, 0, -92)
+hidden_under = "rubble"
+scope = "lake"
+hint = "Under stones fallen from the pass wall, above the riverbed."
+order = 11
+source = "[S] the lost piece of silver, Luke 15:8-10; the coin left at stones fallen in the pass above the riverbed is [G]"

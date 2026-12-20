@@ -21,6 +21,8 @@ const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
 const Places := preload("res://scripts/data/places.gd")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+const HiddenFinds := preload("res://scripts/field/hidden_finds.gd")
+const Collectibles := preload("res://scripts/data/collectibles.gd")
 
 ## This dungeon's file (data/places/gates.tres): its name, encounter area and
 ## chatter place.
@@ -51,6 +53,8 @@ var _busy := false
 var _time := 0.0
 var _rng := RandomNumberGenerator.new()
 var _last_pos := Vector3.INF
+## The Lost Coins lying in the Gates (data/collectibles/).
+var finds: HiddenFinds
 
 
 func _ready() -> void:
@@ -65,6 +69,7 @@ func _ready() -> void:
 	_spawn_party()
 	_spawn_enemies()
 	_build_hud()
+	_add_finds()
 	menu = CampMenu.new()
 	add_child(menu)
 	_place_camera(true)
@@ -228,6 +233,16 @@ func _on_enemy_touched(encounter: String) -> void:
 		return
 	_busy = true
 	GameState.start_battle(encounter, leader.position)
+
+
+## The Lost Coins in the Gates (scripts/field/hidden_finds.gd). Their
+## prompts share the hall's prompt line, after the waystone and the door.
+func _add_finds() -> void:
+	finds = HiddenFinds.new()
+	finds.name = "HiddenFinds"
+	add_child(finds)
+	var busy := func() -> bool: return _busy
+	finds.setup(GameState.location, Collectibles.place_id(PLACE), leader, Callable(), _prompt, busy)
 
 
 # --- loop -------------------------------------------------------------------------

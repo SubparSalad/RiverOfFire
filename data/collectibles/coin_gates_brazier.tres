@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_gates_brazier"
+kind = "coin"
+location = "gates"
+region = ""
+place = "gates"
+position = Vector3(-5.8, 0, 11.8)
+hidden_under = "ash"
+scope = "realms"
+hint = "In the ash spilled from a brazier in the hall."
+order = 18
+source = "[S] the lost piece of silver, Luke 15:8-10; the gates of hell, Matt 16:18 [S]; the coin left at the ash under a brazier in the Gates of Hades is [G]"

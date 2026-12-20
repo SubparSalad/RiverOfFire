@@ -29,6 +29,8 @@ extends RefCounted
 ##   data/waystones/<id>.tres      WaystoneData -> waystones(), Waystones.WAYSTONES (fast travel)
 ##   data/town_layouts/<id>.tres   TownLayoutData -> town_layout(id), a town's buildings, props, walls, lights and exits
 ##   data/fish/<id>.tres           FishData   -> fish(), Fishing.FISH (the fishing pool)
+##   data/collectibles/<id>.tres   CollectibleData -> collectibles(), Collectibles.ALL (Lost Coins and Empty Jars)
+##   data/coin_rewards/<id>.tres   CoinRewardData -> coin_rewards(), Collectibles.REWARDS (Widow Hanna's rewards)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -144,6 +146,16 @@ static func ending_tiers() -> Dictionary:
 ## Pilgrim's waystones [G]: where each stands, in order of the Travel list.
 static func waystones() -> Dictionary:
 	return table("waystones")
+
+
+## The hidden sets' finds (Lost Coins and Empty Jars), in order, and Widow
+## Hanna's rewards for coins, in the order she gives them.
+static func collectibles() -> Dictionary:
+	return table("collectibles")
+
+
+static func coin_rewards() -> Dictionary:
+	return table("coin_rewards")
 
 
 ## Every town layout: id -> TownLayoutData.to_dict().

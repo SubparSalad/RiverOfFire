@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones, fish)
+data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones, fish, collectibles, coin rewards)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -174,6 +174,8 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 | `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
 | `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's (well, stall, waystone, sheepfold, junk heap, sling targets, loom), walls, gates, lamps, trees, grass, exits with their hint label, the camera's south limit; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
+| `data/collectibles/` | `scripts/data/res/collectible_data.gd` | `Collectibles.ALL` (`scripts/data/collectibles.gd`: the Lost Coins and Empty Jars, each with its kind, scene (`world` with a `region`, or `town`/`gates` with a `place`), position, what buries it (`""`, `rubble`, `ash`) and the content scope row it counts toward; `Collectibles.PLAN` is the content scope's table; `scripts/field/hidden_finds.gd` lays them out in each scene, `GameState.collected` keeps what is swept and found) |
+| `data/coin_rewards/` | `scripts/data/res/coin_reward_data.gd` | `Collectibles.REWARDS` (Widow Hanna's rewards: coins needed, item and count, or the scene it opens; `GameState.hanna_rewards_due()` and `give_hanna_reward()` are the hook for her scene) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
@@ -198,7 +200,8 @@ scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
                      (world_streamer.gd), the region base (region.gd) and one
                      builder per region in regions/
-scripts/field/       dungeon field, party walker, field enemies
+scripts/field/       dungeon field, party walker (and the walk toggle), field
+                     enemies, hidden finds (Lost Coins and Empty Jars in any scene)
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
                      Prayer ring, minimap, chatter bubbles, fishing minigame, ending card viewer
@@ -206,12 +209,14 @@ scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
                      objective_target() turns the stage target into a point)
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      places, endings (pick, rescue tier, companion cards),
-                     waystones, fishing (window, pool, judge), chatter lines (data only)
+                     waystones, fishing (window, pool, judge), collectibles (the
+                     hidden sets), chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
                      and their dressings, towns and dungeons, town layouts,
-                     endings and rescue tiers, waystones, fish as .tres files
+                     endings and rescue tiers, waystones, fish, collectibles and
+                     Widow Hanna's coin rewards as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
@@ -293,3 +298,16 @@ tests/               smoke test, screenshot renderer
   Prayer, Resolve and healing instead), Donkey Tack's use (Beast of
   Burden), favourite foods for companions who have not joined, and a
   reward for the 153rd fish.
+- Lost Coins and Empty Jars (`data/collectibles/`) are placed in every area
+  the build has: 13 coins and 5 jars. Still to place: the Prelude's coin (the
+  Prelude has no scene of its own, and its valley has no party lamp, so its
+  coin must sit somewhere lamplit), Harrowmere's four jars (a `town` file
+  with `place = "harrowmere"` appears once the town's place exists), and
+  every later region's share of `Collectibles.PLAN`. Widow Hanna is not in
+  the game: her rewards are data and `GameState.hanna_rewards_due()` /
+  `give_hanna_reward()` wait for her scene, and `rejoice_with_me` (the
+  50-coin feast) sets the flag `rejoice_with_me_open` only. The Widow's Jar
+  recipe can read `GameState.empty_jars()`; the Lamp of Naioth and the lamp
+  lens can raise the gear stat `glint_radius` (`GameState.glint_radius()`).
+  The build has no night: the glint shows by the party's lamp whenever its
+  region's look keeps the lamp lit (every act after the Prelude).
