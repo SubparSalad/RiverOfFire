@@ -55,6 +55,9 @@ const SCRIPTS := [
 	"res://scripts/world/regions/dry_river.gd",
 	"res://scripts/world/regions/lake.gd",
 	"res://scripts/world/regions/tombs.gd",
+	"res://scripts/world/regions/hill_country.gd",
+	"res://scripts/world/regions/ash_wastes.gd",
+	"res://scripts/world/regions/coast.gd",
 	"res://scripts/data/gear.gd",
 	"res://scripts/data/quests.gd",
 	"res://scripts/data/encounters.gd",
@@ -123,6 +126,7 @@ func _ready() -> void:
 	await _test_recruit_fellowship()
 	await _test_world_map()
 	await _test_world_streaming()
+	await _test_act2_regions()
 	await _test_waystones()
 	await _test_field()
 	await _test_objective_marker()
@@ -246,10 +250,11 @@ func _test_content() -> void:
 	# Enemies, encounter areas, party members and chatter.
 	const Encounters := preload("res://scripts/data/encounters.gd")
 	var orders2 := {
-		"enemies": [EnemyFighter.KINDS.keys(), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder"]],
-		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates", "lake_shore", "tombs"]],
-		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
-		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
+		"enemies": [EnemyFighter.KINDS.keys(), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder",
+			"marked_patrol", "scanner_drone", "ash_wolf", "ash_vulture", "wrecker"]],
+		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates", "lake_shore", "tombs", "hill_country", "ash_wastes", "coast"]],
+		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs", "hill_country", "ash_wastes", "coast"]],
+		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living", "ash", "coast_haze"]],
 		"places": [Places.PLACES.keys(), ["bethabara", "gates"]],
 		"town layouts": [Content.town_layouts().keys(), ["bethabara"]],
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
@@ -1638,6 +1643,123 @@ func _test_world_streaming() -> void:
 	await get_tree().process_frame
 
 
+## The Act II regions (content scope, "World content by act"): the Hill
+## Country south of the valley, the Ash Wastes east of it and the Coast west
+## of it open in Act II, each streams in with its landmarks when the party
+## walks there, and the sea stops the party at the waterline.
+func _test_act2_regions() -> void:
+	print("[act ii regions]")
+	const HillCountry := preload("res://scripts/world/regions/hill_country.gd")
+	const AshWastes := preload("res://scripts/world/regions/ash_wastes.gd")
+	const Coast := preload("res://scripts/world/regions/coast.gd")
+	var ids := ["hill_country", "ash_wastes", "coast"]
+	var tiles := {"hill_country": Vector2i(0, 1), "ash_wastes": Vector2i(1, 1), "coast": Vector2i(-1, 1)}
+	var bad: Array[String] = []
+	for id: String in ids:
+		var r: Dictionary = WorldTerrain.REGIONS.get(id, {})
+		if r.is_empty() or r["tile"] != tiles[id] or int(r["opens_act"]) != 2 or r["area"] != id or r["builder"] != id:
+			bad.append(id)
+	check(bad.is_empty(), "the Hill Country, the Ash Wastes and the Coast load from their files, open in Act II (bad: %s)" % [bad])
+	var t1 := WorldTerrain.new(1)
+	var t2 := WorldTerrain.new(2)
+	var closed := true
+	for id: String in ids:
+		var c := WorldTerrain.tile_center(tiles[id])
+		closed = closed and t1.region_at(c.x, c.z) == "" and not t1.walkable(c.x, c.z) and t2.region_at(c.x, c.z) == id
+	var valley_beyond: Array = t1.passes_of("dry_river").map(func(q: Array) -> String: return q[1])
+	check(closed and not valley_beyond.has("hill_country"), "in Act I the three regions are closed and the valley's south wall is whole")
+	var want := {"dry_river": "hill_country", "hill_country": "dry_river", "ash_wastes": "hill_country", "coast": "hill_country"}
+	var pass_bad: Array[String] = []
+	for id: String in ["hill_country", "ash_wastes", "coast"]:
+		var beyond: Array = t2.passes_of(id).map(func(q: Array) -> String: return q[1])
+		if id == "hill_country":
+			if beyond != ["dry_river", "ash_wastes", "coast"]:
+				pass_bad.append("%s -> %s" % [id, beyond])
+		elif beyond != [want[id]]:
+			pass_bad.append("%s -> %s" % [id, beyond])
+		for q: Array in t2.passes_of(id):
+			var at: Vector3 = q[0]
+			var d: Vector2i = WorldTerrain.side_dir(q[2])
+			var step := Vector3(d.x, 0, d.y) * 20.0
+			if not (t2.walkable(at.x, at.z) and t2.walkable(at.x - step.x, at.z - step.z) and t2.walkable(at.x + step.x, at.z + step.z)):
+				pass_bad.append("%s: pass %s not walkable through" % [id, q[2]])
+	var south: Array = t2.passes_of("dry_river").filter(func(q: Array) -> bool: return q[1] == "hill_country")
+	check(pass_bad.is_empty() and south.size() == 1, "in Act II passes join the valley, the Hill Country, the Ash Wastes and the Coast, walkable from both sides (bad: %s)" % [pass_bad])
+	var same := true
+	for k in 30:
+		var z := 60.0 + k * 5.0
+		same = same and is_equal_approx(HillCountry.river_x(z), WorldTerrain.river_x(z))
+	check(same, "the Hill Country's river course is the world's")
+	var sea_x: float = Coast.CENTER.x + Coast.WADE_X
+	check(not t2.walkable(sea_x - 4.0, 140.0) and t2.walkable(sea_x + 4.0, 140.0) and t2.height(sea_x - 10.0, 140.0) < Coast.WATER_Y,
+		"the Coast's sea lies below the water line and the party can't walk into it")
+	check(t2.dressing_id("hill_country") == "dust" and t2.dressing_id("ash_wastes") == "ash" and t2.dressing_id("coast") == "coast_haze",
+		"Act II dresses the new regions in dust, ash and coastal haze")
+	var spots_bad: Array[String] = []
+	for pair: Array in [["hill_country", HillCountry.EBENHOLD_POS], ["hill_country", HillCountry.EBENEZER_POS], ["ash_wastes", AshWastes.CAMP_POS],
+			["ash_wastes", AshWastes.ORACLE_POS], ["coast", Coast.PORT_POS]]:
+		var p: Vector3 = pair[1]
+		if t2.region_at(p.x, p.z) != pair[0] or not t2.walkable(p.x, p.z):
+			spots_bad.append("%s %s" % pair)
+	check(spots_bad.is_empty(), "Ebenhold, the memorial, the hunters' camp, the oracle-house and Port Cassia stand on open ground in their regions (bad: %s)" % [spots_bad])
+
+	# Walking there in Act II.
+	GameState.new_game()
+	GameState.act = 2
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var streamer: WorldStreamer = world.streamer
+	var leader = world.leader
+	var south_at: Vector3 = south[0][0]
+	leader.position = world._y(south_at + Vector3(0, 0, 30))
+	var hill_built: bool = await wait_until(func() -> bool: return streamer.is_built("hill_country") and world.region == "hill_country", 10.0)
+	check(hill_built and world.area_at(leader.position) == "hill_country" and world._title.text == "The Hill Country",
+		"south through the valley's pass the Hill Country streams in and names itself")
+	check(world.find_child("Ebenhold", true, false) != null and world.find_child("ScriptoriumTower", true, false) != null
+		and world.find_child("EbenezerStone", true, false) != null and world.find_children("Terrace*", "Node3D", true, false).size() == 3
+		and world.find_child("Waystone_hill_country", true, false) != null,
+		"the Hill Country has Ebenhold on its ridge, the Ebenezer stone, the terraces and its waystone")
+	var hill = streamer.regions.get("hill_country")
+	check(hill != null and not hill.clear(HillCountry.EBENHOLD_POS) and not hill.clear(HillCountry.EBENHOLD_POS + Vector3(0, 0, -12))
+		and not hill.clear(HillCountry.EBENEZER_POS), "scatter keeps clear of Ebenhold, its gate road and the memorial")
+	var east_at: Vector3 = t2.passes_of("hill_country").filter(func(q: Array) -> bool: return q[1] == "ash_wastes")[0][0]
+	leader.position = world._y(east_at + Vector3(-10, 0, 0))
+	await wait(0.1)
+	leader.position = world._y(east_at + Vector3(24, 0, 0))
+	var ash_built: bool = await wait_until(func() -> bool: return streamer.is_built("ash_wastes") and world.region == "ash_wastes", 10.0)
+	check(ash_built and world.area_at(leader.position) == "ash_wastes" and world.find_child("HuntersCamp", true, false) != null
+		and world.find_child("OracleHouse", true, false) != null and world.find_child("Refinery", true, false) != null
+		and world.find_child("Waystone_ash_wastes", true, false) != null,
+		"east of the hills the Ash Wastes stream in with the hunters' camp, the oracle-house, the refinery and a waystone")
+	var ash = streamer.regions.get("ash_wastes")
+	check(ash != null and not ash.clear(AshWastes.CAMP_POS) and not ash.clear(AshWastes.ORACLE_POS), "scatter keeps clear of the camp and the oracle-house")
+	var west_at: Vector3 = t2.passes_of("hill_country").filter(func(q: Array) -> bool: return q[1] == "coast")[0][0]
+	leader.position = world._y(west_at + Vector3(10, 0, 0))
+	await wait(0.1)
+	leader.position = world._y(west_at + Vector3(-24, 0, 0))
+	var coast_built: bool = await wait_until(func() -> bool: return streamer.is_built("coast") and world.region == "coast", 10.0)
+	check(coast_built and world.area_at(leader.position) == "coast" and world.find_child("Sea", true, false) != null
+		and world.find_child("PortCassia", true, false) != null and world.find_child("ShuttleTower", true, false) != null
+		and world.find_child("Pier", true, false) != null and world.find_child("Waystone_coast", true, false) != null,
+		"west of the hills the Coast streams in with the sea, Port Cassia's gate and tower, the pier and a waystone")
+	check(not streamer.regions.has("ash_wastes"), "the far Ash Wastes are freed behind (%s)" % [streamer.loaded_ids()])
+	var coast = streamer.regions.get("coast")
+	check(coast != null and not coast.clear(Coast.PORT_POS) and not coast.clear(Coast.PIER_POS), "scatter keeps clear of Port Cassia and the pier")
+	# Into the sea: the party stops at the waterline.
+	leader.position = world._y(Vector3(sea_x + 3.0, 0, 140))
+	await get_tree().process_frame
+	leader.position = world._y(Vector3(sea_x - 8.0, 0, 140))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(leader.position.x >= sea_x - 0.1, "the party can't wade into the sea (x %.1f)" % leader.position.x)
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.act = 3
+	GameState.world_pos = Vector3.ZERO
+
+
 ## Waystone fast travel (content scope, Phase 1): the waystones are data
 ## (data/waystones/), each world one stands in its region on open ground and
 ## is raised by that region's builder, praying at one attunes it (kept in
@@ -1650,7 +1772,7 @@ func _test_waystones() -> void:
 		var sc: Script = load(path)
 		check(sc != null and sc.can_instantiate(), "loads " + path)
 	var ws: Dictionary = Waystones.WAYSTONES
-	check(ws.keys() == ["bethabara", "dry_river", "gates_camp", "lake", "tombs"], "waystones load from their files in travel order (%s)" % [ws.keys()])
+	check(ws.keys() == ["bethabara", "dry_river", "gates_camp", "lake", "tombs", "hill_country", "ash_wastes", "coast"], "waystones load from their files in travel order (%s)" % [ws.keys()])
 	var beth: Dictionary = ws.get("bethabara", {})
 	var camp: Dictionary = ws.get("gates_camp", {})
 	var bpos: Vector3 = beth.get("position", Vector3.INF)
@@ -1687,7 +1809,7 @@ func _test_waystones() -> void:
 		for spot: Vector3 in [WorldScript.TAMSIN_CAMP, WorldScript.EWE_POS, WorldScript.PACK_POS, WorldScript.START]:
 			if Vector2(spot.x - p.x, spot.z - p.z).length() < 8.0:
 				bad.append("%s: on a quest spot or the start" % id)
-	check(world_ids == ["dry_river", "lake", "tombs"] and bad.is_empty(),
+	check(world_ids == ["dry_river", "lake", "tombs", "hill_country", "ash_wastes", "coast"] and bad.is_empty(),
 		"each world waystone stands in its region's tile on walkable ground, clear of entrances, passes and quest spots (bad: %s)" % [bad])
 	check(Waystones.in_region("lake").keys() == ["lake"] and Waystones.in_region("nowhere").is_empty() and Waystones.arrival("nowhere") == Vector3.INF,
 		"waystones are found by region")

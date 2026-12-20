@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scanner_drone"
+name = "Scanner Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 200
+atk = 40
+defense = 7
+speed = 2.9
+experience = 55
+pips = 2
+hover = 0.9
+tint = Color(0.8, 1.0, 1.05, 1)
+money = [10, 20]
+drops = [["iron_scrap", 0.45], ["flint", 0.15]]
+order = 12
+source = "[G] a Concord drone that reads the mark, for no man might buy or sell save he that had the mark [S] Rev 13:17"

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "marked_patrol"
+name = "Marked Patrol"
+family = "marked"
+ai = "brute"
+sheet = "warder"
+hp = 300
+atk = 44
+defense = 10
+speed = 3.1
+experience = 60
+pips = 3
+hover = 0.0
+humanoid = true
+tint = Color(0.82, 0.8, 0.76, 1)
+money = [14, 28]
+drops = [["ash_cloth", 0.4], ["iron_scrap", 0.3]]
+order = 11
+source = "[G] a road patrol of the Marked, who check the mark on the right hand or the forehead [S] Rev 13:16-17"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ash_wastes"
+name = "The Ash Wastes"
+level = 18
+formations = [{"w": 28, "enemies": ["ash_wolf", "ash_wolf", "ash_wolf"]}, {"w": 22, "enemies": ["ash_vulture", "ash_vulture"]}, {"w": 16, "enemies": ["spirit", "ash_vulture", "spirit"]}, {"w": 12, "enemies": ["scanner_drone", "ash_wolf", "ash_wolf"]}, {"w": 10, "enemies": ["inquisitor", "spirit"]}, {"w": 7, "enemies": ["ash_wolf@veteran", "ash_vulture", "ash_vulture"]}, {"w": 5, "enemies": ["ash_wolf@leader", "ash_wolf", "ash_wolf"], "rare": true}]
+order = 7
+source = "[S] a dry and thirsty land, Ps 63:1; the formations are [G]"

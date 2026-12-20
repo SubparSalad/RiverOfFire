@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coast"
+name = "The Coast"
+tile = Vector2i(-1, 1)
+area = "coast"
+opens_act = 2
+passes = [{"side": "east", "at": -6.0, "width": 6.0}]
+dressings = PackedStringArray("coast_haze", "coast_haze", "coast_haze", "coast_haze", "coast_haze")
+greenery = 0.45
+builder = "coast"
+rng_seed = 523
+order = 6
+source = "[S] the coast of the great sea, Josh 9:1; ships of Tarshish, Jonah 1:3; the region's name and Port Cassia are [G]"

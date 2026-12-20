@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hill_country"
+name = "The Hill Country"
+tile = Vector2i(0, 1)
+area = "hill_country"
+opens_act = 2
+passes = [{"side": "north", "at": 4.0, "width": 6.0}, {"side": "east", "at": 10.0, "width": 6.0}, {"side": "west", "at": -6.0, "width": 6.0}]
+dressings = PackedStringArray("full", "dry", "dust", "living", "dust")
+greenery = 0.7
+builder = "hill_country"
+rng_seed = 211
+order = 4
+source = "[S] the hill country of Judah, Josh 21:11, Luke 1:39; the stone Ebenezer, 1 Sam 7:12; the region's name and Ebenhold are [G]"

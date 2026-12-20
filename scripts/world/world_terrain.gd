@@ -6,7 +6,8 @@ extends RefCounted
 ## meet without a seam whichever of them is built:
 ##
 ## - the rolling base noise and the Dry River's course are world-wide;
-## - a region's own features (Bethabara's plateau, the crater, the lake) fade
+## - a region's own features (Bethabara's plateau, the crater, the lake, the
+##   Hill Country's terraces, the sea off the Coast) fade
 ##   out well before its edges;
 ## - a mountain wall rises along every tile edge, except where a pass opens
 ##   between two regions that are both open in this act.
@@ -17,6 +18,9 @@ const Content := preload("res://scripts/data/content.gd")
 const DryRiver := preload("res://scripts/world/regions/dry_river.gd")
 const Lake := preload("res://scripts/world/regions/lake.gd")
 const Tombs := preload("res://scripts/world/regions/tombs.gd")
+const HillCountry := preload("res://scripts/world/regions/hill_country.gd")
+const AshWastes := preload("res://scripts/world/regions/ash_wastes.gd")
+const Coast := preload("res://scripts/world/regions/coast.gd")
 
 const TILE := 140.0
 const HALF := 70.0
@@ -33,7 +37,8 @@ const RIVER_SOURCE := Vector2(-130.0, -120.0)
 static var REGIONS: Dictionary = Content.regions()
 static var DRESSINGS: Dictionary = Content.dressings()
 ## builder key -> script (data's RegionData.builder).
-const BUILDERS := {"dry_river": DryRiver, "lake": Lake, "tombs": Tombs}
+const BUILDERS := {"dry_river": DryRiver, "lake": Lake, "tombs": Tombs, "hill_country": HillCountry,
+	"ash_wastes": AshWastes, "coast": Coast}
 
 var act := 3
 var noise := FastNoiseLite.new()
@@ -170,6 +175,12 @@ static func shape(builder: String, x: float, z: float, h: float) -> float:
 			return Lake.shape(x, z, h)
 		"tombs":
 			return Tombs.shape(x, z, h)
+		"hill_country":
+			return HillCountry.shape(x, z, h)
+		"ash_wastes":
+			return AshWastes.shape(x, z, h)
+		"coast":
+			return Coast.shape(x, z, h)
 	return h
 
 
@@ -208,12 +219,22 @@ func walkable(x: float, z: float) -> bool:
 	var out_x := absf(lx) > WALK
 	var out_z := absf(lz) > WALK
 	if not out_x and not out_z:
-		return not (REGIONS[by_tile[t]]["builder"] == "lake" and Lake.blocks(x, z))
+		return not blocked(REGIONS[by_tile[t]]["builder"], x, z)
 	if out_x and out_z:
 		return false
 	if out_z:
 		return in_pass(Vector3i(t.x, t.y if lz < 0.0 else t.y + 1, 0), lx)
 	return in_pass(Vector3i(t.x if lx < 0.0 else t.x + 1, t.y, 1), lz)
+
+
+## Water inside a region that the party cannot wade into (the Lake, the sea).
+static func blocked(builder: String, x: float, z: float) -> bool:
+	match builder:
+		"lake":
+			return Lake.blocks(x, z)
+		"coast":
+			return Coast.blocks(x, z)
+	return false
 
 
 func in_pass(key: Vector3i, along: float) -> bool:

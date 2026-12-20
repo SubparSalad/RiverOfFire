@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coast"
+name = "The coast road"
+location = "world"
+position = Vector3(-96, 0, 128)
+region = "coast"
+arrive = Vector3(0, 0, 2.5)
+order = 8
+source = "[S] the way of the sea, Isa 9:1; the waystone on the coast road is [G]"

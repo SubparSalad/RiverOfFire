@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "wrecker"
+name = "Coast Wrecker"
+family = "marked"
+ai = "caster"
+sheet = "inquisitor"
+hp = 240
+atk = 42
+defense = 6
+speed = 3.0
+experience = 58
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(0.86, 0.92, 0.95, 1)
+money = [16, 32]
+drops = [["reed_bundle", 0.3], ["oil", 0.2]]
+order = 15
+source = "[G] a wrecker who robs travellers on the coast road, as the thieves on the road down to Jericho [S] Luke 10:30"

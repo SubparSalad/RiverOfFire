@@ -336,6 +336,27 @@ func marker(parent: Node3D, text: String, y: float) -> Label3D:
 
 # --- dressing helpers ----------------------------------------------------------------
 
+## Metres from (x, z) to the nearest leg of a path of Vector3 points (y
+## ignored): roads, tracks and trails, for shape(), ground colour and clear().
+static func path_dist(path: Array, x: float, z: float) -> float:
+	var q := Vector2(x, z)
+	var best := INF
+	for i in path.size() - 1:
+		var a := Vector2(path[i].x, path[i].z)
+		var b := Vector2(path[i + 1].x, path[i + 1].z)
+		var t := clampf((q - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+		best = minf(best, (q - (a + (b - a) * t)).length())
+	return best
+
+
+## The shortest of path_dist() over several paths.
+static func paths_dist(paths: Array, x: float, z: float) -> float:
+	var best := INF
+	for path: Array in paths:
+		best = minf(best, path_dist(path, x, z))
+	return best
+
+
 ## Grass over points, one step per 32-metre band of x (two grass chunks
 ## wide, so no chunk is split between steps) so no frame stalls.
 func grass_steps(points: PackedVector3Array, flowers: float, tint_a: Color, tint_b: Color) -> Array[Callable]:

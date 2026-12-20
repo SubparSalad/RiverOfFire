@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hill_country"
+name = "The Hill Country"
+level = 15
+formations = [{"w": 30, "enemies": ["ash_wolf", "ash_wolf"]}, {"w": 22, "enemies": ["marked_patrol", "scanner_drone"]}, {"w": 16, "enemies": ["spirit", "ash_wolf"]}, {"w": 12, "enemies": ["scanner_drone", "scanner_drone"]}, {"w": 10, "enemies": ["marked_patrol", "marked_patrol"]}, {"w": 5, "enemies": ["ash_wolf@veteran", "ash_wolf", "ash_wolf"]}, {"w": 5, "enemies": ["marked_patrol@leader", "scanner_drone", "marked_patrol"], "rare": true}]
+order = 6
+source = "[S] the hill country of Judah, Josh 21:11; the formations are [G]"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hill_country"
+name = "The hill road"
+location = "world"
+position = Vector3(16, 0, 100)
+region = "hill_country"
+arrive = Vector3(0, 0, 2.5)
+order = 6
+source = "[S] Samuel set up a stone and called it Ebenezer, 1 Sam 7:12; the waystone on the hill road is [G]"

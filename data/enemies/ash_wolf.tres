@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ash_wolf"
+name = "Ash Wolf"
+family = "beast"
+ai = "lunger"
+sheet = "jackal"
+hp = 160
+atk = 40
+defense = 3
+speed = 5.4
+experience = 38
+pips = 1
+hover = 0.0
+lunge_speed = 12.0
+windup = 26
+tint = Color(0.78, 0.76, 0.74, 1)
+money = [3, 8]
+drops = [["jackal_hide", 0.5], ["flint", 0.2]]
+order = 13
+source = "[G] the grey beast of the Ash Wastes, after the evening wolves [S] Hab 1:8"

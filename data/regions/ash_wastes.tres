@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ash_wastes"
+name = "The Ash Wastes"
+tile = Vector2i(1, 1)
+area = "ash_wastes"
+opens_act = 2
+passes = [{"side": "west", "at": 10.0, "width": 6.0}]
+dressings = PackedStringArray("ash", "ash", "ash", "ash", "ash")
+greenery = 0.12
+builder = "ash_wastes"
+rng_seed = 389
+order = 5
+source = "[S] a parched land, a salt land and not inhabited, Jer 17:6; the region, the Concord refinery and the oracle-house are [G]"

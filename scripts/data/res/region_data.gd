@@ -30,7 +30,8 @@ extends Resource
 ## How much of the ground is green under any dressing, 0 to 1. A wilderness
 ## of rock and tombs carries less than a river valley.
 @export var greenery := 1.0
-## Which builder in scripts/world/regions/ makes it ("dry_river", "lake", "tombs").
+## Which builder in scripts/world/regions/ makes it ("dry_river", "lake", "tombs",
+## "hill_country", "ash_wastes", "coast").
 @export var builder := ""
 ## Seed for the region's scatter (rocks, trees, grass), so it is the same each visit.
 @export var rng_seed := 1

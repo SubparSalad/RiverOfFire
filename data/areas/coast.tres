@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coast"
+name = "The Coast"
+level = 16
+formations = [{"w": 30, "enemies": ["wrecker", "marked_patrol"]}, {"w": 22, "enemies": ["scanner_drone", "scanner_drone"]}, {"w": 16, "enemies": ["ash_vulture", "ash_vulture", "ash_vulture"]}, {"w": 12, "enemies": ["marked_patrol", "scanner_drone", "wrecker"]}, {"w": 10, "enemies": ["wrecker", "wrecker"]}, {"w": 5, "enemies": ["marked_patrol@veteran", "scanner_drone"]}, {"w": 5, "enemies": ["wrecker@leader", "wrecker", "marked_patrol"], "rare": true}]
+order = 8
+source = "[S] the sea coast, Josh 9:1; the formations are [G]"

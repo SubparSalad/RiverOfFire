@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ash_wastes"
+name = "The hunters' trail"
+location = "world"
+position = Vector3(96, 0, 158)
+region = "ash_wastes"
+arrive = Vector3(0, 0, 2.5)
+order = 7
+source = "[S] set thee up waymarks, make thee high heaps, Jer 31:21; the waystone on the hunters' trail is [G]"

@@ -188,9 +188,11 @@ func _ready() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 
-	# The streamed regions beyond the valley's passes, and the act looks.
+	# The streamed regions beyond the valley's passes, and the act looks; the
+	# Act II regions (Ebenhold from the south, the hunters' camp, Port Cassia).
 	for shot: Array in [["world_lake", Vector3(-22, 0, -138), 3], ["world_tombs", Vector3(120, 0, -4), 3],
-			["world_dry", Vector3(-30, 0, 18), 1], ["world_prelude", Vector3(-4, 0, -2), 0]]:
+			["world_dry", Vector3(-30, 0, 18), 1], ["world_prelude", Vector3(-4, 0, -2), 0],
+			["world_hills", Vector3(-18, 0, 176), 2], ["world_ash", Vector3(116, 0, 166), 2], ["world_coast", Vector3(-150, 0, 174), 2]]:
 		GameState.act = shot[2]
 		GameState.world_pos = shot[1]
 		world = WorldScene.instantiate()

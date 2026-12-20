@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ash_vulture"
+name = "Ash Vulture"
+family = "beast"
+ai = "lunger"
+sheet = "locust"
+hp = 110
+atk = 34
+defense = 2
+speed = 4.6
+experience = 30
+pips = 1
+hover = 1.3
+lunge_speed = 13.0
+windup = 24
+tint = Color(0.72, 0.7, 0.68, 1)
+money = [2, 6]
+drops = [["ash_cloth", 0.25]]
+order = 14
+source = "[G] a carrion bird of the wastes; wheresoever the carcase is, there will the eagles be gathered together [S] Matt 24:28"
