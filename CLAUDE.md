@@ -137,8 +137,12 @@ tests/               smoke test, screenshot renderer
 
 ## Known gaps against the docs
 
-- UI frames are stone and bronze; the style guide asks for parchment panels in
-  wrought-iron frames with gold leaf only on the selection.
+- UI frames (`scripts/ui/ui_theme.gd`) follow the style guide: Ash 1 panels
+  at 90 percent with a Bronze 3 inked border and olive corners in riveted
+  wrought iron, gold leaf only on focus and pressed, a "parchment" frame with
+  INK text for reading surfaces. Still missing: the small flame cursor on the
+  selection, and the Garamond body and Uncial display fonts (Liberation Serif
+  stands in).
 - The per-act party palette swap exists (`PixelArt.sheet_for_act(id, act)`,
   data in `PixelArt.ACT_SWAPS`), but no scene uses it yet; party sprites
   still show their base colours in every act.
