@@ -1528,6 +1528,14 @@ func _test_side_stories_world(world: Node) -> void:
 	SideStories.advance(GameState, "locust_season")
 	check(GameState.quest_done("locust_season") and GameState.harvest == harvest + 3, "Locust Season raises Harvest by 3")
 	check(SideStories.lines(GameState, [["LEAD", "x"]])[0][0] == GameState.party[GameState.leader_id]["name"], "LEAD lines are spoken by the leader")
+	var resolve: int = GameState.resolve
+	await SideStories.play(GameState, "man_at_the_tombs")
+	await SideStories.play(GameState, "man_at_the_tombs")
+	check(GameState.quest_done("man_at_the_tombs") and GameState.resolve == mini(resolve + 3, 100) and GameState.flags.get("grael_to_ashgate", false),
+		"Grael's choice pays its Resolve and sends him to Ashgate")
+	GameState.denarii = 5
+	var picked: int = await SideStories.run_scene(GameState, [["CHOICE", "Feed the crowd?", [{"text": "Buy food", "cost": 200}, {"text": "Keep it", "reward": {"harvest": 1}}]]])
+	check(picked == 1 and GameState.denarii == 5, "a choice the party cannot afford is not offered")
 	GameState.act = 3
 	world.redress()
 	await get_tree().process_frame
