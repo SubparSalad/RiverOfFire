@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, quests, townsfolk, shops)
+data/            content as Godot resource files (items, gear, recipes, quests, enemies, areas, party, chatter, townsfolk, shops)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -158,11 +158,17 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/materials/` | `scripts/data/res/material_data.gd` | `Gear.MATERIALS` |
 | `data/recipes/` | `scripts/data/res/recipe_data.gd` | `Gear.RECIPES` (the Craft page) |
 | `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log) |
+| `data/enemies/` | `scripts/data/res/enemy_data.gd` | `EnemyFighter.KINDS` (Commons and Uniques; tiers stay rules in code) |
+| `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
+| `data/party/` | `scripts/data/res/member_data.gd` | `GameState.MEMBERS` and `RECRUITS` (starting stats, gifts, tactic, starting gear) |
+| `data/chatter/` | `scripts/data/res/chatter_data.gd` | `Chatter.PARTY` (field banter per place); townsfolk mutters are the `mutters` field of their `data/npcs/` file |
 
-The tables keep their old names and shapes (`static var` in `gear.gd` and
-`quests.gd`), so code reads them as before. Still in code, to move next:
-encounters, chatter, starting equipment, the Porter's numbers, and the
-Fellowship scenes.
+The tables keep their old names and shapes (`static var` in `gear.gd`,
+`quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
+reads them as before. Files point at each other by id; the smoke test's
+`[content links]` checks every link (formation enemies, drops, starting gear,
+gifts, chatter speakers), so a broken id fails CI instead of a fight. Still
+in code, to move next: the Porter's numbers and the Fellowship scenes.
 
 ## Map of the code
 
@@ -178,8 +184,9 @@ scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
                      minimap, chatter bubbles
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      chatter lines (data only)
-data/                items, gear, ammo, materials, recipes, quests, townsfolk,
-                     shops as .tres files
+data/                items, gear, ammo, materials, recipes, quests, enemies,
+                     encounter areas, party members, chatter, townsfolk, shops
+                     as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame

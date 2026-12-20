@@ -9,5 +9,6 @@ sheet = "npc_child"
 name = "Bram"
 position = Vector3(3.2, 0, 2.6)
 persona = "Bram, a boy of nine from one of Harrowmere's outlying farms. His mother Hannah, who wears a red shawl, was at the Harrowmere market when the ground opened. He has been feeding the family goats alone. Brave, hopeful, frightened underneath."
+mutters = PackedStringArray("Ninety-nine... ninety-nine...", "Mam'll be home soon.")
 order = 4
 source = "[G] a boy of Harrowmere's farms; his mother Hannah is among the swallowed [G]"

@@ -9,5 +9,6 @@ sheet = "pell"
 name = "Pell"
 position = Vector3(14.5, 0, 4)
 persona = "Pell Ashgrove, twelve, a salvage scavenger from Harrowmere's outskirts who builds bombs out of Concord wreckage. Blunt, curious, fearless, asks the questions adults avoid. Wants Concord iron scrap and wants to come along."
+mutters = PackedStringArray("Scrap. Need scrap.", "This bit goes... there.")
 order = 6
 source = "[G] Pell Ashgrove, recruit (story bible, the cast)"

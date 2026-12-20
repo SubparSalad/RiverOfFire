@@ -63,6 +63,10 @@ const SCRIPTS := [
 	"res://scripts/data/res/material_data.gd",
 	"res://scripts/data/res/recipe_data.gd",
 	"res://scripts/data/res/quest_data.gd",
+	"res://scripts/data/res/enemy_data.gd",
+	"res://scripts/data/res/area_data.gd",
+	"res://scripts/data/res/member_data.gd",
+	"res://scripts/data/res/chatter_data.gd",
 	"res://scripts/ui/flame_cursor.gd",
 ]
 
@@ -78,6 +82,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_test_scripts_load()
 	_test_content()
+	_test_content_links()
 	_test_input_map()
 	_test_pixel_art()
 	_test_act_palette_swap()
@@ -156,7 +161,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 68 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 88 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -206,6 +211,128 @@ func _test_content() -> void:
 		"a quest file gives its stages as an Array")
 	check(Quests.UNIQUE_QUESTS.get("u_tally", {}) == {"title": "Tally", "hint": "Something counts every step taken outside the walls."},
 		"a Unique's log entry keeps title and hint")
+
+	# Enemies, encounter areas, party members and chatter.
+	const Encounters := preload("res://scripts/data/encounters.gd")
+	var orders2 := {
+		"enemies": [EnemyFighter.KINDS.keys(), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder"]],
+		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates"]],
+		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
+		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
+		"chatter places": [ChatterData.PARTY.keys(), ["town", "world", "gates"]],
+	}
+	for k: String in orders2:
+		check(orders2[k][0] == orders2[k][1], "%s load from their files in the old order (%s)" % [k, orders2[k][0]])
+	check(EnemyFighter.KINDS.get("jackal", {}) == {"name": "Jackal", "family": "beast", "ai": "lunger", "hp": 110, "atk": 30, "def": 2,
+		"speed": 5.0, "exp": 22, "pips": 1, "hover": 0.0, "lunge_speed": 11.0, "windup": 28, "money": [2, 6],
+		"drops": [["jackal_hide", 0.45], ["reed_bundle", 0.2]]}, "an enemy file keeps every number, its money and drops")
+	var drone: Dictionary = EnemyFighter.KINDS.get("drone", {})
+	check(not drone.has("sheet") and not drone.has("windup") and not drone.has("unique") and not drone.has("tint")
+		and not drone.has("start") and not drone.has("humanoid"), "unset optional enemy fields stay out, so defaults hold")
+	var tally: Dictionary = EnemyFighter.KINDS.get("u_tally", {})
+	var tint: Color = tally.get("tint", Color.WHITE)
+	check(tally.get("unique", false) and tally.get("sheet", "") == "drone" and tint.is_equal_approx(Color(1.0, 0.86, 0.45))
+		and tally.get("start", "") == "Ten thousand steps. You're looking for something." and tally.get("end", "") == "Ten thousand and one.",
+		"a Unique's file keeps its sheet, tint and barks")
+	var valley: Dictionary = Encounters.AREAS.get("valley", {})
+	var forms: Array = valley.get("formations", [])
+	check(valley.get("level", 0) == 10 and forms.size() == 7 and forms[0] == {"w": 30, "enemies": ["jackal", "jackal"]}
+		and forms[6] == {"w": 5, "enemies": ["warder@leader", "drone", "warder"], "rare": true},
+		"an area file keeps its level and weighted formations")
+	var sizes := forms.map(func(f: Dictionary) -> int: return (f["enemies"] as Array).size())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 30:
+		Encounters.pick("valley", rng).append("x")
+	check(forms.map(func(f: Dictionary) -> int: return (f["enemies"] as Array).size()) == sizes, "a picked formation is a copy")
+	GameState.new_game()
+	var rhys: Dictionary = GameState.party.get("rhys", {})
+	check(GameState.party.keys() == ["rhys", "ilka"] and Array(GameState.party_order) == ["rhys", "ilka"],
+		"a new game starts with the founding members, leads first")
+	check(rhys.get("name", "") == "Rhys Kade" and rhys.get("title", "") == "Concord Ensign" and rhys.get("max_hp", 0) == 320
+		and rhys.get("atk", 0) == 24 and rhys.get("def", 0) == 12 and rhys.get("faith", 0) == 14 and is_equal_approx(float(rhys.get("speed", 0.0)), 6.0)
+		and rhys.get("max_vigor", 0) == 80 and rhys.get("gifts", []) == ["wisdom"] and rhys.get("art_resource", "") == "battery"
+		and rhys.get("tactic", "") == "attack_nearest" and rhys.get("level", 0) == 12 and rhys.get("ward_pips", 0) == 3,
+		"Rhys's file gives the same starting stats as before")
+	check(rhys.get("equip", {}) == {"weapon": "phase_blade", "breastplate": "quilted_jerkin", "shoes": "sandals"}
+		and GameState.party["ilka"]["equip"] == {"weapon": "shepherds_staff", "belt": "rope_girdle", "shoes": "sandals"},
+		"starting equipment comes from the member files")
+	(GameState.party["ilka"]["gifts"] as Array).append("x")
+	(GameState.party["ilka"]["equip"] as Dictionary)["charm"] = "x"
+	check(GameState.MEMBERS["ilka"]["gifts"] == ["healing", "laying_on_hands", "discernment"]
+		and not (GameState.MEMBERS["ilka"]["starting"] as Dictionary).has("charm"), "changing a member in play leaves their file's data alone")
+	GameState.recruit("pell")
+	var pell: Dictionary = GameState.party.get("pell", {})
+	check(pell.get("title", "") == "Salvage Scavenger" and pell.get("equip", {}) == {"weapon": "scrap_satchel", "shoes": "sandals", "helmet": "felt_cap"}
+		and pell.get("ammo", "") != "", "a recruit joins from their file, with starting gear and their endless ammo")
+	GameState.new_game()
+	var world_lines: Array = ChatterData.PARTY.get("world", [])
+	check((ChatterData.PARTY.get("town", []) as Array).size() == 6 and world_lines.size() == 8 and (ChatterData.PARTY.get("gates", []) as Array).size() == 6
+		and world_lines[0][2] == ["ilka", "Both. Matthew twelve, forty-three."], "chatter files keep every exchange in order")
+	check(ChatterData.TOWNSFOLK.size() == 7 and ChatterData.TOWNSFOLK.get("bram", []) == ["Ninety-nine... ninety-nine...", "Mam'll be home soon."],
+		"townsfolk mutters come from their own files (%d)" % ChatterData.TOWNSFOLK.size())
+
+
+## Content files point at each other by id. A writer editing one file should
+## hear about a broken link here, not from a crash in a fight.
+func _test_content_links() -> void:
+	print("[content links]")
+	const Encounters := preload("res://scripts/data/encounters.gd")
+	const Quests := preload("res://scripts/data/quests.gd")
+	var known_loot := {}
+	for table: Dictionary in [Gear.GEAR, Gear.AMMO, Gear.MATERIALS, GameState.ITEMS]:
+		for k: String in table:
+			known_loot[k] = true
+	var bad: Array[String] = []
+	for area: String in Encounters.AREAS:
+		for f: Dictionary in Encounters.AREAS[area]["formations"]:
+			if int(f.get("w", 0)) <= 0 or (f.get("enemies", []) as Array).is_empty():
+				bad.append("%s: empty or weightless formation" % area)
+			for k: String in f.get("enemies", []):
+				var parts := k.split("@")
+				if not EnemyFighter.KINDS.has(parts[0]) or (parts.size() > 1 and not EnemyFighter.TIERS.has(parts[1])):
+					bad.append("%s: %s" % [area, k])
+	check(bad.is_empty(), "every formation names known enemies and tiers (bad: %s)" % [bad])
+	bad.clear()
+	var sheets_ok := true
+	for k: String in EnemyFighter.KINDS:
+		var e: Dictionary = EnemyFighter.KINDS[k]
+		sheets_ok = sheets_ok and PixelArt.sheet(e.get("sheet", k)).has("albedo")
+		var money: Array = e.get("money", [])
+		if money.size() != 2 or int(money[0]) > int(money[1]):
+			bad.append("%s: money" % k)
+		for d: Array in e.get("drops", []):
+			if d.size() != 2 or not known_loot.has(d[0]) or float(d[1]) <= 0.0 or float(d[1]) > 1.0:
+				bad.append("%s: drop %s" % [k, d])
+		if e.get("unique", false) and not Quests.UNIQUE_QUESTS.has(k):
+			bad.append("%s: Unique with no quest log entry" % k)
+	check(sheets_ok, "every enemy file names a sprite sheet that exists")
+	check(bad.is_empty(), "every enemy drops known loot, has a money range, and each Unique has a log entry (bad: %s)" % [bad])
+	bad.clear()
+	for id: String in GameState.MEMBERS:
+		var m: Dictionary = GameState.MEMBERS[id]
+		for slot: String in m["starting"]:
+			var gid: String = m["starting"][slot]
+			var g: Dictionary = Gear.GEAR.get(gid, {})
+			if g.is_empty() or g["slot"] != slot or String(g.get("user", id)) != id:
+				bad.append("%s: %s %s" % [id, slot, gid])
+		for gift: String in m["gifts"]:
+			if not GameState.GIFTS.has(gift):
+				bad.append("%s: gift %s" % [id, gift])
+		if not GameState.TACTICS.has(m["tactic"]) or not ["vigor", "battery"].has(m["art_resource"]):
+			bad.append("%s: tactic or art resource" % id)
+	check(bad.is_empty(), "every member starts with gear of the right slot and owner, known gifts and a known tactic (bad: %s)" % [bad])
+	bad.clear()
+	for place: String in ChatterData.PARTY:
+		for ex: Array in ChatterData.PARTY[place]:
+			for line: Array in ex:
+				if line.size() != 2 or not GameState.MEMBERS.has(line[0]) or String(line[1]).strip_edges() == "":
+					bad.append("%s: %s" % [place, line])
+	for id: String in ChatterData.TOWNSFOLK:
+		for line: String in ChatterData.TOWNSFOLK[id]:
+			if line.strip_edges() == "":
+				bad.append("empty mutter for %s" % id)
+	check(bad.is_empty(), "every chatter line has a party speaker and words (bad: %s)" % [bad])
 
 
 func _test_scripts_load() -> void:

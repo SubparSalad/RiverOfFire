@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gates"
+name = "The Gates of Hades"
+level = 14
+formations = [{"w": 25, "enemies": ["drone", "drone"]}, {"w": 25, "enemies": ["spirit", "spirit", "spirit"]}, {"w": 20, "enemies": ["drone", "spirit", "drone"]}, {"w": 12, "enemies": ["inquisitor", "spirit"]}, {"w": 8, "enemies": ["warder@veteran", "drone"]}, {"w": 5, "enemies": ["locust", "locust", "spirit@veteran"]}, {"w": 5, "enemies": ["warder@leader", "inquisitor", "drone"], "rare": true}]
+order = 3
+source = "[S] the gates of Hades (Matt 16:18); the realm as a place is [T]"

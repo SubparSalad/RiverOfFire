@@ -9,5 +9,6 @@ sheet = "npc_kneeler"
 name = "Ezra"
 position = Vector3(6.5, 0, -18.5)
 persona = "Ezra, a townsman kneeling in the street toward the seraph light on the horizon. He believes the shining angels will heal the land; he saw a neighbour's sight restored. Defensive, sincere, a little ashamed."
+mutters = PackedStringArray("Holy, holy...", "It's still shining.")
 order = 7
 source = "[G] a townsman drawn to the seraph light; angels of light lie (2 Cor 11:14 [S])"

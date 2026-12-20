@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/member_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "rhys"
+name = "Rhys Kade"
+title = "Concord Ensign"
+founding = true
+hp = 320
+atk = 24
+defense = 12
+faith = 14
+speed = 6.0
+vigor = 80
+gifts = ["wisdom"]
+art_resource = "battery"
+tactic = "attack_nearest"
+starting = {"weapon": "phase_blade", "breastplate": "quilted_jerkin", "shoes": "sandals"}
+order = 1
+source = "[G] Rhys Kade, co-lead (story bible, the cast)"

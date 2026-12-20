@@ -158,10 +158,10 @@ Both need the Godot 4.7.2 export templates (Editor → Manage Export Templates).
 │   ├── autoload/                       GameState, InputSetup, Graphics, Sfx, AIDialogue
 │   ├── battle/                         battle manager, combatants, party AI, enemies, the Porter
 │   ├── field/  town/  world/           the Gates of Hades, Bethabara, the world map
-│   ├── data/                           gear, quests, encounters, chatter lines
+│   ├── data/                           content loader and the tables it fills (gear, quests, encounters, chatter)
 │   ├── ui/                             theme, camp menu, battle HUD, Prayer ring, minimap
 │   └── visual/                         procedural pixel art, portraits, sprite rig, set dressing
-├── data/                               content as resource files: items, gear, recipes, quests, people
+├── data/                               content as resource files: items, gear, recipes, quests, enemies, areas, party, chatter, people
 ├── shaders/                            sprites, triplanar stone and bronze, rock, lava, flame
 ├── assets/fonts/                       EB Garamond and Uncial Antiqua (SIL Open Font License)
 ├── tests/                              headless smoke test, screenshot renderer

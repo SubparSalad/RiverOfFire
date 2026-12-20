@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "u_grinder"
+name = "The Grinder"
+family = "marked"
+ai = "caster"
+sheet = "inquisitor"
+hp = 1100
+atk = 46
+defense = 10
+speed = 3.0
+experience = 500
+pips = 4
+hover = 0.0
+humanoid = true
+unique = true
+tint = Color(1.0, 0.75, 0.6, 1.0)
+start_line = "Oh. You again. Still here, killing the same drones?"
+end_line = "Fine. Keep it. I've had worse."
+money = [150, 150]
+drops = [["humility_band", 1.0]]
+order = 10
+source = "[G] a Unique (content scope, \"Uniques\")"

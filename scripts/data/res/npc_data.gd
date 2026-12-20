@@ -11,6 +11,9 @@ extends Resource
 @export var position := Vector3.ZERO
 ## Who they are, for the optional AI dialogue (AIDialogue) and for writers.
 @export_multiline var persona := ""
+## What they mutter as the party passes close (field chatter), shown in a
+## bubble over their head.
+@export var mutters: PackedStringArray = PackedStringArray()
 ## Spawn order (lower first).
 @export var order := 0
 ## Story source tag (CLAUDE.md rule 1).

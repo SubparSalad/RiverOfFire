@@ -19,45 +19,14 @@ extends "res://scripts/battle/combatant.gd"
 ## down, and sparing them is mercy (content scope: "Mercy").
 
 const Projectile := preload("res://scripts/battle/projectile.gd")
+const Content := preload("res://scripts/data/content.gd")
 
 const FLASH_LEAD := 12
-## Tags: [S] scripture, [T] tradition, [G] invented by the game.
-const KINDS := {
-	# Concord rig drone [G].
-	"drone": {"name": "Rig Drone", "family": "concord", "ai": "shooter", "hp": 170, "atk": 34, "def": 6, "speed": 2.6,
-		"exp": 40, "pips": 2, "hover": 0.7, "money": [6, 14], "drops": [["iron_scrap", 0.35]]},
-	# Unclean spirit, "wandering through waterless places" (Matt 12:43) [S].
-	"spirit": {"name": "Unclean Spirit", "family": "spirit", "ai": "lunger", "hp": 140, "atk": 38, "def": 3, "speed": 3.3,
-		"exp": 35, "pips": 1, "hover": 0.25, "money": [4, 10], "drops": [["ash_cloth", 0.15]]},
-	# Jackals of the ruins (Isa 13:22) [S]; the beast is [G].
-	"jackal": {"name": "Jackal", "family": "beast", "ai": "lunger", "hp": 110, "atk": 30, "def": 2, "speed": 5.0,
-		"exp": 22, "pips": 1, "hover": 0.0, "lunge_speed": 11.0, "windup": 28, "money": [2, 6],
-		"drops": [["jackal_hide", 0.45], ["reed_bundle", 0.2]]},
-	# Concord warder [G]: prison guard with a shock baton.
-	"warder": {"name": "Concord Warder", "family": "concord", "ai": "brute", "hp": 260, "atk": 40, "def": 10, "speed": 3.0,
-		"exp": 45, "pips": 3, "hover": 0.0, "humanoid": true, "money": [10, 22], "drops": [["iron_scrap", 0.5], ["flint", 0.25]]},
-	# Locust from the pit, crowned, scorpion-tailed (Rev 9:3-10) [S].
-	"locust": {"name": "Pit Locust", "family": "spirit", "ai": "lunger", "hp": 70, "atk": 26, "def": 1, "speed": 4.4,
-		"exp": 16, "pips": 1, "hover": 0.9, "lunge_speed": 12.0, "windup": 26, "money": [1, 4], "drops": [["locust_wing", 0.35]]},
-	# Inquisitor of the Marked [G]; sorcery belongs to the enemy (Deut 18:10-12) [S].
-	"inquisitor": {"name": "Marked Inquisitor", "family": "marked", "ai": "caster", "hp": 200, "atk": 36, "def": 6, "speed": 2.8,
-		"exp": 50, "pips": 2, "hover": 0.0, "humanoid": true, "money": [14, 30], "drops": [["ash_cloth", 0.5], ["oil", 0.2]]},
-	# --- Uniques (content scope, "Uniques") [G] --------------------------------------
-	"u_waited": {"name": "The One Who Waited", "family": "spirit", "ai": "lunger", "sheet": "spirit", "hp": 950, "atk": 44, "def": 6,
-		"speed": 3.6, "exp": 400, "pips": 4, "hover": 0.35, "unique": true, "tint": Color(0.7, 0.85, 1.0),
-		"start": "I thought you had gone.", "end": "...You came back, though.", "money": [80, 80], "drops": [["sabbath_stone", 1.0]]},
-	"u_tally": {"name": "Tally", "family": "concord", "ai": "shooter", "sheet": "drone", "hp": 820, "atk": 42, "def": 10,
-		"speed": 3.0, "exp": 380, "pips": 4, "hover": 0.8, "unique": true, "tint": Color(1.0, 0.86, 0.45),
-		"start": "Ten thousand steps. You're looking for something.", "end": "Ten thousand and one.", "money": [120, 120],
-		"drops": [["pedometer_charm", 1.0]]},
-	"u_again": {"name": "Again", "family": "spirit", "ai": "lunger", "sheet": "spirit", "hp": 520, "atk": 40, "def": 4,
-		"speed": 3.8, "exp": 300, "pips": 3, "hover": 0.3, "unique": true, "tint": Color(0.85, 0.7, 1.0),
-		"start": "Again? All right. Again.", "end": "...Again?", "money": [60, 60], "drops": [["patience_band", 1.0]]},
-	"u_grinder": {"name": "The Grinder", "family": "marked", "ai": "caster", "sheet": "inquisitor", "hp": 1100, "atk": 46, "def": 10,
-		"speed": 3.0, "exp": 500, "pips": 4, "hover": 0.0, "humanoid": true, "unique": true, "tint": Color(1.0, 0.75, 0.6),
-		"start": "Oh. You again. Still here, killing the same drones?", "end": "Fine. Keep it. I've had worse.",
-		"money": [150, 150], "drops": [["humility_band", 1.0]]},
-}
+## Enemy kinds: id -> {name, family, ai, hp, atk, def, speed, exp, pips, hover,
+## money, drops, and optional sheet, lunge_speed, windup, humanoid, unique,
+## tint, start, end}, from the resource files in res://data/enemies/
+## (EnemyData, each tagged [S], [T] or [G]). Uniques are kinds with unique set.
+static var KINDS: Dictionary = Content.enemies()
 
 ## Tier rules (content scope): Veteran +50% HP, one more Ward pip; Leader
 ## buffs its allies until it is Broken and always drops a Fine item.

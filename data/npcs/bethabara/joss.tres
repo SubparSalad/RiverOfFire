@@ -9,5 +9,6 @@ sheet = "npc_deserter"
 name = "Joss"
 position = Vector3(-7, 0, 3.5)
 persona = "Joss, a Concord rig welder who deserted the drilling crew at the crater. Nervous, cynical, decent. He knows the bright one at the gates calls himself the Porter, runs the Concord prisons and the rig, and that his light hums because projectors hum: someone who looks straight through it will see a man in a harness. He also knows the rig drones flash red before they fire, and that stepping back right at the flash makes the shot miss."
+mutters = PackedStringArray("...shouldn't have welded it.", "Keep your voice down.")
 order = 5
 source = "[G] a deserter from the Concord rig crew"

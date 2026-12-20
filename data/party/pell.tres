@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/member_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pell"
+name = "Pell Ashgrove"
+title = "Salvage Scavenger"
+founding = false
+hp = 210
+atk = 20
+defense = 7
+faith = 18
+speed = 6.0
+vigor = 90
+gifts = []
+art_resource = "vigor"
+tactic = "stay_back_support"
+starting = {"weapon": "scrap_satchel", "shoes": "sandals", "helmet": "felt_cap"}
+order = 4
+source = "[G] Pell Ashgrove, recruit (story bible, the cast)"

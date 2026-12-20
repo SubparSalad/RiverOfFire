@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "warder"
+name = "Concord Warder"
+family = "concord"
+ai = "brute"
+hp = 260
+atk = 40
+defense = 10
+speed = 3.0
+experience = 45
+pips = 3
+hover = 0.0
+humanoid = true
+money = [10, 22]
+drops = [["iron_scrap", 0.5], ["flint", 0.25]]
+order = 4
+source = "[G] a Concord prison warder with a shock baton"

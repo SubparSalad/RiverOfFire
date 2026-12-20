@@ -9,5 +9,6 @@ sheet = "npc_innkeeper"
 name = "Hosea"
 position = Vector3(-10.5, 0, -3.5)
 persona = "Hosea, Bethabara's innkeeper. Big, warm, grumbles while giving away soup to refugees for free. Makes jokes about Rhys's Concord manners. Rents beds for ten denarii."
+mutters = PackedStringArray("Soup's on!", "Hayloft's full again...")
 order = 2
 source = "[G] innkeeper of Bethabara"

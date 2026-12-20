@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "world"
+exchanges = [[["ilka", "Stay off the riverbed. Things wait in dry places."], ["rhys", "Is that scripture or shepherding?"], ["ilka", "Both. Matthew twelve, forty-three."]], [["rhys", "The grass out here moves like a sea."], ["ilka", "You've never seen a sea that wasn't out a window."]], [["ilka", "Ninety and nine on the hills. You always go after the one."]], [["rhys", "My boots were built for ship decks."], ["ilka", "Then walk like the deck's moving. It helps."]], [["pell", "If I find a drone that still flies, I'm keeping it."], ["rhys", "If you find a drone that still flies, we're running."]], [["pell", "Question. Do jackals have names? The big ones should."]], [["tamsin", "Jackal sign. Fresh. Walk softer."]], [["tamsin", "Wind's from the crater. Smell it."], ["ilka", "Iron and smoke."], ["tamsin", "And something old."]]]
+order = 2
+source = "[G] party banter in each speaker's voice (story bible, the cast); scripture in it is KJV with the reference"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "inquisitor"
+name = "Marked Inquisitor"
+family = "marked"
+ai = "caster"
+hp = 200
+atk = 36
+defense = 6
+speed = 2.8
+experience = 50
+pips = 2
+hover = 0.0
+humanoid = true
+money = [14, 30]
+drops = [["ash_cloth", 0.5], ["oil", 0.2]]
+order = 6
+source = "[G] an inquisitor of the Marked; sorcery belongs to the enemy [S] Deut 18:10-12"

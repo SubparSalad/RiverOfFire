@@ -9,5 +9,6 @@ sheet = "npc_merchant"
 name = "Lydia"
 position = Vector3(-2, 0, -12.5)
 persona = "Lydia, a seller of purple cloth who also trades bread, lamp oil and medicine at the market. Shrewd, generous, a believer. Has a sharp eye for a bargain and for liars."
+mutters = PackedStringArray("Bread! Balm! Lamp oil!", "Purple cloth, finest on the river.")
 order = 3
 source = "[G] a dye-seller named for Lydia of Thyatira, Acts 16:14 [S]"

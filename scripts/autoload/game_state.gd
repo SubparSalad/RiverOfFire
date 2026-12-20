@@ -98,12 +98,13 @@ const ARTS := {
 	],
 }
 
+## Every party member, from res://data/party/ (MemberData): id -> {name, title,
+## founding, hp, atk, def, faith, speed, vigor, gifts, art_resource, tactic,
+## level, ward_pips, starting}. Founding members start a new game in the party.
+var MEMBERS: Dictionary = Content.members()
 ## Companions who join through optional quests (content scope, "How each
-## companion is met"). Same fields as _member().
-const RECRUITS := {
-	"tamsin": ["Tamsin Reed", "Huntress of the Ash Wastes", 250, 22, 8, 12, 6.2, 90, [], "vigor", "stay_back_support"],
-	"pell": ["Pell Ashgrove", "Salvage Scavenger", 210, 20, 7, 18, 6.0, 90, [], "vigor", "stay_back_support"],
-}
+## companion is met"): the members not marked founding, same fields as MEMBERS.
+var RECRUITS: Dictionary = _recruits()
 
 ## The Armor of God (story bible): six named slots. Shown on the status page.
 const ARMOR_SLOTS := ["Belt of Truth", "Breastplate of Righteousness", "Shoes of Readiness",
@@ -229,11 +230,10 @@ func _process(delta: float) -> void:
 
 
 func new_game() -> void:
-	party = {
-		"rhys": _member("Rhys Kade", "Concord Ensign", 320, 24, 12, 14, 6.0, 80, ["wisdom"], "battery", "attack_nearest"),
-		"ilka": _member("Ilka Venn", "Shepherd of Harrowmere", 260, 17, 9, 32, 5.6, 100,
-			["healing", "laying_on_hands", "discernment"], "vigor", "stay_back_support"),
-	}
+	party = {}
+	for id: String in MEMBERS:
+		if MEMBERS[id]["founding"]:
+			party[id] = _member(id)
 	prayer = 60.0
 	resolve = 60
 	harvest = 0
@@ -264,26 +264,37 @@ func new_game() -> void:
 	current_formation = []
 	encounter_opening = "normal"
 	uniques = {}
-	party_order = ["rhys", "ilka"]
+	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
 	quest_start("expedition")
 	_snapshot = {}
 
 
-func _member(display: String, title: String, hp: int, atk: int, def: int, fth: int, speed: float,
-		art_pool: int, gifts: Array, art_resource: String, tactic: String) -> Dictionary:
+func _recruits() -> Dictionary:
+	var out := {}
+	for id: String in MEMBERS:
+		if not MEMBERS[id]["founding"]:
+			out[id] = MEMBERS[id]
+	return out
+
+
+## A member's party entry at the start, from their file in data/party/.
+func _member(id: String) -> Dictionary:
+	var d: Dictionary = MEMBERS[id]
+	var hp: int = d["hp"]
+	var pool: int = d["vigor"]
 	return {
-		"name": display, "title": title, "max_hp": hp, "hp": hp, "atk": atk,
-		"def": def, "faith": fth, "speed": speed, "level": 12, "exp": 0, "gifts": gifts,
-		"max_vigor": art_pool, "vigor": art_pool, "art_resource": art_resource,
-		"tactic": tactic, "ward_pips": 3, "equip": {}, "ammo": "",
+		"name": d["name"], "title": d["title"], "max_hp": hp, "hp": hp, "atk": d["atk"],
+		"def": d["def"], "faith": d["faith"], "speed": d["speed"], "level": d["level"], "exp": 0,
+		"gifts": (d["gifts"] as Array).duplicate(), "max_vigor": pool, "vigor": pool,
+		"art_resource": d["art_resource"], "tactic": d["tactic"], "ward_pips": d["ward_pips"], "equip": {}, "ammo": "",
 	}
 
 
 func _equip_starting(id: String) -> void:
 	var m: Dictionary = party[id]
-	m["equip"] = (Gear.STARTING.get(id, {}) as Dictionary).duplicate()
+	m["equip"] = (MEMBERS.get(id, {}).get("starting", {}) as Dictionary).duplicate()
 	for ammo_id: String in Gear.AMMO:
 		if Gear.AMMO[ammo_id]["user"] == id and Gear.AMMO[ammo_id].get("infinite", false):
 			m["ammo"] = ammo_id
@@ -295,8 +306,7 @@ func _equip_starting(id: String) -> void:
 func recruit(id: String) -> bool:
 	if party.has(id) or not RECRUITS.has(id):
 		return false
-	var r: Array = RECRUITS[id]
-	party[id] = _member(r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10])
+	party[id] = _member(id)
 	# A recruit joins at the party's level.
 	var lvl := 1
 	for mid: String in party:

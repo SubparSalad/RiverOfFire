@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "u_waited"
+name = "The One Who Waited"
+family = "spirit"
+ai = "lunger"
+sheet = "spirit"
+hp = 950
+atk = 44
+defense = 6
+speed = 3.6
+experience = 400
+pips = 4
+hover = 0.35
+unique = true
+tint = Color(0.7, 0.85, 1.0, 1.0)
+start_line = "I thought you had gone."
+end_line = "...You came back, though."
+money = [80, 80]
+drops = [["sabbath_stone", 1.0]]
+order = 7
+source = "[G] a Unique (content scope, \"Uniques\")"

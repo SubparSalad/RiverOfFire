@@ -9,5 +9,6 @@ sheet = "npc_elder"
 name = "Elder Miriam"
 position = Vector3(11, 0, -6)
 persona = "Elder Miriam, white-haired keeper of Bethabara's chapel. Steady, kind, plain-spoken. Knows scripture and the old pilgrim roads. She knows the old pilgrims set waystones even on the road down, and that prayer at them steadies a frightened heart. She distrusts the seraphs because they demand worship."
+mutters = PackedStringArray("Mind the steps, child.", "The waystones. Don't forget the waystones.")
 order = 1
 source = "[G] townswoman of Bethabara (John 1:28 [S] for the town)"

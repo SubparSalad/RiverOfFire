@@ -30,14 +30,6 @@ const TIERS := {
 ## id, or absent for anyone. price 0 means it is never sold.
 static var GEAR: Dictionary = Content.gear()
 
-## What a member starts the game wearing.
-const STARTING := {
-	"rhys": {"weapon": "phase_blade", "breastplate": "quilted_jerkin", "shoes": "sandals"},
-	"ilka": {"weapon": "shepherds_staff", "belt": "rope_girdle", "shoes": "sandals"},
-	"tamsin": {"weapon": "reed_bow", "belt": "rope_girdle", "shoes": "sandals", "helmet": "felt_cap"},
-	"pell": {"weapon": "scrap_satchel", "shoes": "sandals", "helmet": "felt_cap"},
-}
-
 ## Ammunition, from res://data/ammo/ (AmmoData). "infinite" kinds never run
 ## out. power multiplies the shot. Effects: "burn" (damage over time with a
 ## flame), "bleed" (extra Ward damage), "blast" (hits everything near the impact).

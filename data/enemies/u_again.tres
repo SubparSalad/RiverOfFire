@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "u_again"
+name = "Again"
+family = "spirit"
+ai = "lunger"
+sheet = "spirit"
+hp = 520
+atk = 40
+defense = 4
+speed = 3.8
+experience = 300
+pips = 3
+hover = 0.3
+unique = true
+tint = Color(0.85, 0.7, 1.0, 1.0)
+start_line = "Again? All right. Again."
+end_line = "...Again?"
+money = [60, 60]
+drops = [["patience_band", 1.0]]
+order = 9
+source = "[G] a Unique (content scope, \"Uniques\")"

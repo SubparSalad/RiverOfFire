@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "spirit"
+name = "Unclean Spirit"
+family = "spirit"
+ai = "lunger"
+hp = 140
+atk = 38
+defense = 3
+speed = 3.3
+experience = 35
+pips = 1
+hover = 0.25
+money = [4, 10]
+drops = [["ash_cloth", 0.15]]
+order = 2
+source = "[S] an unclean spirit that \"walketh through dry places\" (Matt 12:43)"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "town"
+exchanges = [[["ilka", "Fig trees. I'd forgotten what they smell like."], ["rhys", "Like something that isn't burning."]], [["rhys", "Everyone here keeps feeding us."], ["ilka", "That's what towns of the Way do, Rhys. Eat the bread."]], [["pell", "Can I take the well apart? Just to look. I'll put it back."], ["ilka", "No."]], [["pell", "Why do people kneel to lights? Lights don't even have knees."]], [["tamsin", "Too many walls. Too few ways out."]], [["tamsin", "Your Concord built that crater rig, Ensign."], ["rhys", "...I know."]]]
+order = 1
+source = "[G] party banter in each speaker's voice (story bible, the cast); scripture in it is KJV with the reference"
