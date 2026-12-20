@@ -36,7 +36,7 @@ const WAYSTONE_POS := Vector3(-4.5, 0, 33.0)
 const START_POS := Vector3(0, 0, 40.0)
 const TOWN_START := Vector3(0, 0, 8.0)
 
-## Items (Star Ocean style consumables, renamed for the setting).
+## Items (classic action JRPG consumables, renamed for the setting).
 const ITEMS := {
 	"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 	"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -44,7 +44,7 @@ const ITEMS := {
 	"myrrh": {"name": "Myrrh", "desc": "Raises a fallen ally with half their HP.", "price": 90, "revive": 0.5},
 }
 
-## Party tactics: how an AI-driven member fights (Star Ocean's "Strategy").
+## Party tactics: how an AI-driven member fights (the genre's classic strategy menu).
 const TACTICS := {
 	"aggressive": {"name": "Attack with all your might", "desc": "Close in on the strongest foe and spend Arts freely."},
 	"attack_nearest": {"name": "Attack the nearest enemy", "desc": "Fight whoever is closest. Arts when they will land."},
@@ -1032,7 +1032,7 @@ func say(lines: Array) -> void:
 	_dlg_closed_ms = Time.get_ticks_msec()
 
 
-## The speaker's painted portrait stands at the left of the box, SO2-style;
+## The speaker's painted portrait stands at the left of the box, classic JRPG style;
 ## the text moves over to make room. Narration and unknown speakers get none.
 func _show_portrait(speaker: String) -> void:
 	var tex: Texture2D = Portraits.for_speaker(speaker)

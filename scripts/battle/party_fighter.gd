@@ -25,12 +25,12 @@ const CHAIN_POWER := [1.0, 1.0, 1.5]
 const ART_RANGE := 6.0
 const BACKSTEP_TICKS := 22
 const STAND_WINDOW := 10
-## Resource tuning (see docs/tuning.md for the comparison with other games).
+## Resource tuning (see docs/design/tuning.md for the comparison with genre archetypes).
 ## Vigor is breath: it comes back on its own, fastest when you stop swinging
-## (as Tales of Arise's AG refills more slowly while attacking).
+## (as a modern action JRPG's technique gauge refills more slowly while attacking).
 ## The battery is a generator: a slow trickle, but every landed basic hit
-## charges it (as Diablo IV's Fury builds from basic attacks).
-## Stand Firm is the big refill (as an Arise boost attack refills AG).
+## charges it (as an action RPG's rage resource builds from basic attacks).
+## Stand Firm is the big refill (as a team strike refills a technique gauge).
 const REGEN_VIGOR := 5.0
 const REGEN_BATTERY := 1.5
 const HIT_GAIN := 2.0

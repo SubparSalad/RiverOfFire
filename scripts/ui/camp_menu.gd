@@ -1,5 +1,5 @@
 extends CanvasLayer
-## The camp menu (Star Ocean's main menu), opened with Start / Tab / Esc in
+## The camp menu (the classic JRPG main menu), opened with Start / Tab / Esc in
 ## town, on the world map and in the field. It pauses the game.
 ##   Items        use consumables on a party member
 ##   Equip        weapon, the Armor of God slots, a charm, and ammunition
@@ -191,7 +191,7 @@ func _refresh_party() -> void:
 	var w := mini(520, int(1240.0 / maxf(1.0, GameState.party_order.size())) - 40)
 	for id: String in GameState.party_order:
 		var m: Dictionary = GameState.party[id]
-		# Each member's painted face beside their bars, as in SO2's menus.
+		# Each member's painted face beside their bars, as in classic JRPG menus.
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 12)
 		cell.add_child(_portrait_rect(Portraits.face(id), Vector2(84, 84), "face_" + id))

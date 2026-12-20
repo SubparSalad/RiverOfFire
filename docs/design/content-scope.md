@@ -4,15 +4,15 @@ Dec 6, 2026 · @d
 
 ## How big the game is
 
-Requiem is planned at Star Ocean: The Second Story R scale: 45 to 55 hours for the story and 110 to 130 hours for everything. The [story bible](https://claude.ai/artifact/DvBSKADvhJfaj3EY1nUtAS) already fixes the frame: 9 Cradle regions with 13 towns, 2 orbital cities (Aurelion and Vesper), 7 realms below, 16 story dungeons, 4 optional dungeons, and R's skill, specialty and super specialty layers renamed to fit the story. This plan builds on that frame and does not redefine it.
+Requiem is planned at the scale of a large classic action JRPG: 45 to 55 hours for the story and 110 to 130 hours for everything. The [story bible](https://claude.ai/artifact/DvBSKADvhJfaj3EY1nUtAS) already fixes the frame: 9 Cradle regions with 13 towns, 2 orbital cities (Aurelion and Vesper), 7 realms below, 16 story dungeons, 4 optional dungeons, and the genre's skill, specialty and super specialty layers renamed to fit the story. This plan builds on that frame and does not redefine it.
 
-What this plan adds is the detail a builder needs: which places open in which act, every dungeon with its boss and gimmick, the full skill list, recipe counts and examples per craft, all 36 Memorials, the Anakim Raid roster, hidden chains, about 55 side quests, a count against SO2R, and a phased roadmap from the current slice.
+What this plan adds is the detail a builder needs: which places open in which act, every dungeon with its boss and gimmick, the full skill list, recipe counts and examples per craft, all 36 Memorials, the Anakim Raid roster, hidden chains, about 55 side quests, a count against the genre benchmark, and a phased roadmap from the current slice.
 
-It also proposes four additions, each marked **Proposed**: four more optional dungeons, a 37-fight survival gauntlet at Vesper's arena, a hidden superboss chain, and seven disguised angels to find (Heb 13:2). They close the gap to SO2R's optional content. Anything marked **Stretch** in the roadmap can be cut without breaking the story.
+It also proposes four additions, each marked **Proposed**: four more optional dungeons, a 37-fight survival gauntlet at Vesper's arena, a hidden superboss chain, and seven disguised angels to find (Heb 13:2). They close the gap to the genre benchmark's optional content. Anything marked **Stretch** in the roadmap can be cut without breaking the story.
 
 ## World content by act
 
-The Cradle opens in four steps: 3 regions in Act I, 6 by Act II, 9 in Act III, and the Gathering Field last. Every region changes state each act, so each town is built once and dressed several times. That reuse is what makes SO2R scale affordable.
+The Cradle opens in four steps: 3 regions in Act I, 6 by Act II, 9 in Act III, and the Gathering Field last. Every region changes state each act, so each town is built once and dressed several times. That reuse is what makes this scale affordable.
 
 | Act | Regions that open | Towns and sites | World state |
 | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Open question for the bible: its region table names ten Cradle regions (counting
 
 ## Dungeons and bosses
 
-The game has 16 story dungeons, 4 optional ones from the bible, and 4 proposed optional ones, for 24 in all against SO2R's roughly 20. Each story dungeon teaches one rule, the way the realms already do in the bible, and has a mid-boss and an end boss.
+The game has 16 story dungeons, 4 optional ones from the bible, and 4 proposed optional ones, for 24 in all against the genre benchmark's roughly 20. Each story dungeon teaches one rule, the way the realms already do in the bible, and has a mid-boss and an end boss.
 
 ### Story dungeons
 
@@ -89,7 +89,7 @@ The slice's Gates of Hades becomes dungeon 10 almost as built. The slice reaches
 
 ### The twenty floors of Adullam
 
-Each floor is named after David's outlaw years (1 Sam 22 to 2 Sam 23) and its name tells you its gimmick, as SO2's bonus floors do.
+Each floor is named after David's outlaw years (1 Sam 22 to 2 Sam 23) and its name tells you its gimmick.
 
 1. The Distressed: weak enemies, many of them
 2. The Indebted: every fight costs money unless you win fast
@@ -114,7 +114,7 @@ Each floor is named after David's outlaw years (1 Sam 22 to 2 Sam 23) and its na
 
 ### Raid enemies: the Anakim
 
-Twelve giants roam the Cradle, like SO2R's thirteen Ultra enemies. Each drops one character's ultimate weapon or top armor. Four appear only after the Lake of Fire's king falls.
+Twelve giants roam the Cradle, like the roaming superbosses of classic action JRPGs. Each drops one character's ultimate weapon or top armor. Four appear only after the Lake of Fire's king falls.
 
 | Giant | Source | Region | Appears | Drop |
 | --- | --- | --- | --- | --- |
@@ -133,22 +133,22 @@ Twelve giants roam the Cradle, like SO2R's thirteen Ultra enemies. Each drops on
 
 ## Skills, specialties and recipes
 
-The bible sets the three layers: skills (ranks 0 to 10, bought with SP), 14 specialties and 9 super specialties. This section fills in the lists: 48 skills, which skills feed which specialty, where each skill set is sold, and about 400 recipes. SO2 had 46 skills, so the web is the same size.
+The bible sets the three layers: skills (ranks 0 to 10, bought with SP), 14 specialties and 9 super specialties. This section fills in the lists: 48 skills, which skills feed which specialty, where each skill set is sold, and about 400 recipes. That is the size of the skill webs in the genre's best-known games.
 
 ### The 48 skills
 
-Skills come in four groups of 12, after SO2's Knowledge, Sensibility, Technique and Combat. The first three are bought with SP. Battle skills use a separate BP pool, as in R, and are trained at Naioth's sparring yard and Vesper's arena.
+Skills come in four groups of 12: Wisdom, Senses, Craft and Battle. The first three are bought with SP. Battle skills use a separate BP pool and are trained at Naioth's sparring yard and Vesper's arena.
 
 | Group | Skills | Stat each rank adds |
 | --- | --- | --- |
-| Wisdom | Herb Lore, Mineralogy, Scripture, Languages, Concord Tech, Animal Lore, Agriculture, History, Healing Arts, Ledgers, Astronomy, Patience | INT or max HP. Patience lowers every other skill's SP cost, like SO2's Perseverance |
-| Senses | Taste, Pitch, Rhythm, Color Sense, Keen Eye, Sense of Direction, Night Sight, Weather Sense, Light Fingers, Empathy, Stillness, Faithfulness | DEX or luck. Faithfulness adds 3% to a random stat per rank, like SO2's Piety |
+| Wisdom | Herb Lore, Mineralogy, Scripture, Languages, Concord Tech, Animal Lore, Agriculture, History, Healing Arts, Ledgers, Astronomy, Patience | INT or max HP. Patience lowers every other skill's SP cost |
+| Senses | Taste, Pitch, Rhythm, Color Sense, Keen Eye, Sense of Direction, Night Sight, Weather Sense, Light Fingers, Empathy, Stillness, Faithfulness | DEX or luck. Faithfulness adds 3% to a random stat per rank |
 | Handcraft | Knife Work, Hammer and Anvil, Needle and Loom, Pen and Ink, Tools and Wiring, Chisel and Burin, Mortar and Pestle, Harp and Lyre, Shepherd's Crook, Sickle, Net and Line, Lamp Trimming | STR or DEF. Lamp Trimming makes the lamp last longer in the realms |
 | Battle (BP) | Stand Firm, Swift Feet, Endurance, Strength, Guard, Critical Eye, Prayerfulness, Vigor Flow, Battery Tuning, Aim, Watchfulness, Second Wind | Combat only: wider Stand Firm window, faster Prayer gain, back-attack immunity and so on |
 
 ### Which skills open each specialty
 
-A specialty opens when all its skills reach rank 1, and its level is their average, as in SO2.
+A specialty opens when all its skills reach rank 1, and its level is their average.
 
 | Specialty | Skills it needs | Best talent |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ A specialty opens when all its skills reach rank 1, and its level is their avera
 
 ### Where skill sets are sold
 
-Sets of three skills are sold in towns, as SO2's Skill Guilds sell them. Concord sets need the Mark, a forgery or a pickpocket, which ties progression to Harvest.
+Sets of three skills are sold in towns, at guild shops. Concord sets need the Mark, a forgery or a pickpocket, which ties progression to Harvest.
 
 | Set | Skills | Where | Catch |
 | --- | --- | --- | --- |
@@ -188,7 +188,7 @@ Sets of three skills are sold in towns, as SO2's Skill Guilds sell them. Concord
 
 ### Recipes by specialty
 
-About 400 normal recipes plus the bible's 7 secret creations. Weapons follow SO2's staged crafting: each top weapon is built in four steps, each step upgrading the last with a rarer ore (bronze, iron, Damascus steel, gold of Ophir).
+About 400 normal recipes plus the bible's 7 secret creations. Weapons use staged crafting: each top weapon is built in four steps, each step upgrading the last with a rarer ore (bronze, iron, Damascus steel, gold of Ophir).
 
 | Specialty | Recipes | Example recipes |
 | --- | --- | --- |
@@ -240,7 +240,7 @@ The Hundredth Sheep moves once per act: the Lake in Act I, the Hill Country in A
 
 ### The 36 Memorials
 
-Four per Cradle region, like R's 36 Unique Spots. Each gives SP, an item or a codex entry. The two marked *missable* disappear with the river and with Harrowmere, and come back in New Game+.
+Four per Cradle region, 36 in all. Each gives SP, an item or a codex entry. The two marked *missable* disappear with the river and with Harrowmere, and come back in New Game+.
 
 | Region | Memorials |
 | --- | --- |
@@ -276,7 +276,7 @@ All seven unlock a short epilogue beat for the Every Tear ending. Riding the don
 
 ### Hidden superboss chain (Proposed)
 
-This is the counterpart to SO2's removed limiter on the final boss. Raising all 12 Stones of Remembrance recovers the Concord's twelve access codes. With Ys in the party at the Gathering Field, the player can strip the Image's governor before the fight. The Image then fights at full strength with every voice it was given, much harder than the story version. Winning changes the last line of the credits. Nothing else in the story changes, so the Rider's victory stays where scripture puts it.
+This is the genre's classic "removed limiter" final-boss challenge. Raising all 12 Stones of Remembrance recovers the Concord's twelve access codes. With Ys in the party at the Gathering Field, the player can strip the Image's governor before the fight. The Image then fights at full strength with every voice it was given, much harder than the story version. Winning changes the last line of the credits. Nothing else in the story changes, so the Rider's victory stays where scripture puts it.
 
 ### Other hidden content
 
@@ -287,15 +287,15 @@ This is the counterpart to SO2's removed limiter on the final boss. Raising all 
 
 ## Side quests
 
-The game has about 55 hand-written side quests, plus three repeatable kinds: 30 short rescue quests among the swallowed, 24 Guild Commissions in Ebenhold, and the Vows. SO2 built most of its side content as multi-town Private Action chains, and so does this list: about a third of these quests span several towns or acts.
+The game has about 55 hand-written side quests, plus three repeatable kinds: 30 short rescue quests among the swallowed, 24 Guild Commissions in Ebenhold, and the Vows. The classic action JRPGs built most of their side content as multi-town party-scene chains, and so does this list: about a third of these quests span several towns or acts.
 
 ### Repeatable kinds
 
 | Kind | Count | How it works |
 | --- | --- | --- |
 | Rescues among the swallowed | 30 | A named Harrowmere captive in a realm asks for one thing (a lost child, a letter home, a tool). Done, they go up to Ashgate and open a stall or skill. |
-| Guild Commissions | 24 | Crafting requests from the Guild of Bezalel, 2 per specialty that makes things. They double as tutorials, like R's Guild Missions. |
-| Vows | About 200 | Self-chosen challenges, like R's Challenge Missions. Some unlock secret arts. |
+| Guild Commissions | 24 | Crafting requests from the Guild of Bezalel, 2 per specialty that makes things. They double as tutorials. |
+| Vows | About 200 | Self-chosen challenges. Some unlock secret arts. |
 | Anakim hunts | 12 | Bounties posted at Ashgate and Megiddo's Edge for the Raid giants |
 
 ### Hand-written quests
@@ -350,33 +350,33 @@ The game has about 55 hand-written side quests, plus three repeatable kinds: 30 
 
 About 10 smaller quests (fetch, delivery, lost pets) fill the gaps in each region, which brings the hand-written count to about 55.
 
-## Content count against Second Story R
+## Content count against the genre benchmark
 
-Requiem matches or slightly exceeds SO2R on almost every line; it has fewer specialties (14 against about 17) and one fewer super specialty. SO2R figures come from the [design reference](https://claude.ai/artifact/EDGRuKmbDUJMA5wRWDytJp) (Prima's guide and R coverage) and the bible's comparison table; lines marked "about" are estimates. The Core column is what ships if Stretch is cut.
+The benchmark is a large classic action JRPG of the late 1990s in its modern remaster. Requiem matches or slightly exceeds it on almost every line; it has fewer specialties (14 against about 17) and one fewer super specialty. Benchmark figures come from the project's genre research (kept outside the repository) and the bible's comparison table; lines marked "about" are estimates. The Core column is what ships if Stretch is cut.
 
-| Content | SO2R | Requiem, full | Requiem, Core only |
+| Content | Benchmark | Requiem, full | Requiem, Core only |
 | --- | --- | --- | --- |
 | Main story (hours) | About 35 to 45 | 45 to 55 | 45 to 55 |
 | Full completion (hours) | About 80 to 100 | 110 to 130 | About 85 |
 | Towns and settlements | About 15 | 13 + 2 orbital cities + 7 realm camps | Same |
 | Story dungeons | About 15 | 16 | 16 |
-| Optional dungeons | Several, plus the Cave of Trials | 8 (4 bible + 4 proposed) | 4 (bible) |
-| Bonus dungeon floors | 13 (Cave of Trials, PS1) | 20 (Adullam) | 10 |
+| Optional dungeons | Several, plus a bonus dungeon | 8 (4 bible + 4 proposed) | 4 (bible) |
+| Bonus dungeon floors | 13 | 20 (Adullam) | 10 |
 | Story bosses | About 23 | 26 to 28 | 26 |
-| Raid enemies | 13 (+10 in update 1.1) | 12 Anakim | 8 |
-| Unique Spots / Memorials | 36 | 36 | 36 |
+| Raid enemies | 13 (+10 in a later update) | 12 Anakim | 8 |
+| Landmarks / Memorials | 36 | 36 | 36 |
 | Skills | 46 | 48 | 48 |
 | Specialties | About 17 | 14 | 14 |
-| Super specialties | 10 (8 + 2 new in R) | 9 | 9 |
+| Super specialties | 10 (8 + 2 added in the remaster) | 9 | 9 |
 | Crafting recipes | Similar | About 400 + 7 secret | About 250 + 7 secret |
 | Arts and gifts | Not counted | About 130 | About 100 |
-| Private Actions / Fellowship scenes | About 160 | About 150, 7 secret | About 110, 7 secret |
+| Party scenes (Fellowship) | About 160 | About 150, 7 secret | About 110, 7 secret |
 | Endings | 99 | 10 named, 120+ combinations | Same rules, fewer epilogue cards |
-| Hand-written side quests | Mostly PA chains | About 55 | About 35 |
+| Hand-written side quests | Mostly party-scene chains | About 55 | About 35 |
 | Hidden collectibles | Few | 50 + 12 + 1 + 24 + 60 cards | Same |
-| Mini-games | Fun City set, fishing, cooking | 11 | 7 |
+| Mini-games | An amusement-town set, fishing, cooking | 11 | 7 |
 
-The hidden collectibles and the Harvest systems are where Requiem goes well beyond SO2R. Specialties are fewer because several of SO2's (Familiar, Oracle, Customize) fold into Husbandry, Discernment and Restoration.
+The hidden collectibles and the Harvest systems are where Requiem goes well beyond the benchmark. Specialties are fewer because several of the genre's usual ones (summoned pets, fortune-telling, gear tuning) fold into Husbandry, Discernment and Restoration.
 
 ## Build roadmap from the slice
 
@@ -393,7 +393,7 @@ Phases 2 to 5 each end with a playable build from the title screen. Phase 6 can 
 - [ ] Towns, dungeons, NPCs, items, recipes, quests and Fellowship scenes defined as Godot resource files, not code
 - [ ] A story flag and quest system that every scene reads
 - [ ] Harvest, affection (per pair), Resolve and the rescue count in the save file
-- [ ] A debug room on day one: affection and Harvest editors, flag editor, party picker, ending viewer (SO2's developers needed the same to test 80+ endings)
+- [ ] A debug room on day one: affection and Harvest editors, flag editor, party picker, ending viewer (any game with 80+ endings needs one to test them)
 - [ ] A world map that streams regions and swaps each region's dressing by act
 - [ ] Waystone fast travel, objective marker, dialogue log
 - [ ] Skills, specialties and crafting as data, with 3 specialties working end to end

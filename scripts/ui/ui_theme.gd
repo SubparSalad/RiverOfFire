@@ -222,7 +222,7 @@ static func button(text: String, size: int = 30) -> Button:
 	return b
 
 
-## A full-screen vignette: darkened corners like the Diablo games' lit circle.
+## A full-screen vignette: darkened corners, a lit circle in the dark.
 static func vignette() -> TextureRect:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])

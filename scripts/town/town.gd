@@ -3,7 +3,7 @@ extends Node3D
 ## afternoon. The prologue is the last green, living place the party sees:
 ## every realm below is darker than the one before.
 ##
-## The hub of the slice, in the Star Ocean manner: walk the party around,
+## The hub of the slice, in the classic action JRPG manner: walk the party around,
 ## talk to people (AI-written lines when that option is on), buy supplies
 ## from Lydia, rest and save at Hosea's inn (with a Fellowship scene the
 ## first night), and leave by the north gate onto the world map.

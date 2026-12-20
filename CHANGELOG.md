@@ -1,0 +1,111 @@
+# Patch notes
+
+All notable changes to *Requiem: The Ten Kings*, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/) while the game is pre-1.0: a minor version is a new playable build, a patch is a fix or tuning pass.
+
+Sections in each release: **Added** (new content and systems), **Changed** (tuning and reworks), **Fixed** (bugs), **Art and audio**, **Under the hood** (tools, tests, CI).
+
+## [Unreleased]
+
+### Added
+- Random encounters by terrain, enemy families and tiers, four Uniques, gear, ammo, crafting at camp, loot drops and a quest log; Pell and Tamsin can join.
+- Painted portraits in dialogue and menus, a right-side party HUD, a minimap, field chatter bubbles, area banners, a dialogue log and an objective line.
+- **The game script, parts 2 and 3**: Acts II to IV, the endings, the Babylon path, Fellowship and secret Fellowship scenes, Naioth and the side stories.
+- Player guides in [`docs/guides/`](docs/guides/README.md): getting started, walkthrough, strategy, party tactics, characters, arts and gifts, items, bestiary, crafting (one guide per craft), secrets, Harvest and endings, world atlas, side content, glossary, FAQ.
+- This changelog, a contributing guide, and issue and pull request templates.
+- A rewritten README with build status, controls, guides and roadmap.
+- **The game script, part 1** in [`script/`](script/README.md): the Prelude, both Openings and Act I (chapters 3 to 10), with continuity notes and a script lint check in CI.
+
+### Under the hood
+- The repository is reorganized: design documents in `docs/design/`, player guides in `docs/guides/`, with a `docs/README.md` index. Godot skips `docs/`, `script/` and `tools/` through `.gdignore` files.
+- Other games are no longer named anywhere in the repository; the design intent is described in neutral terms instead.
+
+---
+
+## [0.4.0] — 2026-12-06 · "Wind in the Grass"
+
+### Added
+- `docs/design/tuning.md`: every combat number (regeneration, cooldowns, boss timings) and the genre archetypes it was compared against.
+- **Ground clutter and sky**: wind-swayed grass and wildflowers, leaf cards on trees, a painted cloud sky, oak copses and river shingle on the surface. Bethabara's grass is about three times denser.
+
+### Changed
+- **Vigor and Battery play differently.** Ilka's Vigor is a *regenerator* (5/s base: 7.5/s standing or moving, 2.5/s while attacking; +2 per landed hit), like a modern action JRPG's technique gauge. Rhys's Battery is a *generator* (1.5/s base: 2.25/s idle, 0.75/s attacking; **+6 per landed hit**), like an isometric action RPG's rage resource.
+- **Stand Firm refills more:** 35% of max Vigor or Battery (45% under 30% HP), up from 20% (30%).
+
+---
+
+## [0.3.0] — 2026-12-06 · "The Green Valley"
+
+The surface becomes a living world, and the design documents move into the repo.
+
+### Added
+- Design documents in `docs/`: story bible, combat spec, style guide, content scope.
+- `CLAUDE.md` with the project's standing rules, so every development session starts from the same decisions.
+
+### Changed
+- **The prologue is green.** Bethabara and the Dry River country are now sunlit and alive (grass, fig trees, a flowing stream), so the darkness below the Gates lands harder. The world map has a higher sun and a wider stream.
+- The red fog at the Gates of Hades is thinner, so the bronze doors read clearly.
+
+### Art and audio
+- Taddeus Gall wears an A-line greatcoat with a ragged, split hem and lapels.
+- Rocks and leaves are lit correctly; the well in Bethabara has a plank roof.
+
+---
+
+## [0.2.0] — 2026-12-06 · "Bethabara"
+
+The slice grows from one dungeon into a full loop: town, world map, dungeon, king, and home again.
+
+### Added
+- **Bethabara**, a walled town of the Way. Six townsfolk to talk to, Lydia's stall (Barley Loaf, Balm of Gilead, Lamp Oil, Myrrh), Hosea's inn (10 denarii to rest and save) with a Fellowship scene on the first night, and a reunion scene after the boss.
+- **World map** of the Dry River country between Bethabara and Harrowmere Crater, with a roaming band of warders.
+- **Title screen** with New Game, Continue, Options and Quit.
+- **Camp menu** (Start / Tab): Items, Status with the six Armor of God slots, Tactics per ally, Gifts and Arts, Options, Save.
+- **Saving and loading** to a single save slot.
+- **Optional AI-written dialogue** (off by default): townsfolk and party banter written live by Claude in character, with written fallback lines for every scene and a 20-second timeout.
+- **Seven AI tactics**: Attack with all your might, Attack the nearest enemy, Attack the leader's target, Protect the leader, Stay back and support, Save Vigor and Battery, Stay out of harm's way.
+- **Smarter party AI**: allies step out of telegraphed ground, flank instead of stacking, spend Arts on open targets, turn on the Porter when he hauls on the gates, and feed badly hurt allies bread or balm.
+- **Smarter enemy AI**: enemies score targets by distance, threat, wounds and who is kneeling in prayer; spirits take turns; drones kite and lead moving targets.
+- Defeat now offers **Retry** from the battle's start, or waking at the waystone.
+
+### Changed
+- **The Porter rebalanced** from the AI balance probe: HP 3000 → 1800, DEF 10 → 6, ATK 40 → 34. Exposure from Discernment lasts 25 s.
+- **Vigor and Battery regenerate in battle** (Vigor 4/s, Battery 2.5/s, half again when not attacking), and each landed basic hit recharges a little. Art costs were lowered after the first playtest because Arts ran dry too fast. Stand Firm still gives the big refill.
+- The AI prays Discernment first when a king is veiled.
+
+### Fixed
+- Capsule outlines now draw arms, legs and hooks.
+- Type inference errors caught by Godot's stricter parser.
+- The crater's entry ring on the world map is wider, so it is easier to walk into.
+
+### Under the hood
+- The balance probe reports stats; CI fails on any failed check; a harder caster-targeting test.
+
+---
+
+## [0.1.0] — 2026-12-05 · "The Gates of Hades"
+
+The first playable vertical slice.
+
+### Added
+- **Godot 4.7 project** with Linux and Windows export presets.
+- **The Gates of Hades** field: a cavern under the Dry River lit by braziers, visible enemy groups (touch one to fight), a waystone that heals and raises Resolve, and a Concord bulkhead that opens only to a Resolve check.
+- **Real-time battle** following the combat spec: run-to-target 3-hit chain (100 / 100 / 150), Arts on LB / RB with close and far variants at 6 m, **Stand Firm** (12-tick red flash, 22-tick backstep, ticks 1–10 succeed), **Ward and Break**, the shared **Prayer** meter (0–300, three Petitions) and the **Prayer ring**.
+- **Gifts**: Healing, Laying on of Hands and Discernment (Ilka); Wisdom (Rhys).
+- **Rhys's Concord Battery** for his tech Arts.
+- **King: Taddeus Gall, the Porter**: three phases, Radiance (the seraph disguise) broken by Discernment, Hook Swing, Chain Hook, and Shut the Gates.
+- **Graphics presets**: Ultra, High, Steam Deck (FSR), Low; an optional PS1 retro filter (F2).
+- Placeholder synthesized sound effects for Stand Firm, the red-flash scrape, Break, the Petition bell, hits, gifts and the gate slam.
+
+### Art and audio
+- Procedural pixel sprites with normal and emission maps, snapped to one master palette, lit as 2.5D sprites in 3D scenes.
+- Triplanar stone, plank and bronze shaders; rock, lava and flame shaders; the white seraph veil.
+
+### Under the hood
+- Headless smoke test covering every combat rule, and a screenshot renderer.
+- CI: import, smoke test, Linux and Windows exports, and screenshots at 1080p and Steam Deck resolution, with JPEG previews in the log.
+
+[Unreleased]: https://github.com/subparsalad/riveroffire/compare/main...HEAD
+[0.4.0]: https://github.com/subparsalad/riveroffire/pull/1
+[0.3.0]: https://github.com/subparsalad/riveroffire/pull/1
+[0.2.0]: https://github.com/subparsalad/riveroffire/pull/1
+[0.1.0]: https://github.com/subparsalad/riveroffire/pull/1
