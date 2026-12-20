@@ -179,7 +179,7 @@ func take_hit(attacker, power: float, knockback: float = 2.5, stun: float = 0.22
 		return 0
 	var r := compute_damage(attacker, power)
 	var raw: float = r["damage"]
-	var dmg := clampi(int(round(raw * damage_taken_mult * battle.incoming_multiplier(self))), 1, 9999)
+	var dmg := clampi(int(round(raw * damage_taken_mult * battle.incoming_multiplier(self) * difficulty_mult(attacker))), 1, 9999)
 	hp = maxi(hp - dmg, 0)
 	var away: Vector3 = position - attacker.position
 	away.y = 0.0
@@ -196,6 +196,17 @@ func take_hit(attacker, power: float, knockback: float = 2.5, stun: float = 0.22
 	damage_ward(ward_damage)
 	_on_hurt(attacker, dmg)
 	return dmg
+
+
+## The difficulty setting's share of a hit on this fighter: the party takes
+## Settings.damage_taken_mult(), enemies take Settings.damage_dealt_mult()
+## from the party. Normal is 1.0 both ways (the tuned game).
+func difficulty_mult(attacker = null) -> float:
+	if team == 0:
+		return Settings.damage_taken_mult()
+	if attacker == null or int(attacker.team) == 0:
+		return Settings.damage_dealt_mult()
+	return 1.0
 
 
 ## Party members override this to turn a well-timed Backstep into Stand Firm.

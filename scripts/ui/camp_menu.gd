@@ -8,7 +8,7 @@ extends CanvasLayer
 ##   Status       stats, gifts, Arts and the Armor of God slots
 ##   Tactics      how each AI-driven member fights, and who leads
 ##   Gifts & Arts what each member can do in battle
-##   Options      graphics, retro filter, volume, AI dialogue and API key
+##   Options      video, graphics, audio, controls, gameplay, accessibility, AI dialogue
 ##   Save         one save slot
 ##   Quit         back to the title
 ## The title screen reuses the Options page through open_options_only().
@@ -19,6 +19,7 @@ const Quests := preload("res://scripts/data/quests.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const Endings := preload("res://scripts/data/endings.gd")
 const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
+const OptionsPage := preload("res://scripts/ui/options/options_page.gd")
 
 signal closed
 
@@ -84,6 +85,7 @@ func close() -> void:
 		get_tree().paused = false
 	GameState.menu_open = false
 	GameState.save_settings()
+	Settings.save()
 	closed.emit()
 
 
@@ -851,66 +853,12 @@ func _page_skills() -> void:
 	_content.add_child(ok)
 
 
+## Video, Graphics, Audio, Controls, Gameplay, Accessibility and AI dialogue
+## tabs (scripts/ui/options/options_page.gd).
 func _page_options() -> void:
-	var s := GameState.settings
-	var preset := UiTheme.button("Graphics:   %s" % Graphics.preset.capitalize(), 30)
-	preset.pressed.connect(func() -> void:
-		var i := Graphics.PRESETS.find(Graphics.preset)
-		Graphics.preset = Graphics.PRESETS[(i + 1) % Graphics.PRESETS.size()]
-		Graphics.apply()
-		s["preset"] = Graphics.preset
-		preset.text = "Graphics:   %s" % Graphics.preset.capitalize())
-	_content.add_child(preset)
-	_content.add_child(UiTheme.label("Ultra for a strong PC. Deck keeps the look on Steam Deck with FSR upscaling.", 24, UiTheme.DIM))
-	var retro := UiTheme.button("Retro PS1 filter:   %s" % ("On" if Graphics.retro_filter else "Off"), 30)
-	retro.pressed.connect(func() -> void:
-		Graphics.set_retro(not Graphics.retro_filter)
-		s["retro"] = Graphics.retro_filter
-		retro.text = "Retro PS1 filter:   %s" % ("On" if Graphics.retro_filter else "Off"))
-	_content.add_child(retro)
-	var vol := UiTheme.button("Sound effects:   %d%%" % int(round(Sfx.volume * 100)), 30)
-	vol.pressed.connect(func() -> void:
-		var v := Sfx.volume + 0.1
-		if v > 1.01:
-			v = 0.0
-		Sfx.volume = v
-		s["sfx_volume"] = v
-		vol.text = "Sound effects:   %d%%" % int(round(v * 100))
-		Sfx.play("bell"))
-	_content.add_child(vol)
-
-	_content.add_child(UiTheme.label("AI dialogue", 32, UiTheme.GOLD, "bold"))
-	var ai := UiTheme.button("AI-written NPC and party dialogue:   %s" % ("On" if s["ai_dialogue"] else "Off"), 30)
-	ai.pressed.connect(func() -> void:
-		s["ai_dialogue"] = not s["ai_dialogue"]
-		ai.text = "AI-written NPC and party dialogue:   %s" % ("On" if s["ai_dialogue"] else "Off"))
-	_content.add_child(ai)
-	_content.add_child(UiTheme.label("Townsfolk and the party speak fresh lines written by Claude, in the voice of the story bible. "
-		+ "Written lines play whenever it is off or the connection fails. Needs an Anthropic API key and the internet.", 24, UiTheme.DIM))
-	var key_row := HBoxContainer.new()
-	key_row.add_child(UiTheme.label("API key", 28))
-	var key := LineEdit.new()
-	key.secret = true
-	key.placeholder_text = "sk-ant-..."
-	key.text = s["api_key"]
-	key.custom_minimum_size = Vector2(620, 50)
-	key.add_theme_font_size_override("font_size", UiTheme.px(26))
-	key.focus_mode = Control.FOCUS_ALL
-	key.text_changed.connect(func(t: String) -> void:
-		s["api_key"] = t.strip_edges()
-		s.erase("_key_from_env"))
-	key_row.add_child(key)
-	_content.add_child(key_row)
-	if s.get("_key_from_env", false):
-		_content.add_child(UiTheme.label("Using ANTHROPIC_API_KEY from the environment (not saved).", 24, UiTheme.DIM))
-	var status := UiTheme.label("", 26, UiTheme.SKY)
-	var test := UiTheme.button("Test connection", 28)
-	test.pressed.connect(func() -> void:
-		status.text = "Asking..."
-		status.text = await AIDialogue.test_connection())
-	_content.add_child(test)
-	_content.add_child(status)
-	_content.add_child(UiTheme.label("The key is stored in your settings file on this computer.", 24, UiTheme.DIM))
+	var page := OptionsPage.new()
+	page.name = "OptionsPage"
+	_content.add_child(page)
 
 
 func _page_save() -> void:

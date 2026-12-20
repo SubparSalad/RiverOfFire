@@ -553,8 +553,15 @@ func _run_backstep() -> void:
 		set_state("idle")
 
 
+## The Stand Firm window in ticks, scaled by the timed-press setting
+## (Settings.stand_window_mult(), Normal 1.0), whole ticks, never under one.
 func stand_window() -> int:
-	return STAND_WINDOW + _stand_bonus + (6 if battle.wisdom_time > 0.0 else 0)
+	var wisdom := 6 if battle != null and battle.wisdom_time > 0.0 else 0
+	return scaled_stand_window(STAND_WINDOW + _stand_bonus + wisdom)
+
+
+static func scaled_stand_window(ticks_at_normal: int) -> int:
+	return maxi(1, roundi(ticks_at_normal * Settings.stand_window_mult()))
 
 
 func _try_stand_firm(attacker, counterable: bool) -> bool:

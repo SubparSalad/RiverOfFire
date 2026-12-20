@@ -3,6 +3,7 @@
 // edges, with optional glowing veins (the hell realms).
 shader_type spatial;
 render_mode diffuse_burley;
+global uniform float ps1_jitter;
 
 uniform vec4 color_a : source_color = vec4(0.22, 0.17, 0.15, 1.0);
 uniform vec4 color_b : source_color = vec4(0.09, 0.07, 0.07, 1.0);
@@ -57,6 +58,14 @@ void vertex() {
 	VERTEX += NORMAL * (mix(n, facet, 0.6) - 0.5) * displace * 2.0;
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	// PS1 mode (Settings, video/ps1_jitter): vertices snap to a coarse screen
+	// grid, the wobble of fixed-point hardware. 0 leaves them where they are.
+	vec4 ps1_clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	if (ps1_jitter > 0.0) {
+		vec2 ps1_grid = vec2(ps1_jitter * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, ps1_jitter) * 0.5;
+		ps1_clip.xy = round(ps1_clip.xy / ps1_clip.w * ps1_grid) / ps1_grid * ps1_clip.w;
+	}
+	POSITION = ps1_clip;
 }
 
 void fragment() {

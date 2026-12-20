@@ -252,6 +252,9 @@ func refresh() -> void:
 	state = {"visible": false, "pos": Vector2.ZERO, "edge": false, "dir": Vector2.ZERO, "metres": 0.0}
 	if _scene == null or not is_instance_valid(_scene) or not _scene.has_method("objective_target"):
 		return
+	# gameplay/objective_marker off: no marker at all (read every frame).
+	if not bool(Settings.get_value("gameplay/objective_marker")):
+		return
 	if GameState.dialogue_active or GameState.menu_open or GameState.is_transitioning():
 		return
 	var cam: Camera3D = _scene.get("camera") as Camera3D

@@ -46,7 +46,9 @@ func _quiet() -> bool:
 func _process(delta: float) -> void:
 	if leader == null or not is_instance_valid(leader) or _quiet():
 		return
-	if not _playing:
+	# gameplay/party_chatter off: no party banter bubbles (townsfolk still
+	# mutter as the party passes).
+	if not _playing and bool(Settings.get_value("gameplay/party_chatter")):
 		_wait -= delta
 		if _wait <= 0.0:
 			_wait = _rng.randf_range(GAP_MIN, GAP_MAX)
@@ -67,7 +69,7 @@ func _play_exchange() -> void:
 	_last = pick
 	_playing = true
 	for line: Array in options[pick]:
-		if _quiet():
+		if _quiet() or not bool(Settings.get_value("gameplay/party_chatter")):
 			break
 		var who: Dictionary = walkers_fn.call() if walkers_fn.is_valid() else {}
 		var node = who.get(line[0])

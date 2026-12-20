@@ -58,13 +58,13 @@ The save is `save_1.json`, settings are `settings.cfg`, and logs are in `logs/`.
 ## Performance and graphics
 
 **It runs slowly.**
-Press F3 to cycle presets, or start with `-- --preset=low`. Low drops volumetric fog and ambient occlusion and renders at 67%.
+Pick a preset or set each effect in Options > Graphics, press F3 to cycle presets, or start with `-- --preset=low`. Low drops volumetric fog and ambient occlusion and renders at 67%.
 
 **Steam Deck?**
 The Steam Deck preset is picked automatically (when `SteamDeck=1`): the same look at 77% resolution with FSR upscaling. All text is sized for 1280×800, and every action works on the built-in controls.
 
-**What is the retro filter?**
-F2 (or `-- --retro`) applies a PS1-style look: 240 lines, point sampling, dither, 15-bit colour.
+**What is PS1 mode?**
+F2 (or `-- --retro`, or Options > Video) applies a PS1-style look: a 240-line grid with point sampling, dither, 15-bit colour and vertex jitter on the world's surfaces. Each part can be changed or turned off in Options > Video.
 
 ## AI dialogue
 

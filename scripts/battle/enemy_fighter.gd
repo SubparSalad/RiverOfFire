@@ -140,7 +140,7 @@ func _physics_process(delta: float) -> void:
 		_burn_tick -= delta
 		if _burn_tick <= 0.0:
 			_burn_tick = 0.5
-			var dmg := maxi(1, int(max_hp * 0.025))
+			var dmg := maxi(1, int(max_hp * 0.025 * difficulty_mult(_burn_by if is_instance_valid(_burn_by) else null)))
 			hp = maxi(hp - dmg, 1 if _burn_time > 0.0 else 0)
 			battle.popup_number(self, str(dmg), Color(1.0, 0.6, 0.2))
 			if hp == 0:

@@ -354,8 +354,12 @@ func skill_name(who: String, skill: String) -> void:
 	_skill_tween.tween_property(_skill, "modulate:a", 0.0, 0.3)
 
 
+## A full-screen flash, scaled by access/flashes (0 = none).
 func flash(color: Color, time: float) -> void:
-	_flash.color = Color(color.r, color.g, color.b, 0.7)
+	var a: float = 0.7 * clampf(Settings.flash_scale(), 0.0, 1.0)
+	if a <= 0.0:
+		return
+	_flash.color = Color(color.r, color.g, color.b, a)
 	var t := create_tween()
 	t.tween_property(_flash, "color:a", 0.0, time)
 

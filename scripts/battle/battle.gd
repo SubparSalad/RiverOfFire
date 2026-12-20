@@ -479,7 +479,10 @@ func on_stand_firm(who) -> void:
 func red_flash(attacker, target) -> void:
 	if attacker.sprite:
 		attacker.sprite.flash(Color(1.0, 0.1, 0.05), 1.0, 4.5)
-	Sfx.play("scrape", 1.0, -6.0)
+	# The sprite flash always shows (it is the cue to Stand Firm); the scrape
+	# with it follows access/attack_cue.
+	if bool(Settings.get_value("access/attack_cue")):
+		Sfx.play("scrape", 1.0, -6.0)
 	for f in opponents_of(1):
 		if f == target or target == null:
 			f.on_threat(attacker)
@@ -489,7 +492,8 @@ func red_flash(attacker, target) -> void:
 func purple_flash(attacker) -> void:
 	if attacker.sprite:
 		attacker.sprite.flash(Color(0.55, 0.25, 0.85), 1.0, 3.0)
-	Sfx.play("scrape", 0.6, -3.0)
+	if bool(Settings.get_value("access/attack_cue")):
+		Sfx.play("scrape", 0.6, -3.0)
 
 
 func on_king_exposed() -> void:
@@ -718,6 +722,10 @@ func _update_markers() -> void:
 ## the chunky pixel font (style guide, "Damage numbers"), the colour snapped
 ## to the master palette.
 func popup_number(who: Node3D, text: String, color: Color) -> void:
+	# gameplay/damage_numbers off hides the numbers (hits, heals, burns);
+	# words such as BREAK and STAND FIRM still show.
+	if is_number_popup(text) and not bool(Settings.get_value("gameplay/damage_numbers")):
+		return
 	var l: Label3D = PixelFont.label_3d(text, PixelFont.POPUP_SCALE, color)
 	l.add_to_group("damage_number")
 	var h := 2.2
@@ -730,6 +738,12 @@ func popup_number(who: Node3D, text: String, color: Color) -> void:
 	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.45)
 	t.tween_property(l, "outline_modulate:a", 0.0, 0.4).set_delay(0.45)
 	t.chain().tween_callback(l.queue_free)
+
+
+## True for a damage or heal popup ("123", "45!", "+30", "12  absorbed").
+static func is_number_popup(text: String) -> bool:
+	var t := text.strip_edges().trim_prefix("+")
+	return t != "" and t.substr(0, 1).is_valid_int()
 
 
 func bark(speaker: String, text: String) -> void:
@@ -798,7 +812,11 @@ func flash_screen(color: Color, time: float) -> void:
 		hud.flash(color, time)
 
 
+## Camera shake, scaled by access/screen_shake (0 = none).
 func shake(amount: float, time: float) -> void:
+	amount *= Settings.shake_scale()
+	if amount <= 0.0:
+		return
 	_shake = maxf(_shake, amount)
 	_shake_time = maxf(_shake_time, time)
 
