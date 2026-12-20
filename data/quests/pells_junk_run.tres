@@ -8,6 +8,7 @@ id = "pells_junk_run"
 title = "Pell's Junk Run"
 kind = "optional"
 stages = PackedStringArray("Pell needs 3 Iron Scrap from Concord machines in the valley.", "Bring the scrap to Pell in Bethabara.")
+targets = PackedStringArray("region:dry_river", "npc:bethabara/pell")
 desc = "Pell Ashgrove builds bombs out of Concord wreckage. She wants parts, and she wants to come along. [G] Recruits Pell."
 order = 4
 source = "[G]"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_tier_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_gathered"
+name = "The Gathered"
+rescued_min = 200
+rescued_max = 411
+no_marked = false
+summary = "Harrowmere is rebuilt. Tobin is home if 300 or more were rescued before the last realm."
+order = 2
+source = "[G] the rescue tier (story bible, \"Layer 2: the rescue tier\")"

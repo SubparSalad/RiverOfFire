@@ -7,6 +7,11 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- **Endings in the debug room.** The debug room names the ending your run would reach, sets the rescue count (+50, up to 412) and the flags and Marks the endings read, and opens a parchment card for each of the ten named endings: what happens, its scripture card, the rescue tier, a companion card for each party member and the last image. No ending plays yet.
+- **Waystone fast travel.** Each world map region now has a pilgrim's waystone: on the road out of Bethabara, by the Lake's landing and on the tombs track. Press A beside one to pray and attune it; from any attuned waystone, **Travel** takes the party to another attuned one in an open region, Bethabara's and the Gates' camp included. Attuned waystones show pale blue on the minimap and are kept in saves.
+- **An objective marker.** A gold diamond shows where the objective line sends you: it floats over the spot with the distance in metres, or sits at the screen edge pointing the way when the spot is out of view, and the minimap marks it too. In town it points at the person you need or the way out; in the Gates at the waystone, the door and the gates; on the world map at the place, or the pass into the next region.
+- **Fast-forward in dialogue.** Hold RB [R1] or Ctrl: each line shows whole and moves on after a short read pause. Choices still wait for you. It also turns the prologue's story cards.
+- **Skip a scene.** In a conversation of four lines or more, press Back / View or Backspace and confirm **Skip this scene?** (Keep watching is the default). Skipped lines still go to the Log, and whatever the scene gives (quests, items, companions, story steps) still happens; a skip ends at the next choice. Hints for both sit at the bottom of the dialogue box.
 - The camp menu and the save slot name where the party is: the town, the dungeon, or the world map region (the Lake, the Wilderness of Tombs).
 - **A bigger world map.** Two new regions join the valley of the Dry River: **the Lake**, through a pass in the north wall, and **the Wilderness of Tombs**, through a pass in the east wall, each with its own random encounters. Regions load as you near them and unload behind you, and the region's name shows as you cross.
 - **The world changes with the act.** Each region has a look per act: a full river in the Prelude, the green valley in the slice, a dry bed under a smoke-dark sun with locusts on the horizon in Act I, and dust in Act II. Before Act I only the valley is open. Try it from the debug room's **Act** setting.
@@ -24,9 +29,12 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - **The game script, part 1** in [`script/`](script/README.md): the Prelude, both Openings and Act I (chapters 3 to 10), with continuity notes and a script lint check in CI.
 
 ### Fixed
+- Quest notices no longer print over the camp menu's party panel: one that comes while a menu is open waits and shows once the menu closes, and two at once stack instead of overlapping.
+- A press while a dialogue line is still appearing now shows the whole line. Before, the line went on typing and the press seemed lost.
 - Buttons in menus, the battle HUD and dialogue choices now use the iron frames, gold-leaf selection and EB Garamond. They had fallen back to the engine's plain look, because the game's theme did not reach menus drawn on their own layer.
 
 ### Art and audio
+- Damage and heal numbers, Break and Stand Firm popups, the Ward pips and the battle HUD's HP, Vigor and Prayer numbers are now set in a chunky pixel font of the game's own, outlined so they read on any ground, in the style guide's colours (Bone for hits, Ember for criticals, Holy for healing, Blood when the party is hurt). Names stay in EB Garamond.
 - The master palette now matches the style guide: 50 colours, ten ramps of five (Life, Sky, Ash, Bone, Blood, Ember, Bronze, Sulfur, Concord, Holy). Per-act party palette swaps are in place for later acts.
 - The party's sprites wear the journey: road dust on the surface at the start of the slice, scorched and grey from the first descent through the Gates onward. Their portraits and HUD faces change with them. The debug room can step through the acts to preview each look.
 - A small flame cursor marks the selected menu item, beside the gold leaf.
@@ -34,6 +42,8 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - Menus and dialogue use wrought-iron frames on dark Ash panels with gold leaf only on the selection, and a parchment frame for reading surfaces.
 
 ### Under the hood
+- The ten named lead endings and the three rescue tiers live in resource files (`data/endings/`, `data/ending_tiers/`), and `scripts/data/endings.gd` picks the ending a run reaches by priority, following the story bible's matrix, with simple marked rules where the matrix leaves a gap. The smoke test checks every ending file, the pick for crafted runs and the ending card viewer.
+- Bethabara's layout is a file (`data/town_layouts/bethabara.tres`, named by its place file): ground, houses, the inn and chapel, the well, Lydia's stall, the waystone, walls and the north gate, lamps, trees and grass. The town is built from it piece by piece and stands and collides exactly as before; the smoke test checks the counts and where the inn door, the shop counter, the gate and the waystone stand.
 - Items, gear, ammunition, crafting materials and recipes, quests, enemies and Uniques, encounter areas, the party's starting stats and gear, field chatter, Fellowship scenes, the Porter's numbers, Bethabara's townsfolk and Lydia's stock now live in resource files under `data/`, so content can be added without touching code (roadmap Phase 1). The smoke test checks every id one file uses in another.
 - The world map is a grid of regions (`data/regions/`) on one shared height field, so neighbours meet without a seam. A streamer builds a region in small steps over several frames as the party nears it and frees it once the party is far away. Each region names its look per act from `data/dressings/`. The smoke test checks the seams, the passes, the streaming and the act looks.
 - Towns and dungeons have their own files (`data/places/`): where each stands on the world map, what entering it does, and what it offers inside (townsfolk, shop, inn price, Fellowship scenes, encounter area, chatter). The world map's slowest build steps are split into smaller batches so a region streams in without a stutter.

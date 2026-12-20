@@ -1,0 +1,82 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/town_layout_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bethabara"
+place = "bethabara"
+environment = "town"
+sun_energy = 1.5
+sun_color = Color(1, 0.86, 0.66, 1)
+sun_rotation = Vector3(-32, -50, 0)
+sky = [{"kind": "city", "pos": Vector3(50, 55, -150), "scale": 1.0},
+{"kind": "beam", "pos": Vector3(30, 40, -120)}]
+grounds = [{"size": Vector2(90, 90), "pos": Vector3(0, -0.02, 0), "mat": "grass"},
+{"size": Vector2(22, 22), "pos": Vector3(0, 0, -4), "mat": "cobble"},
+{"size": Vector2(6, 26), "pos": Vector3(0, 0, -20), "mat": "cobble"}]
+buildings = [{"style": "house", "pos": Vector3(-14, 0, -12), "size": Vector2(7, 6), "faces": "south", "wall_h": 4.2, "wall": "plaster", "roof": "shingles"},
+{"style": "house", "pos": Vector3(-15, 0, 8), "size": Vector2(6, 7), "faces": "south", "wall_h": 4.2, "wall": "plaster", "roof": "shingles"},
+{"style": "house", "pos": Vector3(14, 0, 8), "size": Vector2(7, 6), "faces": "south", "wall_h": 4.2, "wall": "plaster", "roof": "shingles"},
+{"style": "house", "pos": Vector3(-7, 0, 21), "size": Vector2(8, 5), "faces": "south", "wall_h": 4.2, "wall": "plaster", "roof": "shingles"},
+{"style": "house", "pos": Vector3(8, 0, 21), "size": Vector2(6, 5), "faces": "south", "wall_h": 4.2, "wall": "plaster", "roof": "shingles"},
+{"style": "house", "pos": Vector3(15, 0, -16), "size": Vector2(6, 6), "faces": "south", "wall_h": 4.2, "wall": "plaster", "roof": "shingles"},
+{"style": "inn", "id": "inn", "pos": Vector3(-16, 0, -2), "size": Vector2(8, 9), "faces": "east", "wall_h": 6.5, "wall": "ashlar", "roof": "shingles", "role": "inn", "keeper": "hosea"},
+{"style": "chapel", "id": "chapel", "pos": Vector3(16, 0, -5), "faces": "west"}]
+props = [{"kind": "well", "id": "well", "pos": Vector3(0, 0, -2), "faces": "south"},
+{"kind": "stall", "id": "stall", "pos": Vector3(-2, 0, -15.5), "faces": "south", "role": "shop", "keeper": "lydia"},
+{"kind": "waystone", "id": "waystone", "pos": Vector3(5.5, 0, -19)}]
+walls = [{"pos": Vector3(-26, 0, 0), "size": Vector3(1.5, 4.5, 52), "mat": "ashlar"},
+{"pos": Vector3(26, 0, 0), "size": Vector3(1.5, 4.5, 52), "mat": "ashlar"},
+{"pos": Vector3(-14.5, 0, -26), "size": Vector3(23, 4.5, 1.5), "mat": "ashlar"},
+{"pos": Vector3(14.5, 0, -26), "size": Vector3(23, 4.5, 1.5), "mat": "ashlar"},
+{"pos": Vector3(0, 0, 26), "size": Vector3(52, 4.5, 1.5), "mat": "ashlar"}]
+gates = [{"id": "north_gate", "pos": Vector3(0, 0, -26), "faces": "south", "width": 6.0, "height": 8.0, "depth": 3.0, "mat": "dark_ashlar", "tower": Vector3(3, 7, 3), "tower_at": 4.5, "torch_y": 4.0, "block": Vector3(6, 6, 1), "block_z": -3.0}]
+lamps = [{"kind": "lamp_post", "pos": Vector3(-5, 0, 4)},
+{"kind": "lamp_post", "pos": Vector3(5, 0, 4)},
+{"kind": "lamp_post", "pos": Vector3(-5, 0, -9)},
+{"kind": "lamp_post", "pos": Vector3(5, 0, -9)},
+{"kind": "lamp_post", "pos": Vector3(-2.5, 0, -22)},
+{"kind": "lamp_post", "pos": Vector3(2.5, 0, -23)}]
+trees = [{"kind": "olive", "pos": Vector3(-9, 0, -18), "height": Vector2(4.5, 6.5)},
+{"kind": "oak", "pos": Vector3(9.5, 0, -11), "height": Vector2(4.5, 6.5)},
+{"kind": "oak", "pos": Vector3(-20, 0, 15), "height": Vector2(4.5, 6.5)},
+{"kind": "olive", "pos": Vector3(20, 0, 16), "height": Vector2(4.5, 6.5)},
+{"kind": "olive", "pos": Vector3(-8, 0, 9), "height": Vector2(4.5, 6.5)},
+{"kind": "oak", "pos": Vector3(21, 0, -21), "height": Vector2(4.5, 6.5)},
+{"kind": "oak", "pos": Vector3(-21, 0, -21), "height": Vector2(4.5, 6.5)},
+{"kind": "olive", "pos": Vector3(3.5, 0, 13), "height": Vector2(4.5, 6.5)},
+{"kind": "cypress", "pos": Vector3(-24, 0, -23.5), "height": 7.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(-18, 0, -23.5), "height": 7.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(-12, 0, -23.5), "height": 7.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(12, 0, -23.5), "height": 7.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(18, 0, -23.5), "height": 7.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(24, 0, -23.5), "height": 7.0, "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -40), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -40), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -44.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -44.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -49), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -49), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -53.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -53.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -58), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -58), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -62.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -62.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -67), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -67), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -71.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -71.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -76), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -76), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "oak", "pos": Vector3(-9, 0, -80.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false},
+{"kind": "cypress", "pos": Vector3(9, 0, -80.5), "jitter": Vector2(2, 0), "height": Vector2(5, 8), "collide": false}]
+grass = [{"area": Rect2(-25, -25, 50, 50), "count": 5200, "tries": 30000},
+{"area": Rect2(-45, -70, 90, 42), "count": 2400, "tries": 2400}]
+clearings = [Rect2(-11.5, -15.5, 23, 23), Rect2(-3.5, -100, 7, 85)]
+flowers = 0.14
+exits = [{"id": "north_gate", "side": "north", "pos": Vector3(0, 0, -25), "to": "world", "gate": "north_gate"}]
+rng_seed = 31
+order = 1
+source = "[S] Bethabara beyond Jordan, where John baptized, John 1:28; its walls, north gate, houses, Hosea's inn, the chapel, Lydia's stall, the well, the pilgrims' waystone, the olive yards and cypresses, and Aurelion and the false seraph's light in the sky are [G]"

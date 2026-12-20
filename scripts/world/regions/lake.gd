@@ -35,6 +35,7 @@ static func blocks(x: float, z: float) -> bool:
 func steps() -> Array[Callable]:
 	var out := terrain_steps()
 	out.append_array([_water, _river, _jetty, build_walls.bind("sand"), _boulders, _shore_trees, _groves, _points, pass_markers, locust_swarms])
+	out.append(build_waystones)
 	return out
 
 
@@ -60,7 +61,7 @@ func clear(p: Vector3, pad: float = 0.0) -> bool:
 		return false
 	if absf(p.x - terrain.river_x(p.z)) < 4.0 + pad and terrain.river_strength(p.z) > 0.0:
 		return false
-	return clear_of_passes(p, pad)
+	return clear_of_passes(p, pad) and clear_of_waystones(p, pad)
 
 
 func _water_material(color: Color) -> StandardMaterial3D:

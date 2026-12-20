@@ -73,6 +73,12 @@ func is_open(id: String) -> bool:
 	return REGIONS.has(id) and act >= int(REGIONS[id]["opens_act"])
 
 
+## Is a region open in an act, without building a terrain (waystone travel
+## asks this from the town and the Gates).
+static func opens_in(id: String, for_act: int) -> bool:
+	return REGIONS.has(id) and for_act >= int(REGIONS[id]["opens_act"])
+
+
 static func side_dir(side: String) -> Vector2i:
 	match side:
 		"north":

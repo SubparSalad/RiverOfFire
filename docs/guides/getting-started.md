@@ -27,6 +27,16 @@ The game is built for a controller. Labels are Xbox / Steam Deck, with PlayStati
 | Minimap on / off | Back / View | M |
 | Confirm / cancel in menus | A / B | J or Enter / K or Esc |
 
+### In dialogue
+
+| Action | Controller | Keyboard | Notes |
+|---|---|---|---|
+| Next line | A [Cross] | E / Enter | A press while a line is still appearing shows all of it first |
+| Fast-forward | Hold RB [R1] | Hold Ctrl | Each line shows whole and moves on by itself after a short read pause (a quarter of a second, plus a little for every letter). Let go to read at your own pace again |
+| Skip the scene | Back / View | Backspace | Only in conversations of four lines or more. Asks **Skip this scene?** first; **Keep watching** is selected, so a stray press costs nothing |
+
+The bottom left of the dialogue box shows both buttons while a line waits; **Skip** appears only where the scene can be skipped. Fast-forward also turns the prologue's story cards. Neither ever answers a question for you: fast-forward stops at every choice, and a skip ends at the next one. Skipped lines still go to the camp menu's **Log** page, and everything the scene gives you (a quest, an item, a new companion, a step in the story) still happens.
+
 ### In battle
 
 | Action | Controller | Keyboard | Notes |
@@ -77,8 +87,10 @@ The party's clothes wear the journey. In the slice they start in the dust and so
 | Element | Where | What it tells you |
 |---|---|---|
 | Area banner | Centre, on arrival | The place name between two thin gold rules |
+| Quest notice | Top centre | A gold line when a quest starts, moves on or is done. Two at once stack one under the other. One that comes while the camp menu is open waits and shows when you close it |
 | Objective line | Top left, under the place name, in town, on the world map and in the Gates | What to do next: the current stage of the first unfinished Main quest |
-| Minimap | Top right corner | A live top-down view, north up, with your leader's arrow in the middle. Gold stars mark people with a quest for you, quest spots and Uniques; doors mark exits. Press **M** or **Back / View** to hide or show it |
+| Objective marker | Over the place it points at, or pinned to the screen edge | Where the objective line sends you: a gold diamond ◆ floats over the spot with the distance in metres under it. When the spot is out of view, the diamond sits at the edge of the screen with a pointer toward it. In town it points at the person you need, or at the way out (the north gate, or the waystone once it leads down to the Gates); in the Gates at the waystone, the sealed door and the gates, or at the way out; on the world map at the place itself, or at the pass when it lies in the next region. It hides during dialogue and while the camp menu is open |
+| Minimap | Top right corner | A live top-down view, north up, with your leader's arrow in the middle. Gold stars mark people with a quest for you, quest spots and Uniques; doors mark exits; a gold diamond with a pulsing ring marks where the objective sends you. Press **M** or **Back / View** to hide or show it |
 | Chatter bubbles | Over heads | The party trade a short line now and then while you explore, and townsfolk mutter as you pass. They never appear during dialogue or menus. Nothing depends on them |
 | Portraits | Dialogue box and menus | A painted bust of whoever is speaking, and a face and full portrait for each member on the camp menu |
 
@@ -107,6 +119,8 @@ Open it with Start / Tab anywhere outside battle. The panel beside the party nam
 4. Empty an enemy's **Ward pips** (the iron shields over its bar) to **Break** it. A Broken enemy is stunned and every hit is a critical that ignores defence.
 5. When your **Prayer** bar fills a Petition, press **X** to open the Prayer ring and cast a gift. Ilka's Healing costs one Petition.
 6. Use **LB / RB** for Arts. Up close they fire a melee Art; from range, a far Art.
+
+Numbers on the battle screen are in a chunky pixel font. Over the fighters, pale bone numbers are your hits, gold ones with a **!** are criticals, red ones are damage to the party and white ones with a **+** are healing. The panel at the bottom left shows the member you control: **HP** and their Ward pips (◆ standing, ◇ struck off), then **Vigor** and **Prayer** with the Petitions filled. Allies' HP sits beside their names on the right.
 
 Then read the [strategy guide](strategy.md).
 

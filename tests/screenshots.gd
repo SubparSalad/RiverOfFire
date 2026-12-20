@@ -83,6 +83,14 @@ func _ready() -> void:
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
+	# The debug room's ending viewer: The Gathered's card, past Tobin's 300.
+	GameState.swallowed_rescued = 312
+	GameState.change_affection("rhys", "ilka", 60)
+	town.menu.open_ending("the_gathered")
+	await _settle(0.4)
+	await _shot("debug_ending")
+	GameState.swallowed_rescued = 0
+	GameState.change_affection("rhys", "ilka", -60)
 	town.menu.close()
 	# Hold the dialogue box open (auto_advance would close it at once).
 	GameState.auto_advance = false
@@ -98,6 +106,20 @@ func _ready() -> void:
 	GameState._dlg_waiting = false
 	GameState.dialogue_finished.emit()
 	await get_tree().process_frame
+	# A scene long enough to skip (the arrival in Bethabara): the fast-forward
+	# and Skip hints sit under the line, the continue button at the right.
+	GameState.say([
+		["Ilka", "Bethabara. Smell that? Bread and fig trees. Half of Harrowmere's farm folk are sleeping in its barns."],
+		["Rhys", "It's green. I didn't think anything on the Cradle was still green."],
+		["Ilka", "The locusts didn't touch it. \"Not any green thing.\" ...It's the last place before the crater. Everyone who's run from the dark has run here."],
+		["Rhys", "Then someone here has seen the crater up close. We ask before we climb down into it."],
+	])
+	await _settle(0.8)
+	await _shot("dialogue_hints")
+	GameState.auto_advance = true
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.4)
 	GameState.auto_advance = true
 	var chat = town.get_node("Chatter")
 	chat.bubble(town.leader, "Fig trees. I'd forgotten what they smell like.", Color(1.0, 0.75, 0.55))
@@ -137,6 +159,22 @@ func _ready() -> void:
 	world._place_camera(true)
 	await _settle(1.5)
 	await _shot("world_crater")
+	# The objective marker on the expedition's crater stage: a gold diamond
+	# floating over the crater with the distance, then pinned to the screen
+	# edge from Bethabara's gate, where the crater is out of view.
+	var expedition_stage: int = GameState.quests["expedition"]["stage"]
+	GameState.quests["expedition"]["stage"] = 1
+	world.leader.position = Vector3(22, 0, -20)
+	world.leader.seed_trail(Vector3(0, 0, 1))
+	world._place_camera(true)
+	await _settle(1.2)
+	await _shot("world_objective")
+	world.leader.position = Vector3(-30, 0, 18)
+	world.leader.seed_trail(Vector3(0, 0, 1))
+	world._place_camera(true)
+	await _settle(1.0)
+	await _shot("world_objective_edge")
+	GameState.quests["expedition"]["stage"] = expedition_stage
 	world.queue_free()
 	await get_tree().process_frame
 	# After the Porter: Tamsin's camp in the north woods.
@@ -163,6 +201,18 @@ func _ready() -> void:
 		await get_tree().process_frame
 	GameState.act = 3
 
+	# Waystone fast travel: the party beside the valley's waystone on the
+	# pilgrim road, attuned (pale blue on the minimap), with its prompt.
+	const Waystones := preload("res://scripts/data/waystones.gd")
+	GameState.attune_waystone("dry_river")
+	GameState.world_pos = Waystones.arrival("dry_river")
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	await _shot("world_waystone")
+	world.queue_free()
+	await get_tree().process_frame
+
 	# A random encounter with the new enemy classes and all four members.
 	GameState.new_game()
 	GameState.recruit("pell")
@@ -182,6 +232,17 @@ func _ready() -> void:
 	rb.add_child(Fx.tech_burst(rb.party[0].position))
 	await _settle(0.25)
 	await _shot("battle_effects")
+	# Damage and heal numbers in the chunky pixel font: a hit, a critical, a
+	# Break, a wound on the party and a heal.
+	const PF := preload("res://scripts/ui/pixel_font.gd")
+	var foes: Array = rb.enemies.filter(func(e) -> bool: return is_instance_valid(e))
+	var hits := [["128", PF.HIT], ["342!", PF.CRIT], ["BREAK", PF.CRIT]]
+	for i in mini(foes.size(), hits.size()):
+		rb.popup_number(foes[i], hits[i][0], hits[i][1])
+	rb.popup_number(rb.party[0], "37", PF.HURT)
+	rb.popup_number(rb.party[1], "+64", PF.HEAL)
+	await _settle(0.2)
+	await _shot("battle_numbers")
 	rb.queue_free()
 	await get_tree().process_frame
 

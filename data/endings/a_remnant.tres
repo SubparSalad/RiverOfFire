@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "a_remnant"
+name = "A Remnant"
+path = "way"
+path_name = "The Way"
+note = ""
+lead = ""
+harvest_min = 0
+harvest_max = 100
+rescued_min = 0
+rescued_max = 199
+no_marked = false
+requires = PackedStringArray()
+forbids = PackedStringArray("babylon_path", "eighth_realm")
+how = "Harvest 0 or more. Fewer than 200 rescued."
+summary = "Harrowmere is a small camp of tents and a few stone houses. Where the empty houses stood, the survivors put up wooden markers, each carrying the name of one still below: not graves, just names, for when they come home."
+card = ""
+rescue_tier = true
+companion_cards = true
+last_image = "The holy city comes down out of heaven: \"And God shall wipe away all tears from their eyes; and there shall be no more death\" (Rev 21:4)."
+lead_frame = true
+priority = 9
+order = 4
+source = "[G] the ending and its conditions (story bible, \"Branching and endings\"; script/endings/30-endings.md); a remnant, after Rom 11:5 [S]"

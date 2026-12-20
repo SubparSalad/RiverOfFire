@@ -83,6 +83,7 @@ Launch the game with `godot --path . -- --debug` (or add `--debug` after the `--
 - step the hidden **Harvest** up by 20 (it wraps from the top to −100), and each pair's affection up by 10 (it wraps to 0 at 100);
 - step the story **act** (Opening, Act I to Act IV) to preview how the party's clothes look in each, and toggle story flags: the Porter defeated, the Concord bulkhead open, and the prologue, intro, waystone seen, descended, epilogue and reunion flags;
 - raise **Resolve** by 10 (it wraps);
+- see which of the ten endings the run would reach, set the rescue count (+50, up to 412), toggle the flags the endings read and each member's Mark, and open any ending's card (see [Testing endings in the debug room](endings.md#testing-endings-in-the-debug-room-));
 - add 500 denarii or 5 of every crafting material, jump to Bethabara, the valley or the Gates, and start the Porter fight.
 
 Everything done there is real: it changes the save if you then save, so use a throwaway save. Harvest and affection are otherwise hidden in play, so this is the only way to see them.

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lake"
+name = "The Lake landing"
+location = "world"
+position = Vector3(-31, 0, -142)
+region = "lake"
+arrive = Vector3(0, 0, 2.5)
+order = 4
+source = "[S] twelve stones out of Jordan set up for a memorial, Josh 4:3-7; the waystone at the Lake's landing is [G]"

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_eleventh_hour"
+name = "The Eleventh Hour"
+path = "babylon"
+path_name = "Babylon, then the Way"
+note = ""
+lead = ""
+harvest_min = -100
+harvest_max = -60
+rescued_min = 0
+rescued_max = 412
+no_marked = false
+requires = PackedStringArray("babylon_path", "captive_freed")
+forbids = PackedStringArray("eighth_realm")
+how = "Harvest -60 or lower. The Babylon path, then the lead frees the captive on the Shore."
+summary = "The lead is received like the workers of the eleventh hour (Matt 20:1-16): the chapel door is open, and Amos, if alive, walks out to meet them on the road. The epilogue is quiet and grateful, but the companions killed on the Babylon path are gone, and each companion the lead betrayed decides by affection whether to forgive."
+card = "\"Verily I say unto thee, To day shalt thou be with me in paradise.\" · Luke 23:43 (KJV)"
+rescue_tier = true
+companion_cards = true
+last_image = "The holy city comes down out of heaven: \"And God shall wipe away all tears from their eyes; and there shall be no more death\" (Rev 21:4)."
+lead_frame = true
+priority = 4
+order = 7
+source = "[S] Matt 20:1-16 (the workers of the eleventh hour), Luke 23:43 (the criminal on the cross); [G] the ending and its conditions (story bible, \"Branching and endings\"; script/endings/30-endings.md, script/branches/31-the-babylon-path.md)"

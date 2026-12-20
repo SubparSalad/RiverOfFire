@@ -24,6 +24,10 @@ const KEYS := {
 	"flee": [KEY_L],
 	"minimap": [KEY_M],
 	"pause": [KEY_ESCAPE, KEY_TAB],
+	# Dialogue (content scope, quality of life): hold to fast-forward, press to
+	# skip a scene. Neither key is used anywhere else.
+	"fast_forward": [KEY_CTRL],
+	"skip_scene": [KEY_BACKSPACE],
 }
 
 const PADS := {
@@ -41,6 +45,10 @@ const PADS := {
 	"move_right": [JOY_BUTTON_DPAD_RIGHT],
 	"move_up": [JOY_BUTTON_DPAD_UP],
 	"move_down": [JOY_BUTTON_DPAD_DOWN],
+	# RB is art_2 and Back is flee / minimap, but no dialogue plays in battle
+	# and the minimap ignores Back while a conversation is up.
+	"fast_forward": [JOY_BUTTON_RIGHT_SHOULDER],
+	"skip_scene": [JOY_BUTTON_BACK],
 }
 
 ## [axis, direction]. RT is the switch modifier: hold it and press LB / RB.

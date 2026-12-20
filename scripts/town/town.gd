@@ -18,11 +18,17 @@ const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
 const Content := preload("res://scripts/data/content.gd")
 const Places := preload("res://scripts/data/places.gd")
+const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
 
 ## This town's file (data/places/bethabara.tres): its name, townsfolk, shop,
 ## inn price, Fellowship scenes and chatter place.
 static var PLACE: Dictionary = Places.PLACES.get("bethabara", {})
 static var INN_COST: int = int(PLACE.get("inn_cost", 10))
+## This town's layout (data/town_layouts/, named by the place file's
+## `layout`): ground, buildings, props, walls and gates, lamps, trees and
+## grass, its exit and its waystone. _build_world() builds whatever it lists.
+## EXIT_Z and WAYSTONE below match it (the smoke test checks they do).
+static var LAYOUT: Dictionary = Content.town_layout(String(PLACE.get("layout", "bethabara")))
 
 const EXIT_Z := -25.0
 ## The town's waystone by the north gate [G]: once the party has prayed at the
@@ -70,72 +76,149 @@ func _ready() -> void:
 
 # --- world --------------------------------------------------------------------
 
+## Which way a piece looks, as a turn about y: every building, stall and gate
+## is drawn with its door, front or inner face toward the south (+z, away from
+## the north gate) and turned from there.
+const FACING := {"south": 0.0, "east": PI * 0.5, "north": PI, "west": -PI * 0.5}
+
+
+## Builds the town from its layout file (LAYOUT, data/town_layouts/): the sky
+## and sun, the ground, buildings, props, walls, gates and lamps, then the
+## trees and grass, each list in its file's order. Pieces with an id are named
+## after it ("inn" -> Inn, "north_gate" -> NorthGate), the rest by kind and
+## number (House0, Tree12), so scripts and tests can find them.
 func _build_world() -> void:
-	add_child(EnvBuilder.make_environment("town"))
-	var sun := EnvBuilder.sun(self, 1.5, Color(1.0, 0.86, 0.66))
-	sun.rotation_degrees = Vector3(-32, -50, 0)
+	var lay: Dictionary = LAYOUT
+	_rng.seed = int(lay.get("rng_seed", 31))
+	add_child(EnvBuilder.make_environment(String(lay.get("environment", "town"))))
+	var sun_color: Color = lay.get("sun_color", Color(1.0, 0.86, 0.66))
+	var sun := EnvBuilder.sun(self, float(lay.get("sun_energy", 1.5)), sun_color)
+	var sun_rot: Vector3 = lay.get("sun_rotation", Vector3(-32, -50, 0))
+	sun.rotation_degrees = sun_rot
 	_sky_dressing()
-	EnvBuilder.plane(self, Vector2(90, 90), Vector3(0, -0.02, 0), "grass")
-	EnvBuilder.plane(self, Vector2(22, 22), Vector3(0, 0.0, -4), "cobble")
-	EnvBuilder.plane(self, Vector2(6, 26), Vector3(0, 0.0, -20), "cobble")
-
-	# Houses around the square: [position, footprint, rotation, door side].
-	var houses := [
-		[Vector3(-14, 0, -12), Vector2(7, 6), 0.0], [Vector3(-15, 0, 8), Vector2(6, 7), 0.0],
-		[Vector3(14, 0, 8), Vector2(7, 6), 0.0], [Vector3(-7, 0, 21), Vector2(8, 5), 0.0],
-		[Vector3(8, 0, 21), Vector2(6, 5), 0.0], [Vector3(15, 0, -16), Vector2(6, 6), 0.0],
-	]
-	for h: Array in houses:
-		_house(h[0], h[1], h[2], 4.2)
-	_inn(Vector3(-16, 0, -2))
-	_chapel(Vector3(16, 0, -5))
-	_well(Vector3(0, 0, -2))
-	_stall(Vector3(-2, 0, -15.5))
-	_waystone()
-	_walls()
-	# Lamp posts and torches.
-	for p: Vector3 in [Vector3(-5, 0, 4), Vector3(5, 0, 4), Vector3(-5, 0, -9), Vector3(5, 0, -9), Vector3(-2.5, 0, -22), Vector3(2.5, 0, -23)]:
-		_lamp_post(p)
-	_greenery()
+	for g: Dictionary in lay.get("grounds", []):
+		EnvBuilder.plane(self, g["size"], g["pos"], String(g.get("mat", "grass")))
+	var counts := {}
+	for b: Dictionary in lay.get("buildings", []):
+		_name_piece(_building(b), b, String(b.get("style", "house")), counts)
+	for p: Dictionary in lay.get("props", []):
+		_name_piece(_prop(p), p, String(p.get("kind", "prop")), counts)
+	for w: Dictionary in lay.get("walls", []):
+		var size: Vector3 = w["size"]
+		var foot: Vector3 = w["pos"]
+		EnvBuilder.box(self, size, foot + Vector3(0, size.y * 0.5, 0), String(w.get("mat", "ashlar")), true)
+	for g: Dictionary in lay.get("gates", []):
+		_name_piece(_gate(g), g, "gate", counts)
+	for l: Dictionary in lay.get("lamps", []):
+		match String(l.get("kind", "lamp_post")):
+			"lamp_post":
+				_lamp_post(l["pos"])
+			_:
+				push_warning("town layout: unknown lamp kind %s" % l.get("kind", ""))
+	_greenery(lay)
 
 
-## Olive and fig trees in the yards, cypresses along the walls, grass and
-## wildflowers wherever the cobbles stop, and a few beyond the walls.
-func _greenery() -> void:
-	var trees := [[Vector3(-9, 0, -18), "olive"], [Vector3(9.5, 0, -11), "oak"], [Vector3(-20, 0, 15), "oak"],
-		[Vector3(20, 0, 16), "olive"], [Vector3(-8, 0, 9), "olive"], [Vector3(21, 0, -21), "oak"],
-		[Vector3(-21, 0, -21), "oak"], [Vector3(3.5, 0, 13), "olive"]]
-	for t: Array in trees:
-		EnvBuilder.tree(self, t[0], _rng.randf_range(4.5, 6.5), _rng, t[1])
-	for k in 9:
-		var x := -24.0 + k * 6.0
-		if absf(x) > 6.0:
-			EnvBuilder.tree(self, Vector3(x, 0, -23.5), 7.0, _rng, "cypress", false)
-	for k in 10:
-		var z := -40.0 - k * 4.5
-		EnvBuilder.tree(self, Vector3(-9.0 + _rng.randf_range(-2, 2), 0, z), _rng.randf_range(5, 8), _rng, "oak", false)
-		EnvBuilder.tree(self, Vector3(9.0 + _rng.randf_range(-2, 2), 0, z), _rng.randf_range(5, 8), _rng, "cypress", false)
+## The layout's trees, then its grass and wildflowers wherever the cobbles
+## stop (olive yards, cypresses along the walls, an avenue beyond the gate).
+func _greenery(lay: Dictionary) -> void:
+	var n := 0
+	for e: Dictionary in lay.get("trees", []):
+		var at: Vector3 = e["pos"]
+		var jitter: Vector2 = e.get("jitter", Vector2.ZERO)
+		if jitter.x != 0.0:
+			at.x += _rng.randf_range(-jitter.x, jitter.x)
+		if jitter.y != 0.0:
+			at.z += _rng.randf_range(-jitter.y, jitter.y)
+		var h: Variant = e.get("height", 6.0)
+		var height: float = _rng.randf_range(h.x, h.y) if h is Vector2 else float(h)
+		var tree := EnvBuilder.tree(self, at, height, _rng, String(e.get("kind", "oak")), bool(e.get("collide", true)))
+		tree.name = "Tree%d" % n
+		n += 1
+	var clear: Array = lay.get("clearings", [])
 	var pts := PackedVector3Array()
-	var tries := 0
-	while pts.size() < 5200 and tries < 30000:
-		tries += 1
-		var p := Vector3(_rng.randf_range(-25, 25), 0.0, _rng.randf_range(-25, 25))
-		var on_square := absf(p.x) < 11.5 and p.z > -15.5 and p.z < 7.5
-		var on_road := absf(p.x) < 3.5 and p.z < -15.0
-		if on_square or on_road:
-			continue
-		pts.append(p)
-	for i in 2400:
-		var q := Vector3(_rng.randf_range(-45, 45), 0.0, _rng.randf_range(-70, -28))
-		if absf(q.x) > 3.5:
-			pts.append(q)
-	EnvBuilder.grass(self, pts, _rng, 0.14)
+	for patch: Dictionary in lay.get("grass", []):
+		var area: Rect2 = patch["area"]
+		var want := int(patch.get("count", 0))
+		var most := int(patch.get("tries", want))
+		var kept := 0
+		var tries := 0
+		while kept < want and tries < most:
+			tries += 1
+			var p := Vector3(_rng.randf_range(area.position.x, area.end.x), 0.0, _rng.randf_range(area.position.y, area.end.y))
+			if _in_clearing(p, clear):
+				continue
+			pts.append(p)
+			kept += 1
+	if not pts.is_empty():
+		EnvBuilder.grass(self, pts, _rng, float(lay.get("flowers", 0.12)))
 
 
+## Whether a point stands strictly inside any of the clearings (Rect2s in x and z).
+static func _in_clearing(p: Vector3, clearings: Array) -> bool:
+	for r: Rect2 in clearings:
+		if p.x > r.position.x and p.x < r.end.x and p.z > r.position.y and p.z < r.end.y:
+			return true
+	return false
+
+
+## Names a built piece after its layout entry's id, or its kind and a number.
+func _name_piece(node: Node, entry: Dictionary, kind: String, counts: Dictionary) -> void:
+	if node == null:
+		return
+	var id := String(entry.get("id", ""))
+	if id != "":
+		node.name = id.to_pascal_case()
+		return
+	var k: int = counts.get(kind, 0)
+	counts[kind] = k + 1
+	node.name = "%s%d" % [kind.to_pascal_case(), k]
+
+
+## One building from its layout entry (house, inn or chapel).
+func _building(b: Dictionary) -> Node3D:
+	var pos: Vector3 = b["pos"]
+	var rot: float = FACING.get(b.get("faces", "south"), 0.0)
+	var size: Vector2 = b.get("size", Vector2(6, 6))
+	var roof := String(b.get("roof", "shingles"))
+	match String(b.get("style", "house")):
+		"inn":
+			return _inn(pos, size, rot, float(b.get("wall_h", 6.5)), String(b.get("wall", "ashlar")), roof)
+		"chapel":
+			return _chapel(pos, rot)
+		"house":
+			return _house(pos, size, rot, float(b.get("wall_h", 4.2)), String(b.get("wall", "plaster")), roof)
+	push_warning("town layout: unknown building style %s" % b.get("style", ""))
+	return null
+
+
+## One prop from its layout entry (well, stall or waystone).
+func _prop(p: Dictionary) -> Node3D:
+	var pos: Vector3 = p["pos"]
+	var rot: float = FACING.get(p.get("faces", "south"), 0.0)
+	match String(p.get("kind", "")):
+		"well":
+			return _well(pos, rot)
+		"stall":
+			return _stall(pos, rot)
+		"waystone":
+			return _waystone(pos)
+	push_warning("town layout: unknown prop kind %s" % p.get("kind", ""))
+	return null
+
+
+## What the layout hangs in the sky: a floating city, a false seraph's light.
 func _sky_dressing() -> void:
-	# Aurelion, the Concord's city, hanging in the sky to the north.
-	_sky_city(self, Vector3(50, 55, -150), 1.0)
-	# The false seraph light on the southern horizon, where Ezra kneels.
+	for s: Dictionary in LAYOUT.get("sky", []):
+		match String(s.get("kind", "")):
+			"city":
+				# Aurelion, the Concord's city, hanging in the sky to the north [G].
+				_sky_city(self, s["pos"], float(s.get("scale", 1.0)))
+			"beam":
+				_seraph_beam(s["pos"])
+
+
+## The false seraph light on the southern horizon, where Ezra kneels [G].
+func _seraph_beam(pos: Vector3) -> void:
 	var beam := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.5
@@ -148,7 +231,7 @@ func _sky_dressing() -> void:
 	bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	bm.albedo_color = Color(1.0, 0.95, 0.8, 0.25)
 	beam.material_override = bm
-	beam.position = Vector3(30, 40, -120)
+	beam.position = pos
 	add_child(beam)
 
 
@@ -197,7 +280,7 @@ static func _sky_city(parent: Node3D, pos: Vector3, scale_k: float) -> void:
 	root.add_child(glow)
 
 
-func _house(pos: Vector3, size: Vector2, rot: float, wall_h: float, mat: String = "plaster") -> Node3D:
+func _house(pos: Vector3, size: Vector2, rot: float, wall_h: float, mat: String = "plaster", roof: String = "shingles") -> Node3D:
 	var root := Node3D.new()
 	root.position = pos
 	root.rotation.y = rot
@@ -211,13 +294,14 @@ func _house(pos: Vector3, size: Vector2, rot: float, wall_h: float, mat: String 
 	for z: float in [-size.y * 0.5, size.y * 0.5]:
 		EnvBuilder.box(root, Vector3(size.x + 0.2, 0.3, 0.32), Vector3(0, wall_h * 0.55 + 0.4, z), "planks")
 		EnvBuilder.box(root, Vector3(size.x + 0.2, 0.3, 0.32), Vector3(0, wall_h + 0.3, z), "planks")
-	EnvBuilder.roof(root, Vector3(0, wall_h + 0.4, 0), size.x, size.y, size.y * 0.55)
+	EnvBuilder.roof(root, Vector3(0, wall_h + 0.4, 0), size.x, size.y, size.y * 0.55, 0.0, roof)
 	# Windows glowing with lamplight, and a door on the front (+z).
 	for k: int in [-1, 1]:
 		var w := EnvBuilder.box(root, Vector3(0.9, 1.0, 0.1), Vector3(k * size.x * 0.28, wall_h * 0.45 + 0.6, size.y * 0.5 + 0.06), "window")
 		w.name = "Window"
 		EnvBuilder.box(root, Vector3(0.9, 1.0, 0.1), Vector3(k * size.x * 0.28, wall_h * 0.45 + 0.6, -size.y * 0.5 - 0.06), "window")
-	EnvBuilder.box(root, Vector3(1.2, 2.2, 0.15), Vector3(0, 1.5, size.y * 0.5 + 0.08), "planks")
+	var door := EnvBuilder.box(root, Vector3(1.2, 2.2, 0.15), Vector3(0, 1.5, size.y * 0.5 + 0.08), "planks")
+	door.name = "Door"
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.6, 0.3)
 	l.light_energy = 1.2
@@ -232,20 +316,24 @@ func _house(pos: Vector3, size: Vector2, rot: float, wall_h: float, mat: String 
 	return root
 
 
-func _inn(pos: Vector3) -> void:
-	var root := _house(pos, Vector2(8, 9), PI * 0.5, 6.5, "ashlar")
+## The inn: a stone house with a sign hanging over its door and a torch on
+## each side of it.
+func _inn(pos: Vector3, size: Vector2 = Vector2(8, 9), rot: float = PI * 0.5, wall_h: float = 6.5, mat: String = "ashlar", roof: String = "shingles") -> Node3D:
+	var root := _house(pos, size, rot, wall_h, mat, roof)
+	var front := size.y * 0.5
 	# A hanging sign: a loaf and a cup.
-	EnvBuilder.box(root, Vector3(0.12, 0.12, 2.0), Vector3(3.0, 4.2, 5.4), "iron")
-	var sign_ := EnvBuilder.box(root, Vector3(1.3, 0.9, 0.08), Vector3(3.0, 3.5, 6.2), "planks")
+	EnvBuilder.box(root, Vector3(0.12, 0.12, 2.0), Vector3(3.0, 4.2, front + 0.9), "iron")
+	var sign_ := EnvBuilder.box(root, Vector3(1.3, 0.9, 0.08), Vector3(3.0, 3.5, front + 1.7), "planks")
 	sign_.rotation.y = PI * 0.5
-	EnvBuilder.wall_torch(root, Vector3(-2.2, 3.0, 4.6), 0.0, Graphics.want("shadows_many"))
-	EnvBuilder.wall_torch(root, Vector3(2.2, 3.0, 4.6), 0.0)
+	EnvBuilder.wall_torch(root, Vector3(-2.2, 3.0, front + 0.1), 0.0, Graphics.want("shadows_many"))
+	EnvBuilder.wall_torch(root, Vector3(2.2, 3.0, front + 0.1), 0.0)
+	return root
 
 
-func _chapel(pos: Vector3) -> void:
+func _chapel(pos: Vector3, rot: float = -PI * 0.5) -> Node3D:
 	var root := Node3D.new()
 	root.position = pos
-	root.rotation.y = -PI * 0.5
+	root.rotation.y = rot
 	add_child(root)
 	EnvBuilder.box(root, Vector3(8, 0.8, 12), Vector3(0, 0.4, 0), "ashlar", true)
 	EnvBuilder.box(root, Vector3(7, 7, 11), Vector3(0, 4.3, 0), "ashlar", true)
@@ -269,11 +357,13 @@ func _chapel(pos: Vector3) -> void:
 	inside.omni_range = 9.0
 	inside.position = Vector3(0, 3.0, 0)
 	root.add_child(inside)
+	return root
 
 
-func _well(pos: Vector3) -> void:
+func _well(pos: Vector3, rot: float = 0.0) -> Node3D:
 	var root := Node3D.new()
 	root.position = pos
+	root.rotation.y = rot
 	add_child(root)
 	EnvBuilder.cylinder(root, 1.3, 1.4, 1.0, Vector3(0, 0.5, 0), "ashlar", 12)
 	var water := EnvBuilder.cylinder(root, 1.05, 1.05, 0.05, Vector3(0, 0.8, 0), "iron", 12)
@@ -286,11 +376,12 @@ func _well(pos: Vector3) -> void:
 		var board := EnvBuilder.box(root, Vector3(3.0, 0.12, 1.5), Vector3(0, 3.45, k * 0.55), "planks")
 		board.rotation.x = k * 0.62
 	EnvBuilder.solid(root, Vector3(2.6, 2, 2.6), Vector3(0, 1, 0))
+	return root
 
 
-func _waystone() -> void:
+func _waystone(pos: Vector3 = WAYSTONE) -> Node3D:
 	var body := StaticBody3D.new()
-	body.position = WAYSTONE
+	body.position = pos
 	body.add_to_group("waystone")
 	add_child(body)
 	EnvBuilder.box(body, Vector3(1.4, 0.35, 1.4), Vector3(0, 0.17, 0), "ashlar")
@@ -309,6 +400,7 @@ func _waystone() -> void:
 	light.omni_range = 5.0
 	light.position.y = 2.3
 	body.add_child(light)
+	return body
 
 
 func _near_waystone() -> bool:
@@ -316,25 +408,56 @@ func _near_waystone() -> bool:
 
 
 ## Down the return route to the Gates' waystone, once it has been found.
+## Using the waystone attunes it (data/waystones/bethabara.tres), and once
+## other waystones are attuned it also offers Travel to them.
 func waystone_travel() -> void:
 	_busy = true
+	GameState.attune_waystone("bethabara")
 	if not GameState.flags.get("waystone_seen", false):
 		await GameState.say([["", "A pilgrim's waystone, its top worn smooth by hands. The road it marks runs north, to the crater."]])
-		_busy = false
+		var went := await _waystone_travel_menu()
+		if not went:
+			_busy = false
 		return
-	var pick := await GameState.choose("Take the return route down to the Gates' waystone?", ["Descend", "Not now"])
+	var options: Array = ["Descend", "Not now"]
+	if _waystone_has_travel():
+		options = ["Descend", "Travel", "Not now"]
+	var pick := await GameState.choose("Take the return route down to the Gates' waystone?", options)
 	if pick == 0:
 		GameState.leader_pos = GameState.WAYSTONE_POS + Vector3(0, 0, 2.5)
 		GameState.go_to("gates")
 		return
+	if String(options[pick]) == "Travel":
+		var travelled := await _waystone_travel_menu()
+		if travelled:
+			return
 	_busy = false
 
 
-func _stall(pos: Vector3) -> void:
+## Attuned waystones to travel to from here, besides the Gates' (which the
+## return route's "Descend" already offers).
+func _waystone_has_travel() -> bool:
+	var dest := GameState.waystone_destinations("bethabara")
+	dest.erase("gates_camp")
+	return not dest.is_empty()
+
+
+## The Travel list at Bethabara's waystone. True when the party leaves.
+func _waystone_travel_menu() -> bool:
+	var dest := await GameState.waystone_menu("bethabara", ["gates_camp"])
+	if dest == "":
+		return false
+	GameState.travel_to_waystone(dest)
+	return true
+
+
+func _stall(pos: Vector3, rot: float = 0.0) -> Node3D:
 	var root := Node3D.new()
 	root.position = pos
+	root.rotation.y = rot
 	add_child(root)
-	EnvBuilder.box(root, Vector3(4.0, 1.0, 1.4), Vector3(0, 0.5, -0.8), "planks", true)
+	var counter := EnvBuilder.box(root, Vector3(4.0, 1.0, 1.4), Vector3(0, 0.5, -0.8), "planks", true)
+	counter.name = "Counter"
 	for k: int in [-1, 1]:
 		EnvBuilder.box(root, Vector3(0.15, 2.8, 0.15), Vector3(k * 1.9, 1.4, 0.4), "planks")
 		EnvBuilder.box(root, Vector3(0.15, 3.2, 0.15), Vector3(k * 1.9, 1.6, -1.4), "planks")
@@ -353,6 +476,7 @@ func _stall(pos: Vector3) -> void:
 	l.position = Vector3(0, 2.4, 0.5)
 	root.add_child(l)
 	lights.append(l)
+	return root
 
 
 static var _purple_mat: StandardMaterial3D
@@ -365,21 +489,28 @@ static func _purple() -> StandardMaterial3D:
 	return _purple_mat
 
 
-func _walls() -> void:
-	# A rough stone wall with a gatehouse on the north side.
-	var half := 26.0
-	for side: int in [-1, 1]:
-		EnvBuilder.box(self, Vector3(1.5, 4.5, half * 2.0), Vector3(side * half, 2.25, 0), "ashlar", true)
-	# Gap in the north wall for the gate: cover it with gate towers.
-	EnvBuilder.box(self, Vector3(half - 3.0, 4.5, 1.5), Vector3(-(half + 3.0) * 0.5, 2.25, -half), "ashlar", true)
-	EnvBuilder.box(self, Vector3(half - 3.0, 4.5, 1.5), Vector3((half + 3.0) * 0.5, 2.25, -half), "ashlar", true)
+## A gate in the town wall from its layout entry: a pointed arch between two
+## stone towers, a torch on each tower's inner face, and a solid block on the
+## road outside so the party leaves by the exit instead of walking on. Pieces
+## stand in the town's own space (a torch's flame flickers by where it
+## stands). The block is not turned: a gate in an east or west wall gives its
+## block's size already turned.
+func _gate(g: Dictionary) -> Node3D:
+	var at: Vector3 = g["pos"]
+	var rot: float = FACING.get(g.get("faces", "south"), 0.0)
+	var turn := Basis(Vector3.UP, rot)
+	var tower: Vector3 = g.get("tower", Vector3(3, 7, 3))
+	var tower_at := float(g.get("tower_at", 4.5))
+	var torch_y := float(g.get("torch_y", 4.0))
 	for k: int in [-1, 1]:
-		EnvBuilder.box(self, Vector3(3, 7, 3), Vector3(k * 4.5, 3.5, -half), "ashlar", true)
-		EnvBuilder.wall_torch(self, Vector3(k * 4.5, 4.0, -half + 1.6), 0.0, k < 0 and Graphics.want("shadows_many"))
-	EnvBuilder.arch(self, Vector3(0, 0, -half), 6.0, 8.0, 3.0)
-	# The south wall is solid.
-	EnvBuilder.box(self, Vector3(half * 2.0, 4.5, 1.5), Vector3(0, 2.25, half), "ashlar", true)
-	EnvBuilder.solid(self, Vector3(6, 6, 1), Vector3(0, 3, -half - 3.0))
+		EnvBuilder.box(self, tower, at + turn * Vector3(k * tower_at, tower.y * 0.5, 0), "ashlar", true, rot)
+		EnvBuilder.wall_torch(self, at + turn * Vector3(k * tower_at, torch_y, tower.z * 0.5 + 0.1), rot, k < 0 and Graphics.want("shadows_many"))
+	var arch := EnvBuilder.arch(self, at, float(g.get("width", 6.0)), float(g.get("height", 8.0)), float(g.get("depth", 3.0)), rot,
+		String(g.get("mat", "dark_ashlar")))
+	var block: Vector3 = g.get("block", Vector3.ZERO)
+	if block != Vector3.ZERO:
+		EnvBuilder.solid(self, block, at + turn * Vector3(0, block.y * 0.5, float(g.get("block_z", -3.0))))
+	return arch
 
 
 func _lamp_post(p: Vector3) -> void:
@@ -781,6 +912,38 @@ func _minimap_markers() -> Array:
 		out.append([n.global_position, col, "star" if quest else "dot"])
 	out.append([Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"])
 	out.append([WAYSTONE, Color(0.65, 0.8, 1.0), "dot"])
+	var goal: Variant = objective_target()
+	if goal is Vector3:
+		out.append([goal, UiTheme.GOLD, "objective"])
+	return out
+
+
+## The objective marker's point in town (scripts/ui/objective_marker.gd):
+## the townsperson the objective names, or the way out toward a target
+## beyond the walls: the waystone, once it leads down to the Gates, for a
+## target there, and the north gate for everything else. null when there is
+## no target, or it is the town itself.
+func objective_target() -> Variant:
+	var target := GameState.current_target()
+	if target == "":
+		return null
+	var here: Variant = ObjectiveMarker.in_place(target, "town", objective_spots())
+	if here is Vector3:
+		return here
+	if not ObjectiveMarker.is_elsewhere(target, "town"):
+		return null
+	if ObjectiveMarker.location_of(target) == "gates" and GameState.flags.get("waystone_seen", false):
+		return WAYSTONE
+	return Vector3(0, 0, EXIT_Z)
+
+
+## Who a stage target can name in town ("npc:<town>/<id>"), id -> where they
+## stand now.
+func objective_spots() -> Dictionary:
+	var out := {}
+	for id: String in people:
+		if is_instance_valid(people[id]):
+			out[id] = (people[id] as Node3D).global_position
 	return out
 
 
@@ -804,6 +967,9 @@ func _build_hud() -> void:
 	_hud.add_child(mm)
 	mm.setup(leader, 56.0)
 	mm.markers_fn = _minimap_markers
+	var marker := ObjectiveMarker.new()
+	_hud.add_child(marker)
+	marker.setup(self, leader)
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup(PLACE.get("chatter", "town"), leader, _walkers, people)

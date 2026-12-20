@@ -83,8 +83,14 @@ const SCRIPTS := [
 	"res://scripts/data/res/region_data.gd",
 	"res://scripts/data/res/dressing_data.gd",
 	"res://scripts/data/res/place_data.gd",
+	"res://scripts/data/res/town_layout_data.gd",
 	"res://scripts/data/places.gd",
 	"res://scripts/ui/flame_cursor.gd",
+	"res://scripts/data/res/ending_data.gd",
+	"res://scripts/data/res/ending_tier_data.gd",
+	"res://scripts/data/endings.gd",
+	"res://scripts/ui/ending_viewer.gd",
+	"res://scripts/ui/objective_marker.gd",
 ]
 
 var failures: Array[String] = []
@@ -110,11 +116,16 @@ func _ready() -> void:
 	_test_fonts()
 	_test_items_and_saves()
 	await _test_camp_menu()
+	await _test_endings()
+	await _test_dialogue_flow()
 	await _test_town()
+	await _test_town_layout()
 	await _test_recruit_fellowship()
 	await _test_world_map()
 	await _test_world_streaming()
+	await _test_waystones()
 	await _test_field()
+	await _test_objective_marker()
 	_test_gear_and_crafting()
 	_test_skills()
 	await _test_quests_and_recruits()
@@ -126,6 +137,7 @@ func _ready() -> void:
 	await _test_party_ai()
 	await _test_boss_battle()
 	await _test_auto_battle()
+	await _test_pixel_font()
 	await _test_boss_balance()
 	Engine.time_scale = 1.0
 	print("")
@@ -180,7 +192,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 112 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 131 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -239,6 +251,7 @@ func _test_content() -> void:
 		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
 		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
 		"places": [Places.PLACES.keys(), ["bethabara", "gates"]],
+		"town layouts": [Content.town_layouts().keys(), ["bethabara"]],
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
 		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
 		"chatter places": [ChatterData.PARTY.keys(), ["town", "world", "gates"]],
@@ -466,6 +479,8 @@ func _test_content_links() -> void:
 		if pl["fellowship"] != "" and Content.fellowship(pl["fellowship"]).is_empty():
 			bad.append("%s: Fellowship place %s" % [id, pl["fellowship"]])
 	check(bad.is_empty(), "every town and dungeon stands in its region and names a known area, quest, shop, townsfolk and Fellowship place (bad: %s)" % [bad])
+	_check_objective_target_links()
+	_check_town_layout_links()
 
 
 func _test_scripts_load() -> void:
@@ -904,6 +919,388 @@ func _test_camp_menu() -> void:
 	await get_tree().process_frame
 
 
+## Endings as data (story bible, "Branching and endings"): the ten named lead
+## endings and the rescue tiers load from data/, pick() follows the matrix,
+## and the debug room opens each ending's card and closes it on cancel.
+func _test_endings() -> void:
+	print("[endings]")
+	const Endings := preload("res://scripts/data/endings.gd")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	var ids: Array = Endings.ENDINGS.keys()
+	check(ids == ["every_tear", "not_one_lost", "the_gathered", "a_remnant", "through_fire", "the_second_death",
+		"the_eleventh_hour", "one_hour_of_kings", "you_will_be_like_god", "in_his_image"],
+		"the ten named lead endings load from their files in the matrix's order (%s)" % [ids])
+	check(Endings.TIERS.keys() == ["a_remnant", "the_gathered", "not_one_lost"], "the three rescue tiers load in order (%s)" % [Endings.TIERS.keys()])
+	var display: Font = UiT.font("display")
+	var body: Font = UiT.font("regular")
+	var bad: Array[String] = []
+	var priorities := {}
+	for id: String in Endings.ENDINGS:
+		var e: Dictionary = Endings.ENDINGS[id]
+		var ok: bool = String(e["name"]) != "" and String(e["summary"]).length() > 60 and String(e["how"]) != "" \
+			and String(e["last_image"]) != "" and String(e["path"]) in ["way", "babylon", "serpent"] \
+			and (String(e["source"]).contains("[S]") or String(e["source"]).contains("[G]")) \
+			and int(e["harvest_min"]) <= int(e["harvest_max"]) and int(e["rescued_min"]) <= int(e["rescued_max"]) \
+			and not priorities.has(int(e["priority"]))
+		priorities[int(e["priority"])] = id
+		for f: String in (e["requires"] as PackedStringArray) + (e["forbids"] as PackedStringArray):
+			ok = ok and Endings.FLAGS.has(f)
+		var title: String = e["name"]
+		for i in title.length():
+			ok = ok and display.has_char(title.unicode_at(i))
+		var text: String = String(e["how"]) + String(e["summary"]) + String(e["card"]) + String(e["last_image"]) + String(e["path_name"]) + String(e["note"])
+		for i in text.length():
+			var code := text.unicode_at(i)
+			ok = ok and (code < 0x20 or body.has_char(code))
+		if not ok:
+			bad.append(id)
+	check(bad.is_empty(), "every ending has a name, conditions, a summary, a last image, a source tag and its own priority, reads only known flags, and the fonts can set it (bad: %s)" % [bad])
+	check(String(Endings.ENDINGS["every_tear"]["card"]).contains("Revelation 21:4 (KJV)") and String(Endings.ENDINGS["not_one_lost"]["card"]).contains("John 18:9"),
+		"the ending cards quote the KJV with their references")
+	# pick() follows the matrix: first match by priority, then the [G] gap rules.
+	var base := {"lead": "rhys", "harvest": 0, "rescued": 0, "flags": {}, "marked": []}
+	var best: Dictionary = base.duplicate(true)
+	best["harvest"] = 100
+	best["rescued"] = 412
+	best["flags"] = {"hidden_sets": true, "secret_fellowship": true}
+	check(Endings.pick(best) == "every_tear", "a perfect run on the Way is Every Tear (%s)" % Endings.pick(best))
+	var one_short: Dictionary = best.duplicate(true)
+	(one_short["flags"] as Dictionary).erase("secret_fellowship")
+	check(Endings.pick(one_short) == "not_one_lost", "one secret condition missing gives Not One Lost, not Every Tear (%s)" % Endings.pick(one_short))
+	var harvest_short: Dictionary = best.duplicate(true)
+	harvest_short["harvest"] = 99
+	check(Endings.pick(harvest_short) == "not_one_lost", "Every Tear needs Harvest +100 exactly (%s)" % Endings.pick(harvest_short))
+	var marked: Dictionary = best.duplicate(true)
+	marked["marked"] = ["pell"]
+	check(Endings.pick(marked) == "the_gathered" and Endings.rescue_tier(412, true) == "the_gathered",
+		"a Marked companion keeps all 412 out of Not One Lost and Every Tear (%s)" % Endings.pick(marked))
+	var mid: Dictionary = base.duplicate(true)
+	mid["rescued"] = 250
+	check(Endings.pick(mid) == "the_gathered" and Endings.pick(base) == "a_remnant", "200 to 411 rescued is The Gathered, fewer is A Remnant")
+	var careless: Dictionary = mid.duplicate(true)
+	careless["harvest"] = -30
+	check(Endings.pick(careless) == "through_fire", "Harvest -1 to -59 on the Way is Through Fire (%s)" % Endings.pick(careless))
+	var babylon: Dictionary = base.duplicate(true)
+	babylon["harvest"] = -80
+	babylon["flags"] = {"babylon_path": true}
+	check(Endings.pick(babylon) == "one_hour_of_kings", "the Babylon path, captive refused, is One Hour of Kings (%s)" % Endings.pick(babylon))
+	(babylon["flags"] as Dictionary)["captive_freed"] = true
+	check(Endings.pick(babylon) == "the_eleventh_hour", "the Babylon path, captive freed, is The Eleventh Hour (%s)" % Endings.pick(babylon))
+	var fell: Dictionary = best.duplicate(true)
+	(fell["flags"] as Dictionary)["lead_marked"] = true
+	check(Endings.pick(fell) == "the_second_death", "a lead who takes the Mark gets The Second Death, whatever else (%s)" % Endings.pick(fell))
+	var serpent: Dictionary = base.duplicate(true)
+	serpent["flags"] = {"eighth_realm": true}
+	check(Endings.pick(serpent) == "in_his_image", "refusing the throne in the Eighth Realm is In His Image (%s)" % Endings.pick(serpent))
+	(serpent["flags"] as Dictionary)["throne_taken"] = true
+	check(Endings.pick(serpent) == "you_will_be_like_god", "sitting on the throne is You Will Be Like God (%s)" % Endings.pick(serpent))
+	var far_gone: Dictionary = base.duplicate(true)
+	far_gone["harvest"] = -90
+	check(Endings.pick(far_gone) == "through_fire" and Endings.pick({}) == "a_remnant",
+		"runs the matrix leaves out fall back by the [G] rules (Way at -90: %s; empty: %s)" % [Endings.pick(far_gone), Endings.pick({})])
+	check(Endings.rescue_tier(12) == "a_remnant" and Endings.rescue_tier(300) == "the_gathered" and Endings.rescue_tier(412) == "not_one_lost",
+		"the rescue tier follows the count")
+	# The run's own state, and the companion cards.
+	GameState.new_game()
+	var st := GameState.ending_state()
+	check(st["lead"] == "rhys" and st["rescued"] == 0 and st["harvest"] == 0 and (st["party"] as Array) == ["rhys", "ilka"]
+		and Endings.pick(st) == "a_remnant", "a new game would end in A Remnant (%s)" % Endings.pick(st))
+	var solo := Endings.companion_card("ilka", st)
+	GameState.change_affection("rhys", "ilka", 60)
+	var paired := Endings.companion_card("ilka", GameState.ending_state())
+	GameState.flags["marked_ilka"] = true
+	var st2 := GameState.ending_state()
+	check(solo.contains("solo epilogue") and paired.contains("Rhys Kade") and paired.contains("wedding")
+		and Endings.companion_card("ilka", st2).contains("Took the Mark") and (st2["marked"] as Array) == ["ilka"]
+		and Endings.companion_card("rhys", st2).contains("solo epilogue"),
+		"companion cards follow affection and the Mark (%s / %s)" % [solo, paired])
+	GameState.flags["marked_rhys"] = true
+	var st3 := GameState.ending_state()
+	check((st3["marked"] as Array) == ["ilka"] and Endings.companion_card("rhys", st3).contains("The lead"),
+		"the lead is never a Marked companion: their own Mark is the lead_marked flag (%s)" % [st3["marked"]])
+	GameState.new_game()
+	# The debug room: the ending line, the rescue editor and the viewer.
+	GameState.debug_mode = true
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	menu._show_page("Debug", false)
+	await get_tree().process_frame
+	var would: Label = menu.find_child("EndingWould", true, false)
+	check(would != null and would.text.contains("A Remnant"), "the debug room names the ending this run would reach (%s)" % (would.text if would else "no line"))
+	var rb: Button = null
+	for b in menu.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Rescued:"):
+			rb = b
+	for i in 4:
+		if rb:
+			rb.pressed.emit()
+	check(rb != null and GameState.swallowed_rescued == 200 and rb.text.contains("200") and would != null and would.text.contains("The Gathered"),
+		"the debug room edits the rescue count and the ending line follows (%d, %s)" % [GameState.swallowed_rescued, would.text if would else ""])
+	for i in 5:
+		if rb:
+			rb.pressed.emit()
+	var top := GameState.swallowed_rescued
+	if rb:
+		rb.pressed.emit()
+	check(top == 412 and GameState.swallowed_rescued == 0, "the rescue count stops at 412 and wraps to 0 (%d)" % top)
+	var buttons := 0
+	for id: String in Endings.ENDINGS:
+		if menu.find_child("Ending_" + id, true, false) is Button:
+			buttons += 1
+	check(buttons == Endings.ENDINGS.size(), "the debug room has a button for every ending (%d)" % buttons)
+	var eb: Button = menu.find_child("Ending_not_one_lost", true, false)
+	if eb:
+		eb.grab_focus()
+		eb.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var viewer: Node = menu.get_node_or_null("EndingViewer")
+	var vname: Label = viewer.find_child("EndingName", true, false) if viewer else null
+	var close: Button = viewer.find_child("Close", true, false) if viewer else null
+	var cards: Node = viewer.find_child("Companions", true, false) if viewer else null
+	var paper: PanelContainer = viewer.find_child("Parchment", true, false) if viewer else null
+	check(viewer != null and viewer.call("is_open") and vname != null and vname.text == "Not One Lost",
+		"an ending button opens that ending's card (%s)" % (vname.text if vname else "no card"))
+	check(paper != null and paper.get_theme_stylebox("panel") == UiT.frame("parchment") and vname != null
+		and vname.get_theme_font("font") == display, "the card is a parchment reading surface with the name in the title face")
+	check(cards != null and cards.get_child_count() == GameState.party_order.size(), "the card has a companion line for each party member")
+	check(close != null and menu.get_viewport().gui_get_focus_owner() == close, "the card's Close button holds focus for the pad")
+	var ev := InputEventAction.new()
+	ev.action = "ui_cancel"
+	ev.pressed = true
+	get_viewport().push_input(ev)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not is_instance_valid(viewer) and menu.is_open() and menu.get_viewport().gui_get_focus_owner() == eb,
+		"cancel closes the card, keeps the menu open and gives focus back to the ending's button")
+	var v2 := menu.open_ending("in_his_image")
+	await get_tree().process_frame
+	menu.close()
+	await get_tree().process_frame
+	check(not is_instance_valid(v2), "closing the menu closes an open card")
+	menu.queue_free()
+	GameState.debug_mode = false
+	GameState.new_game()
+	await get_tree().process_frame
+
+
+## Content scope, quality of life: hold to fast-forward, press to skip a
+## scene (never a choice, never the effects after it), and quest toasts that
+## never print over the camp menu.
+func _test_dialogue_flow() -> void:
+	print("[dialogue flow]")
+	GameState.new_game()
+	for a: String in ["fast_forward", "skip_scene"]:
+		var keys := 0
+		var pads := 0
+		if InputMap.has_action(a):
+			for ev: InputEvent in InputMap.action_get_events(a):
+				if ev is InputEventKey:
+					keys += 1
+				elif ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
+					pads += 1
+		check(keys >= 1 and pads >= 1 and GameState.BUTTONS.has(a), "action %s has a key and a pad binding and a button hint" % a)
+	GameState.auto_advance = false
+
+	# A press while a line types shows it whole, and it stays whole.
+	GameState.say([["Ilka", "A line long enough that it is still typing when the press comes."]])
+	await get_tree().process_frame
+	var typing: bool = GameState._dlg_text.visible_ratio < 1.0
+	_push_action("interact")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(typing and GameState.dialogue_active and GameState._dlg_text.visible_ratio == 1.0,
+		"a press shows the whole line at once and it stays shown")
+	_push_action("interact")
+	await get_tree().process_frame
+	check(not GameState.dialogue_active, "the next press closes the line")
+
+	# Holding fast-forward plays a short exchange with no other input.
+	var three := [["Ilka", "One."], ["Rhys", "Two, a little longer than one."], ["", "Three."]]
+	var budget := 0.0
+	for l: Array in three:
+		budget += GameState.fast_forward_pause(String(l[1]).length())
+	Input.action_press("fast_forward")
+	var t0 := Time.get_ticks_msec()
+	GameState.say(three)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(GameState.dialogue_active and GameState._dlg_text.visible_ratio == 1.0, "fast-forward shows each line whole at once")
+	check(not GameState.dialogue_can_skip() and GameState._dlg_qol.visible and GameState._dlg_qol.text.contains("Hold to fast-forward")
+		and not GameState._dlg_qol.text.contains("Skip"), "a 3-line exchange hints fast-forward but offers no Skip (%s)" % GameState._dlg_qol.text)
+	var done := await wait_until(func() -> bool: return not GameState.dialogue_active, budget + 1.5)
+	var took := (Time.get_ticks_msec() - t0) / 1000.0
+	Input.action_release("fast_forward")
+	check(done and took < budget + 1.5 and took >= budget * 0.5,
+		"holding fast-forward plays a 3-line exchange alone, a read pause per line (%.2f s, pauses %.2f s)" % [took, budget])
+	check(GameState.dialogue_log.slice(-3) == three, "fast-forwarded lines are in the log")
+
+	# Skip: a short exchange ignores it.
+	GameState.say(three)
+	await get_tree().process_frame
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	check(GameState.dialogue_active and not GameState._dlg_choices.visible and GameState._dlg_text.text == "One.",
+		"skip does nothing in a 3-line exchange")
+	await _end_dialogue()
+
+	# Skip: a scene asks first; Keep watching (the default) brings the same line back.
+	var scene := [["Ilka", "Scene line one."], ["Rhys", "Scene line two."], ["Ilka", "Scene line three."],
+		["Rhys", "Scene line four."], ["", "Scene line five."]]
+	var bread := GameState.item_count("bread")
+	GameState.flags.erase("dialogue_test_after")
+	GameState.flags.erase("dialogue_test_chain")
+	_scene_then_effect(scene)
+	await get_tree().process_frame
+	check(GameState.dialogue_can_skip() and GameState._dlg_qol.text.contains("Skip"), "a 5-line scene offers Skip in its hints (%s)" % GameState._dlg_qol.text)
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var opts := _choice_buttons()
+	check(GameState._dlg_choices.visible and GameState._dlg_text.text == "Skip this scene?" and opts.size() == 2
+		and opts[0].text == "Keep watching" and opts[1].text == "Skip", "skip asks first: Skip this scene? Keep watching / Skip")
+	check(opts.size() == 2 and get_viewport().gui_get_focus_owner() == opts[0], "Keep watching has the focus")
+	if opts.size() == 2:
+		opts[0].pressed.emit()
+	await get_tree().process_frame
+	check(GameState.dialogue_active and not GameState._dlg_choices.visible and GameState._dlg_text.text == "Scene line one."
+		and GameState._dlg_qol.visible, "Keep watching brings the same line back")
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	opts = _choice_buttons()
+	if opts.size() == 2:
+		opts[1].pressed.emit()
+	var ended := await wait_until(func() -> bool: return not GameState.dialogue_active, 1.0)
+	check(ended and GameState.dialogue_log.slice(-scene.size() - 1, -1) == scene, "Skip ends the scene and every line of it is in the log once")
+	check(GameState.flags.get("dialogue_test_after", false) and GameState.item_count("bread") == bread + 1,
+		"the flag and item after a skipped scene still come")
+	check(GameState.flags.get("dialogue_test_chain", false) and GameState.dialogue_log.back() == ["Ilka", "Scene line six, chained on."],
+		"a say() chained on in the same frame is skipped too, its line logged")
+
+	# The skip stops at a choice, and fast-forward never answers one. A say()
+	# that starts in the frame of a skip counts as chained on and is skipped
+	# too, so this new scene starts a frame later.
+	GameState.flags.erase("dialogue_test_pick")
+	await get_tree().process_frame
+	_scene_then_choice(scene)
+	await get_tree().process_frame
+	check(GameState.dialogue_active and GameState._dlg_text.text == "Scene line one.",
+		"a scene started a frame after a skip plays from its first line (%s)" % GameState._dlg_text.text)
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	opts = _choice_buttons()
+	check(opts.size() == 2 and opts[1].text == "Skip", "the skip prompt comes up before the scene's own choice")
+	if opts.size() == 2:
+		opts[1].pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	opts = _choice_buttons()
+	check(GameState.dialogue_active and GameState._dlg_choices.visible and GameState._dlg_text.text == "Go on?" and opts.size() == 2,
+		"the choice after a skipped scene still waits for the player")
+	Input.action_press("fast_forward")
+	await wait(0.8)
+	check(not GameState.flags.has("dialogue_test_pick") and GameState._dlg_choices.visible, "fast-forward never picks a choice")
+	Input.action_release("fast_forward")
+	if opts.size() == 2:
+		opts[1].pressed.emit()
+	await get_tree().process_frame
+	check(int(GameState.flags.get("dialogue_test_pick", 0)) == 2 and not GameState.dialogue_active, "the player's own pick goes through")
+	GameState.flags.erase("dialogue_test_pick")
+	GameState.flags.erase("dialogue_test_after")
+	GameState.flags.erase("dialogue_test_chain")
+
+	# Quest toasts wait while the camp menu is open (its party panel sits where
+	# they print) and play out once it closes; two at once stack.
+	for n: Node in get_tree().get_nodes_in_group("quest_toast"):
+		n.queue_free()
+	await get_tree().process_frame
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	GameState.quest_start("lost_ewe")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var panel_rect: Rect2 = (menu._party_box.get_parent() as Control).get_global_rect()
+	var toasts := _live_toasts()
+	var over := 0
+	for c: Control in toasts:
+		if c.is_visible_in_tree() and c.get_global_rect().intersects(panel_rect):
+			over += 1
+	var held: bool = toasts.size() == 1 and not (toasts[0].get_meta("tween") as Tween).is_running()
+	check(toasts.size() == 1 and over == 0, "no quest toast prints over the camp menu's party panel (%d of %d)" % [over, toasts.size()])
+	check(held, "a toast raised while the menu is open waits, its clock stopped")
+	menu.close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	toasts = _live_toasts()
+	check(toasts.size() == 1 and toasts[0].is_visible_in_tree() and (toasts[0].get_meta("tween") as Tween).is_running(),
+		"the waiting toast plays once the menu closes")
+	GameState.quest_set("lost_ewe", 1)
+	await get_tree().process_frame
+	toasts = _live_toasts()
+	check(toasts.size() == 2 and not toasts[0].get_global_rect().intersects(toasts[1].get_global_rect()),
+		"two toasts at once stack instead of overlapping")
+	for n: Node in get_tree().get_nodes_in_group("quest_toast"):
+		n.queue_free()
+	menu.queue_free()
+	GameState.auto_advance = true
+	GameState.new_game()
+	await get_tree().process_frame
+
+
+func _push_action(action: String) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		get_viewport().push_input(ev)
+
+
+func _choice_buttons() -> Array[Button]:
+	var out: Array[Button] = []
+	for c in GameState._dlg_choices.get_children():
+		if c is Button and not c.is_queued_for_deletion():
+			out.append(c as Button)
+	return out
+
+
+func _live_toasts() -> Array[Control]:
+	var out: Array[Control] = []
+	for n in get_tree().get_nodes_in_group("quest_toast"):
+		if not n.is_queued_for_deletion():
+			out.append(n as Control)
+	return out
+
+
+## Lets a test line run out on its own (auto-advance) and waits for the box to close.
+func _end_dialogue() -> void:
+	GameState.auto_advance = true
+	if GameState._dlg_waiting:
+		GameState._dlg_waiting = false
+		GameState.dialogue_finished.emit()
+	await wait_until(func() -> bool: return not GameState.dialogue_active, 2.0)
+	GameState.auto_advance = false
+
+
+func _scene_then_effect(lines: Array) -> void:
+	await GameState.say(lines)
+	GameState.flags["dialogue_test_after"] = true
+	GameState.add_item("bread")
+	await GameState.say([["Ilka", "Scene line six, chained on."]])
+	GameState.flags["dialogue_test_chain"] = true
+
+
+func _scene_then_choice(lines: Array) -> void:
+	await GameState.say(lines)
+	var pick := await GameState.choose("Go on?", ["Yes", "No"])
+	GameState.flags["dialogue_test_pick"] = pick + 1
+
+
 func _test_town() -> void:
 	print("[town]")
 	GameState.new_game()
@@ -949,6 +1346,118 @@ func _test_town() -> void:
 	check(toasts.size() >= 1 and (toasts[-1] as Control).anchor_right == 1.0, "the quest toast is centred on screen")
 	town.queue_free()
 	await get_tree().process_frame
+
+
+## Bethabara is built from its layout file (data/town_layouts/bethabara.tres)
+## and stands exactly as the old hand-placed town did: the same pieces,
+## lights and collision, with the inn door, Lydia's counter, the north gate
+## and the waystone where they always stood.
+func _test_town_layout() -> void:
+	print("[town layout]")
+	const Content := preload("res://scripts/data/content.gd")
+	const LayoutData := preload("res://scripts/data/res/town_layout_data.gd")
+	var lay: Dictionary = TownScript.LAYOUT
+	check(Places.PLACES.get("bethabara", {}).get("layout", "") == "bethabara" and not lay.is_empty() and lay == Content.town_layout("bethabara"),
+		"Bethabara's place file names its layout file, and the town reads it")
+	var counts := {}
+	for k: String in ["sky", "grounds", "buildings", "props", "walls", "gates", "lamps", "trees", "grass", "clearings", "exits"]:
+		counts[k] = (lay.get(k, []) as Array).size()
+	check(counts == {"sky": 2, "grounds": 3, "buildings": 8, "props": 3, "walls": 5, "gates": 1, "lamps": 6, "trees": 34, "grass": 2, "clearings": 2, "exits": 1},
+		"Bethabara's layout lists the old town's pieces (%s)" % [counts])
+	var inn: Array = LayoutData.with_role(lay, "inn")
+	var shop: Array = LayoutData.with_role(lay, "shop")
+	check(inn.size() == 1 and String(inn[0].get("keeper", "")) == "hosea" and shop.size() == 1 and String(shop[0].get("keeper", "")) == "lydia",
+		"the layout names Hosea's inn and Lydia's stall")
+	var exits: Array = lay.get("exits", [])
+	var exit_pos := Vector3.INF
+	if exits.size() == 1:
+		exit_pos = exits[0]["pos"]
+	check(is_equal_approx(exit_pos.z, TownScript.EXIT_Z) and LayoutData.waystone(lay) == TownScript.WAYSTONE,
+		"the layout's north gate exit and waystone match the town's EXIT_Z and WAYSTONE")
+
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.2)
+	var missing: Array[String] = []
+	for n: String in ["House0", "House1", "House2", "House3", "House4", "House5", "Inn", "Chapel", "Well", "Stall", "Waystone", "NorthGate", "Tree0", "Tree33"]:
+		if town.get_node_or_null(n) == null:
+			missing.append(n)
+	check(missing.is_empty(), "every building, prop, gate and tree of the layout stands in the town under its name (missing: %s)" % [missing])
+	# Where the old code put them: the inn's door faces the square (east),
+	# Lydia's counter, the north gate's arch and the waystone.
+	var spots := {"Inn/Door": Vector3(-11.42, 1.5, -2.0), "Stall/Counter": Vector3(-2.0, 0.5, -16.3),
+		"NorthGate": Vector3(0, 0, -26), "Waystone": TownScript.WAYSTONE, "Chapel": Vector3(16, 0, -5), "Well": Vector3(0, 0, -2)}
+	var off: Array[String] = []
+	for path: String in spots:
+		var node := town.get_node_or_null(path) as Node3D
+		var want: Vector3 = spots[path]
+		if node == null or node.global_position.distance_to(want) > 0.01:
+			off.append(path)
+	check(off.is_empty(), "the inn door, shop counter, north gate, waystone, chapel and well stand where they stood (off: %s)" % [off])
+	var inn_node := town.get_node_or_null("Inn") as Node3D
+	var chapel := town.get_node_or_null("Chapel") as Node3D
+	check(inn_node != null and chapel != null and is_equal_approx(inn_node.rotation.y, PI * 0.5) and is_equal_approx(chapel.rotation.y, -PI * 0.5),
+		"the inn and the chapel turn their doors toward the square")
+	check(town.lights.size() == 14, "the town keeps its 14 flickering lamplights (%d)" % town.lights.size())
+	# Every solid piece (Npcs are scripted bodies and left out): 7 houses with
+	# the inn (footing and walls), the chapel (5 with its doorway), the well,
+	# the stall's counter, the waystone, 5 wall runs, 2 gate towers, the
+	# gate's arch (2), the block on the road outside and 8 yard trees.
+	var bodies := 0
+	var sum := Vector3.ZERO
+	for b: Node in town.find_children("*", "StaticBody3D", true, false):
+		if b.get_script() == null:
+			bodies += 1
+			sum += (b as Node3D).global_position
+	check(bodies == 40 and sum.distance_to(Vector3(26.8, 74.1986, -183.3)) < 0.05,
+		"the town collides exactly as before: %d solid pieces, positions summing to %s" % [bodies, sum])
+	town.queue_free()
+	await get_tree().process_frame
+
+
+## Each town layout lays out a place that names it back; the keepers it names
+## live in that town, each exit passes a gate of the layout and opens a known
+## scene, and every piece is a kind the town builder knows.
+func _check_town_layout_links() -> void:
+	const Content := preload("res://scripts/data/content.gd")
+	var bad: Array[String] = []
+	for id: String in Places.PLACES:
+		var named := String(Places.PLACES[id].get("layout", ""))
+		if named != "" and Content.town_layout(named).is_empty():
+			bad.append("%s: layout %s" % [id, named])
+	var layouts := Content.town_layouts()
+	var kinds := {"buildings": ["house", "inn", "chapel"], "props": ["well", "stall", "waystone"], "lamps": ["lamp_post"],
+		"trees": ["olive", "oak", "cypress"], "sky": ["city", "beam"]}
+	for id: String in layouts:
+		var lay: Dictionary = layouts[id]
+		var place := String(lay.get("place", ""))
+		var pl: Dictionary = Places.PLACES.get(place, {})
+		if pl.is_empty() or String(pl.get("layout", "")) != id:
+			bad.append("%s: place %s" % [id, place])
+			continue
+		var folks := Content.npcs(String(pl.get("npcs", "")))
+		for list: String in kinds:
+			for e: Dictionary in lay.get(list, []):
+				var kind := String(e.get("style" if list == "buildings" else "kind", ""))
+				if not (kinds[list] as Array).has(kind):
+					bad.append("%s: %s kind %s" % [id, list, kind])
+				var keeper := String(e.get("keeper", ""))
+				if keeper != "" and not folks.has(keeper):
+					bad.append("%s: keeper %s" % [id, keeper])
+		for e: Dictionary in lay.get("grounds", []) + lay.get("walls", []) + lay.get("gates", []):
+			var mat := String(e.get("mat", ""))
+			if mat != "" and not EnvBuilder.SURFACES.has(mat):
+				bad.append("%s: material %s" % [id, mat])
+		var gate_ids: Array[String] = []
+		for g: Dictionary in lay.get("gates", []):
+			gate_ids.append(String(g.get("id", "")))
+		for ex: Dictionary in lay.get("exits", []):
+			var to := String(ex.get("to", ""))
+			if not gate_ids.has(String(ex.get("gate", ""))) or not (to == "world" or to == "town" or not Places.for_location(to).is_empty()):
+				bad.append("%s: exit %s" % [id, ex.get("id", "")])
+	check(bad.is_empty(), "every town layout lays out a place that names it, with known keepers, kinds, materials, gates and exits (bad: %s)" % [bad])
 
 
 ## The slice's recruits each get one Fellowship scene at the inn (script/side/37-slice-recruits.md).
@@ -1127,6 +1636,190 @@ func _test_world_streaming() -> void:
 	await wait_until(func() -> bool: return world.terrain.act == 3 and not streamer.building(), 10.0)
 	world.queue_free()
 	await get_tree().process_frame
+
+
+## Waystone fast travel (content scope, Phase 1): the waystones are data
+## (data/waystones/), each world one stands in its region on open ground and
+## is raised by that region's builder, praying at one attunes it (kept in
+## saves), and from an attuned waystone the party travels to the others that
+## are open in this act.
+func _test_waystones() -> void:
+	print("[waystones]")
+	const Waystones := preload("res://scripts/data/waystones.gd")
+	for path: String in ["res://scripts/data/res/waystone_data.gd", "res://scripts/data/waystones.gd"]:
+		var sc: Script = load(path)
+		check(sc != null and sc.can_instantiate(), "loads " + path)
+	var ws: Dictionary = Waystones.WAYSTONES
+	check(ws.keys() == ["bethabara", "dry_river", "gates_camp", "lake", "tombs"], "waystones load from their files in travel order (%s)" % [ws.keys()])
+	var beth: Dictionary = ws.get("bethabara", {})
+	var camp: Dictionary = ws.get("gates_camp", {})
+	var bpos: Vector3 = beth.get("position", Vector3.INF)
+	var cpos: Vector3 = camp.get("position", Vector3.INF)
+	check(beth.get("location", "") == "town" and bpos.is_equal_approx(TownScript.WAYSTONE)
+		and Waystones.arrival("bethabara").is_equal_approx(TownScript.WAYSTONE + Vector3(0, 0, 2.5)),
+		"Bethabara's waystone file stands where the town builds it, and the party arrives beside it")
+	check(camp.get("location", "") == "gates" and cpos.is_equal_approx(GameState.WAYSTONE_POS)
+		and Waystones.arrival("gates_camp").is_equal_approx(GameState.WAYSTONE_POS + Vector3(0, 0, 2.5)),
+		"the Gates' waystone file stands where the field builds it")
+	var t3 := WorldTerrain.new(3)
+	var bad: Array[String] = []
+	var world_ids: Array = Waystones.in_location("world").keys()
+	for id: String in world_ids:
+		var w: Dictionary = ws[id]
+		var p: Vector3 = w["position"]
+		var a: Vector3 = Waystones.arrival(id)
+		var reg: Dictionary = WorldTerrain.REGIONS.get(w["region"], {})
+		if reg.is_empty() or WorldTerrain.tile_of(p.x, p.z) != reg["tile"] or WorldTerrain.tile_of(a.x, a.z) != reg["tile"]:
+			bad.append("%s: not in its region's tile" % id)
+			continue
+		if not t3.walkable(p.x, p.z) or not t3.walkable(a.x, a.z):
+			bad.append("%s: not on walkable ground" % id)
+		if absf(t3.height(a.x, a.z) - t3.height(p.x, p.z)) > 1.5:
+			bad.append("%s: on a steep slope" % id)
+		for pid: String in Places.PLACES:
+			var mp: Vector3 = Places.PLACES[pid]["map_pos"]
+			if Vector2(mp.x - p.x, mp.z - p.z).length() < float(Places.PLACES[pid]["enter_radius"]) + WorldScript.WAYSTONE_RADIUS + 1.0:
+				bad.append("%s: inside %s's entrance" % [id, pid])
+		for q: Array in t3.passes_of(w["region"]):
+			var at: Vector3 = q[0]
+			if Vector2(at.x - p.x, at.z - p.z).length() < 20.0:
+				bad.append("%s: in the pass to %s" % [id, q[1]])
+		for spot: Vector3 in [WorldScript.TAMSIN_CAMP, WorldScript.EWE_POS, WorldScript.PACK_POS, WorldScript.START]:
+			if Vector2(spot.x - p.x, spot.z - p.z).length() < 8.0:
+				bad.append("%s: on a quest spot or the start" % id)
+	check(world_ids == ["dry_river", "lake", "tombs"] and bad.is_empty(),
+		"each world waystone stands in its region's tile on walkable ground, clear of entrances, passes and quest spots (bad: %s)" % [bad])
+	check(Waystones.in_region("lake").keys() == ["lake"] and Waystones.in_region("nowhere").is_empty() and Waystones.arrival("nowhere") == Vector3.INF,
+		"waystones are found by region")
+
+	# Attuning, and saves.
+	GameState.new_game()
+	check(GameState.waystones.is_empty() and not GameState.waystone_attuned("lake"), "a new game has no waystone attuned")
+	check(GameState.attune_waystone("lake") and not GameState.attune_waystone("lake") and not GameState.attune_waystone("nowhere"),
+		"a waystone attunes once, an unknown one never")
+	GameState.attune_waystone("dry_river")
+	check(GameState.save_game(), "a save with attuned waystones writes")
+	GameState.new_game()
+	check(GameState.load_game() and Array(GameState.waystones) == ["lake", "dry_river"], "attuned waystones come back from a save (%s)" % [GameState.waystones])
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	old.erase("waystones")
+	var old_flags: Dictionary = old["flags"]
+	old_flags["waystone_seen"] = true
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(old, "\t"))
+	f.close()
+	check(GameState.load_game() and Array(GameState.waystones) == ["gates_camp"],
+		"a save from before waystones loads, with the Gates' attuned once the party prayed there (%s)" % [GameState.waystones])
+
+	# Where the party can travel.
+	GameState.new_game()
+	for id: String in ["bethabara", "dry_river", "lake", "tombs"]:
+		GameState.attune_waystone(id)
+	check(not GameState.waystone_open("gates_camp") and Array(GameState.waystone_destinations("dry_river")) == ["bethabara", "lake", "tombs"],
+		"from the valley the other attuned waystones are offered, not the Gates' before the party goes down (%s)" % [GameState.waystone_destinations("dry_river")])
+	GameState.flags["descended"] = true
+	check(GameState.waystone_open("gates_camp") and not GameState.waystone_destinations("dry_river").has("gates_camp"),
+		"once the party has gone down the Gates' camp is open, but only an attuned waystone is offered")
+	GameState.attune_waystone("gates_camp")
+	check(Array(GameState.waystone_destinations("lake")) == ["bethabara", "dry_river", "gates_camp", "tombs"],
+		"from the Lake every other attuned waystone is offered, in order")
+	GameState.act = 0
+	check(Array(GameState.waystone_destinations("bethabara")) == ["dry_river", "gates_camp"] and not GameState.waystone_open("lake")
+		and not GameState.waystone_open("tombs"), "before Act I only the valley is open: the Lake's and the Tombs' waystones are not offered (%s)"
+		% [GameState.waystone_destinations("bethabara")])
+	GameState.act = 3
+	var picked: String = await GameState.waystone_menu("dry_river")
+	var nowhere: String = await GameState.waystone_menu("nowhere")
+	check(picked == "" and nowhere == "", "the Travel list's first choice stays put")
+	check(GameState.waystone_arrival("bethabara") == "town" and GameState.town_pos.is_equal_approx(TownScript.WAYSTONE + Vector3(0, 0, 2.5)),
+		"travel to Bethabara lands beside its waystone in town")
+	check(GameState.waystone_arrival("gates_camp") == "gates" and GameState.leader_pos.is_equal_approx(GameState.WAYSTONE_POS + Vector3(0, 0, 2.5)),
+		"travel to the Gates lands beside the camp's waystone, where Bethabara's Descend lands")
+	var lake_at: Vector3 = Waystones.arrival("lake")
+	check(GameState.waystone_arrival("lake") == "world" and GameState.world_pos.is_equal_approx(Vector3(lake_at.x, 0, lake_at.z)),
+		"travel to the Lake's waystone lands beside it on the world map")
+	check(GameState.waystone_arrival("nowhere") == "", "an unknown waystone goes nowhere")
+
+	# Bethabara's and the Gates' waystones attune when used, and keep their lines.
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	town.leader.position = TownScript.WAYSTONE + Vector3(0, 0, 1.5)
+	await town.waystone_travel()
+	check(GameState.waystone_attuned("bethabara") and not town._busy and GameState.location == "town",
+		"reading Bethabara's waystone attunes it, and it still only reads")
+	GameState.attune_waystone("lake")
+	await town.waystone_travel()
+	check(not town._busy and GameState.location == "town", "with the Lake's waystone attuned, the town's offers Travel and the party can stay")
+	check(town._waystone_has_travel() and Array(GameState.waystone_destinations("bethabara")) == ["lake"], "the town's Travel list holds the attuned waystones")
+	GameState.waystones.erase("lake")
+	check(not town._waystone_has_travel(), "with no other waystone attuned the town's offers only the return route")
+	town.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+	GameState.flags["intro"] = true
+	var field = FieldScene.instantiate()
+	add_child(field)
+	await wait(0.3)
+	for e in field.enemies:
+		e.queue_free()
+	field.enemies.clear()
+	GameState.attune_waystone("lake")
+	await field._pray()
+	check(GameState.waystone_attuned("gates_camp") and GameState.flags.get("waystone_seen", false) and GameState.location == "gates" and not field._busy,
+		"praying at the Gates' waystone attunes it")
+	GameState.boss_defeated = true
+	await field._pray()
+	check(GameState.location == "gates" and not field._busy, "after the Porter the Gates' waystone offers the return route and Travel, and the party can stay")
+	GameState.boss_defeated = false
+	field.queue_free()
+	await get_tree().process_frame
+
+	# On the world map: the valley's waystone is built with the valley, the
+	# others as their regions stream in, and travel between them moves the party.
+	GameState.new_game()
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var dpos: Vector3 = ws["dry_river"]["position"]
+	var stone: Node3D = world.find_child("Waystone_dry_river", true, false)
+	check(stone != null and stone.is_in_group("waystone") and absf(stone.global_position.y + 0.15 - world.height(dpos.x, dpos.z)) < 0.05
+		and Vector2(stone.global_position.x - dpos.x, stone.global_position.z - dpos.z).length() < 0.01,
+		"the valley builds its waystone on the ground where its file says")
+	check(world.find_child("Waystone_lake", true, false) == null and world.find_child("Waystone_tombs", true, false) == null,
+		"the Lake's and the Tombs' waystones wait for their regions to stream in")
+	var valley = world.streamer.regions.get("dry_river")
+	check(valley != null and not valley.clear(dpos) and not valley.clear(Waystones.arrival("dry_river")) and valley.clear_of_waystones(dpos + Vector3(12, 0, 0)),
+		"the valley's scatter keeps clear of its waystone")
+	var leader = world.leader
+	leader.position = world._y(Waystones.arrival("dry_river"))
+	await wait(0.4)
+	check(world._waystone_near() == "dry_river" and String(world._prompt.text).ends_with("Pray at the waystone") and world._place_label.text == "The pilgrim road",
+		"beside the valley's waystone the prompt says to pray at it (%s)" % world._prompt.text)
+	await world.pray_at_waystone("dry_river")
+	check(GameState.waystone_attuned("dry_river") and not world._busy and GameState.location == "world", "praying at the valley's waystone attunes it")
+	var marks: Array = world._minimap_markers()
+	check(marks.any(func(m: Array) -> bool: return (m[0] as Vector3).is_equal_approx(dpos) and (m[1] as Color).is_equal_approx(Color(0.65, 0.8, 1.0))),
+		"the minimap marks the attuned waystone")
+	GameState.attune_waystone("lake")
+	GameState.attune_waystone("tombs")
+	var stays: bool = await world.travel_to_waystone("lake")
+	check(stays and world.region == "lake" and world.streamer.is_built("lake") and leader.position.distance_to(world._y(lake_at)) < 0.3
+		and GameState.world_pos.is_equal_approx(Vector3(lake_at.x, 0, lake_at.z)) and GameState.place_name == "The Lake",
+		"travel between world waystones moves the party across the map and builds the Lake around it")
+	check(world.find_child("Waystone_lake", true, false) != null and world._waystone_near() == "lake", "the Lake's waystone stands there once its region streams in")
+	var tombs_at: Vector3 = Waystones.arrival("tombs")
+	stays = await world.travel_to_waystone("tombs")
+	check(stays and world.region == "tombs" and world.find_child("Waystone_tombs", true, false) != null and world._waystone_near() == "tombs"
+		and leader.position.distance_to(world._y(tombs_at)) < 0.3, "and on to the Tombs' waystone on the track")
+	await world.pray_at_waystone("tombs")
+	check(not world._busy and world.region == "tombs", "praying where other waystones are attuned offers Travel, and the party can stay")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
 
 
 ## Grass, trees and a cloud sky in an open-air prologue scene.
@@ -1320,6 +2013,220 @@ func _test_field() -> void:
 	_check_minimap(field, 3)
 	field.queue_free()
 	await get_tree().process_frame
+
+
+## [content links] for the objective marker: every quest stage target names
+## a known place, quest spot, region, townsperson or scene point, and a quest
+## with targets has one for each stage.
+func _check_objective_target_links() -> void:
+	const Quests := preload("res://scripts/data/quests.gd")
+	const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+	var bad: Array[String] = []
+	for qid: String in Quests.QUESTS:
+		var q: Dictionary = Quests.QUESTS[qid]
+		var targets: Array = q.get("targets", [])
+		if not targets.is_empty() and targets.size() != (q["stages"] as Array).size():
+			bad.append("%s: %d targets for %d stages" % [qid, targets.size(), (q["stages"] as Array).size()])
+		for t: String in targets:
+			if not ObjectiveMarker.is_known(t) or (t != "" and ObjectiveMarker.location_of(t) == ""):
+				bad.append("%s: %s" % [qid, t])
+	for sid: String in ObjectiveMarker.SPOTS:
+		if not ObjectiveMarker.LOCATIONS.has(ObjectiveMarker.SPOTS[sid]):
+			bad.append("spot %s: scene %s" % [sid, ObjectiveMarker.SPOTS[sid]])
+	check(bad.is_empty(), "every quest stage target names a known place, spot, region or townsperson (bad: %s)" % [bad])
+	check(not ObjectiveMarker.is_known("place:nowhere") and not ObjectiveMarker.is_known("spot:nowhere") and not ObjectiveMarker.is_known("npc:bethabara/nobody")
+		and not ObjectiveMarker.is_known("region:nowhere") and not ObjectiveMarker.is_known("pos:town:x,1") and ObjectiveMarker.is_known("pos:gates:-4.5,33"),
+		"an unknown stage target fails the link check")
+
+
+## Objective marker (Phase 1 roadmap): each quest stage names where it sends
+## the party, and each scene turns that into a point: the place on the world
+## map (or the pass toward it), the person or the north gate in town, the
+## spot or the way out in the Gates. The minimap marks it with a gold
+## diamond; on screen a diamond floats over it, or pins to the screen edge.
+func _test_objective_marker() -> void:
+	print("[objective marker]")
+	const Quests := preload("res://scripts/data/quests.gd")
+	const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+	const FieldScript := preload("res://scripts/field/field.gd")
+	for qid: String in ["expedition", "the_seal"]:
+		var targets: Array = Quests.QUESTS[qid].get("targets", [])
+		check(targets.size() == (Quests.QUESTS[qid]["stages"] as Array).size() and not targets.has(""),
+			"every stage of the Main quest %s says where it sends the party (%s)" % [qid, targets])
+	GameState.new_game()
+	check(GameState.objective_quest() == "expedition" and GameState.current_target() == "npc:bethabara/hosea",
+		"a new game's objective points at Hosea's inn (%s)" % GameState.current_target())
+	# The world map: the inn stage points at Bethabara, the crater stage at the crater.
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var t: Variant = world.objective_target()
+	check(t is Vector3 and _om_flat(t).is_equal_approx(_om_flat(Places.PLACES["bethabara"]["map_pos"])),
+		"on the world map, a townsperson's target points at their town (%s)" % [t])
+	GameState.quest_set("expedition", 1)
+	check(GameState.current_target() == "place:gates", "the expedition's second stage sends the party to the crater (%s)" % GameState.current_target())
+	t = world.objective_target()
+	check(t is Vector3 and _om_flat(t).is_equal_approx(_om_flat(Places.PLACES["gates"]["map_pos"])) and _om_flat(t).is_equal_approx(_om_flat(WorldScript.CRATER_POS)),
+		"the world map resolves the crater stage to the crater's map position (%s)" % [t])
+	check(t is Vector3 and absf(_om_v3(t).y - world.height(_om_v3(t).x, _om_v3(t).z)) < 0.05, "the target stands on the ground")
+	check(world._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective" and _om_flat(m[0]).is_equal_approx(_om_flat(WorldScript.CRATER_POS))),
+		"the world minimap marks the crater with the objective diamond")
+	var map_spots: Dictionary = world.objective_spots()
+	var spots_ok := true
+	for sid: String in ObjectiveMarker.SPOTS:
+		if (ObjectiveMarker.SPOTS[sid] == "world") != map_spots.has(sid):
+			spots_ok = false
+	check(spots_ok and map_spots.size() == 3, "the world map places every world quest spot (%s)" % [map_spots.keys()])
+	var marker = _om_marker_in(world)
+	check(marker != null, "the world map has an objective marker")
+	if marker != null:
+		await _om_frames(3)
+		var vr: Rect2 = marker.get_viewport_rect()
+		check(marker.visible and marker.state["visible"] and vr.has_point(marker.state["pos"]),
+			"the marker shows on screen on the world map (%s)" % [marker.state])
+		check(String(marker.distance_label.text).ends_with(" m") and float(marker.state["metres"]) > 10.0,
+			"the marker gives the distance in metres (%s)" % marker.distance_label.text)
+		var cam: Camera3D = world.camera
+		var behind := cam.global_position + cam.global_transform.basis.z * 30.0 + Vector3(12, 0, 0)
+		var pin: Dictionary = ObjectiveMarker.place_on_screen(cam, behind, marker.pin_area())
+		check(cam.is_position_behind(behind) and pin["edge"] and marker.pin_area().grow(0.5).has_point(pin["pos"]) and vr.has_point(pin["pos"]),
+			"a target behind the camera pins the marker inside the screen edge (%s)" % [pin])
+		var ahead := cam.global_position - cam.global_transform.basis.z * 30.0
+		var mid: Dictionary = ObjectiveMarker.place_on_screen(cam, ahead, marker.pin_area())
+		check(not mid["edge"] and _om_v2(mid["pos"]).distance_to(vr.get_center()) < 4.0, "a target straight ahead floats in the middle of the screen (%s)" % [mid])
+		GameState.dialogue_active = true
+		await _om_frames(2)
+		check(not marker.visible, "the marker hides during dialogue")
+		GameState.dialogue_active = false
+		world.menu.open()
+		await _om_frames(2)
+		check(not marker.visible, "the marker hides while the camp menu is open")
+		world.menu.close()
+		await _om_frames(2)
+		check(marker.visible, "the marker comes back when the menu closes")
+	world.queue_free()
+	await get_tree().process_frame
+	# From the Lake the crater lies behind the cliffs: the marker points at the pass home.
+	GameState.world_pos = Vector3(-24, 0, -146)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var pass_pt := Vector3.INF
+	for ps: Array in world.terrain.passes_of(world.region):
+		if ps[1] == "dry_river":
+			pass_pt = ps[0]
+	t = world.objective_target()
+	check(world.region == "lake" and t is Vector3 and _om_flat(t).is_equal_approx(_om_flat(pass_pt)),
+		"from the Lake, the crater stage points at the pass into the valley (%s, %s)" % [world.region, t])
+	world.queue_free()
+	await get_tree().process_frame
+	# Town: the inn stage points at Hosea; a target beyond the walls at the north gate.
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	t = town.objective_target()
+	check(t is Vector3 and _om_flat(t).distance_to(_om_flat(town.people["hosea"].global_position)) < 0.01, "in town, the inn stage points at Hosea (%s)" % [t])
+	GameState.quest_set("expedition", 1)
+	t = town.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, TownScript.EXIT_Z)), "in town, a target outside resolves to the north gate (%s)" % [t])
+	check(town._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective"), "the town minimap marks the way out")
+	GameState.flags["waystone_seen"] = true
+	t = town.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(TownScript.WAYSTONE), "once the town waystone leads down, a target in the Gates points at it (%s)" % [t])
+	GameState.flags.erase("waystone_seen")
+	var tm = _om_marker_in(town)
+	await _om_frames(3)
+	check(tm != null and tm.visible, "the marker shows in town")
+	GameState.quest_complete("expedition")
+	await _om_frames(3)
+	check(GameState.objective_quest() == "" and GameState.current_target() == "", "with no unfinished Main quest there is no target")
+	check(town.objective_target() == null and tm != null and not tm.visible, "with no unfinished Main quest the marker is hidden")
+	check(not town._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective"), "...and the minimap shows no objective")
+	town.queue_free()
+	await get_tree().process_frame
+	# The Gates: the waystone, then the door, then the gates; the way out for a target above ground.
+	GameState.new_game()
+	for f: String in ["intro", "banter_drones", "banter_swallowed"]:
+		GameState.flags[f] = true
+	var field = FieldScene.instantiate()
+	add_child(field)
+	await wait(0.3)
+	for e in field.enemies:
+		e.queue_free()
+	field.enemies.clear()
+	check(GameState.current_target() == "spot:sealed_door", "in the Gates the objective is the sealed door (%s)" % GameState.current_target())
+	var gate_spots: Dictionary = field.objective_spots()
+	var gates_ok := true
+	for sid: String in ObjectiveMarker.SPOTS:
+		if (ObjectiveMarker.SPOTS[sid] == "gates") != gate_spots.has(sid):
+			gates_ok = false
+	check(gates_ok, "the Gates place every quest spot inside them (%s)" % [gate_spots.keys()])
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(GameState.WAYSTONE_POS), "the marker points at the waystone until the party has prayed there (%s)" % [t])
+	GameState.flags["waystone_seen"] = true
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, FieldScript.DOOR_Z)), "...then at the sealed door (%s)" % [t])
+	GameState.quest_set("the_seal", 1)
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, FieldScript.GATES_Z)), "holding the gates points at the gates (%s)" % [t])
+	GameState.quest_set("the_seal", 2)
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, FieldScript.EXIT_Z)), "a target above ground points at the way out (%s)" % [t])
+	field.leader.position = Vector3(0, 0, -10)
+	field.leader.seed_trail(Vector3(0, 0, 1))
+	field._place_camera(true)
+	await _om_frames(3)
+	var fm = _om_marker_in(field)
+	check(fm != null, "the Gates have an objective marker")
+	check(field.camera.is_position_behind(Vector3(0, ObjectiveMarker.LIFT, FieldScript.EXIT_Z)), "the way out is behind the field camera")
+	if fm != null:
+		var fr: Rect2 = fm.get_viewport_rect()
+		check(fm.visible and fm.state["edge"] and fm.pin_area().grow(0.5).has_point(fm.state["pos"]) and _om_v2(fm.state["pos"]).y > fr.size.y * 0.5,
+			"a target behind the camera pins the marker to the bottom of the screen (%s)" % [fm.state])
+	check(field._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective"), "the Gates minimap marks the way out")
+	GameState.boss_defeated = true
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(GameState.WAYSTONE_POS), "after the Porter, the way home is the waystone's return route (%s)" % [t])
+	GameState.boss_defeated = false
+	field.queue_free()
+	await get_tree().process_frame
+
+
+func _om_marker_in(scene: Node) -> Node:
+	var found: Array = get_tree().get_nodes_in_group("objective_marker").filter(func(n: Node) -> bool: return scene.is_ancestor_of(n))
+	if found.size() != 1:
+		return null
+	var n: Node = found[0]
+	return n
+
+
+func _om_frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _om_flat(v: Variant) -> Vector2:
+	if v is Vector3:
+		var p: Vector3 = v
+		return Vector2(p.x, p.z)
+	return Vector2.INF
+
+
+func _om_v3(v: Variant) -> Vector3:
+	if v is Vector3:
+		var out: Vector3 = v
+		return out
+	return Vector3.INF
+
+
+func _om_v2(v: Variant) -> Vector2:
+	if v is Vector2:
+		var out: Vector2 = v
+		return out
+	return Vector2.INF
 
 
 func _test_gear_and_crafting() -> void:
@@ -1925,6 +2832,104 @@ func _test_auto_battle() -> void:
 	var done: bool = await wait_until(func() -> bool: return result["value"] != "", 45.0)
 	Engine.time_scale = 1.0
 	check(done, "AI-only battle against spirits finishes (%s)" % result["value"])
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+## The chunky pixel font (style guide, UI style, "Damage numbers", and
+## Typography, "Numbers and HUD"): a bitmap FontFile built once, with a glyph
+## for every character the HUD's number lines and the battle popups show,
+## scaled by whole numbers only. The HUD's numbers, the Ward pips and the
+## popups use it; names stay in EB Garamond.
+func _test_pixel_font() -> void:
+	print("[pixel font]")
+	const PF := preload("res://scripts/ui/pixel_font.gd")
+	var f: FontFile = PF.font()
+	check(f != null and f == PF.font(), "the pixel font builds once and is cached")
+	check(f.fixed_size == PF.SIZE and f.antialiasing == TextServer.FONT_ANTIALIASING_NONE
+		and f.fixed_size_scale_mode == TextServer.FIXED_SIZE_SCALE_INTEGER_ONLY and not f.allow_system_fallback,
+		"the pixel font is a %d px bitmap font, unsmoothed, scaled by whole numbers only" % PF.SIZE)
+	var no_advance := ""
+	for ch: String in PF.GLYPHS:
+		var adv: Vector2 = f.get_glyph_advance(0, PF.SIZE, ch.unicode_at(0))
+		if adv.x <= 0.0:
+			no_advance += ch
+	check(PF.GLYPHS.size() > 70 and no_advance == "",
+		"every one of the %d glyphs has an advance (none: %s)" % [PF.GLYPHS.size(), no_advance])
+	# Every character the HUD's number lines and the battle popups can show.
+	var shown := "0123456789 +-/!.()" + "HP Ward Vigor Battery PRAYER Petitions Wisdom PHASE BROKEN" \
+		+ "BREAK STAND FIRM SPARED absorbed Interrupted Faltered down" + "◆◇"
+	var missing := ""
+	var off_scale := ""
+	for i in shown.length():
+		var ch: String = shown[i]
+		var code: int = shown.unicode_at(i)
+		var gl: Vector2 = f.get_glyph_size(0, Vector2i(PF.SIZE, 0), code)
+		var ol: Vector2 = f.get_glyph_size(0, Vector2i(PF.SIZE, 1), code)
+		if not PF.GLYPHS.has(ch) or gl.x <= 0.0 or ol.x <= 0.0:
+			missing += ch
+		# At three times the size every advance is exactly three times as
+		# wide: the font's own glyph, scaled by a whole number.
+		var want: float = (PF.glyph_width(ch) + PF.SPACING) * PF.HUD_SCALE
+		if not is_equal_approx(f.get_char_size(code, PF.SIZE * PF.HUD_SCALE).x, want):
+			off_scale += ch
+	check(missing == "" and PF.covers(shown),
+		"the pixel font has a glyph and an outline for every HUD and popup character (missing: %s)" % missing)
+	check(off_scale == "", "pixel font glyphs scale by whole numbers (off: %s)" % off_scale)
+	# A Label set in the font has a real size, in a palette colour.
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var l: Label = PF.label("1234")
+	layer.add_child(l)
+	var ms: Vector2 = l.get_minimum_size()
+	check(ms.x >= 4 * 6 * PF.HUD_SCALE and ms.y >= PF.CAP * PF.HUD_SCALE,
+		"a Label in the pixel font has a size for \"1234\" (%s)" % ms)
+	check(l.get_theme_font("font") == f and l.get_theme_font_size("font_size") == PF.SIZE * PF.HUD_SCALE
+		and l.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+		and PixelArt.palette().has(l.get_theme_color("font_color")),
+		"pixel font labels draw at a whole-number size, nearest-filtered, in a palette colour")
+	layer.free()
+
+	# The battle HUD's numbers and the popups use it.
+	var battle = await _new_battle("boss_gall")
+	# A drone beside the Porter, for the Ward pips over common enemies.
+	var drone = battle.spawn_enemy("drone", Vector3(7.5, 0, 2.5))
+	drone.max_hp = 100000
+	drone.hp = 100000
+	await wait(0.3)
+	var hud = battle.hud
+	var nums: Array = [hud._main_hp_text, hud._main_vg_text, hud._prayer_text, hud._boss_pips]
+	for row: Dictionary in hud._ally_rows:
+		nums.append(row["num"])
+	var in_font := true
+	var uncovered := ""
+	for nl: Label in nums:
+		if nl.get_theme_font("font") != f:
+			in_font = false
+		if nl.text == "" or not PF.covers(nl.text):
+			uncovered += "[%s]" % nl.text
+	check(nums.size() > 4 and in_font, "the battle HUD's HP, Vigor, Prayer, Ward and allies' HP use the pixel font")
+	check(uncovered == "", "the pixel font draws every character of the HUD's number lines (%s)" % uncovered)
+	var name_font: Font = hud._main_name.get_theme_font("font")
+	check(name_font != f, "names on the battle HUD stay in EB Garamond")
+	var pips_ok: bool = not hud._pip_labels.is_empty()
+	for e in hud._pip_labels:
+		var pl: Label3D = hud._pip_labels[e]
+		if pl.font != f or not PF.covers(pl.text):
+			pips_ok = false
+	check(pips_ok, "the Ward pips over enemies use the pixel font")
+	battle.popup_number(battle.boss, "123!", PF.CRIT)
+	battle.popup_number(battle.party_member("rhys"), "+45", PF.HEAL)
+	battle.popup_number(battle.boss, "BREAK", Color(1.0, 0.82, 0.48))
+	var pops := get_tree().get_nodes_in_group("damage_number")
+	var pops_ok := pops.size() >= 3
+	for n in pops:
+		var p := n as Label3D
+		if p == null or p.font != f or p.font_size % PF.SIZE != 0 or not PF.covers(p.text) \
+				or p.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST \
+				or not PixelArt.palette().has(Color(p.modulate.r, p.modulate.g, p.modulate.b)):
+			pops_ok = false
+	check(pops_ok, "damage, heal and Break popups use the pixel font in palette colours (%d)" % pops.size())
 	battle.queue_free()
 	await get_tree().process_frame
 

@@ -19,5 +19,6 @@ npcs = "bethabara"
 shop = "lydia"
 inn_cost = 10
 fellowship = "bethabara_inn"
+layout = "bethabara"
 order = 1
 source = "[S] Bethabara beyond Jordan, where John baptized, John 1:28; the town of the Way that stands there is [G]"

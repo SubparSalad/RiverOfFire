@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "not_one_lost"
+name = "Not One Lost"
+path = "way"
+path_name = "The Way"
+note = "best"
+lead = ""
+harvest_min = 60
+harvest_max = 100
+rescued_min = 412
+rescued_max = 412
+no_marked = true
+requires = PackedStringArray()
+forbids = PackedStringArray("babylon_path", "eighth_realm")
+how = "Harvest +60 or more. All 412 rescued, no companion Marked."
+summary = "Harrowmere at night, rebuilt, and every house is lit: four hundred and twelve windows with a lamp in them, and the recast chapel bell ringing. On Ilka's route she reads the list of names aloud to the whole town, every one of them."
+card = "\"Of them which thou gavest me have I lost none.\" · John 18:9 (KJV)"
+rescue_tier = true
+companion_cards = true
+last_image = "The holy city comes down out of heaven: \"And God shall wipe away all tears from their eyes; and there shall be no more death\" (Rev 21:4)."
+lead_frame = true
+priority = 7
+order = 2
+source = "[S] John 18:9 (of them which thou gavest me have I lost none); [G] the ending and its conditions (story bible, \"Branching and endings\"; script/endings/30-endings.md)"

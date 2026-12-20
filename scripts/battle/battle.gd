@@ -13,6 +13,7 @@ const Fx := preload("res://scripts/visual/fx.gd")
 const BossGall := preload("res://scripts/battle/boss_gall.gd")
 const BattleHud := preload("res://scripts/ui/battle_hud.gd")
 const PrayerRing := preload("res://scripts/ui/prayer_ring.gd")
+const PixelFont := preload("res://scripts/ui/pixel_font.gd")
 
 signal battle_finished(result: String)
 
@@ -422,18 +423,20 @@ func petitions() -> int:
 
 
 func on_damage(attacker, victim, dmg: int, crit: bool = false) -> void:
-	var color := Color(0.91, 0.86, 0.75)
+	# Style guide: Bone 5 for hits, Ember 5 for criticals; Blood 5 when the
+	# party is hurt.
+	var color: Color = PixelFont.HIT
 	var txt := str(dmg)
 	if victim.team == 0:
-		color = Color(0.77, 0.29, 0.18)
+		color = PixelFont.HURT
 		# +1 Prayer per 2% of max HP lost (combat spec, "The Prayer meter").
 		add_prayer(dmg * 50.0 / victim.max_hp)
 	elif crit:
-		color = Color(1.0, 0.82, 0.48)
+		color = PixelFont.CRIT
 		txt += "!"
 	if victim.team == 1 and victim.damage_taken_mult < 0.5:
 		txt += "  absorbed"
-		color = Color(0.9, 0.86, 0.75)
+		color = PixelFont.HIT
 	popup_number(victim, txt, color)
 	if attacker != null and is_instance_valid(attacker) and attacker.team == 0:
 		threat[attacker] = threat.get(attacker, 0.0) + dmg
@@ -711,15 +714,12 @@ func _update_markers() -> void:
 
 # --- feedback -------------------------------------------------------------------------
 
+## Damage and heal numbers, Break, Stand Firm and the like rise over who in
+## the chunky pixel font (style guide, "Damage numbers"), the colour snapped
+## to the master palette.
 func popup_number(who: Node3D, text: String, color: Color) -> void:
-	var l := Label3D.new()
-	l.text = text
-	l.font_size = 60
-	l.outline_size = 14
-	l.modulate = color
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.no_depth_test = true
-	l.pixel_size = 0.008
+	var l: Label3D = PixelFont.label_3d(text, PixelFont.POPUP_SCALE, color)
+	l.add_to_group("damage_number")
 	var h := 2.2
 	if who.get("sprite") and who.sprite:
 		h = who.sprite.height * 0.8
@@ -728,6 +728,7 @@ func popup_number(who: Node3D, text: String, color: Color) -> void:
 	var t := create_tween().set_parallel(true)
 	t.tween_property(l, "position:y", l.position.y + 1.0, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(0.45)
+	t.tween_property(l, "outline_modulate:a", 0.0, 0.4).set_delay(0.45)
 	t.chain().tween_callback(l.queue_free)
 
 

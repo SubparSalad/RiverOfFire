@@ -8,6 +8,7 @@ id = "the_seal"
 title = "The Seal"
 kind = "main"
 stages = PackedStringArray("Pray at the waystone and open the sealed door.", "Hold the gates against the Porter.", "Bring the rescued home to Bethabara.")
+targets = PackedStringArray("spot:sealed_door", "spot:gates", "place:bethabara")
 desc = "The gates of Hades shall not prevail (Matt 16:18) [S]. The Porter and his rig hold them shut on the swallowed. [G]"
 order = 2
 source = "[G] after [S] Matt 16:18"

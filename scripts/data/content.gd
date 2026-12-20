@@ -23,6 +23,10 @@ extends RefCounted
 ##   data/regions/<id>.tres        RegionData -> regions(), WorldTerrain.REGIONS
 ##   data/dressings/<id>.tres      DressingData -> dressings(), WorldTerrain.DRESSINGS
 ##   data/places/<id>.tres         PlaceData  -> places(), Places.PLACES (towns and dungeons)
+##   data/endings/<id>.tres        EndingData -> endings(), Endings.ENDINGS (the named lead endings)
+##   data/ending_tiers/<id>.tres   EndingTierData -> ending_tiers(), Endings.TIERS (rescue tiers)
+##   data/waystones/<id>.tres      WaystoneData -> waystones(), Waystones.WAYSTONES (fast travel)
+##   data/town_layouts/<id>.tres   TownLayoutData -> town_layout(id), a town's buildings, props, walls, lights and exits
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -118,6 +122,34 @@ static func dressings() -> Dictionary:
 
 static func places() -> Dictionary:
 	return table("places")
+
+
+## The ten named lead endings, in the matrix's order, and the rescue tiers
+## that lie on top of them (story bible, "Branching and endings").
+static func endings() -> Dictionary:
+	return table("endings")
+
+
+static func ending_tiers() -> Dictionary:
+	return table("ending_tiers")
+
+
+## Pilgrim's waystones [G]: where each stands, in order of the Travel list.
+static func waystones() -> Dictionary:
+	return table("waystones")
+
+
+## Every town layout: id -> TownLayoutData.to_dict().
+static func town_layouts() -> Dictionary:
+	return table("town_layouts")
+
+
+## One town's layout (the place file's `layout`), or {} when there is none.
+static func town_layout(id: String) -> Dictionary:
+	var path := ROOT.path_join("town_layouts").path_join(id + ".tres")
+	if id == "" or not ResourceLoader.exists(path):
+		return {}
+	return load(path).call("to_dict")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().
