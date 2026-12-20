@@ -336,6 +336,7 @@ func _intro() -> void:
 
 func _pray() -> void:
 	_busy = true
+	GameState.attune_waystone("gates_camp")
 	var lines: Array = []
 	if not GameState.flags.get("waystone_seen", false):
 		GameState.flags["waystone_seen"] = true
@@ -356,6 +357,10 @@ func _pray() -> void:
 	GameState.change_resolve(10)
 	await _offer_return_route()
 	GameState.add_prayer(40)
+	if not GameState.is_transitioning():
+		var travelled := await _offer_waystone_travel()
+		if travelled:
+			return
 	_busy = false
 
 
@@ -549,6 +554,21 @@ func _offer_return_route() -> void:
 	if pick == 1:
 		GameState.town_pos = TownScript.WAYSTONE + Vector3(0, 0, 2.5)
 		GameState.go_to("town")
+
+
+## Waystone travel from the Gates' camp (data/waystones/gates_camp.tres)
+## opens with the return route, once the Porter has fallen: a realm's
+## waystone leads out only after its king falls. Bethabara is the return
+## route's own choice, so the list holds the other attuned waystones. True
+## when the party leaves.
+func _offer_waystone_travel() -> bool:
+	if not GameState.boss_defeated:
+		return false
+	var dest := await GameState.waystone_menu("gates_camp", ["bethabara"])
+	if dest == "":
+		return false
+	GameState.travel_to_waystone(dest)
+	return true
 
 
 ## Who is walking for which party member, for chatter bubbles.

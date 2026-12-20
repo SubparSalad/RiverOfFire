@@ -169,6 +169,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/regions/` | `scripts/data/res/region_data.gd` | `WorldTerrain.REGIONS` (the world map's grid tile, encounter area, opening act, passes, dressing per act, builder) |
 | `data/dressings/` | `scripts/data/res/dressing_data.gd` | `WorldTerrain.DRESSINGS` (a region's look for an act: sky, sun, fog, ground, grass, water, locusts, party lamp) |
 | `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place; the layout stays in the scene's builder) |
+| `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
@@ -197,11 +198,11 @@ scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
                      minimap, chatter bubbles
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
-                     places, chatter lines (data only)
+                     places, waystones, chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
-                     and their dressings, towns and dungeons as .tres files
+                     and their dressings, towns and dungeons, waystones as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame

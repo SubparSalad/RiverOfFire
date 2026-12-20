@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "dry_river"
+name = "The pilgrim road"
+location = "world"
+position = Vector3(-20, 0, 16.5)
+region = "dry_river"
+arrive = Vector3(0, 0, 2.5)
+order = 2
+source = "[S] set thee up waymarks, set thine heart toward the highway, Jer 31:21; the waystone on the pilgrim road from Bethabara is [G]"

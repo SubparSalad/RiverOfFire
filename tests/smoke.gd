@@ -114,6 +114,7 @@ func _ready() -> void:
 	await _test_recruit_fellowship()
 	await _test_world_map()
 	await _test_world_streaming()
+	await _test_waystones()
 	await _test_field()
 	_test_gear_and_crafting()
 	_test_skills()
@@ -1127,6 +1128,190 @@ func _test_world_streaming() -> void:
 	await wait_until(func() -> bool: return world.terrain.act == 3 and not streamer.building(), 10.0)
 	world.queue_free()
 	await get_tree().process_frame
+
+
+## Waystone fast travel (content scope, Phase 1): the waystones are data
+## (data/waystones/), each world one stands in its region on open ground and
+## is raised by that region's builder, praying at one attunes it (kept in
+## saves), and from an attuned waystone the party travels to the others that
+## are open in this act.
+func _test_waystones() -> void:
+	print("[waystones]")
+	const Waystones := preload("res://scripts/data/waystones.gd")
+	for path: String in ["res://scripts/data/res/waystone_data.gd", "res://scripts/data/waystones.gd"]:
+		var sc: Script = load(path)
+		check(sc != null and sc.can_instantiate(), "loads " + path)
+	var ws: Dictionary = Waystones.WAYSTONES
+	check(ws.keys() == ["bethabara", "dry_river", "gates_camp", "lake", "tombs"], "waystones load from their files in travel order (%s)" % [ws.keys()])
+	var beth: Dictionary = ws.get("bethabara", {})
+	var camp: Dictionary = ws.get("gates_camp", {})
+	var bpos: Vector3 = beth.get("position", Vector3.INF)
+	var cpos: Vector3 = camp.get("position", Vector3.INF)
+	check(beth.get("location", "") == "town" and bpos.is_equal_approx(TownScript.WAYSTONE)
+		and Waystones.arrival("bethabara").is_equal_approx(TownScript.WAYSTONE + Vector3(0, 0, 2.5)),
+		"Bethabara's waystone file stands where the town builds it, and the party arrives beside it")
+	check(camp.get("location", "") == "gates" and cpos.is_equal_approx(GameState.WAYSTONE_POS)
+		and Waystones.arrival("gates_camp").is_equal_approx(GameState.WAYSTONE_POS + Vector3(0, 0, 2.5)),
+		"the Gates' waystone file stands where the field builds it")
+	var t3 := WorldTerrain.new(3)
+	var bad: Array[String] = []
+	var world_ids: Array = Waystones.in_location("world").keys()
+	for id: String in world_ids:
+		var w: Dictionary = ws[id]
+		var p: Vector3 = w["position"]
+		var a: Vector3 = Waystones.arrival(id)
+		var reg: Dictionary = WorldTerrain.REGIONS.get(w["region"], {})
+		if reg.is_empty() or WorldTerrain.tile_of(p.x, p.z) != reg["tile"] or WorldTerrain.tile_of(a.x, a.z) != reg["tile"]:
+			bad.append("%s: not in its region's tile" % id)
+			continue
+		if not t3.walkable(p.x, p.z) or not t3.walkable(a.x, a.z):
+			bad.append("%s: not on walkable ground" % id)
+		if absf(t3.height(a.x, a.z) - t3.height(p.x, p.z)) > 1.5:
+			bad.append("%s: on a steep slope" % id)
+		for pid: String in Places.PLACES:
+			var mp: Vector3 = Places.PLACES[pid]["map_pos"]
+			if Vector2(mp.x - p.x, mp.z - p.z).length() < float(Places.PLACES[pid]["enter_radius"]) + WorldScript.WAYSTONE_RADIUS + 1.0:
+				bad.append("%s: inside %s's entrance" % [id, pid])
+		for q: Array in t3.passes_of(w["region"]):
+			var at: Vector3 = q[0]
+			if Vector2(at.x - p.x, at.z - p.z).length() < 20.0:
+				bad.append("%s: in the pass to %s" % [id, q[1]])
+		for spot: Vector3 in [WorldScript.TAMSIN_CAMP, WorldScript.EWE_POS, WorldScript.PACK_POS, WorldScript.START]:
+			if Vector2(spot.x - p.x, spot.z - p.z).length() < 8.0:
+				bad.append("%s: on a quest spot or the start" % id)
+	check(world_ids == ["dry_river", "lake", "tombs"] and bad.is_empty(),
+		"each world waystone stands in its region's tile on walkable ground, clear of entrances, passes and quest spots (bad: %s)" % [bad])
+	check(Waystones.in_region("lake").keys() == ["lake"] and Waystones.in_region("nowhere").is_empty() and Waystones.arrival("nowhere") == Vector3.INF,
+		"waystones are found by region")
+
+	# Attuning, and saves.
+	GameState.new_game()
+	check(GameState.waystones.is_empty() and not GameState.waystone_attuned("lake"), "a new game has no waystone attuned")
+	check(GameState.attune_waystone("lake") and not GameState.attune_waystone("lake") and not GameState.attune_waystone("nowhere"),
+		"a waystone attunes once, an unknown one never")
+	GameState.attune_waystone("dry_river")
+	check(GameState.save_game(), "a save with attuned waystones writes")
+	GameState.new_game()
+	check(GameState.load_game() and Array(GameState.waystones) == ["lake", "dry_river"], "attuned waystones come back from a save (%s)" % [GameState.waystones])
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	old.erase("waystones")
+	var old_flags: Dictionary = old["flags"]
+	old_flags["waystone_seen"] = true
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(old, "\t"))
+	f.close()
+	check(GameState.load_game() and Array(GameState.waystones) == ["gates_camp"],
+		"a save from before waystones loads, with the Gates' attuned once the party prayed there (%s)" % [GameState.waystones])
+
+	# Where the party can travel.
+	GameState.new_game()
+	for id: String in ["bethabara", "dry_river", "lake", "tombs"]:
+		GameState.attune_waystone(id)
+	check(not GameState.waystone_open("gates_camp") and Array(GameState.waystone_destinations("dry_river")) == ["bethabara", "lake", "tombs"],
+		"from the valley the other attuned waystones are offered, not the Gates' before the party goes down (%s)" % [GameState.waystone_destinations("dry_river")])
+	GameState.flags["descended"] = true
+	check(GameState.waystone_open("gates_camp") and not GameState.waystone_destinations("dry_river").has("gates_camp"),
+		"once the party has gone down the Gates' camp is open, but only an attuned waystone is offered")
+	GameState.attune_waystone("gates_camp")
+	check(Array(GameState.waystone_destinations("lake")) == ["bethabara", "dry_river", "gates_camp", "tombs"],
+		"from the Lake every other attuned waystone is offered, in order")
+	GameState.act = 0
+	check(Array(GameState.waystone_destinations("bethabara")) == ["dry_river", "gates_camp"] and not GameState.waystone_open("lake")
+		and not GameState.waystone_open("tombs"), "before Act I only the valley is open: the Lake's and the Tombs' waystones are not offered (%s)"
+		% [GameState.waystone_destinations("bethabara")])
+	GameState.act = 3
+	var picked: String = await GameState.waystone_menu("dry_river")
+	var nowhere: String = await GameState.waystone_menu("nowhere")
+	check(picked == "" and nowhere == "", "the Travel list's first choice stays put")
+	check(GameState.waystone_arrival("bethabara") == "town" and GameState.town_pos.is_equal_approx(TownScript.WAYSTONE + Vector3(0, 0, 2.5)),
+		"travel to Bethabara lands beside its waystone in town")
+	check(GameState.waystone_arrival("gates_camp") == "gates" and GameState.leader_pos.is_equal_approx(GameState.WAYSTONE_POS + Vector3(0, 0, 2.5)),
+		"travel to the Gates lands beside the camp's waystone, where Bethabara's Descend lands")
+	var lake_at: Vector3 = Waystones.arrival("lake")
+	check(GameState.waystone_arrival("lake") == "world" and GameState.world_pos.is_equal_approx(Vector3(lake_at.x, 0, lake_at.z)),
+		"travel to the Lake's waystone lands beside it on the world map")
+	check(GameState.waystone_arrival("nowhere") == "", "an unknown waystone goes nowhere")
+
+	# Bethabara's and the Gates' waystones attune when used, and keep their lines.
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	town.leader.position = TownScript.WAYSTONE + Vector3(0, 0, 1.5)
+	await town.waystone_travel()
+	check(GameState.waystone_attuned("bethabara") and not town._busy and GameState.location == "town",
+		"reading Bethabara's waystone attunes it, and it still only reads")
+	GameState.attune_waystone("lake")
+	await town.waystone_travel()
+	check(not town._busy and GameState.location == "town", "with the Lake's waystone attuned, the town's offers Travel and the party can stay")
+	check(town._waystone_has_travel() and Array(GameState.waystone_destinations("bethabara")) == ["lake"], "the town's Travel list holds the attuned waystones")
+	GameState.waystones.erase("lake")
+	check(not town._waystone_has_travel(), "with no other waystone attuned the town's offers only the return route")
+	town.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+	GameState.flags["intro"] = true
+	var field = FieldScene.instantiate()
+	add_child(field)
+	await wait(0.3)
+	for e in field.enemies:
+		e.queue_free()
+	field.enemies.clear()
+	GameState.attune_waystone("lake")
+	await field._pray()
+	check(GameState.waystone_attuned("gates_camp") and GameState.flags.get("waystone_seen", false) and GameState.location == "gates" and not field._busy,
+		"praying at the Gates' waystone attunes it")
+	GameState.boss_defeated = true
+	await field._pray()
+	check(GameState.location == "gates" and not field._busy, "after the Porter the Gates' waystone offers the return route and Travel, and the party can stay")
+	GameState.boss_defeated = false
+	field.queue_free()
+	await get_tree().process_frame
+
+	# On the world map: the valley's waystone is built with the valley, the
+	# others as their regions stream in, and travel between them moves the party.
+	GameState.new_game()
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var dpos: Vector3 = ws["dry_river"]["position"]
+	var stone: Node3D = world.find_child("Waystone_dry_river", true, false)
+	check(stone != null and stone.is_in_group("waystone") and absf(stone.global_position.y + 0.15 - world.height(dpos.x, dpos.z)) < 0.05
+		and Vector2(stone.global_position.x - dpos.x, stone.global_position.z - dpos.z).length() < 0.01,
+		"the valley builds its waystone on the ground where its file says")
+	check(world.find_child("Waystone_lake", true, false) == null and world.find_child("Waystone_tombs", true, false) == null,
+		"the Lake's and the Tombs' waystones wait for their regions to stream in")
+	var valley = world.streamer.regions.get("dry_river")
+	check(valley != null and not valley.clear(dpos) and not valley.clear(Waystones.arrival("dry_river")) and valley.clear_of_waystones(dpos + Vector3(12, 0, 0)),
+		"the valley's scatter keeps clear of its waystone")
+	var leader = world.leader
+	leader.position = world._y(Waystones.arrival("dry_river"))
+	await wait(0.4)
+	check(world._waystone_near() == "dry_river" and String(world._prompt.text).ends_with("Pray at the waystone") and world._place_label.text == "The pilgrim road",
+		"beside the valley's waystone the prompt says to pray at it (%s)" % world._prompt.text)
+	await world.pray_at_waystone("dry_river")
+	check(GameState.waystone_attuned("dry_river") and not world._busy and GameState.location == "world", "praying at the valley's waystone attunes it")
+	var marks: Array = world._minimap_markers()
+	check(marks.any(func(m: Array) -> bool: return (m[0] as Vector3).is_equal_approx(dpos) and (m[1] as Color).is_equal_approx(Color(0.65, 0.8, 1.0))),
+		"the minimap marks the attuned waystone")
+	GameState.attune_waystone("lake")
+	GameState.attune_waystone("tombs")
+	var stays: bool = await world.travel_to_waystone("lake")
+	check(stays and world.region == "lake" and world.streamer.is_built("lake") and leader.position.distance_to(world._y(lake_at)) < 0.3
+		and GameState.world_pos.is_equal_approx(Vector3(lake_at.x, 0, lake_at.z)) and GameState.place_name == "The Lake",
+		"travel between world waystones moves the party across the map and builds the Lake around it")
+	check(world.find_child("Waystone_lake", true, false) != null and world._waystone_near() == "lake", "the Lake's waystone stands there once its region streams in")
+	var tombs_at: Vector3 = Waystones.arrival("tombs")
+	stays = await world.travel_to_waystone("tombs")
+	check(stays and world.region == "tombs" and world.find_child("Waystone_tombs", true, false) != null and world._waystone_near() == "tombs"
+		and leader.position.distance_to(world._y(tombs_at)) < 0.3, "and on to the Tombs' waystone on the track")
+	await world.pray_at_waystone("tombs")
+	check(not world._busy and world.region == "tombs", "praying where other waystones are attuned offers Travel, and the party can stay")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
 
 
 ## Grass, trees and a cloud sky in an open-air prologue scene.

@@ -316,18 +316,47 @@ func _near_waystone() -> bool:
 
 
 ## Down the return route to the Gates' waystone, once it has been found.
+## Using the waystone attunes it (data/waystones/bethabara.tres), and once
+## other waystones are attuned it also offers Travel to them.
 func waystone_travel() -> void:
 	_busy = true
+	GameState.attune_waystone("bethabara")
 	if not GameState.flags.get("waystone_seen", false):
 		await GameState.say([["", "A pilgrim's waystone, its top worn smooth by hands. The road it marks runs north, to the crater."]])
-		_busy = false
+		var went := await _waystone_travel_menu()
+		if not went:
+			_busy = false
 		return
-	var pick := await GameState.choose("Take the return route down to the Gates' waystone?", ["Descend", "Not now"])
+	var options: Array = ["Descend", "Not now"]
+	if _waystone_has_travel():
+		options = ["Descend", "Travel", "Not now"]
+	var pick := await GameState.choose("Take the return route down to the Gates' waystone?", options)
 	if pick == 0:
 		GameState.leader_pos = GameState.WAYSTONE_POS + Vector3(0, 0, 2.5)
 		GameState.go_to("gates")
 		return
+	if String(options[pick]) == "Travel":
+		var travelled := await _waystone_travel_menu()
+		if travelled:
+			return
 	_busy = false
+
+
+## Attuned waystones to travel to from here, besides the Gates' (which the
+## return route's "Descend" already offers).
+func _waystone_has_travel() -> bool:
+	var dest := GameState.waystone_destinations("bethabara")
+	dest.erase("gates_camp")
+	return not dest.is_empty()
+
+
+## The Travel list at Bethabara's waystone. True when the party leaves.
+func _waystone_travel_menu() -> bool:
+	var dest := await GameState.waystone_menu("bethabara", ["gates_camp"])
+	if dest == "":
+		return false
+	GameState.travel_to_waystone(dest)
+	return true
 
 
 func _stall(pos: Vector3) -> void:
