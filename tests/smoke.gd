@@ -1906,7 +1906,8 @@ func _check_minimap(scene: Node, min_markers: int) -> void:
 ## The wider cast (PixelArt.CAST): companions, Tobin and the villains each get
 ## a full 4x4 sheet and a bust, on the palette, each one distinct; none of them
 ## wears a Life colour (rule 3: they all go below the Gates, or stand on the
-## Act I surface), and Sky only on Halvard, who never leaves the surface.
+## Act I surface), and Sky only on the "surface" cast (Halvard, the Daystar's
+## crew, the Prelude's survey team), who never go below the Gates.
 func _test_cast_art() -> void:
 	print("[cast art]")
 	var pal := {}
@@ -1938,7 +1939,7 @@ func _test_cast_art() -> void:
 					off += 1
 				if life.has(k):
 					living += 1
-				if sky.has(k) and id != "halvard":
+				if sky.has(k) and not PixelArt.CAST[id].get("surface", false):
 					blue += 1
 		check(size_ok and opaque > 400 and off == 0 and living == 0 and blue == 0,
 			"cast sheet %s: 4x4, on the palette, no Life or Sky (%d off, %d life, %d sky)" % [id, off, living, blue])
@@ -1953,12 +1954,14 @@ func _test_cast_art() -> void:
 				if c.a <= 0.5:
 					continue
 				var k := c.to_rgba32() | 0xFF
-				if not pal.has(k) or life.has(k) or (sky.has(k) and id != "halvard"):
+				if not pal.has(k) or life.has(k) or (sky.has(k) and not PixelArt.CAST[id].get("surface", false)):
 					bust_bad += 1
 		check(Portraits.has_portrait(id) and bust.get_width() == Portraits.W and bust_bad == 0,
 			"cast portrait %s: on the palette, no Life or Sky (%d stray)" % [id, bust_bad])
-	for id: String in PixelArt.COMPANIONS + PixelArt.VILLAINS:
-		check(PixelArt.CAST.has(id), "story-bible character %s has art" % id)
+	for id: String in PixelArt.COMPANIONS + PixelArt.VILLAINS + PixelArt.ACT1_FOLK:
+		check(PixelArt.CAST.has(id), "story-bible or script character %s has art" % id)
+	check(PixelArt.CAST.size() == PixelArt.COMPANIONS.size() + PixelArt.VILLAINS.size() + PixelArt.ACT1_FOLK.size() + 1,
+		"every cast sheet is a companion, a villain, Tobin or one of Act I's people")
 	for w: String in PixelArt.CAST_WEAPONS:
 		var used := false
 		for id: String in PixelArt.CAST:

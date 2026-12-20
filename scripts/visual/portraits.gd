@@ -34,6 +34,12 @@ const SPEAKERS := {
 	"Holt": "holt", "Damaris Holt": "holt", "Corr": "corr", "Ignatius Corr": "corr",
 	"Rusk": "rusk", "Lucan Rusk": "rusk", "Marr": "marr", "Ysolde Marr": "marr",
 	"Crane": "crane", "Halloran Crane": "crane", "Gall": "gall",
+	# The Prelude, the openings and Act I (PixelArt.ACT1_FOLK) [G].
+	"Dace": "dace", "Sallow": "sallow", "Captain Sallow": "sallow", "Ferro": "ferro", "Lt. Ferro": "ferro",
+	"Teo": "teo", "Suri": "suri", "First Witness": "witness_1", "Second Witness": "witness_2",
+	"Farmer Joel": "joel", "Hanna": "hanna", "Widow Hanna": "hanna", "Maren": "maren", "Ari": "ari",
+	"Nahum": "nahum", "Old Zebedee": "zebedee", "Zebedee": "zebedee",
+	"Marine Sergeant": "sergeant", "Rig Overseer": "overseer",
 }
 
 ## Extra features per face: age (child / adult / old), hood, goggles,
@@ -75,6 +81,21 @@ const LOOKS := {
 	"rusk": {"age": "adult", "crown": true, "glyph": true, "scar": true, "collar": true, "broad": true},
 	"marr": {"age": "adult", "crown": true, "shawl": true},
 	"crane": {"age": "old", "crown": true, "glyph": true, "collar": true},
+	"dace": {"age": "young", "collar": true},
+	"sallow": {"age": "old", "collar": true, "shawl": true},
+	"ferro": {"age": "adult", "collar": true},
+	"teo": {"age": "adult", "goggles": true, "stubble": true},
+	"suri": {"age": "young", "collar": true},
+	"witness_1": {"age": "old", "beard": true},
+	"witness_2": {"age": "adult", "beard": true, "hood": true},
+	"joel": {"age": "adult", "stubble": true, "broad": true},
+	"hanna": {"age": "old", "shawl": true},
+	"maren": {"age": "child"},
+	"ari": {"age": "child"},
+	"nahum": {"age": "old", "beard": true},
+	"zebedee": {"age": "old", "beard": true, "shawl": true, "broad": true},
+	"sergeant": {"age": "adult", "collar": true, "stubble": true, "broad": true},
+	"overseer": {"age": "adult", "collar": true, "glyph": true, "goggles": true, "broad": true},
 }
 
 ## Colours for faces that have no sprite of their own.
@@ -174,7 +195,7 @@ static func _base_image(id: String) -> Image:
 	PixelArt.quantize(img)
 	if PixelArt.CAST.has(id):
 		# Rule 3: the cast keeps off the Life and Sky ramps, like their sprites.
-		PixelArt.exile_living_image(img, id == "halvard")
+		PixelArt.exile_living_image(img, bool(PixelArt.CAST[id].get("surface", false)))
 	_cache[key] = img
 	return img
 

@@ -144,7 +144,7 @@ static func sheet(id: String) -> Dictionary:
 		_:
 			if CAST.has(id):
 				result = _character_sheet(CAST[id], float(CAST[id].get("scale", 1.0)))
-				_exile_living(result, id == "halvard")
+				_exile_living(result, bool(CAST[id].get("surface", false)))
 			elif id.begins_with("npc_"):
 				result = _npc_sheet(id)
 			else:
@@ -929,6 +929,7 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 ##   beard, crown, horns, glyph (the Mark, Concord cyan on the brow)
 ##   shield   colour of a tower shield on the off hand
 ##   scale    sprite scale (children)
+##   surface  never goes below the Gates, so the Sky ramp may stay (navy)
 
 ## Weapons painted by _cast_weapon().
 const CAST_WEAPONS := ["mace", "drone", "harp", "railgun", "knives", "sickles", "orb", "chains", "spear", "sceptre", "lantern"]
@@ -1001,7 +1002,7 @@ const CAST := {
 	"halvard": {"skin": Color8(200, 150, 116), "hair": Color8(199, 176, 142), "hair_long": false, "beard": true, "crown": true,
 		"coat": Color8(27, 42, 68), "coat_len": 24, "under": Color8(232, 220, 192), "trim": Color8(221, 190, 122),
 		"legs": Color8(27, 42, 68), "boots": Color8(14, 13, 15), "mantle": Color(), "belt": Color8(74, 54, 26),
-		"weapon": "blade", "blade": Color8(238, 138, 37), "eyes": Color8(47, 76, 120), "bulk": 1.15},
+		"weapon": "blade", "blade": Color8(238, 138, 37), "eyes": Color8(47, 76, 120), "bulk": 1.15, "surface": true},
 	# Aelis Corve [G], the Healer of Nations: Concord medical white, Marked.
 	"corve": {"skin": Color8(214, 170, 136), "hair": Color8(107, 85, 67), "hair_long": false, "crown": true, "glyph": true,
 		"coat": Color8(232, 220, 192), "coat_len": 32, "under": Color8(184, 241, 245), "trim": Color8(63, 163, 181),
@@ -1043,17 +1044,97 @@ const CAST := {
 		"coat": Color8(14, 13, 15), "coat_len": 36, "under": Color8(55, 50, 47), "trim": Color8(63, 163, 181),
 		"legs": Color8(14, 13, 15), "boots": Color8(14, 13, 15), "mantle": Color8(31, 28, 31), "belt": Color8(63, 163, 181),
 		"weapon": "sceptre", "staff": Color8(55, 50, 47), "eyes": Color8(138, 127, 114)},
+
+	# --- people of the Prelude, the openings and Act I (script chapters 00 to 10) ---
+	# Ensign Dace [G]: Rhys's friend on the Daystar, the same uniform and blade.
+	"dace": {"skin": Color8(140, 96, 66), "hair": Color8(31, 28, 31), "hair_long": false, "surface": true,
+		"coat": Color8(52, 66, 112), "coat_len": 21, "under": Color8(214, 208, 196), "trim": Color8(214, 176, 82),
+		"legs": Color8(46, 42, 48), "boots": Color8(28, 24, 28), "mantle": Color(), "belt": Color8(70, 52, 34),
+		"weapon": "blade", "blade": Color8(150, 246, 255), "eyes": Color8(59, 46, 37)},
+	# Captain Imre Sallow [G]: sixties, calm, a greatcoat and a white cloak.
+	"sallow": {"skin": Color8(214, 170, 136), "hair": Color8(232, 220, 192), "hair_long": false, "surface": true,
+		"coat": Color8(27, 42, 68), "coat_len": 32, "under": Color8(27, 42, 68), "trim": Color8(221, 190, 122),
+		"legs": Color8(27, 42, 68), "boots": Color8(14, 13, 15), "mantle": Color8(232, 220, 192), "belt": Color8(221, 190, 122),
+		"weapon": "none", "eyes": Color8(47, 76, 120)},
+	# Lieutenant Nadia Ferro [G]: thirties, sharp, the tactical officer.
+	"ferro": {"skin": Color8(200, 150, 110), "hair": Color8(59, 46, 37), "hair_long": true, "surface": true,
+		"coat": Color8(52, 66, 112), "coat_len": 14, "under": Color8(52, 66, 112), "trim": Color8(214, 176, 82),
+		"legs": Color8(46, 42, 48), "boots": Color8(28, 24, 28), "mantle": Color(), "belt": Color8(70, 52, 34),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Teo Marsh [G]: the survey team's engineer in the Prelude.
+	"teo": {"skin": Color8(226, 184, 150), "hair": Color8(107, 85, 67), "hair_long": false, "surface": true,
+		"coat": Color8(156, 132, 104), "coat_len": 8, "under": Color8(199, 176, 142), "trim": Color8(63, 163, 181),
+		"legs": Color8(90, 82, 74), "boots": Color8(55, 50, 47), "mantle": Color(), "belt": Color8(74, 54, 26),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Suri Adeyemi [G]: the survey team's medic in the Prelude.
+	"suri": {"skin": Color8(110, 72, 48), "hair": Color8(15, 13, 15), "hair_long": true, "surface": true,
+		"coat": Color8(232, 220, 192), "coat_len": 22, "under": Color8(184, 241, 245), "trim": Color8(63, 163, 181),
+		"legs": Color8(138, 127, 114), "boots": Color8(55, 50, 47), "mantle": Color(), "belt": Color8(63, 163, 181),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# The Two Witnesses, clothed in sackcloth (Rev 11:3 [S]); their looks are [G].
+	"witness_1": {"skin": Color8(200, 150, 116), "hair": Color8(138, 127, 114), "hair_long": true, "beard": true,
+		"coat": Color8(90, 82, 74), "coat_len": 36, "under": Color8(90, 82, 74), "trim": Color8(55, 50, 47),
+		"legs": Color8(55, 50, 47), "boots": Color8(107, 85, 67), "mantle": Color(), "belt": Color8(156, 132, 104),
+		"weapon": "crook", "staff": Color8(107, 85, 67), "eyes": Color8(59, 46, 37)},
+	"witness_2": {"skin": Color8(140, 96, 66), "hair": Color8(31, 28, 31), "hair_long": false, "beard": true, "head": "hood",
+		"coat": Color8(55, 50, 47), "coat_len": 36, "under": Color8(55, 50, 47), "trim": Color8(90, 82, 74),
+		"legs": Color8(31, 28, 31), "boots": Color8(107, 85, 67), "mantle": Color8(90, 82, 74), "belt": Color8(156, 132, 104),
+		"weapon": "none", "eyes": Color8(31, 28, 31)},
+	# Farmer Joel of Harrowmere [G].
+	"joel": {"skin": Color8(200, 150, 110), "hair": Color8(107, 85, 67), "hair_long": false,
+		"coat": Color8(125, 94, 45), "coat_len": 14, "under": Color8(199, 176, 142), "trim": Color8(199, 176, 142),
+		"legs": Color8(74, 54, 26), "boots": Color8(59, 46, 37), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(59, 46, 37), "bulk": 1.1},
+	# Widow Hanna of Ashgate [G], who sweeps for her lost coin (Luke 15:8-9 [S]).
+	"hanna": {"skin": Color8(206, 164, 132), "hair": Color8(199, 176, 142), "hair_long": true,
+		"coat": Color8(55, 50, 47), "coat_len": 36, "under": Color8(55, 50, 47), "trim": Color8(138, 127, 114),
+		"legs": Color8(31, 28, 31), "boots": Color8(59, 46, 37), "mantle": Color8(90, 82, 74), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Maren [G]: six, the girl Calder saved.
+	"maren": {"skin": Color8(226, 184, 150), "hair": Color8(59, 46, 37), "hair_long": true, "scale": 0.68,
+		"coat": Color8(156, 132, 104), "coat_len": 22, "under": Color8(156, 132, 104), "trim": Color8(232, 220, 192),
+		"legs": Color8(107, 85, 67), "boots": Color8(74, 54, 26), "mantle": Color(), "belt": Color8(154, 42, 32),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Ari [G]: the boy at Kinneret Landing (John 6:9 [S], the lad with the loaves).
+	"ari": {"skin": Color8(200, 150, 110), "hair": Color8(15, 13, 15), "hair_long": false, "scale": 0.78,
+		"coat": Color8(107, 85, 67), "coat_len": 12, "under": Color8(199, 176, 142), "trim": Color8(199, 176, 142),
+		"legs": Color8(59, 46, 37), "boots": Color8(74, 54, 26), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(31, 28, 31)},
+	# Nahum [G]: the grey-bearded fisherman of the drowned chapel.
+	"nahum": {"skin": Color8(200, 150, 116), "hair": Color8(138, 127, 114), "hair_long": false, "beard": true,
+		"coat": Color8(107, 85, 67), "coat_len": 12, "under": Color8(199, 176, 142), "trim": Color8(156, 132, 104),
+		"legs": Color8(90, 82, 74), "boots": Color8(199, 160, 120), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(138, 127, 114)},
+	# Old Zebedee [G] of Kinneret Landing (the name from Mark 1:19-20 [S]).
+	"zebedee": {"skin": Color8(190, 140, 104), "hair": Color8(232, 220, 192), "hair_long": false, "beard": true,
+		"coat": Color8(125, 94, 45), "coat_len": 18, "under": Color8(156, 132, 104), "trim": Color8(199, 176, 142),
+		"legs": Color8(74, 54, 26), "boots": Color8(59, 46, 37), "mantle": Color8(74, 54, 26), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(59, 46, 37), "bulk": 1.15},
+	# The Marine Sergeant at the rig [G]: Concord armour and a rifle.
+	"sergeant": {"skin": Color8(214, 170, 136), "hair": Color8(107, 85, 67), "hair_long": false,
+		"coat": Color8(138, 127, 114), "coat_len": 8, "under": Color8(55, 50, 47), "trim": Color8(63, 163, 181),
+		"legs": Color8(90, 82, 74), "boots": Color8(31, 28, 31), "mantle": Color(), "belt": Color8(31, 93, 112),
+		"weapon": "railgun", "eyes": Color8(59, 46, 37), "bulk": 1.25},
+	# The Rig Overseer [G]: a Concord engineer in a pressure rig, Marked.
+	"overseer": {"skin": Color8(226, 184, 150), "hair": Color8(59, 46, 37), "hair_long": false, "glyph": true,
+		"coat": Color8(199, 176, 142), "coat_len": 10, "under": Color8(31, 93, 112), "trim": Color8(63, 163, 181),
+		"legs": Color8(138, 127, 114), "boots": Color8(55, 50, 47), "mantle": Color(), "belt": Color8(63, 163, 181),
+		"weapon": "orb", "eyes": Color8(63, 163, 181), "bulk": 1.35},
 }
 
 ## Companions in story-bible order; the rest of CAST is Tobin and the villains.
 const COMPANIONS := ["amos", "ys", "calder", "juno", "sable", "veyla", "hesper", "grael", "doran"]
 ## The council in its human faces (Gall has his own rig) and those above it.
 const VILLAINS := ["ilsabet", "morrow", "halvard", "corve", "vend", "valloux", "holt", "corr", "rusk", "marr", "crane"]
+## Named people of the Prelude, the two openings and Act I.
+const ACT1_FOLK := ["dace", "sallow", "ferro", "teo", "suri", "witness_1", "witness_2", "joel", "hanna", "maren", "ari",
+	"nahum", "zebedee", "sergeant", "overseer"]
 
 
 ## Rule 3 for the cast: shading a Concord teal or a navy can snap to a Life or
 ## Sky colour. Moves every such pixel to the nearest colour outside those two
-## ramps. keep_sky leaves Sky alone (Halvard, who never leaves the surface).
+## ramps. keep_sky leaves Sky alone (the "surface" cast: Halvard, the Daystar's
+## crew, the Prelude's survey team, who never go below the Gates).
 static func _exile_living(sheet_dict: Dictionary, keep_sky: bool) -> void:
 	var img: Image = sheet_dict["image"]
 	exile_living_image(img, keep_sky)
