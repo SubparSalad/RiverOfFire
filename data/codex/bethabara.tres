@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bethabara"
+category = "places"
+title = "Bethabara"
+body = "A poor, stubborn town of the Way on the Dry River, where the lead rests before going down. It keeps a pilgrim waystone by the north gate and an inn that still breaks bread with strangers."
+verse = "These things were done in Bethabara beyond Jordan, where John was baptizing."
+reference = "John 1:28"
+unlock = ""
+order = 9
+source = "[S] Bethabara beyond Jordan, John 1:28; the town of the Way that stands there is [G]"

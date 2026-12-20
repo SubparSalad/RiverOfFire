@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "armor_of_god"
+category = "lore"
+title = "The Armor of God"
+body = "Six equipment slots named for Paul's armor: the belt of truth, the breastplate of righteousness, the shoes of readiness, the shield of faith, the helmet of salvation, and the sword of the Spirit. Paul meant a picture of the spiritual life; the game uses it as a frame, not a claim that the gear is holy."
+verse = "Put on the whole armour of God, that ye may be able to stand against the wiles of the devil."
+reference = "Eph 6:11"
+unlock = ""
+order = 20
+source = "[S] Eph 6:11-17; the slots are [G]"

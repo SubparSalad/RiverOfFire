@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "waystones"
+category = "lore"
+title = "Waystones"
+body = "Standing stones set up by pilgrims along the roads of the Cradle. Pray at one and the party rests; touch one you know and the road between is short."
+verse = "And Jacob rose up early in the morning, and took the stone that he had put for his pillows, and set it up for a pillar."
+reference = "Gen 28:18"
+unlock = ""
+order = 24
+source = "[S] Jacob's pillar at Bethel, Gen 28:18-22; waystones are [G]"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_ten_kings"
+category = "lore"
+title = "The Ten Kings"
+body = "Ten Concord magnates who came down over the Cradle as blazing seraphs, promising to heal the land. Three are uprooted by the Prince; the other seven each hold one realm of the descent. Beating one breaks their borrowed power there, but each flees upward to the last war."
+verse = "And the ten horns which thou sawest are ten kings, which have received no kingdom as yet; but receive power as kings one hour with the beast."
+reference = "Rev 17:12"
+unlock = "flag:met_porter"
+order = 16
+source = "[S] Rev 17:12-17, Dan 7:7-8; their names, personalities and disguises are [G]"

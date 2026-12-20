@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tamsin"
+category = "characters"
+title = "Tamsin Reed"
+body = "Twenty-two, an archer with a longbow and a trapper's patience. Her story is the hardest kind of forgiveness: the kind asked for again and again."
+verse = "Jesus saith unto him, I say not unto thee, Until seven times: but, Until seventy times seven."
+reference = "Matt 18:22"
+unlock = "member:tamsin"
+order = 4
+source = "[G] Tamsin Reed, recruit (story bible, the cast); her arc after [S] Matt 18:21-22"

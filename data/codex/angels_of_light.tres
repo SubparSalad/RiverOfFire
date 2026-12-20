@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "angels_of_light"
+category = "lore"
+title = "Angels of Light"
+body = "The kings project a crude copy of the cherub and seraph forms. They get it wrong on purpose: the faces do not match, and their wings never cover their faces. A true angel refuses worship; these demand it. A true angel's first words are \"Fear not.\""
+verse = "And no marvel; for Satan himself is transformed into an angel of light."
+reference = "2 Cor 11:14"
+unlock = "flag:met_porter"
+order = 17
+source = "[S] 2 Cor 11:14, Isa 6:2, Rev 22:8-9; the kings' disguise is [G]"

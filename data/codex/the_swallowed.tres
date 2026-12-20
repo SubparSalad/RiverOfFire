@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_swallowed"
+category = "lore"
+title = "The Swallowed"
+body = "Four hundred and twelve living people of Harrowmere, taken alive into the earth and herded down through the realms as an offering. Every one is a name. The living can be brought out; the dead stay beyond the chasm."
+verse = "They, and all that appertained to them, went down alive into the pit, and the earth closed upon them."
+reference = "Num 16:33"
+unlock = ""
+order = 15
+source = "[G] the Swallowed; after [S] Num 16:31-33 and Luke 16:26"

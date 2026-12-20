@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "salvage"
+name = "Little Children"
+desc = "Welcome Pell into the party."
+unlock = "member:pell"
+hidden = false
+order = 11
+source = "[S] Matt 18:3; Pell is [G]"

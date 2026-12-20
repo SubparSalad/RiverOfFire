@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "test_the_spirits"
+name = "Test the Spirits"
+desc = "Beat an unclean spirit."
+unlock = "beaten:spirit"
+hidden = false
+order = 7
+source = "[S] try the spirits, 1 John 4:1"

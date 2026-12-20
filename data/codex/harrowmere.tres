@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "harrowmere"
+category = "places"
+title = "Harrowmere"
+body = "A town of the Way on the edge of the Dry River, and Ilka's home. In Act I the earth opened and took it, with four hundred and twelve people alive inside."
+verse = "And the earth opened her mouth, and swallowed them up, and their houses, and all the men that appertained unto Korah, and all their goods."
+reference = "Num 16:32"
+unlock = ""
+order = 8
+source = "[G] Harrowmere; the swallowing after [S] Num 16:31-33"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pell"
+category = "characters"
+title = "Pell Ashgrove"
+body = "Twelve, a salvage scavenger who builds bombs and decoy drones out of Concord wreckage. She asks the questions the grown-ups are afraid to, and gets the party to pray when they are stuck."
+verse = "Except ye be converted, and become as little children, ye shall not enter into the kingdom of heaven."
+reference = "Matt 18:3"
+unlock = "member:pell"
+order = 3
+source = "[G] Pell Ashgrove, recruit (story bible, the cast); her arc after [S] Matt 18:3"

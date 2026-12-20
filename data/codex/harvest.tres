@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "harvest"
+category = "lore"
+title = "Harvest"
+body = "A hidden reckoning of the road the lead walks, toward the Way or toward Babylon. The number is never shown. Watch what grows instead: wheat and tares, side by side."
+verse = "Be not deceived; God is not mocked: for whatsoever a man soweth, that shall he also reap."
+reference = "Gal 6:7"
+unlock = ""
+order = 23
+source = "[S] Gal 6:7, Matt 13:24-30; the Harvest score is [G]"

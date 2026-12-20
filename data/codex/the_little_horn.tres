@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_little_horn"
+category = "scripture"
+title = "The Little Horn"
+body = "Among the ten kings rises another, and three of them are uprooted before him. In the game he is the Prince, the Concord statesman Aurelian Morrow."
+verse = "I considered the horns, and, behold, there came up among them another little horn, before whom there were three of the first horns plucked up by the roots."
+reference = "Dan 7:8"
+unlock = "flag:met_porter"
+order = 27
+source = "[S] Dan 7:8, 7:24; the Prince's name and identity are [G]"

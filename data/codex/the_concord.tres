@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_concord"
+category = "lore"
+title = "The Concord"
+body = "A merchant federation of orbital cities that spread humanity across the stars. The game casts it as Babylon the Great. It will one day require a mark to buy or sell, and its own kings will burn it in one hour."
+verse = "And the ten horns which thou sawest upon the beast, these shall hate the whore, and shall make her desolate and naked, and shall eat her flesh, and burn her with fire."
+reference = "Rev 17:16"
+unlock = ""
+order = 13
+source = "[G] the Concord as Babylon the Great; [S] Rev 17-18"

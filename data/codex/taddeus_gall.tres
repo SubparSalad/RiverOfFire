@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "taddeus_gall"
+category = "characters"
+title = "Taddeus Gall, the Porter"
+body = "Warden of the Concord prisons and of the Wellspring rig, and first of the seven realm kings. He came down from the sky in the shape of a seraph. He fights from a crane rig braced across the gates, trying to force them shut on the party."
+verse = "And the gates of hell shall not prevail against it."
+reference = "Matt 16:18"
+unlock = "flag:met_porter"
+order = 5
+source = "[G] Taddeus Gall and his fight (story bible, \"The Ten Horns\"); one of the ten kings of [S] Rev 17:12"

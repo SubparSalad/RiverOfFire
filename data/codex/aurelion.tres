@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "aurelion"
+category = "places"
+title = "Aurelion"
+body = "Capital of the Concord: an orbital city of markets that trade in every luxury, and at the end of the list, in people."
+verse = "And cinnamon, and odours, and ointments, and frankincense, and wine, and oil, and fine flour, and wheat, and beasts, and sheep, and horses, and chariots, and slaves, and souls of men."
+reference = "Rev 18:13"
+unlock = ""
+order = 11
+source = "[G] Aurelion; the trade of Babylon the Great after [S] Rev 18:13"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "a_remnant"
+name = "A Remnant"
+desc = "Rescue a hundred of the Swallowed."
+unlock = "rescued:100"
+hidden = true
+order = 15
+source = "[S] a remnant, Rom 11:5"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "faithful_and_true"
+category = "scripture"
+title = "Faithful and True"
+body = "The heroes do not defeat Satan or the Beast. Scripture gives that victory to the Rider on the white horse. The party's victories are rescues, endurance, and refusing the Mark."
+verse = "And I saw heaven opened, and behold a white horse; and he that sat upon him was called Faithful and True, and in righteousness he doth judge and make war."
+reference = "Rev 19:11"
+unlock = ""
+order = 30
+source = "[S] Rev 19:11-21, Rev 12:7-9 (story bible, tone pillar 1)"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pilgrim"
+name = "Pilgrim"
+desc = "Walk five kilometres."
+unlock = "steps:5000"
+hidden = false
+order = 2
+source = "[G] after the pilgrim roads of the Way"

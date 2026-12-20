@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "treasure"
+name = "Treasure Laid Up"
+desc = "Hold 1,000 denarii at once."
+unlock = "denarii:1000"
+hidden = true
+order = 13
+source = "[S] lay not up treasures upon earth, Matt 6:19"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_way"
+category = "lore"
+title = "The Way"
+body = "What the towns of the Cradle call their faith, as the early church did. Its people are poor, literate, and stubborn."
+verse = "That if he found any of this way, whether they were men or women, he might bring them bound unto Jerusalem."
+reference = "Acts 9:2"
+unlock = ""
+order = 12
+source = "[S] the Way, Acts 9:2"

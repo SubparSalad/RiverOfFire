@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_cradle"
+category = "places"
+title = "The Cradle"
+body = "Earth, as spacers call it: abandoned after a collapse and kept under quarantine. Its survivors live in walled towns with medieval tools and keep hand-copied scripture. Concord sky-cities hang overhead in plain sight."
+verse = ""
+reference = ""
+unlock = ""
+order = 6
+source = "[G] the Cradle (story bible, \"Earth (the Cradle)\")"

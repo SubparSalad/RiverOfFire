@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "seventy_times"
+name = "Seventy Times Seven"
+desc = "Welcome Tamsin into the party."
+unlock = "member:tamsin"
+hidden = false
+order = 12
+source = "[S] Matt 18:22; Tamsin is [G]"

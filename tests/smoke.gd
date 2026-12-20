@@ -102,6 +102,7 @@ func _ready() -> void:
 	GameState.auto_advance = true
 	# Random encounters are tested on their own; walks elsewhere stay calm.
 	GameState.encounters_enabled = false
+	GameState.achievements_auto = false
 	await get_tree().process_frame
 	_test_scripts_load()
 	_test_content()
@@ -116,6 +117,7 @@ func _ready() -> void:
 	_test_fonts()
 	_test_items_and_saves()
 	await _test_camp_menu()
+	await _test_codex_and_achievements()
 	await _test_endings()
 	await _test_dialogue_flow()
 	await _test_town()
@@ -849,7 +851,7 @@ func _test_camp_menu() -> void:
 	var need := menu._commands.get_combined_minimum_size().y
 	check(menu.find_child("CommandScroll", true, false) is ScrollContainer and need <= room,
 		"every camp command fits its panel at 16:9 without scrolling (%.0f of %.0f)" % [need, room])
-	for p: String in ["Items", "Skills", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
+	for p: String in ["Items", "Skills", "Craft", "Quests", "Codex", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
 		menu._show_page(p, false)
 		await get_tree().process_frame
 		check(menu._content.get_child_count() > 0, "camp menu page " + p)
@@ -916,6 +918,115 @@ func _test_camp_menu() -> void:
 	dbg.close()
 	dbg.queue_free()
 	GameState.debug_mode = false
+	await get_tree().process_frame
+
+
+## The codex (characters, places, lore, scripture, the bestiary) and the
+## achievements: files load with valid rules and KJV references, entries open
+## as the run meets them, achievements are earned once with a toast and kept
+## outside the save, and the Codex page shows both with tabs.
+func _test_codex_and_achievements() -> void:
+	print("[codex and achievements]")
+	const Codex := preload("res://scripts/data/codex.gd")
+	const Achievements := preload("res://scripts/data/achievements.gd")
+	const Unlocks := preload("res://scripts/data/unlocks.gd")
+	const Quests := preload("res://scripts/data/quests.gd")
+	var bad: Array = []
+	var per_cat := {}
+	for id: String in Codex.ENTRIES:
+		var e: Dictionary = Codex.ENTRIES[id]
+		per_cat[e["category"]] = int(per_cat.get(e["category"], 0)) + 1
+		if not Codex.CATEGORIES.has(e["category"]) or e["category"] == "bestiary" or not Unlocks.valid(e["unlock"]) \
+				or String(e["source"]).find("[") < 0 or (String(e["verse"]) != "") != (String(e["reference"]) != ""):
+			bad.append(id)
+	check(bad.is_empty() and per_cat.size() == 4 and Codex.ENTRIES.size() >= 25,
+		"codex files load with a known category, a valid rule, a source tag and a reference beside each verse (%d entries, bad: %s)" % [Codex.ENTRIES.size(), bad])
+	bad = []
+	for id: String in Achievements.ACHIEVEMENTS:
+		var a: Dictionary = Achievements.ACHIEVEMENTS[id]
+		if not Unlocks.valid(a["unlock"]) or String(a["name"]) == "" or String(a["source"]).find("[") < 0:
+			bad.append(id)
+	check(bad.is_empty() and Achievements.ACHIEVEMENTS.size() >= 10, "achievement files load with valid rules (%d, bad: %s)" % [Achievements.ACHIEVEMENTS.size(), bad])
+	# Rules name things that exist: quests, members, Uniques and enemy kinds.
+	bad = []
+	var rules: Array = []
+	for id: String in Codex.ENTRIES:
+		rules.append(Codex.ENTRIES[id]["unlock"])
+	for id: String in Achievements.ACHIEVEMENTS:
+		rules.append(Achievements.ACHIEVEMENTS[id]["unlock"])
+	for rule: String in rules:
+		for part: String in rule.split(",", false):
+			var k := part.get_slice(":", 0)
+			var arg := part.get_slice(":", 1)
+			if (k == "quest" or k == "quest_done") and not (Quests.QUESTS.has(arg) or Quests.UNIQUE_QUESTS.has(arg)):
+				bad.append(part)
+			elif k == "member" and not GameState.MEMBERS.has(arg):
+				bad.append(part)
+			elif k == "beaten" and not Codex.ENEMIES.has(arg):
+				bad.append(part)
+	check(bad.is_empty(), "codex and achievement rules name known quests, members and enemy kinds (bad: %s)" % [bad])
+	check(Codex.entries("bestiary").size() == Codex.ENEMIES.size(), "the bestiary lists every enemy kind from data/enemies/")
+	# Entries open with the run.
+	GameState.new_game()
+	var gall: Dictionary = Codex.ENTRIES["taddeus_gall"]
+	var rhys: Dictionary = Codex.ENTRIES["rhys"]
+	check(Codex.is_open(rhys, GameState) and not Codex.is_open(gall, GameState), "the leads are in the codex from the start; the Porter is not")
+	GameState.flags["met_porter"] = true
+	check(Codex.is_open(gall, GameState), "meeting the Porter opens his codex entry")
+	var spirit := Codex.bestiary_entry("spirit")
+	check(not Codex.is_open(spirit, GameState), "an enemy kind starts closed in the bestiary")
+	GameState.current_encounter = "random"
+	GameState.current_area = "gates"
+	GameState.current_formation = ["spirit@veteran", "drone"]
+	GameState.record_battle_result("victory")
+	check(Codex.is_open(spirit, GameState) and GameState.flags.get("beaten_drone", false), "beating a formation opens each of its kinds in the bestiary")
+	# Achievements: earned once, with a toast, kept apart from the save.
+	Achievements.path = "user://achievements_smoke.cfg"
+	Achievements.reset()
+	var got := GameState.check_achievements()
+	await get_tree().process_frame
+	var toast := _live_toasts().any(func(t: Control) -> bool: return (t as Label).text.contains("First Steps"))
+	check(got.has("first_steps") and got.has("first_blood") and Achievements.has("test_the_spirits") and toast,
+		"achievements are earned when their rule holds, with a toast (%s)" % [got])
+	check(GameState.check_achievements().is_empty(), "an achievement is earned only once")
+	Achievements._loaded_from = ""
+	check(Achievements.has("first_steps"), "earned achievements are read back from their file")
+	GameState.new_game()
+	check(Achievements.has("first_blood"), "a new game keeps earned achievements")
+	# The Codex page: tabs, entries and the reading card.
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	menu._codex_tab = 0
+	menu._show_page("Codex", true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var title: Label = menu._content.find_child("CodexTitle", true, false)
+	var tabs: Node = menu._content.find_child("CodexTabs", true, false)
+	check(tabs != null and tabs.get_child_count() == CampMenu.CODEX_TABS.size() and title != null and title.text == "Rhys Kade",
+		"the Codex page opens on Characters with the first entry on its card (%s)" % (title.text if title else "no card"))
+	var verse: Label = menu._content.find_child("CodexVerse", true, false)
+	check(verse != null and verse.text.contains("Rev 18:4, KJV"), "the codex card quotes the KJV with its reference")
+	var gall_b: Button = menu._content.find_child("codex_taddeus_gall", true, false)
+	check(gall_b != null and gall_b.text.contains("???"), "an entry not yet found shows as ???")
+	var ev := InputEventAction.new()
+	ev.action = "ui_right"
+	ev.pressed = true
+	menu._unhandled_input(ev)
+	await get_tree().process_frame
+	check(menu._codex_tab == 1 and menu._content.find_child("codex_bethabara", true, false) != null, "Right changes the Codex tab (Places)")
+	menu._codex_tab = CampMenu.CODEX_TABS.size() - 1
+	menu._show_page("Codex", false)
+	await get_tree().process_frame
+	var fb: Button = menu._content.find_child("codex_first_steps", true, false)
+	var tb: Button = menu._content.find_child("codex_treasure", true, false)
+	check(fb != null and fb.text.contains("First Steps") and tb != null and tb.text.contains("???"),
+		"the Deeds tab lists achievements, earned ones by name and hidden ones as ???")
+	menu.close()
+	menu.queue_free()
+	Achievements.reset()
+	Achievements.path = "user://achievements.cfg"
+	GameState.new_game()
 	await get_tree().process_frame
 
 

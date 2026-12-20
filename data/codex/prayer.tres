@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "prayer"
+category = "lore"
+title = "Gifts and Prayer"
+body = "The party's powers are gifts, not spells. They run on a shared Prayer meter that fills as the party endures, takes hits for each other, and keeps fighting. Sorcery belongs to the enemy."
+verse = "The effectual fervent prayer of a righteous man availeth much."
+reference = "Jas 5:16"
+unlock = ""
+order = 19
+source = "[S] gifts after 1 Cor 12:8-10 and Rom 12:6-8, prayer after Jas 5:16; the meter is [G]"

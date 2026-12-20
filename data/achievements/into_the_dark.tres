@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "into_the_dark"
+name = "Into the Dark"
+desc = "Go down through the Gates of Hades."
+unlock = "flag:descended"
+hidden = false
+order = 4
+source = "[S] the gates of Hades, Matt 16:18; the descent is [G]"

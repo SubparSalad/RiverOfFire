@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "rhys"
+category = "characters"
+title = "Rhys Kade"
+body = "Nineteen, an ensign of the Concord flagship Daystar. Polite, dry, and quietly desperate to be noticed. He grew up the son of Fleet Marshal Ilsabet Kade, the Concord's most famous hero, who vanished twelve years ago at the Wellspring. He believes in the Concord the way other people believe in God. His road is leaving it."
+verse = "Come out of her, my people, that ye be not partakers of her sins, and that ye receive not of her plagues."
+reference = "Rev 18:4"
+unlock = ""
+order = 1
+source = "[G] Rhys Kade, co-lead (story bible, \"The two leads\"); his arc after [S] Rev 18:4"

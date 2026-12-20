@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_star_falls"
+category = "scripture"
+title = "The Star That Fell"
+body = "The flagship Daystar falls from orbit carrying the Keystone, a device built to open the seal of the Abyss. The game stages the fifth trumpet here. The ship's name echoes Isaiah 14:12; reading that verse as Satan is a later tradition."
+verse = "And the fifth angel sounded, and I saw a star fall from heaven unto the earth: and to him was given the key of the bottomless pit."
+reference = "Rev 9:1"
+unlock = ""
+order = 25
+source = "[S] Rev 9:1-2, Isa 14:12; reading Isa 14:12 as Satan is [T]; the Daystar is [G]"

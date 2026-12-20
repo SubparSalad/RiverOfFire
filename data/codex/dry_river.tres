@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "dry_river"
+category = "places"
+title = "The Dry River"
+body = "The Euphrates basin, green and flowing twelve years ago. The Wellspring drew on it until it shrank to a muddy channel, then to a cracked, empty bed."
+verse = "And the sixth angel poured out his vial upon the great river Euphrates; and the water thereof was dried up, that the way of the kings of the east might be prepared."
+reference = "Rev 16:12"
+unlock = ""
+order = 7
+source = "[S] the drying of the Euphrates, Rev 16:12; its name, its cause and its timing are [G]"

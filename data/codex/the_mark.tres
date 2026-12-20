@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_mark"
+category = "scripture"
+title = "The Mark"
+body = "From Act II, Concord shops and inns serve only the Marked. Taking the Mark is final, in scripture and in the game. Being faithful is expensive."
+verse = "And that no man might buy or sell, save he that had the mark, or the name of the beast, or the number of his name."
+reference = "Rev 13:17"
+unlock = ""
+order = 28
+source = "[S] Rev 13:16-17, 14:9-11; the Mark as an economy is [G]"

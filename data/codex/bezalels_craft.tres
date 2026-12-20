@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bezalels_craft"
+category = "lore"
+title = "Bezalel's Craft"
+body = "Smithing, cooking, writing, engineering and music, named for the craftsman God filled with skill. Writing makes scrolls: hand-copied passages that work once."
+verse = "And I have filled him with the spirit of God, in wisdom, and in understanding, and in knowledge, and in all manner of workmanship."
+reference = "Exod 31:3"
+unlock = ""
+order = 21
+source = "[S] Bezalel, Exod 31:1-5; the crafting system is [G]"

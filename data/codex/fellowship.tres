@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship"
+category = "lore"
+title = "Fellowship"
+body = "In towns and at campfires the party splits up and finds each other two at a time. Shared bread in the Pit matters because everything around it is awful."
+verse = "And they continued stedfastly in the apostles' doctrine and fellowship, and in breaking of bread, and in prayers."
+reference = "Acts 2:42"
+unlock = ""
+order = 22
+source = "[S] Acts 2:42; Fellowship scenes are [G]"

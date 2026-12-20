@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "named_and_known"
+name = "Named and Known"
+desc = "Beat a Unique."
+unlock = "uniques:1"
+hidden = false
+order = 9
+source = "[G] the Uniques"

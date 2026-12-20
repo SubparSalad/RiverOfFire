@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_first_found"
+name = "Not One Forgotten"
+desc = "Rescue one of the Swallowed."
+unlock = "rescued:1"
+hidden = false
+order = 14
+source = "[G] the Swallowed, after Num 16:31-33 [S]"

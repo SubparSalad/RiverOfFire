@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "first_blood"
+name = "Stand Firm"
+desc = "Win a fight in the wild."
+unlock = "fights:1"
+hidden = false
+order = 5
+source = "[S] stand therefore, Eph 6:14"

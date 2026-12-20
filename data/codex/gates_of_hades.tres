@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gates_of_hades"
+category = "places"
+title = "The Gates of Hades"
+body = "The first of the seven realms: bronze-black gates the height of a mountain, set in the rock under the Dry River. A Concord drilling rig is welded across them like a brace. Here locked doors open when the party stands firm, never by force."
+verse = "Have the gates of death been opened unto thee? or hast thou seen the doors of the shadow of death?"
+reference = "Job 38:17"
+unlock = "flag:descended"
+order = 10
+source = "[S] the gates of Hades, Matt 16:18, Isa 38:10, Job 38:17; the realm as a place is [T]; its look and rule are [G]"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ilka"
+category = "characters"
+title = "Ilka Venn"
+body = "Eighteen, a shepherd's daughter from Harrowmere on the edge of the Dry River. Sharp, funny, stubborn, the one who reads aloud at night. She fights with a staff and a sling, and her gifts are healing and warning dreams. Her younger brother Tobin went down with the town. Her trouble is not whether God is there, but what he allows."
+verse = "And he took his staff in his hand, and chose him five smooth stones out of the brook, and put them in a shepherd's bag which he had."
+reference = "1 Sam 17:40"
+unlock = ""
+order = 2
+source = "[G] Ilka Venn, co-lead (story bible, \"The two leads\"); staff and sling after David, [S] 1 Sam 17:40"

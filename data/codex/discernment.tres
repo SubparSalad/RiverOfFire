@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "discernment"
+category = "lore"
+title = "Discernment"
+body = "A king's seraph disguise drinks damage until someone with the gift of discernment exposes it. Then the projector-rig shows, and the frightened human underneath."
+verse = "Beloved, believe not every spirit, but try the spirits whether they are of God."
+reference = "1 John 4:1"
+unlock = "boss"
+order = 18
+source = "[S] 1 John 4:1, 1 Cor 12:10; Discernment as a battle rule is [G]"

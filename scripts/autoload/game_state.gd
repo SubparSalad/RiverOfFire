@@ -14,6 +14,7 @@ const Encounters := preload("res://scripts/data/encounters.gd")
 const Content := preload("res://scripts/data/content.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
+const Achievements := preload("res://scripts/data/achievements.gd")
 
 const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
@@ -226,6 +227,11 @@ var _skipped_frame := -1
 var _dlg_tween: Tween
 ## Quest toasts wait (hidden, their clocks stopped) while a menu is open.
 var _toasts_held := false
+## Seconds until the next achievement check (Achievements.check, once a second).
+var _achievement_clock := 1.0
+## The smoke test turns the once-a-second check off so achievement toasts
+## do not land among the toasts other checks count; it calls check_achievements().
+var achievements_auto := true
 const TOAST_STEP := 52
 
 var _ui: CanvasLayer
@@ -266,6 +272,18 @@ func _process(delta: float) -> void:
 		play_time += delta
 	_fast_forward_step(delta)
 	_hold_toasts()
+	_achievement_clock -= delta
+	if _achievement_clock <= 0.0 and achievements_auto:
+		_achievement_clock = 1.0
+		check_achievements()
+
+
+## Earns every achievement whose rule now holds, with a toast for each.
+func check_achievements() -> Array[String]:
+	var got := Achievements.check(self)
+	for id: String in got:
+		_quest_toast("Achievement  ·  " + String(Achievements.ACHIEVEMENTS[id]["name"]))
+	return got
 
 
 func new_game() -> void:
@@ -1063,6 +1081,13 @@ func finish_battle(result: String) -> void:
 func record_battle_result(result: String) -> void:
 	grace_steps = Encounters.GRACE_STEPS
 	if result == "victory":
+		# The bestiary (Codex) opens each enemy kind once it is beaten.
+		var beaten: Array = current_formation.duplicate()
+		beaten.append_array(ENCOUNTERS.get(current_encounter, []))
+		if current_encounter.begins_with("u_"):
+			beaten.append(current_encounter)
+		for kind: Variant in beaten:
+			flags["beaten_" + String(kind).get_slice("@", 0)] = true
 		if current_encounter == "random":
 			area_fights[current_area] = int(area_fights.get(current_area, 0)) + 1
 		elif current_encounter.begins_with("u_"):

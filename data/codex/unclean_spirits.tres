@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "unclean_spirits"
+category = "scripture"
+title = "Unclean Spirits"
+body = "The spirits that haunt the Gates are restless things of the dry places. The party does not cast them out by aiming a power; that happens only in story scenes, in the name of Jesus, and never as a spell."
+verse = "When the unclean spirit is gone out of a man, he walketh through dry places, seeking rest, and findeth none."
+reference = "Matt 12:43"
+unlock = "beaten:spirit"
+order = 29
+source = "[S] Matt 12:43, Mark 16:17, Acts 19:13-16"

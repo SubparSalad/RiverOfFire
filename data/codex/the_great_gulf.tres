@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_great_gulf"
+category = "scripture"
+title = "The Great Gulf"
+body = "The game's most important line. The living can be rescued; the dead cannot. The party never fights the souls of the dead, and the story never cheats on this."
+verse = "And beside all this, between us and you there is a great gulf fixed: so that they which would pass from hence to you cannot; neither can they pass to us, that would come from thence."
+reference = "Luke 16:26"
+unlock = ""
+order = 26
+source = "[S] Luke 16:19-31; how literally it describes the afterlife is debated [T]"

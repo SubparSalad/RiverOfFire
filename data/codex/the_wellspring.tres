@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/codex_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_wellspring"
+category = "lore"
+title = "The Wellspring"
+body = "The energy tap that lights every Concord world, drilled toward something sealed beneath the Euphrates. Its output is the pressure of the Abyss against its seal. Nobody in the Concord asks what it is drawing on."
+verse = ""
+reference = ""
+unlock = ""
+order = 14
+source = "[G] the Wellspring (story bible, \"How the Concord found the Abyss\")"

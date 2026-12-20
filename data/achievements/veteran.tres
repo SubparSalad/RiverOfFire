@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/achievement_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "veteran"
+name = "Good Soldier"
+desc = "Win twenty-five fights in the wild."
+unlock = "fights:25"
+hidden = false
+order = 6
+source = "[S] endure hardness, as a good soldier, 2 Tim 2:3"

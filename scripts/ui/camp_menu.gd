@@ -5,6 +5,8 @@ extends CanvasLayer
 ##   Equip        weapon, the Armor of God slots, a charm, and ammunition
 ##   Craft        arrows, sling shot, bombs and gear from materials
 ##   Quests       the Main and Optional quest log
+##   Codex        characters, places, lore, scripture, the bestiary, and Deeds
+##                (achievements); Left / Right change the tab
 ##   Status       stats, gifts, Arts and the Armor of God slots
 ##   Tactics      how each AI-driven member fights, and who leads
 ##   Gifts & Arts what each member can do in battle
@@ -19,10 +21,15 @@ const Quests := preload("res://scripts/data/quests.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const Endings := preload("res://scripts/data/endings.gd")
 const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
+const Codex := preload("res://scripts/data/codex.gd")
+const Achievements := preload("res://scripts/data/achievements.gd")
+const Unlocks := preload("res://scripts/data/unlocks.gd")
 
 signal closed
 
-const PAGES := ["Items", "Equip", "Skills", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+const PAGES := ["Items", "Equip", "Skills", "Craft", "Quests", "Codex", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+## The Codex page's tabs: Codex.CATEGORIES, then the achievements.
+const CODEX_TABS := ["characters", "places", "lore", "scripture", "bestiary", "deeds"]
 ## Names for GameState.act in the debug room (style guide, "The descent").
 const ACT_NAMES := ["Opening", "Act I", "Act II", "Act III", "Act IV"]
 
@@ -36,6 +43,7 @@ var _info: Label
 var _toast: Label
 var _page := ""
 var _status_member := 0
+var _codex_tab := 0
 var _options_only := false
 var _last_command: Button
 
@@ -105,6 +113,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_status_member = (_status_member + (1 if event.is_action_pressed("ui_right") else -1) + n) % n
 		_show_page(_page, true)
 		get_viewport().set_input_as_handled()
+	elif _page == "Codex" and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
+		var f := get_viewport().gui_get_focus_owner()
+		if f != null and f.get_parent() == _commands:
+			return
+		var n := CODEX_TABS.size()
+		_codex_tab = (_codex_tab + (1 if event.is_action_pressed("ui_right") else -1) + n) % n
+		_show_page(_page, true)
+		get_viewport().set_input_as_handled()
 
 
 # --- layout -----------------------------------------------------------------------
@@ -123,10 +139,10 @@ func _build() -> void:
 	cmd_panel.anchor_left = 0.03
 	cmd_panel.anchor_right = 0.25
 	cmd_panel.anchor_top = 0.05
-	cmd_panel.anchor_bottom = 0.73
+	cmd_panel.anchor_bottom = 0.79
 	_root.add_child(cmd_panel)
 	_cmd_panel = cmd_panel
-	# Twelve commands fit the panel at 16:9 (the tightest shape; the Steam
+	# Thirteen commands fit the panel at 16:9 (the tightest shape; the Steam
 	# Deck's 16:10 is taller). With Debug added the list scrolls with focus.
 	var cmd_scroll := ScrollContainer.new()
 	cmd_scroll.name = "CommandScroll"
@@ -153,7 +169,7 @@ func _build() -> void:
 	var info_panel := PanelContainer.new()
 	info_panel.anchor_left = 0.03
 	info_panel.anchor_right = 0.25
-	info_panel.anchor_top = 0.75
+	info_panel.anchor_top = 0.81
 	info_panel.anchor_bottom = 0.95
 	_root.add_child(info_panel)
 	_info = UiTheme.label("", 26)
@@ -276,6 +292,8 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_craft()
 		"Quests":
 			_page_quests()
+		"Codex":
+			_page_codex()
 		"Log":
 			_page_log()
 		"Debug":
@@ -617,6 +635,110 @@ func _page_quests() -> void:
 				_content.add_child(b)
 		if not any:
 			_content.add_child(UiTheme.label("      None yet.", 24, UiTheme.DIM))
+
+
+## The codex: a row of tabs (Left / Right on a pad), the tab's entries on the
+## left and the focused entry on a parchment reading surface on the right.
+## Entries not yet found show as ???. The last tab is Deeds, the achievements.
+func _page_codex() -> void:
+	var tab: String = CODEX_TABS[_codex_tab]
+	var tabs := HBoxContainer.new()
+	tabs.name = "CodexTabs"
+	tabs.add_theme_constant_override("separation", 6)
+	_content.add_child(tabs)
+	for i in CODEX_TABS.size():
+		var t: String = CODEX_TABS[i]
+		var tb := UiTheme.button(Codex.CATEGORY_NAMES.get(t, "Deeds"), 22)
+		tb.name = "Tab_" + t
+		# Pads change tabs with Left / Right; the buttons are for the mouse.
+		tb.focus_mode = Control.FOCUS_NONE
+		if i == _codex_tab:
+			tb.add_theme_stylebox_override("normal", UiTheme.frame("button_focus"))
+			tb.add_theme_color_override("font_color", UiTheme.INK)
+		tb.pressed.connect(func() -> void:
+			_codex_tab = i
+			_show_page("Codex", true))
+		tabs.add_child(tb)
+	var rows: Array = []
+	var found := 0
+	if tab == "deeds":
+		for id: String in Achievements.ACHIEVEMENTS:
+			var a: Dictionary = Achievements.ACHIEVEMENTS[id]
+			var got := Achievements.has(id)
+			if got:
+				found += 1
+			var secret: bool = a["hidden"] and not got
+			var when := String(Achievements.earned().get(id, "")).replace("T", "  ")
+			rows.append([id, got, "???" if secret else String(a["name"]), {
+				"title": "???" if secret else String(a["name"]),
+				"body": ("A hidden deed." if secret else String(a["desc"])) + ("\n\nEarned " + when if got else ""),
+				"verse": "", "reference": "", "source": "" if secret else String(a["source"]),
+			}])
+	else:
+		for pair: Array in Codex.entries(tab):
+			var e: Dictionary = pair[1]
+			var is_found := Codex.is_open(e, GameState)
+			if is_found:
+				found += 1
+			rows.append([pair[0], is_found, String(e["title"]) if is_found else "???", e if is_found else {
+				"title": "???", "body": "Not yet found.", "verse": "", "reference": "", "source": "",
+			}])
+	var count := UiTheme.label("%d of %d %s   ·   Left / Right: change tab" % [found, rows.size(),
+		"earned" if tab == "deeds" else "found"], 24, UiTheme.DIM)
+	count.name = "CodexCount"
+	_content.add_child(count)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 18)
+	_content.add_child(hb)
+	var list := VBoxContainer.new()
+	list.custom_minimum_size = Vector2(430, 0)
+	list.add_theme_constant_override("separation", 4)
+	hb.add_child(list)
+	var card := PanelContainer.new()
+	card.name = "CodexCard"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	card.add_theme_stylebox_override("panel", UiTheme.frame("parchment"))
+	hb.add_child(card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 10)
+	card.add_child(cv)
+	var title := UiTheme.label("", 30, UiTheme.INK, "bold")
+	title.name = "CodexTitle"
+	var body := UiTheme.label("", 24, UiTheme.INK)
+	body.name = "CodexBody"
+	var verse := UiTheme.label("", 24, UiTheme.INK, "italic")
+	verse.name = "CodexVerse"
+	var src := UiTheme.label("", 24, UiTheme.INK)
+	src.name = "CodexSource"
+	src.modulate = Color(1, 1, 1, 0.7)
+	for l: Label in [title, body, verse, src]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_constant_override("outline_size", 0)
+		cv.add_child(l)
+	var fill_card := func(e: Dictionary) -> void:
+		title.text = String(e["title"])
+		body.text = String(e["body"])
+		var v := String(e.get("verse", ""))
+		verse.visible = v != ""
+		verse.text = "\u201c%s\u201d  (%s, KJV)" % [v, e.get("reference", "")] if v != "" else ""
+		src.text = String(e.get("source", ""))
+		src.visible = src.text != ""
+	if rows.is_empty():
+		list.add_child(UiTheme.label("Nothing here yet.", 24, UiTheme.DIM))
+		card.visible = false
+		return
+	for r: Array in rows:
+		var b := UiTheme.button(("\u25c6  " if r[1] else "\u25c7  ") + String(r[2]), 24)
+		b.name = "codex_" + String(r[0])
+		if not r[1]:
+			b.modulate = Color(1, 1, 1, 0.55)
+		var e: Dictionary = r[3]
+		b.focus_entered.connect(func() -> void:
+			fill_card.call(e)
+			Sfx.play("tick", 1.2, -12.0))
+		list.add_child(b)
+	fill_card.call(rows[0][3])
 
 
 ## The dialogue log: the last lines said, newest at the bottom. Each line
