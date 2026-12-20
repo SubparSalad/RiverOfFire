@@ -137,7 +137,7 @@ haggling with a customer and winning. That is LYDIA.)*
 
 **LEAD:** What look?
 
-**LYDIA:** People who've decided something. *(she folds a cloth)* I trade with Port Cassia. The Concord buyers come up for my purple. Last week, a new rule: from the new year, they say, no buying or selling in Port Cassia without "the ledger-mark." On the hand or the forehead. For "fraud prevention."
+**LYDIA:** People who've decided something. *(she folds a cloth)* I trade with Port Cassia. The Concord buyers come up for my purple. Last week, a new rule: from next month, they say, no buying or selling in Port Cassia without "the ledger-mark." On the hand or the forehead. For "fraud prevention."
 
 **RHYS:** *(very quietly)* The ledger-mark.
 

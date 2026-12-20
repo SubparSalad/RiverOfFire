@@ -485,9 +485,10 @@ their memories. Ilka is washing bandages in the cistern.)*
 
 *Rhys and Hesper · Rhys route only · Aurelion, a stairwell in the refugee quarter · After Chapter 14, before Chapter 19 · Values: Knowledge, Courage, Curiosity*
 
-*(Late. A knock on the service door. Hesper Lyle, in a hooded coat, looking up
-and down the hall before she comes in. She hasn't joined; she won't until the
-burning.)*
+*(Late. A knock on the service door. Hesper Lyle again, in the same hooded coat,
+looking up and down the hall before she comes in. This is her second night
+visit; the first was at the Aurelion gate (14(f)). She hasn't joined; she won't
+until the burning.)*
 
 **HESPER:** Don't turn the light on. *(beat)* I shouldn't be here. If anyone on the Image project knew...
 
@@ -860,7 +861,7 @@ calmest one there.)*
 
 ## F-33 "Brother"
 
-*Doran and his Ananias (Amos, Ilka or Rhys, whoever laid hands on him) · Gehenna, three days after the blinding · Chapter 24 · Values: Repair, Mercy*
+*Doran and his Ananias (whoever laid hands on him in 24(b): Amos, Ilka, Rhys, Juno or another companion) · Gehenna, three days after the blinding · Chapter 24 · Values: Repair, Mercy*
 
 *(Doran can see again. He's sitting with his back to a rock, looking at his
 own hands. His Ananias sits down beside him.)*
@@ -881,6 +882,14 @@ own hands. His Ananias sits down beside him.)*
 
 {If Rhys}
 **RHYS:** Because somebody let me be a fraud in a chapel once, and didn't laugh. *(beat)* I owed it on.
+{End}
+
+{If Juno}
+**JUNO:** Because you'd have done it for me. *(beat)* No. You wouldn't have. *(beat)* That's why I did.
+{End}
+
+{If another companion}
+**ANANIAS:** *(in their own voice; one line each, written with the companion's barks)* Because somebody came for me once, too.
 {End}
 
 > **CHOICE** *(the LEAD, if not the Ananias)*
@@ -1144,7 +1153,7 @@ battle buff. It's a whole song. The camp goes quiet.)*
 
 ## F-44 "Keeping score"
 
-*Juno or Sable (whoever joined); Juno and Sable together if "The One You Didn't Choose" brought the other back · Values: Order, Freedom, Honesty*
+*Juno or Sable (whoever joined); Juno and Sable together only in Act IV at Megiddo's Edge, and only if "The One You Didn't Choose" (S-06) ended with choice 2, "Come with us anyway" (they come up to the ridge the night before the battle) · Values: Order, Freedom, Honesty*
 
 {If Juno}
 **JUNO:** *(cleaning a rifle that's already clean)* I've been counting. Times I'd have arrested someone in this party, on a Concord charge sheet. *(beat)* Forty-one.

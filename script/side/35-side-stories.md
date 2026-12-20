@@ -259,6 +259,8 @@ stand on the steps with her. The judge holds out for nine visits.)*
 
 **MOTHER ESK:** *(to the LEAD, folding her petition)* "And shall not God avenge his own elect, which cry day and night unto him?" *(beat)* If *that* man gives in to a widow, love, think what the other Judge does.
 
+[SYSTEM] **Port Cassia's courthouse** opens: the bounty board and unmarked appeals. Harvest +3.
+
 ---
 
 ## The Good Samaritan

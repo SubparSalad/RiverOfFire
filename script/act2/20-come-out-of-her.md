@@ -2,7 +2,7 @@
 
 Act II · Both routes · About 2 hours · Story dungeon 9 (Aurelion's undercity, burning) · End of Act II
 
-> **Sources.** [S] Rev 12:7-12 (war in heaven; Michael and his angels; the dragon cast out into the earth; "woe to the inhabiters of the earth") · [S] Rev 7:2-3 (the angel with the seal of the living God; "Hurt not the earth... till we have sealed the servants of our God in their foreheads") · [S] Rev 18:4 ("Come out of her, my people") · [S] Matt 16:18 (the gates of hell) · [S] Rev 17:16 (the ten horns hate the whore and burn her with fire) · [S] Rev 18:10, 18:17-19 (in one hour; the merchants and shipmasters weep) · [G] the orbit-docks, the burner engine, the one-hour clock, Hesper's choice, Juno's rescue, the companion Mark scenes, the Gates at the end
+> **Sources.** [S] Rev 12:7-12 (war in heaven; Michael and his angels; the dragon cast out into the earth; "woe to the inhabiters of the earth") · [S] Rev 7:2-3 (the angel with the seal of the living God; "Hurt not the earth... till we have sealed the servants of our God in their foreheads") · [S] Rev 18:4 ("Come out of her, my people") · [S] Matt 16:18 (the gates of hell) · [S] Rev 17:16 (the ten horns hate the whore and burn her with fire) · [S] Rev 18:10, 18:17-19 (in one hour; the merchants and shipmasters weep) · [G] the orbit-docks, the one-hour clock, Hesper's choice, Juno's rescue, the companion Mark scenes, the Gates at the end
 
 ---
 
