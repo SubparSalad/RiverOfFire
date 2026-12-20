@@ -102,13 +102,13 @@ func _process(_delta: float) -> void:
 
 func _refresh() -> void:
 	var pet: int = battle.petitions()
-	_title.text = "PRAYER   " + "●".repeat(pet) + "○".repeat(3 - pet)
+	_title.text = "PRAYER   " + "◆".repeat(pet) + "◇".repeat(3 - pet)
 	for i in _entries.size():
 		var e: Dictionary = _entries[i]
 		var g: Dictionary = GameState.GIFTS[e["gift"]]
 		var f = e["member"]
 		var reason: String = f.gift_block_reason(e["gift"])
-		var cost := "●".repeat(g["cost"])
+		var cost := "◆".repeat(g["cost"])
 		var mark := "▶ " if i == _index else "   "
 		var tail := "" if reason == "" else "   (%s)" % reason
 		_rows[i].text = "%s%s · %s  %s%s" % [mark, f.display_name.split(" ")[0], g["name"], cost, tail]

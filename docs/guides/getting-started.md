@@ -68,7 +68,7 @@ Button hints follow the last device you touched: pick up the pad and every promp
 
 ## How the screens look ✅
 
-Menus and dialogue sit in dark ash-grey panels with wrought-iron frames. **Gold appears only on the item you have selected or pressed**, and a small flickering flame sits beside it, so you can always see where your cursor is. Reading surfaces use a parchment frame. Everything, sprites and interface alike, is drawn from one **50-colour palette** (ten ramps of five). The green, sunlit colours of the prologue never appear below the Gates of Hades.
+Menus and dialogue sit in dark ash-grey panels with wrought-iron frames. **Gold appears only on the item you have selected or pressed**, and a small flickering flame sits beside it, so you can always see where your cursor is. Reading surfaces use a parchment frame. Text is set in EB Garamond, and titles and place names in Uncial Antiqua. In the quest log ◇ marks an open quest and ◆ a finished one; in the Prayer ring ◆ is a full Petition and ◇ an empty one. Everything, sprites and interface alike, is drawn from one **50-colour palette** (ten ramps of five). The green, sunlit colours of the prologue never appear below the Gates of Hades.
 
 The party's clothes wear the journey. In the slice they start in the dust and soot of the road; after the first trip down through the Gates they turn scorched and grey, and stay that way, even back in Bethabara. Their portraits in menus, dialogue and the battle HUD change with them.
 

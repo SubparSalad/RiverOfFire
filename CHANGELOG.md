@@ -23,6 +23,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - The master palette now matches the style guide: 50 colours, ten ramps of five (Life, Sky, Ash, Bone, Blood, Ember, Bronze, Sulfur, Concord, Holy). Per-act party palette swaps are in place for later acts.
 - The party's sprites wear the journey: road dust on the surface at the start of the slice, scorched and grey from the first descent through the Gates onward. Their portraits and HUD faces change with them. The debug room can step through the acts to preview each look.
 - A small flame cursor marks the selected menu item, beside the gold leaf.
+- New type: EB Garamond for all text and Uncial Antiqua for titles and place names. Prayer ring pips and quest marks are now diamonds (◆ filled, ◇ empty).
 - Menus and dialogue use wrought-iron frames on dark Ash panels with gold leaf only on the selection, and a parchment frame for reading surfaces.
 
 ### Under the hood

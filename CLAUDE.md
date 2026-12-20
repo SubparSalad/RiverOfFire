@@ -170,8 +170,11 @@ tests/               smoke test, screenshot renderer
   wrought iron, gold leaf only on focus and pressed, a "parchment" frame with
   INK text for reading surfaces, and the small flame cursor
   (`scripts/ui/flame_cursor.gd`, added by GameState) beside the focused
-  button. Still missing: the Garamond body and Uncial display fonts
-  (Liberation Serif stands in).
+  button. Fonts follow the style guide too: EB Garamond for body text (drawn
+  6 percent larger through `UiTheme.px()`), Uncial Antiqua for titles
+  (`UiTheme.title_label`). EB Garamond has no stars, check marks or circles:
+  use the diamonds (◆ ◇) it has; the smoke test fails on any missing glyph.
+  Still missing: the chunky pixel font for damage numbers and the HUD.
 - The per-act party palette swap (`PixelArt.sheet_for_act(id, act)`, data in
   `PixelArt.ACT_SWAPS`) is worn by party walkers and party fighters through
   `GameState.party_look()`: the slice is Act III (`GameState.act`), in Act II
