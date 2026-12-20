@@ -35,6 +35,7 @@ const Waystones := preload("res://scripts/data/waystones.gd")
 const WAYSTONE_RADIUS := 3.2
 ## The world map's waystones (data/waystones/), id -> waystone.
 static var STONES: Dictionary = Waystones.in_location("world")
+const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
 
 const TOWN_POS := DryRiver.TOWN_POS
 const CRATER_POS := DryRiver.CRATER_POS
@@ -674,6 +675,51 @@ func _minimap_markers() -> Array:
 	for id: String in STONES:
 		if terrain.is_open(STONES[id]["region"]):
 			out.append([STONES[id]["position"], Color(0.65, 0.8, 1.0) if GameState.waystone_attuned(id) else Color(0.5, 0.52, 0.56), "dot"])
+	var goal: Variant = objective_target()
+	if goal is Vector3:
+		out.append([goal, UiTheme.GOLD, "objective"])
+	return out
+
+
+## The objective marker's point on the map (scripts/ui/objective_marker.gd):
+## where the current objective's stage target stands, the place's model for
+## a target inside a town or dungeon, or the pass toward it when it lies in
+## a neighbouring region (the cliffs are in the way). null when there is no
+## target, or the target is the region the party already stands in.
+func objective_target() -> Variant:
+	var target := GameState.current_target()
+	if target == "" or leader == null:
+		return null
+	var parts := ObjectiveMarker.parse(target)
+	var there := ""
+	var at := Vector3.INF
+	if parts[0] == "region" and parts.size() == 2:
+		there = parts[1]
+		if there == region or not WorldTerrain.REGIONS.has(there):
+			return null
+		at = WorldTerrain.tile_center(WorldTerrain.REGIONS[there]["tile"])
+	else:
+		var p: Variant = ObjectiveMarker.world_point(target, objective_spots())
+		if not (p is Vector3):
+			return null
+		at = p
+		there = terrain.region_at(at.x, at.z)
+	if there != region and region != "":
+		for ps: Array in terrain.passes_of(region):
+			if ps[1] == there:
+				at = ps[0]
+				break
+	return _y(at)
+
+
+## The quest spots a stage target can name on the map ("spot:<id>"), id ->
+## position: where the lost ewe strays, Tamsin's camp, and the pack leader
+## (where it prowls now, while it stands on the map).
+func objective_spots() -> Dictionary:
+	var out := {"ewe": EWE_POS, "tamsin": TAMSIN_CAMP, "pack_leader": PACK_POS}
+	for e in enemies:
+		if is_instance_valid(e) and e.encounter == "quest_pack_leader":
+			out["pack_leader"] = (e as Node3D).global_position
 	return out
 
 
@@ -704,6 +750,9 @@ func _build_hud() -> void:
 	_hud.add_child(mm)
 	mm.setup(leader, 70.0)
 	mm.markers_fn = _minimap_markers
+	var marker := ObjectiveMarker.new()
+	_hud.add_child(marker)
+	marker.setup(self, leader)
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup("world", leader, _walkers, {})

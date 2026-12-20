@@ -39,6 +39,7 @@ Every term in the game and what it means. ✅ marks terms already in the current
 | **Mark** | The Concord's mark, needed to buy or sell (Rev 13:16–17). Permanent |
 | **Minimap** ✅ | A small top-down map in the top right corner of towns, the world map and the Gates; M or Back toggles it |
 | **Memorials** | 36 landmarks that give SP, items or codex entries |
+| **Objective marker** ✅ | The gold diamond on screen and on the minimap that points where the current objective sends you, with the distance in metres |
 | **Petition** ✅ | 100 Prayer; gifts cost 1, 2 or 3 |
 | **Prayer** ✅ | The shared meter (0–300) that fills by enduring |
 | **Prayer ring** ✅ | The gift menu (X); pauses or slows time |

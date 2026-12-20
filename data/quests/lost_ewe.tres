@@ -8,6 +8,7 @@ id = "lost_ewe"
 title = "The Lost Ewe"
 kind = "optional"
 stages = PackedStringArray("Find the ewe that strayed from Bram's flock, somewhere along the stream.", "Bring the ewe home to Bram.")
+targets = PackedStringArray("spot:ewe", "npc:bethabara/bram")
 desc = "Leave the ninety-nine and go after the one (Luke 15:4-6) [S]. Bram's flock is [G]."
 order = 3
 source = "[G] after [S] Luke 15:4-6"

@@ -7,7 +7,9 @@ extends Control
 ## A scene sets it up with setup(leader, span) and supplies its markers
 ## through markers_fn: a Callable returning an Array of
 ## [Vector3 position, Color, String shape] where shape is "dot", "star"
-## (quest or Unique) or "door" (an exit).
+## (quest or Unique), "door" (an exit) or "objective" (where the current
+## objective sends the party: a gold diamond on its point with a slow pulse
+## ring, scripts/ui/objective_marker.gd).
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 
@@ -124,6 +126,8 @@ func _draw_overlay() -> void:
 				"door":
 					_overlay.draw_rect(Rect2(clamped - Vector2(6, 6), Vector2(12, 12)), col)
 					_overlay.draw_rect(Rect2(clamped - Vector2(6, 6), Vector2(12, 12)), Color(0.05, 0.04, 0.04), false, 2.0)
+				"objective":
+					_diamond(clamped, 9.0 if not edge else 7.0, col)
 				_:
 					_overlay.draw_circle(clamped, 5.5 if not edge else 4.0, Color(0.05, 0.04, 0.04))
 					_overlay.draw_circle(clamped, 4.0 if not edge else 3.0, col)
@@ -151,3 +155,14 @@ func _star(p: Vector2, r: float, col: Color) -> void:
 	_overlay.draw_colored_polygon(pts, col)
 	pts.append(pts[0])
 	_overlay.draw_polyline(pts, Color(0.05, 0.04, 0.04), 1.5)
+
+
+## The objective: a diamond set on its point, taller than a door's square,
+## with a dark rim and a ring that pulses outward so it reads at a glance.
+func _diamond(p: Vector2, r: float, col: Color) -> void:
+	var pulse := fmod(Time.get_ticks_msec() / 1000.0, 1.4) / 1.4
+	_overlay.draw_arc(p, r + 3.0 + pulse * 6.0, 0.0, TAU, 24, Color(col, 0.75 * (1.0 - pulse)), 2.0)
+	var pts := PackedVector2Array([p + Vector2(0, -r * 1.3), p + Vector2(r, 0), p + Vector2(0, r * 1.3), p + Vector2(-r, 0)])
+	_overlay.draw_colored_polygon(pts, col)
+	pts.append(pts[0])
+	_overlay.draw_polyline(pts, Color(0.05, 0.04, 0.04), 2.0)

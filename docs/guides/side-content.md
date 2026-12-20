@@ -4,7 +4,7 @@ The first section, the quests and Uniques of the slice, is in the current build 
 
 ## The slice's quests and Uniques ✅
 
-Open the camp menu's **Quests** page to see them. Quests are either **Main** (they carry the story and cannot be skipped) or **Optional** (everything else, and the way companions join). Each shows its current objective underneath. Finished quests stay in the list, dimmed, with a tick. The first unfinished **Main** quest's objective is also shown as the line at the top left of the screen.
+Open the camp menu's **Quests** page to see them. Quests are either **Main** (they carry the story and cannot be skipped) or **Optional** (everything else, and the way companions join). Each shows its current objective underneath. Finished quests stay in the list, dimmed, with a tick. The first unfinished **Main** quest's objective is also shown as the line at the top left of the screen, and the **objective marker** (a gold diamond on screen and on the minimap) points where it sends you.
 
 ### Main quests ✅
 

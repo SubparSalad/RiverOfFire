@@ -157,7 +157,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/ammo/` | `scripts/data/res/ammo_data.gd` | `Gear.AMMO` |
 | `data/materials/` | `scripts/data/res/material_data.gd` | `Gear.MATERIALS` |
 | `data/recipes/` | `scripts/data/res/recipe_data.gd` | `Gear.RECIPES` (the Craft page) |
-| `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log) |
+| `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log; each stage's entry in `targets` is where the objective marker points: `place:`, `spot:`, `region:`, `npc:<town>/<id>` or `pos:<location>:x,z`, see `scripts/ui/objective_marker.gd`) |
 | `data/enemies/` | `scripts/data/res/enemy_data.gd` | `EnemyFighter.KINDS` (Commons and Uniques; tiers stay rules in code) |
 | `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
 | `data/party/` | `scripts/data/res/member_data.gd` | `GameState.MEMBERS` and `RECRUITS` (starting stats, gifts, tactic, starting gear) |
@@ -198,7 +198,9 @@ scripts/world/       world map host (world_map.gd), the shared height field and
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
-                     minimap, chatter bubbles, ending card viewer (debug room)
+                     minimap, chatter bubbles, ending card viewer (debug room),
+                     objective marker (each scene's objective_target() turns
+                     the stage target into a point)
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      places, endings (pick, rescue tier, companion cards),
                      waystones, chatter lines (data only)
