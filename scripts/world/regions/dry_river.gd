@@ -35,10 +35,14 @@ var _tries := 0
 
 
 ## Bethabara's plateau and the crater: a raised rim around a sunken bowl.
-static func shape(x: float, z: float, h: float) -> float:
+## Before the ground opens (`crater` false: the Opening and Act I until the
+## swallowing) Harrowmere stands there on a low, level rise instead.
+static func shape(x: float, z: float, h: float, crater: bool = true) -> float:
 	var td := Vector2(x - TOWN_POS.x, z - TOWN_POS.z).length()
 	h = lerpf(1.2, h, smoothstep(9.0, 16.0, td))
 	var cd := Vector2(x - CRATER_POS.x, z - CRATER_POS.z).length()
+	if not crater:
+		return lerpf(1.4, h, smoothstep(9.0, 16.0, cd))
 	h += 3.2 * exp(-pow((cd - 9.0) / 3.5, 2.0))
 	h -= 4.5 * (1.0 - smoothstep(0.0, 8.0, cd))
 	return h
@@ -55,7 +59,7 @@ static func road_dist(p: Vector3) -> float:
 
 func steps() -> Array[Callable]:
 	var out := terrain_steps()
-	out.append_array([_stream, _bethabara_model, _crater_model, _mesas_and_walls, _boulders, _stream_trees, _groves,
+	out.append_array([_stream, _bethabara_model, _crater_or_town, _mesas_and_walls, _boulders, _stream_trees, _groves,
 		_woods, _shingle, _scrub, _meadow_points, _road, pass_markers, locust_swarms])
 	out.append(build_waystones)
 	return out
@@ -69,7 +73,8 @@ func _process(delta: float) -> void:
 
 ## Terrain colour: the dressing's meadow, golden grass on the rises, pale
 ## shingle along the stream, the worn pilgrim road, rocky slopes, and the
-## dead, burnt ground around the crater where the dark has broken through.
+## dead, burnt ground around the crater where the dark has broken through
+## (none while Harrowmere stands).
 func ground_color(x: float, z: float, h: float) -> Color:
 	var n: float = terrain.noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0) * 0.5 + 0.5
 	var dark: Color = look("meadow_dark", Color(0.22, 0.36, 0.12))
@@ -79,6 +84,8 @@ func ground_color(x: float, z: float, h: float) -> Color:
 	c = c.lerp(look("riverbed", Color(0.56, 0.52, 0.42)), 1.0 - smoothstep(1.5, 3.8, rd))
 	c = c.lerp(look("road", Color(0.52, 0.44, 0.32)), (1.0 - smoothstep(0.8, 1.8, road_dist(Vector3(x, 0, z)))) * 0.75)
 	c = c.lerp(ROCK, smoothstep(5.0, 14.0, h))
+	if not terrain.crater:
+		return c
 	var cd := Vector2(x - CRATER_POS.x, z - CRATER_POS.z).length()
 	c = c.lerp(Color(0.24, 0.2, 0.14), 1.0 - smoothstep(14.0, 24.0, cd))
 	c = c.lerp(Color(0.1, 0.08, 0.08), 1.0 - smoothstep(8.0, 15.0, cd))
@@ -186,6 +193,59 @@ func _bethabara_model() -> void:
 	marker(root, "Bethabara", 4.5)
 
 
+## The crater where Harrowmere was, or, before the ground opens, the town
+## itself (the world map's terrain says which).
+func _crater_or_town() -> void:
+	if terrain.crater:
+		_crater_model()
+	else:
+		_harrowmere_model()
+
+
+## Harrowmere before the swallowing [G] (script 02): stone houses round a
+## square and a well, a chapel with a bell tower, the sheepfold on the slope
+## with a few sheep, inside a ring of low dry-stone wall open to the north.
+func _harrowmere_model() -> void:
+	var root := Node3D.new()
+	root.name = "Harrowmere"
+	root.position = _y(CRATER_POS)
+	add_child(root)
+	var r := 5.2
+	for i in 16:
+		var a := TAU * i / 16.0
+		if absf(wrapf(a - PI * 1.5, -PI, PI)) < 0.3:
+			continue
+		var p := Vector3(cos(a), 0, sin(a)) * r
+		EnvBuilder.box(root, Vector3(2.1, 0.45, 0.4), p + Vector3(0, 0.22, 0), "ashlar", false, -a + PI * 0.5)
+	var houses := [Vector3(-2.6, 0, -2.0), Vector3(-3.0, 0, 1.2), Vector3(2.4, 0, 2.6), Vector3(-0.4, 0, 3.4),
+		Vector3(-2.2, 0, -3.6)]
+	for s: Vector3 in houses:
+		var w := rng.randf_range(1.1, 1.6)
+		var dp := rng.randf_range(1.0, 1.4)
+		EnvBuilder.box(root, Vector3(w, 0.8, dp), s + Vector3(0, 0.4, 0), "ashlar" if s.x < 0.0 else "plaster")
+		EnvBuilder.box(root, Vector3(w + 0.25, 0.35, dp + 0.25), s + Vector3(0, 0.97, 0), "shingles")
+		var win := EnvBuilder.box(root, Vector3(0.22, 0.22, 0.05), s + Vector3(0, 0.45, dp * 0.5 + 0.03), "window")
+		win.name = "Window"
+	# The chapel and its bell tower, east of the square.
+	EnvBuilder.box(root, Vector3(1.4, 1.2, 2.2), Vector3(1.8, 0.6, -1.4), "ashlar")
+	EnvBuilder.box(root, Vector3(0.7, 2.4, 0.7), Vector3(1.8, 1.2, -2.9), "ashlar")
+	EnvBuilder.box(root, Vector3(0.85, 0.4, 0.85), Vector3(1.8, 2.6, -2.9), "shingles")
+	# The well in the square, and the sheepfold to the south east.
+	EnvBuilder.cylinder(root, 0.35, 0.4, 0.35, Vector3(0, 0.17, 0), "ashlar", 8)
+	var fold := Vector3(3.4, 0, 0.0)
+	for i in 10:
+		var a := TAU * i / 10.0
+		if i == 5:
+			continue
+		EnvBuilder.box(root, Vector3(0.75, 0.3, 0.2), fold + Vector3(cos(a), 0, sin(a)) * 1.1 + Vector3(0, 0.15, 0), "ashlar", false, -a + PI * 0.5)
+	for k in 3:
+		var sheep := EnvBuilder.box(root, Vector3(0.32, 0.22, 0.2), fold + Vector3(-0.4 + k * 0.4, 0.16, -0.3 + float(k % 2) * 0.5), "bone")
+		sheep.name = "Sheep%d" % k
+	var glow := EnvBuilder.fire_light(root, Vector3(0, 2.6, 0), 1.8, 12.0, false)
+	glow.light_color = Color(1.0, 0.7, 0.4)
+	marker(root, "Harrowmere", 4.5)
+
+
 func _crater_model() -> void:
 	var root := Node3D.new()
 	root.name = "Crater"
@@ -254,7 +314,7 @@ func _stream_trees() -> void:
 		var p := Vector3(terrain.river_x(z) + (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(4.0, 9.0), 0, z)
 		if not clear(p):
 			continue
-		if p.distance_to(CRATER_POS) < 24.0:
+		if terrain.crater and p.distance_to(CRATER_POS) < 24.0:
 			dead_tree(_y(p))
 		else:
 			tree_or_snag(_y(p) + Vector3(0, -0.1, 0), rng.randf_range(3.0, 4.6), "oak")
@@ -337,7 +397,7 @@ func _scrub() -> void:
 		var s := rng.randf_range(0.6, 1.5)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.6, 1.0), s))
 		xf.append(Transform3D(basis, _y(p) + Vector3(0, 0.08, 0)))
-		var near_crater := p.distance_to(CRATER_POS) < 22.0
+		var near_crater: bool = terrain.crater and p.distance_to(CRATER_POS) < 22.0
 		cols.append(Color(0.3, 0.28, 0.2) if near_crater else dark.lerp(light, rng.randf()))
 	mm.instance_count = xf.size()
 	for i in xf.size():
@@ -361,7 +421,9 @@ func _meadow_points() -> void:
 	while _lush.size() + _dry.size() < want and _tries < want * 5 and _tries < stop:
 		_tries += 1
 		var p := Vector3(rng.randf_range(-56, 56), 0, rng.randf_range(-56, 56))
-		var dc := p.distance_to(CRATER_POS)
+		var dc: float = p.distance_to(CRATER_POS) if terrain.crater else 99.0
+		if not terrain.crater and p.distance_to(CRATER_POS) < 7.0:
+			continue
 		if dc < 17.0 or absf(p.x - terrain.river_x(p.z)) < 2.2 or road_dist(p) < 1.1:
 			continue
 		if p.distance_to(TOWN_POS) < 6.0 or height(p.x, p.z) > 4.5:

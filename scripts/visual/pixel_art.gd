@@ -937,6 +937,29 @@ const NPCS := {
 		"coat": Color8(170, 160, 130), "coat_len": 30, "under": Color8(170, 160, 130), "trim": Color8(230, 220, 190),
 		"legs": Color8(110, 100, 80), "boots": Color8(70, 50, 34), "mantle": Color(),
 		"belt": Color8(90, 70, 40), "weapon": "none", "eyes": Color8(40, 40, 40)},
+	# Harrowmere's townsfolk in their Sabbath clothes (script 02, 2(b)-2(c)) [G]:
+	# the widow at the well, Farmer Joel and his wife, Calder Rook the harper,
+	# and Amos Orrick, elder and old militia captain, with his crook.
+	"npc_widow": {"skin": Color8(206, 164, 132), "hair": Color8(176, 170, 160), "hair_long": true,
+		"coat": Color8(62, 54, 52), "coat_len": 34, "under": Color8(62, 54, 52), "trim": Color8(150, 136, 110),
+		"legs": Color8(50, 44, 42), "boots": Color8(40, 30, 26), "mantle": Color8(120, 104, 88),
+		"belt": Color8(80, 62, 40), "weapon": "none", "eyes": Color8(60, 60, 50)},
+	"npc_farmer": {"skin": Color8(196, 150, 112), "hair": Color8(90, 80, 70), "hair_long": false,
+		"coat": Color8(128, 104, 70), "coat_len": 20, "under": Color8(210, 200, 176), "trim": Color8(170, 140, 90),
+		"legs": Color8(84, 70, 52), "boots": Color8(60, 42, 28), "mantle": Color(),
+		"belt": Color8(90, 62, 34), "weapon": "none", "eyes": Color8(50, 50, 40)},
+	"npc_farmwife": {"skin": Color8(220, 176, 140), "hair": Color8(110, 70, 40), "hair_long": true,
+		"coat": Color8(96, 110, 70), "coat_len": 34, "under": Color8(96, 110, 70), "trim": Color8(220, 206, 170),
+		"legs": Color8(80, 90, 60), "boots": Color8(60, 40, 28), "mantle": Color8(200, 190, 160),
+		"belt": Color8(120, 90, 50), "weapon": "none", "eyes": Color8(60, 70, 50)},
+	"npc_harper": {"skin": Color8(214, 172, 140), "hair": Color8(50, 40, 36), "hair_long": false,
+		"coat": Color8(70, 80, 96), "coat_len": 22, "under": Color8(180, 170, 150), "trim": Color8(140, 130, 110),
+		"legs": Color8(60, 60, 66), "boots": Color8(44, 34, 28), "mantle": Color(),
+		"belt": Color8(70, 52, 34), "weapon": "none", "eyes": Color8(50, 60, 70)},
+	"npc_amos": {"skin": Color8(200, 150, 110), "hair": Color8(120, 110, 100), "hair_long": false,
+		"coat": Color8(110, 72, 44), "coat_len": 22, "under": Color8(170, 150, 110), "trim": Color8(190, 150, 70),
+		"legs": Color8(70, 58, 44), "boots": Color8(52, 36, 24), "mantle": Color8(90, 100, 60),
+		"belt": Color8(150, 110, 50), "weapon": "crook", "staff": Color8(110, 80, 50), "eyes": Color8(50, 50, 50)},
 }
 
 

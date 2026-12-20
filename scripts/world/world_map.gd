@@ -87,7 +87,7 @@ var _spot_nodes := {}
 
 func _ready() -> void:
 	GameState.location = "world"
-	terrain = WorldTerrain.new(GameState.act)
+	terrain = _new_terrain()
 	streamer = WorldStreamer.new()
 	streamer.name = "Regions"
 	add_child(streamer)
@@ -118,12 +118,27 @@ func _spawn_point() -> Vector3:
 	return at
 
 
-## The towns and dungeons in regions open in this act.
+## The towns and dungeons in regions open in this act that can be entered
+## now (Places.is_open: Harrowmere until it is swallowed, then the crater).
 func _find_places() -> void:
 	places.clear()
 	for id: String in Places.PLACES:
-		if terrain.is_open(Places.PLACES[id]["region"]):
+		if terrain.is_open(Places.PLACES[id]["region"]) and Places.is_open(id, terrain.act, GameState.flags):
 			places[id] = Places.PLACES[id]
+
+
+## The terrain for the act: with the crater where Harrowmere stood, or the
+## town still standing there (the Opening and Act I, until the swallowing).
+func _new_terrain() -> WorldTerrain:
+	var t: WorldTerrain = WorldTerrain.new(GameState.act)
+	t.crater = crater_open()
+	return t
+
+
+## Whether the ground has opened under Harrowmere: whenever its place file
+## (data/places/harrowmere.tres) no longer lets the party in.
+func crater_open() -> bool:
+	return not Places.is_open("harrowmere", GameState.act, GameState.flags)
 
 
 func region_name() -> String:
@@ -215,9 +230,10 @@ func _enter_region(id: String) -> void:
 	_show_look(terrain.dressing_of(id), false)
 
 
-## The act changed (the debug room): dress every region again for it.
+## The act changed (the debug room), or Harrowmere was swallowed: dress
+## every region again for it.
 func redress() -> void:
-	terrain = WorldTerrain.new(GameState.act)
+	terrain = _new_terrain()
 	streamer.clear()
 	streamer.setup(terrain)
 	if not terrain.walkable(leader.position.x, leader.position.z):
@@ -346,17 +362,20 @@ func _on_enemy_touched(encounter: String) -> void:
 
 ## Which encounter table applies here: the crater's edge, or the region's own.
 func area_at(p: Vector3) -> String:
-	if p.distance_to(CRATER_POS) < 26.0:
+	if terrain.crater and p.distance_to(CRATER_POS) < 26.0:
 		return "crater_rim"
 	var id := terrain.region_at(p.x, p.z)
 	return WorldTerrain.REGIONS[id]["area"] if id != "" else "valley"
 
 
 ## Terrain for the encounter rate (content scope: roads 0.5x, open 1x,
-## forests and riverbeds 1.25x). Bethabara's surroundings are safe.
+## forests and riverbeds 1.25x). Bethabara's surroundings are safe, and
+## Harrowmere's while it stands.
 func terrain_at(p: Vector3) -> String:
 	var valley := terrain.region_at(p.x, p.z) == "dry_river"
 	if valley and p.distance_to(TOWN_POS) < SAFE_RADIUS:
+		return "safe"
+	if valley and not terrain.crater and p.distance_to(CRATER_POS) < SAFE_RADIUS:
 		return "safe"
 	if valley and DryRiver.road_dist(p) < 2.0:
 		return "road"
@@ -494,7 +513,7 @@ func _tamsin_talk() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if GameState.act != terrain.act and not _busy and GameState.can_interact():
+	if (GameState.act != terrain.act or terrain.crater != crater_open()) and not _busy and GameState.can_interact():
 		redress()
 	_keep_on_land()
 	streamer.update(leader.position)
@@ -581,6 +600,7 @@ func enter(id: String) -> void:
 		GameState.quest_set(p["quest"], int(p["quest_stage"]))
 	if p["location"] == "town":
 		GameState.town_pos = p["arrive"]
+		GameState.town_id = id
 	else:
 		GameState.leader_pos = p["arrive"]
 	await GameState.go_to(p["location"])

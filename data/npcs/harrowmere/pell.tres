@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pell"
+sheet = "pell"
+name = "Pell"
+position = Vector3(-21.0, 0, 10.6)
+persona = "Pell Ashgrove, twelve, sitting on the heap of Concord junk behind Harrowmere's smithy with a screwdriver in her teeth. Building a clockwork bird for Tobin. Fast-talking, curious, fearless, wants to build a robot big enough to ride."
+talk = [["Pell", "Don't touch anything. Everything bites."], ["Ilka", "It's Sabbath, Pell."], ["Pell", "I'm not working, I'm thinking with my hands. That's allowed. Is that allowed? Amos says it's allowed if it's for someone else."], ["Ilka", "Who's it for?"], ["Pell", "Tobin. It's a bird. It flaps. It doesn't fly yet. It's a bird with ambitions."], ["Ilka", "He'll love it."], ["Pell", "Question. If the Concord's so rich, why do they throw away whole robots in our river? Second question. Do you think they'd notice if I built one big enough to ride?"], ["Ilka", "First answer: because they can. Second answer: please don't."]]
+post = [["Pell", "If I build one big enough to ride, you can ride it first. That's a promise and also a threat."]]
+order = 4
+source = "[G] Pell Ashgrove at home in Harrowmere, script 02, 2(c)"

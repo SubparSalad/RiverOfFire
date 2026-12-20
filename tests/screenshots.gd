@@ -266,6 +266,33 @@ func _ready() -> void:
 	field.queue_free()
 	await get_tree().process_frame
 
+	# Harrowmere on a Sabbath in the Opening (script 02, 2(c)), green and
+	# whole: the square with its well, the stalls and the chapel; then the
+	# sheepfold with its flock and Amos at the wall; and on the world map,
+	# the town standing where the crater opens later.
+	GameState.new_game()
+	GameState.act = 0
+	GameState.town_id = "harrowmere"
+	GameState.town_pos = Vector3(-1.5, 0, -7.0)
+	var harrowmere = TownScene.instantiate()
+	add_child(harrowmere)
+	await _settle(2.5)
+	await _shot("town_harrowmere")
+	harrowmere.leader.position = Vector3(12.5, 0, 3.0)
+	harrowmere.leader.seed_trail(Vector3(0, 0, 1))
+	harrowmere._place_camera(true)
+	await _settle(1.0)
+	await _shot("town_harrowmere_fold")
+	harrowmere.queue_free()
+	await get_tree().process_frame
+	GameState.world_pos = Vector3(24, 0, -22)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	await _shot("world_harrowmere")
+	world.queue_free()
+	await get_tree().process_frame
+
 	GameState.new_game()
 	var battle = BattleScene.instantiate()
 	battle.encounter = "boss_gall"
@@ -287,7 +314,7 @@ func _ready() -> void:
 ## Every sprite sheet on one dark sheet at 2x, nearest-neighbour.
 func _sprite_sheets() -> void:
 	var ids := ["rhys", "ilka", "tamsin", "pell", "warder", "inquisitor", "jackal", "locust", "ewe", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
-		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]
+		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler", "npc_widow", "npc_farmer", "npc_farmwife", "npc_harper", "npc_amos"]
 	var imgs: Array[Image] = []
 	var w := 0
 	var h := 0

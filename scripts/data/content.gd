@@ -3,7 +3,8 @@ extends RefCounted
 ## scope, Phase 1: content defined as Godot resource files, not code).
 ##
 ##   data/items/<id>.tres          ItemData   -> items(), the GameState.ITEMS table
-##   data/npcs/<town>/<id>.tres    NpcData    -> npcs(town), a town's PEOPLE table
+##   data/npcs/<town>/<id>.tres    NpcData    -> npcs(town), a town's PEOPLE table;
+##                                 npc_talk(town), their lines in towns built from data
 ##   data/shops/<id>.tres          ShopData   -> shop(id)
 ##   data/gear/<id>.tres           GearData   -> gear(), Gear.GEAR
 ##   data/ammo/<id>.tres           AmmoData   -> ammo(), Gear.AMMO
@@ -195,6 +196,15 @@ static func npcs(town: String) -> Dictionary:
 	var out := {}
 	for r: Resource in _by_order(load_dir(ROOT.path_join("npcs").path_join(town))):
 		out[String(r.get("id"))] = r.call("to_row")
+	return out
+
+
+## id -> {"talk", "post", "shares", "mutters"} for one town (NpcData.to_talk()):
+## what each townsperson says when the town script has no lines for them.
+static func npc_talk(town: String) -> Dictionary:
+	var out := {}
+	for r: Resource in _by_order(load_dir(ROOT.path_join("npcs").path_join(town))):
+		out[String(r.get("id"))] = r.call("to_talk")
 	return out
 
 

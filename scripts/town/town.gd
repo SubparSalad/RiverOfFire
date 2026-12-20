@@ -8,6 +8,12 @@ extends Node3D
 ## from Lydia, rest and save at Hosea's inn (with a Fellowship scene the
 ## first night), and leave by the north gate onto the world map.
 ## The prologue plays the first time a new game arrives here.
+##
+## The same scene builds any town of the Way (content scope, Phase 2:
+## generic towns): GameState.town_id names the place (data/places/), and the
+## scene builds its layout (data/town_layouts/) and townsfolk (data/npcs/).
+## Bethabara's prologue, inn, shop, waystone and hand-written talk run only
+## in Bethabara; townsfolk elsewhere speak the lines in their files.
 
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
 const FieldWalker := preload("res://scripts/field/field_walker.gd")
@@ -19,6 +25,9 @@ const Chatter := preload("res://scripts/ui/chatter.gd")
 const Content := preload("res://scripts/data/content.gd")
 const Places := preload("res://scripts/data/places.gd")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+const LayoutData := preload("res://scripts/data/res/town_layout_data.gd")
+const PixelArt := preload("res://scripts/visual/pixel_art.gd")
+const SpriteRig := preload("res://scripts/visual/sprite_rig.gd")
 
 ## This town's file (data/places/bethabara.tres): its name, townsfolk, shop,
 ## inn price, Fellowship scenes and chatter place.
@@ -40,6 +49,21 @@ const WAYSTONE := Vector3(5.5, 0, -19.0)
 ## the folder the town's place file names.
 var PEOPLE: Dictionary = Content.npcs(PLACE.get("npcs", "bethabara"))
 
+## Townsfolk whose lines Bethabara's script writes by hand (they turn on
+## story flags). Everyone else, and everyone in other towns, speaks from
+## their file (NpcData.talk and post).
+const HAND_WRITTEN := ["miriam", "hosea", "lydia", "bram", "pell", "joss", "ezra", "hannah"]
+
+## The town this scene built (GameState.town_id, or Bethabara for an unknown
+## id), where its way out is (the first exit's line, in z), its waystone
+## (Vector3.INF when it has none), how far south the camera follows, and what
+## its townsfolk say from their files: id -> NpcData.to_talk().
+var town_id := "bethabara"
+var exit_z := EXIT_Z
+var waystone_at := WAYSTONE
+var camera_max_z := 7.5
+var folk_talk := {}
+
 var leader: FieldWalker
 var followers: Array[FieldWalker] = []
 var people := {}
@@ -56,6 +80,7 @@ var _shop: Control
 
 
 func _ready() -> void:
+	load_town(GameState.town_id)
 	GameState.location = "town"
 	GameState.place_name = PLACE.get("name", "Bethabara")
 	_rng.seed = 31
@@ -65,13 +90,51 @@ func _ready() -> void:
 	_build_hud()
 	menu = CampMenu.new()
 	add_child(menu)
-	if GameState.flags.get("prologue", false):
+	if GameState.flags.get("prologue", false) or not is_bethabara():
 		GameState.area_banner(GameState.place_name)
 	_place_camera(true)
+	if not is_bethabara():
+		return
 	if not GameState.flags.get("prologue", false):
 		_prologue.call_deferred()
 	elif GameState.flags.get("epilogue", false) and not GameState.flags.get("reunion", false):
 		_reunion.call_deferred()
+
+
+## Switches the town tables (PLACE, INN_COST, LAYOUT, FELLOWSHIP) to a town
+## place's files; Bethabara's for an id that names no town. The scene calls
+## it as it starts (load_town); the tables hold Bethabara's until then.
+static func use_town(id: String) -> void:
+	var place: Dictionary = Places.PLACES.get(id, {})
+	if place.get("location", "") != "town":
+		place = Places.PLACES.get("bethabara", {})
+	PLACE = place
+	INN_COST = int(PLACE.get("inn_cost", 10))
+	LAYOUT = Content.town_layout(String(PLACE.get("layout", "")))
+	FELLOWSHIP = Content.fellowship(String(PLACE.get("fellowship", "")))
+
+
+## Loads the town to build: its tables (use_town), townsfolk and their
+## lines, way out, waystone and camera limit.
+func load_town(id: String) -> void:
+	use_town(id)
+	var place: Dictionary = Places.PLACES.get(id, {})
+	town_id = id if place.get("location", "") == "town" else "bethabara"
+	var folk := String(PLACE.get("npcs", ""))
+	PEOPLE = Content.npcs(folk)
+	folk_talk = Content.npc_talk(folk)
+	exit_z = EXIT_Z
+	var exits: Array = LAYOUT.get("exits", [])
+	if not exits.is_empty():
+		var first: Dictionary = exits[0]
+		var line: Vector3 = first.get("pos", Vector3(0, 0, EXIT_Z))
+		exit_z = line.z
+	waystone_at = LayoutData.waystone(LAYOUT)
+	camera_max_z = float(LAYOUT.get("camera_max_z", 7.5))
+
+
+func is_bethabara() -> bool:
+	return town_id == "bethabara"
 
 
 # --- world --------------------------------------------------------------------
@@ -191,7 +254,8 @@ func _building(b: Dictionary) -> Node3D:
 	return null
 
 
-## One prop from its layout entry (well, stall or waystone).
+## One prop from its layout entry (well, stall, waystone, sheepfold, junk
+## heap, sling targets or loom).
 func _prop(p: Dictionary) -> Node3D:
 	var pos: Vector3 = p["pos"]
 	var rot: float = FACING.get(p.get("faces", "south"), 0.0)
@@ -202,6 +266,14 @@ func _prop(p: Dictionary) -> Node3D:
 			return _stall(pos, rot)
 		"waystone":
 			return _waystone(pos)
+		"fold":
+			return _fold(pos, rot, float(p.get("radius", 4.0)), int(p.get("sheep", 6)))
+		"junk":
+			return _junk(pos, rot)
+		"targets":
+			return _targets(pos, rot)
+		"loom":
+			return _loom(pos, rot)
 	push_warning("town layout: unknown prop kind %s" % p.get("kind", ""))
 	return null
 
@@ -404,7 +476,7 @@ func _waystone(pos: Vector3 = WAYSTONE) -> Node3D:
 
 
 func _near_waystone() -> bool:
-	return leader.position.distance_to(WAYSTONE) < 2.6
+	return waystone_at != Vector3.INF and leader.position.distance_to(waystone_at) < 2.6
 
 
 ## Down the return route to the Gates' waystone, once it has been found.
@@ -489,6 +561,104 @@ static func _purple() -> StandardMaterial3D:
 	return _purple_mat
 
 
+## A dry-stone sheepfold (script 02, 2(b)) [G]: a ring of low wall with a
+## gap toward its front (+z), a post on each side of the gap and an open
+## hurdle, and the flock grazing inside (the ewe's sheet; Luke 15:4 [S]).
+## The flock is placed by its own generator, so the trees and grass that
+## follow grow the same whatever the layout's folds hold.
+func _fold(pos: Vector3, rot: float, radius: float, sheep: int) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rot
+	add_child(root)
+	var n := 18
+	var seg := radius * TAU / float(n) + 0.15
+	for i in n:
+		var a := TAU * i / float(n)
+		if absf(wrapf(a - PI * 0.5, -PI, PI)) < 0.3:
+			continue
+		var at := Vector3(cos(a), 0, sin(a)) * radius
+		EnvBuilder.box(root, Vector3(seg, 1.1, 0.6), at + Vector3(0, 0.55, 0), "ashlar", true, -a - PI * 0.5)
+	for k: int in [-1, 1]:
+		var a := PI * 0.5 + k * 0.36
+		EnvBuilder.box(root, Vector3(0.22, 1.5, 0.22), Vector3(cos(a), 0, sin(a)) * radius + Vector3(0, 0.75, 0), "planks")
+	var hurdle := EnvBuilder.box(root, Vector3(1.8, 0.9, 0.08), Vector3(radius * 0.55, 0.5, radius + 0.6), "planks")
+	hurdle.rotation.y = 0.5
+	var r := RandomNumberGenerator.new()
+	r.seed = 1515
+	for i in sheep:
+		var ang := r.randf() * TAU
+		var d := sqrt(r.randf()) * radius * 0.62
+		var rig := SpriteRig.new()
+		rig.name = "Sheep%d" % i
+		root.add_child(rig)
+		rig.setup(PixelArt.sheet("ewe"), 0.026, 0.4)
+		rig.position = Vector3(cos(ang) * d, 0, sin(ang) * d)
+		rig.play([0, 1], r.randf_range(0.9, 1.6))
+		rig.set_flip(r.randf() < 0.5)
+	return root
+
+
+## The heap of Concord junk behind the smithy where Pell sits (script 02,
+## 2(c)) [G]: drone legs, a cracked hull plate, a cooking pot that was a
+## helmet, on a mound of scrap.
+func _junk(pos: Vector3, rot: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rot
+	add_child(root)
+	var mound := EnvBuilder.cylinder(root, 0.6, 1.5, 0.9, Vector3(0, 0.45, 0), "rig_dark", 7)
+	mound.name = "Mound"
+	EnvBuilder.solid(root, Vector3(2.8, 1.2, 2.8), Vector3(0, 0.6, 0))
+	var plate := EnvBuilder.box(root, Vector3(1.8, 0.08, 1.2), Vector3(-0.3, 1.0, 0.2), "rig")
+	plate.name = "HullPlate"
+	plate.rotation = Vector3(0.5, 0.4, 0.25)
+	for k in 3:
+		var leg := EnvBuilder.cylinder(root, 0.05, 0.07, 1.4, Vector3(0.5 - k * 0.45, 1.1, -0.4 + k * 0.3), "iron", 6)
+		leg.rotation = Vector3(0.6 - k * 0.5, 0.0, 0.7 - k * 0.6)
+	var helm := EnvBuilder.cylinder(root, 0.22, 0.32, 0.3, Vector3(0.7, 1.0, 0.6), "rig", 8)
+	helm.name = "Helmet"
+	return root
+
+
+## The Sling Gallery behind the chapel (content scope; script 02, 2(c))
+## [G]: three straw targets on posts, their faces toward the front (+z),
+## and a plank on the ground to throw from.
+func _targets(pos: Vector3, rot: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rot
+	add_child(root)
+	for k: int in [-1, 0, 1]:
+		var x := k * 3.0
+		EnvBuilder.box(root, Vector3(0.18, 1.6, 0.18), Vector3(x, 0.8, 0), "planks", true)
+		var face := EnvBuilder.cylinder(root, 0.55, 0.55, 0.12, Vector3(x, 1.5, 0.12), "cloth_tan", 12)
+		face.name = "Target%d" % (k + 1)
+		face.rotation.x = PI * 0.5
+		var eye := EnvBuilder.cylinder(root, 0.18, 0.18, 0.13, Vector3(x, 1.5, 0.13), "cloth_red", 10)
+		eye.rotation.x = PI * 0.5
+	EnvBuilder.box(root, Vector3(7.0, 0.08, 0.25), Vector3(0, 0.04, 2.2), "planks")
+	return root
+
+
+## A weaver's loom out in the street (content scope: Harrowmere's weaver)
+## [G]: a timber frame with a half-woven blue cloth.
+func _loom(pos: Vector3, rot: float) -> Node3D:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rot
+	add_child(root)
+	for k: int in [-1, 1]:
+		EnvBuilder.box(root, Vector3(0.15, 1.8, 0.15), Vector3(k * 0.9, 0.9, 0), "planks")
+		EnvBuilder.box(root, Vector3(0.15, 0.15, 1.0), Vector3(k * 0.9, 0.5, 0.35), "planks")
+	EnvBuilder.box(root, Vector3(2.0, 0.12, 0.12), Vector3(0, 1.75, 0), "planks")
+	EnvBuilder.box(root, Vector3(2.0, 0.12, 0.12), Vector3(0, 0.55, 0.7), "planks")
+	var cloth := EnvBuilder.box(root, Vector3(1.6, 1.0, 0.03), Vector3(0, 1.2, 0.02), "cloth_blue")
+	cloth.name = "Cloth"
+	EnvBuilder.solid(root, Vector3(2.0, 1.8, 1.0), Vector3(0, 0.9, 0.3))
+	return root
+
+
 ## A gate in the town wall from its layout entry: a pointed arch between two
 ## stone towers, a torch on each tower's inner face, and a solid block on the
 ## road outside so the party leaves by the exit instead of walking on. Pieces
@@ -531,7 +701,7 @@ func _spawn_people() -> void:
 		add_child(n)
 		n.setup(id, d[0], d[1], d[2])
 		people[id] = n
-	if GameState.flags.get("epilogue", false):
+	if is_bethabara() and GameState.flags.get("epilogue", false):
 		var h := Npc.new()
 		add_child(h)
 		h.setup("hannah", "npc_hannah", "Hannah", Vector3(4.4, 0, 2.2))
@@ -567,9 +737,9 @@ func _process(delta: float) -> void:
 	_update_prompt()
 	if _busy or not GameState.can_interact():
 		return
-	if leader.position.z < EXIT_Z:
+	if leader.position.z < exit_z:
 		_busy = true
-		GameState.town_pos = Vector3(0, 0, EXIT_Z + 3.0)
+		GameState.town_pos = Vector3(0, 0, exit_z + 3.0)
 		GameState.go_to("world")
 
 
@@ -580,7 +750,7 @@ func _place_camera(snap: bool) -> void:
 		camera.attributes = EnvBuilder.make_camera_attributes(20.0)
 		add_child(camera)
 	# The camera never backs into the houses along the south wall.
-	var at := Vector3(leader.position.x, 0.0, minf(leader.position.z, 7.5))
+	var at := Vector3(leader.position.x, 0.0, minf(leader.position.z, camera_max_z))
 	var focus := at + Vector3(0, 1.5, -3.0)
 	var want := at + Vector3(0, 9.0, 9.5)
 	camera.position = want if snap else camera.position.lerp(want, 0.08)
@@ -649,6 +819,10 @@ func talk(id: String) -> void:
 	_busy = true
 	var n = people[id]
 	n.face(leader.position)
+	if not is_bethabara() or not HAND_WRITTEN.has(id):
+		await _data_talk(id)
+		_busy = false
+		return
 	match id:
 		"miriam":
 			await _say(id, _miriam_lines())
@@ -684,6 +858,38 @@ func talk(id: String) -> void:
 				["Ilka", "We won't. Not one lost."],
 			])
 	_busy = false
+
+
+## A townsperson's lines from their file: `talk` the first time, `post`
+## after (or `talk` again when there is none). Of two who share an exchange
+## (NpcData.shares), the one the party talks to first speaks for both.
+func _data_talk(id: String) -> void:
+	var key := id
+	var mine: Dictionary = folk_talk.get(id, {})
+	var partner := String(mine.get("shares", ""))
+	if partner != "" and has_talked(partner) and not has_talked(id):
+		key = partner
+	var lines := data_lines(key)
+	GameState.flags["talked_%s_%s" % [town_id, key]] = true
+	if not lines.is_empty():
+		await _say(id, lines)
+
+
+## What a townsperson says now from their file: `post` once the party has
+## talked to them (when they have one), else `talk`.
+func data_lines(id: String) -> Array:
+	var d: Dictionary = folk_talk.get(id, {})
+	var post: Array = d.get("post", [])
+	if has_talked(id) and not post.is_empty():
+		return post
+	var first: Array = d.get("talk", [])
+	return first
+
+
+## Whether the party has talked to a townsperson of this town (a story flag,
+## kept in saves).
+func has_talked(id: String) -> bool:
+	return bool(GameState.flags.get("talked_%s_%s" % [town_id, id], false))
 
 
 func _say(id: String, lines: Array) -> void:
@@ -906,12 +1112,13 @@ func _minimap_markers() -> Array:
 		if not is_instance_valid(people[id]):
 			continue
 		var n: Node3D = people[id]
-		var quest: bool = (id == "bram" and (not GameState.quests.has("lost_ewe") or GameState.quest_active("lost_ewe", 1))) \
-			or (id == "pell" and not GameState.quest_done("pells_junk_run"))
+		var quest: bool = is_bethabara() and ((id == "bram" and (not GameState.quests.has("lost_ewe") or GameState.quest_active("lost_ewe", 1))) \
+			or (id == "pell" and not GameState.quest_done("pells_junk_run")))
 		var col := UiTheme.GOLD if quest else (Color(0.62, 0.42, 0.85) if id == "lydia" else UiTheme.PARCHMENT)
 		out.append([n.global_position, col, "star" if quest else "dot"])
-	out.append([Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"])
-	out.append([WAYSTONE, Color(0.65, 0.8, 1.0), "dot"])
+	out.append([Vector3(0, 0, exit_z), Color(0.55, 0.8, 0.95), "door"])
+	if waystone_at != Vector3.INF:
+		out.append([waystone_at, Color(0.65, 0.8, 1.0), "dot"])
 	var goal: Variant = objective_target()
 	if goal is Vector3:
 		out.append([goal, UiTheme.GOLD, "objective"])
@@ -927,14 +1134,23 @@ func objective_target() -> Variant:
 	var target := GameState.current_target()
 	if target == "":
 		return null
+	if _in_another_town(target):
+		return Vector3(0, 0, exit_z)
 	var here: Variant = ObjectiveMarker.in_place(target, "town", objective_spots())
 	if here is Vector3:
 		return here
 	if not ObjectiveMarker.is_elsewhere(target, "town"):
 		return null
-	if ObjectiveMarker.location_of(target) == "gates" and GameState.flags.get("waystone_seen", false):
-		return WAYSTONE
-	return Vector3(0, 0, EXIT_Z)
+	if ObjectiveMarker.location_of(target) == "gates" and GameState.flags.get("waystone_seen", false) and waystone_at != Vector3.INF:
+		return waystone_at
+	return Vector3(0, 0, exit_z)
+
+
+## Whether a target stands in a town other than this one (every town opens
+## the same scene, "town"): the marker then points at the way out.
+func _in_another_town(target: String) -> bool:
+	var there := ObjectiveMarker.place_of(target)
+	return String(there.get("location", "")) == "town" and String(there.get("layout", "")) != String(PLACE.get("layout", ""))
 
 
 ## Who a stage target can name in town ("npc:<town>/<id>"), id -> where they
@@ -952,7 +1168,7 @@ func _build_hud() -> void:
 	_hud.layer = 5
 	add_child(_hud)
 	_hud.add_child(UiTheme.vignette())
-	var title := UiTheme.label("Bethabara", 30, UiTheme.GOLD, "bold")
+	var title := UiTheme.label(String(PLACE.get("name", "Bethabara")), 30, UiTheme.GOLD, "bold")
 	title.position = Vector2(36, 24)
 	_hud.add_child(title)
 	_hud.add_child(GameState.objective_label())
@@ -972,14 +1188,35 @@ func _build_hud() -> void:
 	marker.setup(self, leader)
 	var chatter := Chatter.new()
 	add_child(chatter)
-	chatter.setup(PLACE.get("chatter", "town"), leader, _walkers, people)
-	var hint := UiTheme.label("%s  Camp menu     %s  Map     North gate: the Dry River" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
+	chatter.setup(PLACE.get("chatter", "town"), leader, _walkers, people if is_bethabara() else _mutterers())
+	var hint := UiTheme.label("%s  Camp menu     %s  Map     %s" % [GameState.btn("menu"), GameState.btn("minimap"), _exit_label()], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
 	hint.anchor_bottom = 0.99
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hud.add_child(hint)
+
+
+## The button hint's words for the way out: the first exit's label.
+func _exit_label() -> String:
+	var exits: Array = LAYOUT.get("exits", [])
+	if exits.is_empty():
+		return "North gate: the Dry River"
+	var first: Dictionary = exits[0]
+	return String(first.get("label", "North gate: the Dry River"))
+
+
+## Townsfolk of a town built from data who mutter (their own files' lines;
+## field chatter looks mutters up by id across every town), id -> node.
+func _mutterers() -> Dictionary:
+	var out := {}
+	for id: String in people:
+		var d: Dictionary = folk_talk.get(id, {})
+		var lines: Array = d.get("mutters", [])
+		if not lines.is_empty():
+			out[id] = people[id]
+	return out
 
 
 ## Who is walking for which party member, for chatter bubbles.

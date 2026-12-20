@@ -731,6 +731,7 @@ func _page_debug() -> void:
 	for dest: Array in [["Bethabara", "town"], ["The valley", "world"], ["The Gates", "gates"]]:
 		add.call(String(dest[0]), func(_b: Button) -> void:
 			close()
+			GameState.town_id = "bethabara"
 			GameState.go_to(String(dest[1])))
 	add.call("Fight the Porter", func(_b: Button) -> void:
 		close()

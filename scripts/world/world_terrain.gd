@@ -36,6 +36,11 @@ static var DRESSINGS: Dictionary = Content.dressings()
 const BUILDERS := {"dry_river": DryRiver, "lake": Lake, "tombs": Tombs}
 
 var act := 3
+## Whether the ground has opened under Harrowmere: true from Act II, or
+## once the town is swallowed in Act I. Before that the valley has no
+## crater, and Harrowmere stands on a low rise where it opens (the world map
+## sets this from the place files: scripts/world/world_map.gd).
+var crater := true
 var noise := FastNoiseLite.new()
 ## Open regions only: tile -> region id.
 var by_tile := {}
@@ -156,16 +161,17 @@ func height(x: float, z: float) -> float:
 	var t := tile_of(x, z)
 	var id: String = by_tile.get(t, "")
 	if id != "":
-		h = shape(REGIONS[id]["builder"], x, z, h)
+		h = shape(REGIONS[id]["builder"], x, z, h, crater)
 	return h + wall(x, z, t)
 
 
 ## A region's own features over the shared ground. Each builder's shape()
-## leaves h unchanged near its tile's edges.
-static func shape(builder: String, x: float, z: float, h: float) -> float:
+## leaves h unchanged near its tile's edges. `crater` is false while
+## Harrowmere still stands (the valley's rise instead of its crater).
+static func shape(builder: String, x: float, z: float, h: float, crater: bool = true) -> float:
 	match builder:
 		"dry_river":
-			return DryRiver.shape(x, z, h)
+			return DryRiver.shape(x, z, h, crater)
 		"lake":
 			return Lake.shape(x, z, h)
 		"tombs":

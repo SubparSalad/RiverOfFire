@@ -112,6 +112,8 @@ You play **Fleet Marshal Ilsabet Kade** on Concord Day in Aurelion: Starball wit
 | **Rhys** | The *Daystar* falling: burning corridors, timed bulkheads, a fire-control drone | Hesper Lyle |
 | **Ilka** | A Sabbath in Harrowmere as the Two Witnesses preach and a star falls | Grael |
 
+✅ **Harrowmere** can already be walked in the current build: set the debug room's **Act** to the Opening or Act I and walk up the valley to where the crater would be. The town stands there, and its people say their Opening lines: the widow at the well, Farmer Joel and his wife (whoever you talk to first tells the news), Pell on the junk heap behind the smithy, Calder on the chapel steps, and Amos at the sheepfold. See the [atlas](atlas.md#in-the-current-build-).
+
 ### Act I: The Star That Fell (about 10 h)
 
 | # | Chapter | Dungeon and boss | Choices |

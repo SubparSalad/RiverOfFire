@@ -151,6 +151,10 @@ var location := "town"
 ## town or dungeon's name (data/places/), or the world map region's.
 var place_name := ""
 var town_pos := TOWN_START
+## The town the town scene builds (a data/places/ id). The world map sets it
+## on entering a town; every other way into the town scene (a new game, the
+## Gates' return route, waystone travel, the debug room) arrives at Bethabara.
+var town_id := "bethabara"
 var world_pos := Vector3.ZERO
 var play_time := 0.0
 ## Story flags (prologue seen, intro seen, epilogue played, ...).
@@ -290,6 +294,7 @@ func new_game() -> void:
 	location = "town"
 	place_name = ""
 	town_pos = TOWN_START
+	town_id = "bethabara"
 	world_pos = Vector3.ZERO
 	play_time = 0.0
 	flags = {}
@@ -1119,6 +1124,7 @@ func fade_in(time: float = 0.45) -> void:
 ## the party can travel to the others that are open in this act.
 
 const Waystones := preload("res://scripts/data/waystones.gd")
+const Places := preload("res://scripts/data/places.gd")
 const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
 
 ## Attuned waystone ids, in the order they were attuned.
@@ -1194,6 +1200,9 @@ func waystone_arrival(id: String) -> String:
 	match where:
 		"town":
 			town_pos = at
+			# A town's waystone shares its town's id (Bethabara's is the only
+			# one so far).
+			town_id = id if String(Places.PLACES.get(id, {}).get("location", "")) == "town" else "bethabara"
 		"world":
 			world_pos = Vector3(at.x, 0, at.z)
 		"gates":
@@ -1253,7 +1262,7 @@ func save_game() -> bool:
 		"swallowed_rescued": swallowed_rescued, "defeated": defeated, "door_open": door_open,
 		"boss_defeated": boss_defeated, "leader_pos": _v3(leader_pos), "leader_id": leader_id,
 		"denarii": denarii, "inventory": inventory, "location": location, "place": place_name,
-		"town_pos": _v3(town_pos), "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
+		"town_pos": _v3(town_pos), "town_id": town_id, "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
 	d["waystones"] = waystones
@@ -1302,6 +1311,7 @@ func load_game() -> bool:
 	location = String(d.get("location", "town"))
 	place_name = String(d.get("place", ""))
 	town_pos = _to_v3(d.get("town_pos", []), TOWN_START)
+	town_id = String(d.get("town_id", "bethabara"))
 	world_pos = _to_v3(d.get("world_pos", []), Vector3.ZERO)
 	play_time = float(d.get("play_time", 0.0))
 	flags = d.get("flags", {})

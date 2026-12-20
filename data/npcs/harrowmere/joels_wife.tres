@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "joels_wife"
+sheet = "npc_farmwife"
+name = "Farmer Joel's Wife"
+position = Vector3(-11.4, 0, -2.6)
+persona = "Farmer Joel's wife, beside him on their doorstep in her Sabbath clothes. Warm, teasing, and always tells the news before her husband can."
+talk = [["Farmer Joel's Wife", "No rain again. A hundred and twelve days. He counted."], ["Farmer Joel", "She told you, didn't she. She tells everyone before I can."]]
+shares = "joel"
+order = 3
+source = "[G] a farmer's wife of Harrowmere, script 02, 2(c)"

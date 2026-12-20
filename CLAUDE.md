@@ -151,7 +151,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | Folder | Script | Read by |
 |---|---|---|
 | `data/items/` | `scripts/data/res/item_data.gd` | `GameState.ITEMS` (camp menu, battle, shops) |
-| `data/npcs/<town>/` | `scripts/data/res/npc_data.gd` | the town's `PEOPLE` (who stands where; their lines stay in the town script) |
+| `data/npcs/<town>/` | `scripts/data/res/npc_data.gd` | the town's `PEOPLE` (who stands where). Bethabara's lines stay in the town script; townsfolk it has no hand-written lines for speak their file's `talk` (the first time) and `post` (after), through `Content.npc_talk(town)`; two who share an exchange name each other in `shares` |
 | `data/shops/` | `scripts/data/res/shop_data.gd` | the shop screen (title and stock) |
 | `data/gear/` | `scripts/data/res/gear_data.gd` | `Gear.GEAR` (stats go in its `stats` dictionary) |
 | `data/ammo/` | `scripts/data/res/ammo_data.gd` | `Gear.AMMO` |
@@ -168,11 +168,11 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/bosses/` | `scripts/data/res/boss_data.gd` | the king's script (`BossGall.NUM`: HP, Ward, phase timings, move power; see `docs/design/tuning.md`) |
 | `data/regions/` | `scripts/data/res/region_data.gd` | `WorldTerrain.REGIONS` (the world map's grid tile, encounter area, opening act, passes, dressing per act, builder) |
 | `data/dressings/` | `scripts/data/res/dressing_data.gd` | `WorldTerrain.DRESSINGS` (a region's look for an act: sky, sun, fog, ground, grass, water, locusts, party lamp) |
-| `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place; the layout stays in the scene's builder) |
+| `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, when it can be entered (`acts`, `opened_by`, `closed_by`; `Places.is_open()`), quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place, a town's layout) |
 | `data/endings/` | `scripts/data/res/ending_data.gd` | `Endings.ENDINGS` (the ten named lead endings: path, lead, Harvest and rescue ranges, flags required and forbidden, no companion Marked, summary, KJV card, last image; `Endings.pick()` takes the first match by `priority`) |
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 | `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
-| `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's, walls, gates, lamps, trees, grass, exits; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
+| `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's (well, stall, waystone, sheepfold, junk heap, sling targets, loom), walls, gates, lamps, trees, grass, exits with their hint label, the camera's south limit; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
@@ -191,7 +191,8 @@ in `script/continuity.md`.
 scenes/              main (title), town, world_map, field (the Gates), battle
 scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
                      Graphics (presets), Sfx, AIDialogue (optional Claude lines)
-scripts/town/        Bethabara (built from its data/town_layouts/ file) and its NPCs
+scripts/town/        any town (GameState.town_id: Bethabara, Harrowmere), built from
+                     its data/town_layouts/ file, and its NPCs
 scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
                      (world_streamer.gd), the region base (region.gd) and one
@@ -253,11 +254,22 @@ tests/               smoke test, screenshot renderer
   itself back in `more` until done. The streamer's `stats` keep the slowest
   step's name. Towns and dungeons are `data/places/` files: the world map
   enters the ones in open regions, and `town.gd` and `field.gd` read their
-  townsfolk, shop, inn, Fellowship, area and chatter from them. Bethabara's
-  layout now comes from `data/town_layouts/` (`town.gd`'s `_build_world()`
-  builds any town from its file; `EXIT_Z` and `WAYSTONE` stay constants that
-  the smoke test checks against it); the Gates' field is still built in
-  `field.gd`.
+  townsfolk, shop, inn, Fellowship, area and chatter from them. Every town
+  is the one town scene: the world map's `enter()` sets `GameState.town_id`
+  (kept in saves; every other way into the town scene sets Bethabara), and
+  `town.gd` loads that place's files as it starts (`use_town()` switches its
+  static `PLACE`, `LAYOUT`, `INN_COST` and `FELLOWSHIP`, which hold
+  Bethabara's until then). Bethabara's prologue, inn, shop, waystone and
+  hand-written talk run only in Bethabara (`is_bethabara()`); `EXIT_Z` and
+  `WAYSTONE` stay its constants, which the smoke test checks against its
+  layout, and other towns use their layout's exit and waystone (`exit_z`,
+  `waystone_at`). Harrowmere (`data/places/harrowmere.tres`) stands where the
+  crater opens: the map offers it in the Opening and Act I until
+  `flags.harrowmere_swallowed` is set, and the Gates' crater only after that
+  or from Act II (`WorldTerrain.crater`, set by the world map, picks the
+  valley's rise and town model or the crater); nothing in the build sets that
+  flag yet, and Harrowmere has no inn service, shop, Shepherd's Count or Sling
+  Gallery game yet. The Gates' field is still built in `field.gd`.
 - Endings are data (`data/endings/`, `data/ending_tiers/`, read by
   `scripts/data/endings.gd`), and `GameState.ending_state()` gives
   `Endings.pick()` the run: no ending plays yet. The debug room names the

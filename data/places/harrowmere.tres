@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/place_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "harrowmere"
+name = "Harrowmere"
+kind = "town"
+region = "dry_river"
+map_pos = Vector3(35, 0, -35)
+enter_radius = 10.0
+prompt = "Enter Harrowmere"
+marker_color = Color(0.55, 0.8, 0.95, 1)
+location = "town"
+arrive = Vector3(0, 0, -21)
+acts = Vector2i(0, 1)
+closed_by = "harrowmere_swallowed"
+npcs = "harrowmere"
+layout = "harrowmere"
+order = 3
+source = "[G] Harrowmere, Ilka's home town, a town of the Way on the Dry River (script 02, 2(c)); swallowed alive in Act I after Num 16:31-33 [S], the swallowing itself is [G]"

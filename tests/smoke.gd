@@ -124,6 +124,7 @@ func _ready() -> void:
 	await _test_world_map()
 	await _test_world_streaming()
 	await _test_waystones()
+	await _test_harrowmere()
 	await _test_field()
 	await _test_objective_marker()
 	_test_gear_and_crafting()
@@ -250,8 +251,8 @@ func _test_content() -> void:
 		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates", "lake_shore", "tombs"]],
 		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
 		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
-		"places": [Places.PLACES.keys(), ["bethabara", "gates"]],
-		"town layouts": [Content.town_layouts().keys(), ["bethabara"]],
+		"places": [Places.PLACES.keys(), ["bethabara", "gates", "harrowmere"]],
+		"town layouts": [Content.town_layouts().keys(), ["bethabara", "harrowmere"]],
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
 		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
 		"chatter places": [ChatterData.PARTY.keys(), ["town", "world", "gates"]],
@@ -1428,7 +1429,7 @@ func _check_town_layout_links() -> void:
 		if named != "" and Content.town_layout(named).is_empty():
 			bad.append("%s: layout %s" % [id, named])
 	var layouts := Content.town_layouts()
-	var kinds := {"buildings": ["house", "inn", "chapel"], "props": ["well", "stall", "waystone"], "lamps": ["lamp_post"],
+	var kinds := {"buildings": ["house", "inn", "chapel"], "props": ["well", "stall", "waystone", "fold", "junk", "targets", "loom"], "lamps": ["lamp_post"],
 		"trees": ["olive", "oak", "cypress"], "sky": ["city", "beam"]}
 	for id: String in layouts:
 		var lay: Dictionary = layouts[id]
@@ -1458,6 +1459,184 @@ func _check_town_layout_links() -> void:
 			if not gate_ids.has(String(ex.get("gate", ""))) or not (to == "world" or to == "town" or not Places.for_location(to).is_empty()):
 				bad.append("%s: exit %s" % [id, ex.get("id", "")])
 	check(bad.is_empty(), "every town layout lays out a place that names it, with known keepers, kinds, materials, gates and exits (bad: %s)" % [bad])
+
+
+## Generic towns (content scope, Phase 2): the town scene builds whichever
+## town GameState.town_id names, from its place, layout and townsfolk files.
+## Harrowmere, Ilka's home (script 02), stands where the crater opens later:
+## the map offers it in the Opening and Act I until it is swallowed, and the
+## crater after. Its townsfolk speak their lines from their files, and
+## Bethabara builds exactly as before.
+func _test_harrowmere() -> void:
+	print("[harrowmere]")
+	GameState.auto_advance = true
+	const Content := preload("res://scripts/data/content.gd")
+	const LayoutData := preload("res://scripts/data/res/town_layout_data.gd")
+	var hm: Dictionary = Places.PLACES.get("harrowmere", {})
+	var hm_pos: Vector3 = hm.get("map_pos", Vector3.INF)
+	var lay := Content.town_layout("harrowmere")
+	check(hm.get("location", "") == "town" and hm.get("kind", "") == "town" and hm.get("layout", "") == "harrowmere"
+		and hm.get("npcs", "") == "harrowmere" and hm.get("region", "") == "dry_river" and hm_pos.is_equal_approx(WorldScript.CRATER_POS)
+		and not lay.is_empty() and lay.get("place", "") == "harrowmere",
+		"Harrowmere's place file names its layout and townsfolk, and it stands where the crater opens")
+	var none := {}
+	var gone := {"harrowmere_swallowed": true}
+	check(Places.is_open("harrowmere", 0, none) and Places.is_open("harrowmere", 1, none) and not Places.is_open("harrowmere", 1, gone)
+		and not Places.is_open("harrowmere", 2, none) and not Places.is_open("harrowmere", 3, none),
+		"Harrowmere can be entered in the Opening and Act I, until it is swallowed")
+	check(not Places.is_open("gates", 0, none) and not Places.is_open("gates", 1, none) and Places.is_open("gates", 1, gone)
+		and Places.is_open("gates", 3, none) and Places.is_open("bethabara", 0, none) and Places.is_open("bethabara", 3, none)
+		and not Places.is_open("nowhere", 3, none),
+		"the crater opens with the swallowing or from Act II on, and Bethabara is open in every act")
+	var built: Array[String] = []
+	for e: Dictionary in lay.get("buildings", []):
+		built.append(String(e.get("id", "")))
+	var props := {}
+	for e: Dictionary in lay.get("props", []):
+		props[String(e.get("kind", ""))] = true
+	check(built.has("venn_house") and built.has("chapel") and built.has("inn") and built.has("healer") and built.has("weaver") and built.has("smithy")
+		and props.has("well") and props.has("stall") and props.has("fold") and props.has("targets") and props.has("junk") and props.has("loom")
+		and LayoutData.with_role(lay, "inn").size() == 1 and LayoutData.waystone(lay) == Vector3.INF,
+		"Harrowmere's layout has the Venn house, chapel, inn, healer's, weaver's and smithy, the well, stalls, sheepfold and Sling Gallery")
+
+	# Townsfolk and their lines (script 02, 2(b) and 2(c), word for word).
+	var folk := Content.npcs("harrowmere")
+	var said := Content.npc_talk("harrowmere")
+	check(folk.keys() == ["widow", "joel", "joels_wife", "pell", "calder", "amos"] and said.keys() == folk.keys(),
+		"Harrowmere's townsfolk load in spawn order (%s)" % [folk.keys()])
+	var widow: Dictionary = said.get("widow", {})
+	var w_talk: Array = widow.get("talk", [])
+	var w_post: Array = widow.get("post", [])
+	check(w_talk.size() == 3 and w_talk[0] == ["Widow at the Well", "Rope's longer every month, Ilka. My arms aren't."]
+		and w_post == [["Widow at the Well", "Your mother drew my water every day for six years. I keep expecting her round the corner."]],
+		"a townsperson's file keeps their lines and their repeat line word for word")
+	var shaped := true
+	for id: String in said:
+		var d: Dictionary = said[id]
+		var first: Array = d["talk"]
+		var lines: Array = first + (d["post"] as Array)
+		if first.is_empty():
+			shaped = false
+		for line: Variant in lines:
+			if not (line is Array) or (line as Array).size() != 2 or not (line[0] is String) or not (line[1] is String):
+				shaped = false
+		var mate := String(d["shares"])
+		if mate != "" and String((said.get(mate, {}) as Dictionary).get("shares", "")) != id:
+			shaped = false
+	check(shaped, "every Harrowmere townsperson has lines as [speaker, text] pairs, and partners name each other")
+	check(Content.npc_talk("bethabara").size() == 7 and (Content.npc_talk("bethabara")["miriam"]["talk"] as Array).is_empty(),
+		"Bethabara's townsfolk keep their hand-written lines in the town script")
+
+	# The town the party is in is kept in saves.
+	GameState.new_game()
+	check(GameState.town_id == "bethabara", "a new game's town is Bethabara")
+	GameState.town_id = "harrowmere"
+	check(GameState.save_game(), "a save in Harrowmere writes")
+	GameState.new_game()
+	check(GameState.load_game() and GameState.town_id == "harrowmere", "the town the party is in comes back from a save")
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	old.erase("town_id")
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(old, "\t"))
+	f.close()
+	check(GameState.load_game() and GameState.town_id == "bethabara", "a save from before towns were kept loads in Bethabara")
+	GameState.town_id = "harrowmere"
+	check(GameState.waystone_arrival("bethabara") == "town" and GameState.town_id == "bethabara", "travel to Bethabara's waystone arrives in Bethabara")
+
+	# Entering Harrowmere in the Opening: its layout, townsfolk and lines.
+	GameState.new_game()
+	GameState.act = 0
+	GameState.town_id = "harrowmere"
+	GameState.town_pos = hm.get("arrive", Vector3.ZERO)
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	check(town.town_id == "harrowmere" and not town.is_bethabara() and GameState.place_name == "Harrowmere" and GameState.location == "town"
+		and TownScript.LAYOUT == lay and TownScript.PLACE.get("name", "") == "Harrowmere",
+		"the town scene builds Harrowmere from its files when the party is there")
+	var missing: Array[String] = []
+	for n: String in ["VennHouse", "Chapel", "Inn", "Healer", "Weaver", "Smithy", "House0", "House1", "Well", "Stall0", "Stall1", "Fold", "Junk",
+			"SlingGallery", "Loom", "NorthGate"]:
+		if town.get_node_or_null(n) == null:
+			missing.append(n)
+	check(missing.is_empty(), "Harrowmere's buildings, well, stalls, sheepfold, junk heap, Sling Gallery and gate stand under their names (missing: %s)" % [missing])
+	var fold: Node = town.get_node_or_null("Fold")
+	var flock := fold.find_children("Sheep*", "", true, false).size() if fold != null else 0
+	check(flock == 8, "the sheepfold holds its flock (%d)" % flock)
+	check(town.people.keys() == folk.keys() and not town.people.has("hosea") and not town.people.has("lydia"),
+		"Harrowmere's townsfolk are out, and none of Bethabara's (%s)" % [town.people.keys()])
+	check(get_tree().get_nodes_in_group("waystone").filter(func(n: Node) -> bool: return town.is_ancestor_of(n)).is_empty()
+		and town.waystone_at == Vector3.INF and not town._near_waystone() and is_equal_approx(town.exit_z, -25.0),
+		"Harrowmere has no waystone and leaves by its north road")
+	check(not GameState.flags.has("prologue") and not town._busy, "Bethabara's prologue does not play in Harrowmere")
+	check(town.objective_target() == Vector3(0, 0, town.exit_z),
+		"with the objective in Bethabara, Harrowmere's marker points at the way out (%s)" % [town.objective_target()])
+	_check_open_world_dressing(town, "Harrowmere", 6, 20)
+	_check_minimap(town, 7)
+	await town.talk("widow")
+	check(not town._busy and town.has_talked("widow") and GameState.dialogue_log[-1] == w_talk[-1],
+		"talking to the widow at the well plays her lines from her file")
+	check(town.data_lines("widow") == w_post, "after that she says her repeat line")
+	await town.talk("widow")
+	check(GameState.dialogue_log[-1] == w_post[-1], "and says it when the party talks to her again")
+	var wife_line := ["Farmer Joel", "She told you, didn't she. She tells everyone before I can."]
+	await town.talk("joels_wife")
+	check(GameState.dialogue_log[-1] == wife_line, "talked to first, Joel's wife tells the news before he can")
+	await town.talk("joel")
+	check(GameState.dialogue_log[-1] == wife_line and not town.has_talked("joel"), "then Joel repeats the exchange his wife began")
+	await town.talk("calder")
+	check(GameState.dialogue_log[-1] == ["", "He doesn't finish it."] and not town._busy, "Calder answers with his harp and three words")
+	town.queue_free()
+	await get_tree().process_frame
+
+	# Bethabara is untouched.
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var beth = TownScene.instantiate()
+	add_child(beth)
+	await wait(0.2)
+	check(beth.is_bethabara() and TownScript.LAYOUT == Content.town_layout("bethabara") and TownScript.INN_COST == 10 and beth.people.has("hosea")
+		and beth.get_node_or_null("Waystone") != null and is_equal_approx(beth.exit_z, TownScript.EXIT_Z) and beth.waystone_at == TownScript.WAYSTONE
+		and is_equal_approx(beth.camera_max_z, 7.5),
+		"after Harrowmere, a new game's town is Bethabara again, with its files, inn, townsfolk, waystone and camera")
+	beth.queue_free()
+	await get_tree().process_frame
+
+	# The map: Harrowmere in the Opening and Act I, the crater once it is swallowed or from Act II.
+	GameState.new_game()
+	GameState.act = 0
+	GameState.world_pos = WorldScript.CRATER_POS + Vector3(-12, 0, 12)
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	check(world.places.has("harrowmere") and world.places.has("bethabara") and not world.places.has("gates") and not world.terrain.crater
+		and _live_named(world, "Harrowmere") == 1 and _live_named(world, "Crater") == 0,
+		"in the Opening the map shows and offers Harrowmere, not the crater (%s)" % [world.places.keys()])
+	world.leader.position = world._y(WorldScript.CRATER_POS + Vector3(-6, 0, 6))
+	check(world._nearest_place() == "harrowmere" and is_equal_approx(world.height(WorldScript.CRATER_POS.x, WorldScript.CRATER_POS.z), 1.4)
+		and world.terrain_at(world.leader.position) == "safe" and world.area_at(world.leader.position) == "valley",
+		"Harrowmere stands on level ground, safe from random fights, and can be entered")
+	GameState.act = 3
+	await wait_until(func() -> bool: return world.terrain.act == 3 and not world.streamer.building(), 10.0)
+	check(world.places.has("gates") and not world.places.has("harrowmere") and world.terrain.crater
+		and _live_named(world, "Crater") == 1 and _live_named(world, "Harrowmere") == 0,
+		"in the slice's Act III the map shows and offers the crater, not Harrowmere (%s)" % [world.places.keys()])
+	GameState.act = 1
+	await wait_until(func() -> bool: return world.terrain.act == 1 and not world.streamer.building(), 10.0)
+	check(world.places.has("harrowmere") and not world.places.has("gates") and not world.terrain.crater,
+		"in Act I, before the swallowing, Harrowmere still stands")
+	GameState.flags["harrowmere_swallowed"] = true
+	await wait_until(func() -> bool: return world.terrain.crater and not world.streamer.building(), 10.0)
+	check(world.places.has("gates") and not world.places.has("harrowmere") and _live_named(world, "Crater") == 1 and _live_named(world, "Harrowmere") == 0,
+		"once Harrowmere is swallowed the crater opens where it stood")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+## How many nodes of this name stand under a scene, not counting any freed.
+func _live_named(root: Node, node_name: String) -> int:
+	return root.find_children(node_name, "", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion()).size()
 
 
 ## The slice's recruits each get one Fellowship scene at the inn (script/side/37-slice-recruits.md).

@@ -574,6 +574,7 @@ func _show_end_card() -> void:
 		return
 	while not (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact")):
 		await get_tree().process_frame
+	GameState.town_id = "bethabara"
 	GameState.go_to("town")
 
 
@@ -585,6 +586,7 @@ func _offer_return_route() -> void:
 	var pick := await GameState.choose("The return route is open. Go up to Bethabara?", ["Stay", "Return to Bethabara"])
 	if pick == 1:
 		GameState.town_pos = TownScript.WAYSTONE + Vector3(0, 0, 2.5)
+		GameState.town_id = "bethabara"
 		GameState.go_to("town")
 
 
