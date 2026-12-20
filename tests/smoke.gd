@@ -73,6 +73,7 @@ func _ready() -> void:
 	_test_party_look()
 	_test_portraits()
 	_test_ui_frames()
+	await _test_flame_cursor()
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_town()
@@ -242,6 +243,50 @@ func _test_party_look() -> void:
 	check(GameState.party_look() == 0, "the Opening wears the base colours")
 	w.queue_free()
 	GameState.new_game()
+
+
+## Style guide, UI style, "Selection": gold leaf and a small flame cursor.
+func _test_flame_cursor() -> void:
+	print("[flame cursor]")
+	const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
+	var cur: Node = get_tree().get_first_node_in_group("flame_cursor")
+	check(cur != null, "the game has one flame cursor")
+	if cur == null:
+		return
+	var pal := {}
+	for c: Color in PixelArt.palette():
+		pal[c.to_rgba32() | 0xFF] = true
+	var off := 0
+	var lit := 0
+	for f in 2:
+		var img: Image = FlameCursor.paint(f)
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a <= 0.5:
+					continue
+				lit += 1
+				if not pal.has(c.to_rgba32() | 0xFF):
+					off += 1
+	check(off == 0 and lit > 40, "the flame is painted from the palette (%d pixels, %d off)" % [lit, off])
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var b := Button.new()
+	b.text = "Items"
+	b.position = Vector2(400, 300)
+	b.size = Vector2(240, 48)
+	layer.add_child(b)
+	b.grab_focus()
+	await get_tree().process_frame
+	var flame: TextureRect = cur.flame
+	var r := b.get_global_rect()
+	check(flame.visible and flame.position.x + flame.size.x <= r.position.x and absf(flame.position.y + flame.size.y * 0.5 - r.get_center().y) <= 2.0,
+		"the flame sits just left of the selected button (%s, button at %s)" % [flame.position, r.position])
+	b.release_focus()
+	await get_tree().process_frame
+	check(not flame.visible, "the flame hides when nothing is selected")
+	layer.queue_free()
+	await get_tree().process_frame
 
 
 func _test_ui_frames() -> void:
@@ -586,6 +631,35 @@ func _test_portraits() -> void:
 	var a: Image = Portraits.portrait("rhys").get_image()
 	var b: Image = Portraits.portrait("ilka").get_image()
 	check(a.get_data() != b.get_data(), "Rhys and Ilka have different faces")
+	# Portraits wear the act like the sprites; everyone outside the party keeps
+	# their base colours.
+	var living := {}
+	for r: String in ["life", "sky"]:
+		for c: Color in PixelArt.ramp(r):
+			living[c.to_rgba32() | 0xFF] = true
+	for id: String in Portraits.PARTY:
+		var base: Image = Portraits.portrait(id, 0).get_image()
+		var burnt: Image = Portraits.portrait(id, 3).get_image()
+		var alive := 0
+		var stray_act := 0
+		for y in Portraits.H:
+			for x in Portraits.W:
+				var c := burnt.get_pixel(x, y)
+				if c.a <= 0.5:
+					continue
+				var k := c.to_rgba32() | 0xFF
+				if living.has(k):
+					alive += 1
+				if not pal.has(k):
+					stray_act += 1
+		check(base.get_data() != burnt.get_data() and alive == 0 and stray_act == 0,
+			"%s's Act III portrait is recoloured, on the palette, with no Life or Sky (%d living, %d stray)" % [id, alive, stray_act])
+	check(is_same(Portraits.portrait("npc_elder", 3), Portraits.portrait("npc_elder", 0)), "townsfolk portraits keep their colours in every act")
+	GameState.new_game()
+	check(is_same(Portraits.portrait("rhys"), Portraits.portrait("rhys", GameState.party_look())), "a portrait follows the party's current look")
+	GameState.flags["descended"] = true
+	check(is_same(Portraits.face("ilka").atlas, Portraits.portrait("ilka", 3)), "after the descent the HUD face is the Act III portrait")
+	GameState.new_game()
 	check(Portraits.for_speaker("") == null and Portraits.for_speaker("???") == null, "narration and the unknown have no portrait")
 	GameState._show_portrait("Ilka")
 	check(GameState._dlg_portrait.visible, "the dialogue box shows Ilka's portrait")

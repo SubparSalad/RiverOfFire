@@ -150,7 +150,8 @@ scripts/town/        Bethabara and its NPCs
 scripts/world/       world map
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
-scripts/ui/          theme, camp menu, battle HUD, Prayer ring, minimap, chatter bubbles
+scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
+                     minimap, chatter bubbles
 scripts/data/        gear, quests, encounters, chatter lines (data only)
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
@@ -167,11 +168,13 @@ tests/               smoke test, screenshot renderer
 - UI frames (`scripts/ui/ui_theme.gd`) follow the style guide: Ash 1 panels
   at 90 percent with a Bronze 3 inked border and olive corners in riveted
   wrought iron, gold leaf only on focus and pressed, a "parchment" frame with
-  INK text for reading surfaces. Still missing: the small flame cursor on the
-  selection, and the Garamond body and Uncial display fonts (Liberation Serif
-  stands in).
+  INK text for reading surfaces, and the small flame cursor
+  (`scripts/ui/flame_cursor.gd`, added by GameState) beside the focused
+  button. Still missing: the Garamond body and Uncial display fonts
+  (Liberation Serif stands in).
 - The per-act party palette swap (`PixelArt.sheet_for_act(id, act)`, data in
   `PixelArt.ACT_SWAPS`) is worn by party walkers and party fighters through
   `GameState.party_look()`: the slice is Act III (`GameState.act`), in Act II
-  dust until `flags.descended` is set on first entering the Gates. Portraits
-  and HUD faces (`scripts/visual/portraits.gd`) still use base colours.
+  dust until `flags.descended` is set on first entering the Gates. Party
+  portraits and HUD faces (`Portraits.portrait(id, act)`) follow the same
+  look; townsfolk portraits keep their base colours.

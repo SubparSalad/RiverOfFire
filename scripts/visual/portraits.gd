@@ -53,6 +53,10 @@ const EXTRA := {
 		"mantle": Color(), "eyes": Color8(90, 100, 110)},
 }
 
+## Party members, whose portraits wear the act's palette swap like their
+## sprites (style guide, "Characters wear the journey").
+const PARTY := ["rhys", "ilka", "tamsin", "pell"]
+
 static var _cache := {}
 
 
@@ -67,21 +71,66 @@ static func has_portrait(id: String) -> bool:
 	return LOOKS.has(id)
 
 
-## A square crop of the face, for small HUD slots.
-static func face(id: String) -> Texture2D:
-	var key := "face:" + id
+## A square crop of the face, for small HUD slots. act as in portrait().
+static func face(id: String, act: int = -1) -> Texture2D:
+	var a := _act_for(id, act)
+	var key := "face:%s@%d" % [id, a]
 	if _cache.has(key):
 		return _cache[key]
 	var at := AtlasTexture.new()
-	at.atlas = portrait(id)
+	at.atlas = portrait(id, a)
 	at.region = FACE_RECT
 	_cache[key] = at
 	return at
 
 
-static func portrait(id: String) -> Texture2D:
-	if _cache.has(id):
-		return _cache[id]
+## The bust for an id. Party members wear an act's palette swap: pass act
+## (0 base, 1 to 4) or leave it at -1 for the party's current look
+## (GameState.party_look()). Everyone else always has their base colours.
+static func portrait(id: String, act: int = -1) -> Texture2D:
+	var a := _act_for(id, act)
+	var key := "%s@%d" % [id, a]
+	if _cache.has(key):
+		return _cache[key]
+	var img := _base_image(id)
+	if a != 0:
+		img = img.duplicate() as Image
+		var cmap := PixelArt.act_color_map(a)
+		for y in H:
+			for x in W:
+				var c := img.get_pixel(x, y)
+				if c.a <= 0.01:
+					continue
+				var k := c.to_rgba32() | 0xFF
+				if cmap.has(k):
+					var q: Color = cmap[k]
+					img.set_pixel(x, y, Color(q.r, q.g, q.b, c.a))
+	var tex := ImageTexture.create_from_image(img)
+	_cache[key] = tex
+	return tex
+
+
+## Which act's colours a portrait wears: 0 for anyone outside the party.
+## Reads GameState through the tree (not by name) so this script stays free
+## of a load cycle with game_state.gd, which preloads it.
+static func _act_for(id: String, act: int) -> int:
+	if not PARTY.has(id):
+		return 0
+	if act >= 0:
+		return act
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return 0
+	var gs := tree.root.get_node_or_null("GameState")
+	if gs and gs.has_method("party_look"):
+		return int(gs.call("party_look"))
+	return 0
+
+
+static func _base_image(id: String) -> Image:
+	var key := "img:" + id
+	if _cache.has(key):
+		return _cache[key]
 	var c: Dictionary = _colours(id)
 	var look: Dictionary = LOOKS.get(id, {"age": "adult"})
 	var img := Image.create(W, H, false, Image.FORMAT_RGBA8)
@@ -89,9 +138,8 @@ static func portrait(id: String) -> Texture2D:
 	_paint(img, c, look)
 	_outline(img)
 	PixelArt.quantize(img)
-	var tex := ImageTexture.create_from_image(img)
-	_cache[id] = tex
-	return tex
+	_cache[key] = img
+	return img
 
 
 static func _colours(id: String) -> Dictionary:
