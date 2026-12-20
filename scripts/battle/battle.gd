@@ -456,8 +456,10 @@ func on_break(who) -> void:
 	if who.team == 1:
 		add_prayer(10.0)
 		hitstop(8)
-		Engine.time_scale = _base_time_scale * 0.3
-		_slow_until = Time.get_ticks_msec() + 250
+		# The Prayer ring's own slow wins while it is open.
+		if not ring.is_open():
+			Engine.time_scale = _base_time_scale * 0.3
+			_slow_until = Time.get_ticks_msec() + 250
 	elif who == controlled:
 		bark(who.display_name, "My guard's broken!")
 

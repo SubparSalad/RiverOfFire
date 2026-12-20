@@ -115,6 +115,7 @@ func _ready() -> void:
 	await _test_flame_cursor()
 	_test_fonts()
 	_test_items_and_saves()
+	await _test_qa_regressions()
 	await _test_camp_menu()
 	await _test_endings()
 	await _test_dialogue_flow()
@@ -793,6 +794,76 @@ func _test_ui_frames() -> void:
 		if not hit:
 			off.append(k)
 	check(off.is_empty(), "UI colours are master-palette steps %s" % str(off))
+
+
+## Bugs found in QA playthroughs, each pinned by a check.
+func _test_qa_regressions() -> void:
+	print("[QA regressions]")
+	# Level-up keeps HP that gear and skills add above the base maximum.
+	GameState.new_game()
+	var hp_skill := ""
+	for sid: String in GameState.SKILLS:
+		if String(GameState.SKILLS[sid].get("stat", "")) == "hp":
+			hp_skill = sid
+			break
+	var m: Dictionary = GameState.party["rhys"]
+	if hp_skill != "":
+		(m["skills"] as Dictionary)[hp_skill] = 5
+	var full: int = GameState.stats("rhys")["max_hp"]
+	m["hp"] = full
+	check(full > int(m["max_hp"]), "Rhys's real max HP is above his base (%d > %d)" % [full, int(m["max_hp"])])
+	GameState.award_exp(int(m["level"]) * 40)
+	check(int(m["hp"]) >= full and int(m["hp"]) <= int(GameState.stats("rhys")["max_hp"]),
+		"a level-up at full HP doesn't lower HP to the base max (%d, real max %d)" % [int(m["hp"]), int(GameState.stats("rhys")["max_hp"])])
+
+	# Retry restores Resolve, Harvest and mercy counted in the lost fight.
+	GameState.new_game()
+	GameState._snapshot = {"party": GameState.party.duplicate(true), "prayer": GameState.prayer, "leader_id": GameState.leader_id,
+		"inventory": GameState.inventory.duplicate(), "formation": [], "resolve": GameState.resolve, "harvest": GameState.harvest,
+		"spared_total": 0}
+	var resolve_before: int = GameState.resolve
+	var harvest_before: int = GameState.harvest
+	GameState.change_resolve(1)
+	GameState.change_harvest(2)
+	GameState.flags["spared_total"] = 1
+	GameState.party = GameState._snapshot["party"].duplicate(true)
+	GameState.resolve = int(GameState._snapshot.get("resolve", GameState.resolve))
+	GameState.harvest = int(GameState._snapshot.get("harvest", GameState.harvest))
+	check(GameState.resolve == resolve_before and GameState.harvest == harvest_before, "the battle snapshot keeps Resolve and Harvest for Retry")
+	var src := FileAccess.get_file_as_string("res://scripts/autoload/game_state.gd")
+	check(src.contains("resolve = int(_snapshot.get(\"resolve\"") and src.contains("\"spared_total\": int(flags"),
+		"retry_battle restores Resolve, Harvest and spared_total from the snapshot")
+	GameState._snapshot = {}
+	GameState.flags.erase("spared_total")
+
+	# A save that can't be read leaves the title usable.
+	GameState.new_game()
+	GameState.save_game()
+	var good := FileAccess.get_file_as_string(GameState.SAVE_PATH)
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(good.substr(0, good.length() / 2))
+	f.close()
+	check(not await GameState.continue_game(), "Continue on a cut-short save reports failure")
+	var title: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(title)
+	await get_tree().process_frame
+	check(title._cont != null and title._cont.disabled, "a cut-short save greys out Continue on the title")
+	title._continue()
+	await get_tree().process_frame
+	check(not title._busy, "a failed Continue leaves the title's buttons working")
+	title.queue_free()
+	f = FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(good)
+	f.close()
+	await get_tree().process_frame
+
+	# A foe that touches the party while the scene is busy wakes up again.
+	var foe: Node3D = load("res://scripts/field/field_enemy.gd").new()
+	foe.set("_fired", true)
+	foe.set("grace", 0.0)
+	foe.rearm()
+	check(not foe.get("_fired") and float(foe.get("grace")) >= 2.0, "a field foe re-arms after a touch that started no battle")
+	foe.free()
 
 
 func _test_items_and_saves() -> void:

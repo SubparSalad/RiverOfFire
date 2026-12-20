@@ -907,7 +907,10 @@ func _page_options() -> void:
 	var test := UiTheme.button("Test connection", 28)
 	test.pressed.connect(func() -> void:
 		status.text = "Asking..."
-		status.text = await AIDialogue.test_connection())
+		var reply: String = await AIDialogue.test_connection()
+		# The page may have changed or the menu closed while waiting.
+		if is_instance_valid(status):
+			status.text = reply)
 	_content.add_child(test)
 	_content.add_child(status)
 	_content.add_child(UiTheme.label("The key is stored in your settings file on this computer.", 24, UiTheme.DIM))

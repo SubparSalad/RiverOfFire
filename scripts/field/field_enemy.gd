@@ -58,3 +58,14 @@ func _physics_process(delta: float) -> void:
 	if dist < 1.3 and grace <= 0.0:
 		_fired = true
 		touched.emit(encounter)
+		# If the scene was busy (a talk, a waystone prayer) no battle starts:
+		# wake up again rather than stand frozen until the map reloads. A
+		# bound method, so the timer is dropped if a battle frees this foe.
+		if is_inside_tree():
+			get_tree().create_timer(1.5).timeout.connect(rearm)
+
+
+## Ready to chase and touch again, after a short grace.
+func rearm() -> void:
+	_fired = false
+	grace = maxf(grace, 2.0)
