@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_tier_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "not_one_lost"
+name = "Not One Lost"
+rescued_min = 412
+rescued_max = 412
+no_marked = true
+summary = "Every house in Harrowmere is lit (John 18:9). On Ilka's route, she reads the list of names aloud."
+order = 3
+source = "[S] John 18:9 (of them which thou gavest me have I lost none); [G] the rescue tier (story bible, \"Layer 2: the rescue tier\")"

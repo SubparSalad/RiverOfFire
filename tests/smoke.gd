@@ -85,6 +85,10 @@ const SCRIPTS := [
 	"res://scripts/data/res/place_data.gd",
 	"res://scripts/data/places.gd",
 	"res://scripts/ui/flame_cursor.gd",
+	"res://scripts/data/res/ending_data.gd",
+	"res://scripts/data/res/ending_tier_data.gd",
+	"res://scripts/data/endings.gd",
+	"res://scripts/ui/ending_viewer.gd",
 ]
 
 var failures: Array[String] = []
@@ -110,6 +114,7 @@ func _ready() -> void:
 	_test_fonts()
 	_test_items_and_saves()
 	await _test_camp_menu()
+	await _test_endings()
 	await _test_town()
 	await _test_recruit_fellowship()
 	await _test_world_map()
@@ -180,7 +185,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 112 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 125 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -901,6 +906,173 @@ func _test_camp_menu() -> void:
 	dbg.close()
 	dbg.queue_free()
 	GameState.debug_mode = false
+	await get_tree().process_frame
+
+
+## Endings as data (story bible, "Branching and endings"): the ten named lead
+## endings and the rescue tiers load from data/, pick() follows the matrix,
+## and the debug room opens each ending's card and closes it on cancel.
+func _test_endings() -> void:
+	print("[endings]")
+	const Endings := preload("res://scripts/data/endings.gd")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	var ids: Array = Endings.ENDINGS.keys()
+	check(ids == ["every_tear", "not_one_lost", "the_gathered", "a_remnant", "through_fire", "the_second_death",
+		"the_eleventh_hour", "one_hour_of_kings", "you_will_be_like_god", "in_his_image"],
+		"the ten named lead endings load from their files in the matrix's order (%s)" % [ids])
+	check(Endings.TIERS.keys() == ["a_remnant", "the_gathered", "not_one_lost"], "the three rescue tiers load in order (%s)" % [Endings.TIERS.keys()])
+	var display: Font = UiT.font("display")
+	var body: Font = UiT.font("regular")
+	var bad: Array[String] = []
+	var priorities := {}
+	for id: String in Endings.ENDINGS:
+		var e: Dictionary = Endings.ENDINGS[id]
+		var ok: bool = String(e["name"]) != "" and String(e["summary"]).length() > 60 and String(e["how"]) != "" \
+			and String(e["last_image"]) != "" and String(e["path"]) in ["way", "babylon", "serpent"] \
+			and (String(e["source"]).contains("[S]") or String(e["source"]).contains("[G]")) \
+			and int(e["harvest_min"]) <= int(e["harvest_max"]) and int(e["rescued_min"]) <= int(e["rescued_max"]) \
+			and not priorities.has(int(e["priority"]))
+		priorities[int(e["priority"])] = id
+		for f: String in (e["requires"] as PackedStringArray) + (e["forbids"] as PackedStringArray):
+			ok = ok and Endings.FLAGS.has(f)
+		var title: String = e["name"]
+		for i in title.length():
+			ok = ok and display.has_char(title.unicode_at(i))
+		var text: String = String(e["how"]) + String(e["summary"]) + String(e["card"]) + String(e["last_image"]) + String(e["path_name"]) + String(e["note"])
+		for i in text.length():
+			var code := text.unicode_at(i)
+			ok = ok and (code < 0x20 or body.has_char(code))
+		if not ok:
+			bad.append(id)
+	check(bad.is_empty(), "every ending has a name, conditions, a summary, a last image, a source tag and its own priority, reads only known flags, and the fonts can set it (bad: %s)" % [bad])
+	check(String(Endings.ENDINGS["every_tear"]["card"]).contains("Revelation 21:4 (KJV)") and String(Endings.ENDINGS["not_one_lost"]["card"]).contains("John 18:9"),
+		"the ending cards quote the KJV with their references")
+	# pick() follows the matrix: first match by priority, then the [G] gap rules.
+	var base := {"lead": "rhys", "harvest": 0, "rescued": 0, "flags": {}, "marked": []}
+	var best: Dictionary = base.duplicate(true)
+	best["harvest"] = 100
+	best["rescued"] = 412
+	best["flags"] = {"hidden_sets": true, "secret_fellowship": true}
+	check(Endings.pick(best) == "every_tear", "a perfect run on the Way is Every Tear (%s)" % Endings.pick(best))
+	var one_short: Dictionary = best.duplicate(true)
+	(one_short["flags"] as Dictionary).erase("secret_fellowship")
+	check(Endings.pick(one_short) == "not_one_lost", "one secret condition missing gives Not One Lost, not Every Tear (%s)" % Endings.pick(one_short))
+	var harvest_short: Dictionary = best.duplicate(true)
+	harvest_short["harvest"] = 99
+	check(Endings.pick(harvest_short) == "not_one_lost", "Every Tear needs Harvest +100 exactly (%s)" % Endings.pick(harvest_short))
+	var marked: Dictionary = best.duplicate(true)
+	marked["marked"] = ["pell"]
+	check(Endings.pick(marked) == "the_gathered" and Endings.rescue_tier(412, true) == "the_gathered",
+		"a Marked companion keeps all 412 out of Not One Lost and Every Tear (%s)" % Endings.pick(marked))
+	var mid: Dictionary = base.duplicate(true)
+	mid["rescued"] = 250
+	check(Endings.pick(mid) == "the_gathered" and Endings.pick(base) == "a_remnant", "200 to 411 rescued is The Gathered, fewer is A Remnant")
+	var careless: Dictionary = mid.duplicate(true)
+	careless["harvest"] = -30
+	check(Endings.pick(careless) == "through_fire", "Harvest -1 to -59 on the Way is Through Fire (%s)" % Endings.pick(careless))
+	var babylon: Dictionary = base.duplicate(true)
+	babylon["harvest"] = -80
+	babylon["flags"] = {"babylon_path": true}
+	check(Endings.pick(babylon) == "one_hour_of_kings", "the Babylon path, captive refused, is One Hour of Kings (%s)" % Endings.pick(babylon))
+	(babylon["flags"] as Dictionary)["captive_freed"] = true
+	check(Endings.pick(babylon) == "the_eleventh_hour", "the Babylon path, captive freed, is The Eleventh Hour (%s)" % Endings.pick(babylon))
+	var fell: Dictionary = best.duplicate(true)
+	(fell["flags"] as Dictionary)["lead_marked"] = true
+	check(Endings.pick(fell) == "the_second_death", "a lead who takes the Mark gets The Second Death, whatever else (%s)" % Endings.pick(fell))
+	var serpent: Dictionary = base.duplicate(true)
+	serpent["flags"] = {"eighth_realm": true}
+	check(Endings.pick(serpent) == "in_his_image", "refusing the throne in the Eighth Realm is In His Image (%s)" % Endings.pick(serpent))
+	(serpent["flags"] as Dictionary)["throne_taken"] = true
+	check(Endings.pick(serpent) == "you_will_be_like_god", "sitting on the throne is You Will Be Like God (%s)" % Endings.pick(serpent))
+	var far_gone: Dictionary = base.duplicate(true)
+	far_gone["harvest"] = -90
+	check(Endings.pick(far_gone) == "through_fire" and Endings.pick({}) == "a_remnant",
+		"runs the matrix leaves out fall back by the [G] rules (Way at -90: %s; empty: %s)" % [Endings.pick(far_gone), Endings.pick({})])
+	check(Endings.rescue_tier(12) == "a_remnant" and Endings.rescue_tier(300) == "the_gathered" and Endings.rescue_tier(412) == "not_one_lost",
+		"the rescue tier follows the count")
+	# The run's own state, and the companion cards.
+	GameState.new_game()
+	var st := GameState.ending_state()
+	check(st["lead"] == "rhys" and st["rescued"] == 0 and st["harvest"] == 0 and (st["party"] as Array) == ["rhys", "ilka"]
+		and Endings.pick(st) == "a_remnant", "a new game would end in A Remnant (%s)" % Endings.pick(st))
+	var solo := Endings.companion_card("ilka", st)
+	GameState.change_affection("rhys", "ilka", 60)
+	var paired := Endings.companion_card("ilka", GameState.ending_state())
+	GameState.flags["marked_ilka"] = true
+	var st2 := GameState.ending_state()
+	check(solo.contains("solo epilogue") and paired.contains("Rhys Kade") and paired.contains("wedding")
+		and Endings.companion_card("ilka", st2).contains("Took the Mark") and (st2["marked"] as Array) == ["ilka"]
+		and Endings.companion_card("rhys", st2).contains("solo epilogue"),
+		"companion cards follow affection and the Mark (%s / %s)" % [solo, paired])
+	GameState.flags["marked_rhys"] = true
+	var st3 := GameState.ending_state()
+	check((st3["marked"] as Array) == ["ilka"] and Endings.companion_card("rhys", st3).contains("The lead"),
+		"the lead is never a Marked companion: their own Mark is the lead_marked flag (%s)" % [st3["marked"]])
+	GameState.new_game()
+	# The debug room: the ending line, the rescue editor and the viewer.
+	GameState.debug_mode = true
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	menu._show_page("Debug", false)
+	await get_tree().process_frame
+	var would: Label = menu.find_child("EndingWould", true, false)
+	check(would != null and would.text.contains("A Remnant"), "the debug room names the ending this run would reach (%s)" % (would.text if would else "no line"))
+	var rb: Button = null
+	for b in menu.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Rescued:"):
+			rb = b
+	for i in 4:
+		if rb:
+			rb.pressed.emit()
+	check(rb != null and GameState.swallowed_rescued == 200 and rb.text.contains("200") and would != null and would.text.contains("The Gathered"),
+		"the debug room edits the rescue count and the ending line follows (%d, %s)" % [GameState.swallowed_rescued, would.text if would else ""])
+	for i in 5:
+		if rb:
+			rb.pressed.emit()
+	var top := GameState.swallowed_rescued
+	if rb:
+		rb.pressed.emit()
+	check(top == 412 and GameState.swallowed_rescued == 0, "the rescue count stops at 412 and wraps to 0 (%d)" % top)
+	var buttons := 0
+	for id: String in Endings.ENDINGS:
+		if menu.find_child("Ending_" + id, true, false) is Button:
+			buttons += 1
+	check(buttons == Endings.ENDINGS.size(), "the debug room has a button for every ending (%d)" % buttons)
+	var eb: Button = menu.find_child("Ending_not_one_lost", true, false)
+	if eb:
+		eb.grab_focus()
+		eb.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var viewer: Node = menu.get_node_or_null("EndingViewer")
+	var vname: Label = viewer.find_child("EndingName", true, false) if viewer else null
+	var close: Button = viewer.find_child("Close", true, false) if viewer else null
+	var cards: Node = viewer.find_child("Companions", true, false) if viewer else null
+	var paper: PanelContainer = viewer.find_child("Parchment", true, false) if viewer else null
+	check(viewer != null and viewer.call("is_open") and vname != null and vname.text == "Not One Lost",
+		"an ending button opens that ending's card (%s)" % (vname.text if vname else "no card"))
+	check(paper != null and paper.get_theme_stylebox("panel") == UiT.frame("parchment") and vname != null
+		and vname.get_theme_font("font") == display, "the card is a parchment reading surface with the name in the title face")
+	check(cards != null and cards.get_child_count() == GameState.party_order.size(), "the card has a companion line for each party member")
+	check(close != null and menu.get_viewport().gui_get_focus_owner() == close, "the card's Close button holds focus for the pad")
+	var ev := InputEventAction.new()
+	ev.action = "ui_cancel"
+	ev.pressed = true
+	get_viewport().push_input(ev)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not is_instance_valid(viewer) and menu.is_open() and menu.get_viewport().gui_get_focus_owner() == eb,
+		"cancel closes the card, keeps the menu open and gives focus back to the ending's button")
+	var v2 := menu.open_ending("in_his_image")
+	await get_tree().process_frame
+	menu.close()
+	await get_tree().process_frame
+	check(not is_instance_valid(v2), "closing the menu closes an open card")
+	menu.queue_free()
+	GameState.debug_mode = false
+	GameState.new_game()
 	await get_tree().process_frame
 
 

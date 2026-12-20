@@ -23,6 +23,8 @@ extends RefCounted
 ##   data/regions/<id>.tres        RegionData -> regions(), WorldTerrain.REGIONS
 ##   data/dressings/<id>.tres      DressingData -> dressings(), WorldTerrain.DRESSINGS
 ##   data/places/<id>.tres         PlaceData  -> places(), Places.PLACES (towns and dungeons)
+##   data/endings/<id>.tres        EndingData -> endings(), Endings.ENDINGS (the named lead endings)
+##   data/ending_tiers/<id>.tres   EndingTierData -> ending_tiers(), Endings.TIERS (rescue tiers)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -118,6 +120,16 @@ static func dressings() -> Dictionary:
 
 static func places() -> Dictionary:
 	return table("places")
+
+
+## The ten named lead endings, in the matrix's order, and the rescue tiers
+## that lie on top of them (story bible, "Branching and endings").
+static func endings() -> Dictionary:
+	return table("endings")
+
+
+static func ending_tiers() -> Dictionary:
+	return table("ending_tiers")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().

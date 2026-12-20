@@ -83,6 +83,14 @@ func _ready() -> void:
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
+	# The debug room's ending viewer: The Gathered's card, past Tobin's 300.
+	GameState.swallowed_rescued = 312
+	GameState.change_affection("rhys", "ilka", 60)
+	town.menu.open_ending("the_gathered")
+	await _settle(0.4)
+	await _shot("debug_ending")
+	GameState.swallowed_rescued = 0
+	GameState.change_affection("rhys", "ilka", -60)
 	town.menu.close()
 	# Hold the dialogue box open (auto_advance would close it at once).
 	GameState.auto_advance = false

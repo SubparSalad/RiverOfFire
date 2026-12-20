@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "one_hour_of_kings"
+name = "One Hour of Kings"
+path = "babylon"
+path_name = "Babylon"
+note = ""
+lead = ""
+harvest_min = -100
+harvest_max = -60
+rescued_min = 0
+rescued_max = 412
+no_marked = false
+requires = PackedStringArray("babylon_path")
+forbids = PackedStringArray("captive_freed", "eighth_realm")
+how = "Harvest -60 or lower. The Babylon path, and the lead refuses the captive on the Shore."
+summary = "The lead is crowned and Marked, rules one hour with the Beast in a seraph rig of their own, and falls on the Gathering Field (Rev 17:12-14, 19:19-21). The epilogue is told by the companions the lead fought, rebuilding Harrowmere without them. The lead's name is not said in it."
+card = "\"These have one mind, and shall give their power and strength unto the beast... and the Lamb shall overcome them.\" · Revelation 17:13-14 (KJV)"
+rescue_tier = false
+companion_cards = false
+last_image = "After silent credits the holy city still comes down, over the field the lead was crowned on: a world they are not in."
+lead_frame = false
+priority = 5
+order = 8
+source = "[S] Rev 17:12-14, 19:19-21 (ten kings, one hour with the beast); [G] the ending and its conditions (story bible, \"Branching and endings\"; script/endings/30-endings.md)"

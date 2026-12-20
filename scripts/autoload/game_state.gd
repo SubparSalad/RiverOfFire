@@ -797,6 +797,29 @@ func change_resolve(amount: int) -> void:
 	resolve = clampi(resolve + amount, 0, 100)
 
 
+## What the endings read from this run (scripts/data/endings.gd: pick(), the
+## rescue tier and the companion cards in the debug room's ending viewer):
+## the lead, Harvest, the Swallowed rescued, the story flags, the companions
+## who took the Mark ("marked_<id>" flags; the lead's own Mark is the
+## "lead_marked" flag, so the lead is never in that list), and the party's
+## names, Resolve and affection. [G] The slice has no choice of lead yet, so
+## the walking leader stands in for it when it is Rhys or Ilka (Rhys
+## otherwise): making Ilka the leader previews her route.
+func ending_state() -> Dictionary:
+	var lead: String = leader_id if leader_id == "rhys" or leader_id == "ilka" else "rhys"
+	var marked: Array[String] = []
+	var names := {}
+	for id: String in party_order:
+		names[id] = String(party[id]["name"]) if party.has(id) else id
+		if id != lead and flags.get("marked_" + id, false):
+			marked.append(id)
+	return {
+		"lead": lead, "harvest": harvest, "rescued": swallowed_rescued, "flags": flags.duplicate(),
+		"marked": marked, "party": party_order.duplicate(), "names": names, "resolve": resolve,
+		"affection": affection.duplicate(),
+	}
+
+
 func restore_party() -> void:
 	for id: String in party:
 		party[id]["hp"] = stats(id)["max_hp"]

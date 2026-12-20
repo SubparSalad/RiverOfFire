@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_tier_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "a_remnant"
+name = "A Remnant"
+rescued_min = 0
+rescued_max = 199
+no_marked = false
+summary = "Harrowmere is rebuilt as a small camp. The survivors name the empty houses after the ones still below."
+order = 1
+source = "[G] the rescue tier (story bible, \"Layer 2: the rescue tier\"); a remnant, after Rom 11:5 [S]"
