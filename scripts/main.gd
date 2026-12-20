@@ -1,6 +1,6 @@
 extends Control
 ## Title screen: the Gates of Hades in firelight behind a gothic menu.
-## New Game, Continue (when a save exists), Options, Quit.
+## New Game, Continue (when a save exists), Co-op, Options, Quit.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
@@ -54,6 +54,7 @@ func _ready() -> void:
 		sum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_menu.add_child(sum)
 		_first = cont
+	_add_button("Co-op", func() -> void: _options.open_page_only("Co-op"))
 	_add_button("Options", _open_options)
 	_add_button("Quit", func() -> void: get_tree().quit())
 

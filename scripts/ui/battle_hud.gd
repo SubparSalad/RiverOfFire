@@ -33,6 +33,8 @@ var _ally_rows: Array = []
 var _prayer_bars: Array[ProgressBar] = []
 var _prayer_text: Label
 var _help: Label
+## Co-op: who is waiting for a member, and the join hint.
+var _coop_line: Label
 var _boss_box: VBoxContainer
 var _boss_bar: ProgressBar
 var _boss_pips: Label
@@ -155,6 +157,13 @@ func setup(b) -> void:
 	_help.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	add_child(_help)
 
+	# Co-op line, top left under the area name: join hint and who waits.
+	_coop_line = GameState.label("", 24, BONE)
+	_coop_line.name = "CoopLine"
+	_coop_line.position = Vector2(32, 24)
+	_coop_line.visible = false
+	add_child(_coop_line)
+
 	# King bar, top centre.
 	_boss_box = VBoxContainer.new()
 	_boss_box.anchor_left = 0.22
@@ -227,8 +236,10 @@ func _process(_delta: float) -> void:
 	if battle == null:
 		return
 	var c = battle.controlled
+	var coop: bool = Coop.is_coop()
 	if c and is_instance_valid(c):
-		_main_name.text = c.display_name + ("" if c.is_alive() else "  (down)")
+		_main_name.text = ("P1 · " if coop else "") + c.display_name + ("" if c.is_alive() else "  (down)")
+		_main_name.add_theme_color_override("font_color", Coop.color(0) if coop else GOLD)
 		_main_hp_text.text = "HP  %d / %d      Ward  %s" % [c.hp, c.max_hp, pips_text(c)]
 		_main_hp.max_value = c.max_hp
 		_main_hp.value = c.hp
@@ -242,7 +253,9 @@ func _process(_delta: float) -> void:
 		var num: Label = row["num"]
 		row["card"].visible = f != c
 		row["card"].modulate = Color(1, 1, 1) if f.is_alive() else Color(0.55, 0.45, 0.45)
-		lab.text = f.display_name
+		var who: int = int(f.pilot) if coop and f.controlled else -1
+		lab.text = ("P%d · " % (who + 1) if who >= 0 else "") + f.display_name
+		lab.add_theme_color_override("font_color", Coop.color(who) if who >= 0 else BONE)
 		num.text = "%d / %d" % [f.hp, f.max_hp] if f.is_alive() else "(down)"
 		row["hp"].max_value = f.max_hp
 		row["hp"].value = f.hp
@@ -290,8 +303,29 @@ func _process(_delta: float) -> void:
 		if gp >= 0.0:
 			_gate_bar.value = gp * 100.0
 			_gate_text.text = "THE GATES ARE CLOSING   hold them: %d / %d hits" % [b.gate_hits, battle.gate_hits_needed]
+	_update_coop_line()
 	_update_pips()
 	_bark.visible = not battle.ring.is_open()
+
+
+## Co-op: names the players waiting for a free member and, when a controller
+## nobody holds is connected, how to join.
+func _update_coop_line() -> void:
+	var parts: Array[String] = []
+	for i in range(1, Coop.count()):
+		if battle.pilot_of(i) == null:
+			parts.append("P%d waiting" % (i + 1))
+	if Coop.join_open and Coop.count() < Coop.MAX_PLAYERS and _free_pad():
+		parts.append("Start on another controller: join")
+	_coop_line.text = "   ·   ".join(parts)
+	_coop_line.visible = not parts.is_empty()
+
+
+func _free_pad() -> bool:
+	for pad: int in Input.get_connected_joypads():
+		if Coop.player_with_device(pad) < 0:
+			return true
+	return false
 
 
 ## Ward pips over every enemy (iron shields), Broken countdown.

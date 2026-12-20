@@ -16,6 +16,7 @@ extends CanvasLayer
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
+const CoopPage := preload("res://scripts/ui/coop_page.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const Endings := preload("res://scripts/data/endings.gd")
 const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
@@ -45,6 +46,29 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_build()
+	Coop.changed.connect(_on_coop_changed)
+
+
+## A player joined or left, or picked a member: redraw the Co-op page and
+## keep focus on the same row's control where it still exists.
+func _on_coop_changed() -> void:
+	if not visible or _page != "Co-op":
+		return
+	var f := get_viewport().gui_get_focus_owner()
+	var path := ""
+	if f != null and _content.is_ancestor_of(f):
+		path = String(_content.get_path_to(f))
+	_show_page("Co-op", path == "")
+	if path != "":
+		_refocus.call_deferred(path)
+
+
+func _refocus(path: String) -> void:
+	var n := _content.get_node_or_null(path)
+	if n is Control and (n as Control).is_visible_in_tree():
+		(n as Control).grab_focus()
+	else:
+		_focus_first()
 
 
 func is_open() -> bool:
@@ -68,18 +92,24 @@ func open() -> void:
 
 ## Title screen: just the Options page.
 func open_options_only() -> void:
+	open_page_only("Options")
+
+
+## Title screen: one page on its own (Options, Co-op).
+func open_page_only(p: String) -> void:
 	_options_only = true
 	visible = true
 	GameState.menu_open = true
 	_cmd_panel.visible = false
 	_party_box.get_parent().visible = false
-	_show_page("Options", true)
+	_show_page(p, true)
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Coop.join_open = false
 	if not _options_only:
 		get_tree().paused = false
 	GameState.menu_open = false
@@ -264,6 +294,8 @@ func _toast_text(text: String) -> void:
 func _show_page(p: String, focus: bool) -> void:
 	_page = p
 	_clear()
+	# Joining is open while the Co-op page is shown (Start on a free pad).
+	Coop.join_open = p == "Co-op"
 	_content_title.text = p
 	match p:
 		"Items":
@@ -286,6 +318,8 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_tactics()
 		"Gifts & Arts":
 			_page_skills()
+		"Co-op":
+			CoopPage.build(_content)
 		"Options":
 			_page_options()
 		"Save":
@@ -821,6 +855,11 @@ func _page_tactics() -> void:
 		_refresh_party())
 	_content.add_child(lead)
 	_content.add_child(UiTheme.label("The leader is who you control when a battle starts.", 24, UiTheme.DIM))
+	# Co-op lives under Tactics: the command list has no room for another line.
+	var coop := UiTheme.button("Co-op players  (%d)" % Coop.count(), 30)
+	coop.name = "CoopButton"
+	coop.pressed.connect(func() -> void: _show_page("Co-op", true))
+	_content.add_child(coop)
 
 
 func _page_skills() -> void:

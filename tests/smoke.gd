@@ -3069,6 +3069,82 @@ func _test_online() -> void:
 	print("[online]")
 
 
-## Co-op lobby and HUD [G]: filled in by the menu work.
+## Co-op page and HUD [G]: who plays on which device, member picks, leaving,
+## and the P-tags in a co-op battle.
 func _test_coop_lobby() -> void:
 	print("[co-op lobby]")
+	Coop.reset()
+	GameState.new_game()
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	menu._show_page("Tactics", false)
+	var coop_btn: Button = menu._content.find_child("CoopButton", true, false)
+	check(coop_btn != null, "the Tactics page has a Co-op players button")
+	if coop_btn != null:
+		coop_btn.pressed.emit()
+	else:
+		menu._show_page("Co-op", true)
+	await get_tree().process_frame
+	check(menu._page == "Co-op", "the button opens the Co-op page")
+	await get_tree().process_frame
+	check(Coop.join_open, "the Co-op page opens joining")
+	check(menu._content.find_child("CoopPlayer1", true, false) != null, "player 1 has a row")
+	_pad_button(2, JOY_BUTTON_START)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(Coop.count() == 2 and menu.is_open(), "Start on a free pad joins from the page and keeps the menu open")
+	var row2: Node = menu._content.find_child("CoopPlayer2", true, false)
+	check(row2 != null, "the new player gets a row")
+	if row2 != null:
+		var pick: Button = row2.find_child("Member", true, false)
+		pick.pressed.emit()
+		await get_tree().process_frame
+		check(Coop.players[1]["member"] == GameState.party_order[0], "the member button picks who player 2 fights as")
+		row2 = menu._content.find_child("CoopPlayer2", true, false)
+		var leave: Button = row2.find_child("Leave", true, false)
+		leave.pressed.emit()
+		await get_tree().process_frame
+	check(Coop.count() == 1 and menu._content.find_child("CoopPlayer2", true, false) == null, "Leave removes player 2")
+	menu._show_page("Items", false)
+	check(not Coop.join_open, "leaving the page closes joining")
+	menu._show_page("Co-op", false)
+	menu.close()
+	check(not Coop.join_open, "closing the menu closes joining")
+	menu.queue_free()
+	var title: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(title)
+	await get_tree().process_frame
+	var has_coop := false
+	for b in title.find_children("*", "Button", true, false):
+		if (b as Button).text == "Co-op":
+			has_coop = true
+	check(has_coop, "the title screen has a Co-op button")
+	title.queue_free()
+	await get_tree().process_frame
+
+	# HUD: P-tags in the players' colours.
+	Coop.last_device = -2
+	Coop.join(0)
+	GameState.new_game()
+	var battle = BattleScene.instantiate()
+	battle.encounter = "drones_a"
+	battle.auto_return = false
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	await get_tree().process_frame
+	check(battle.hud._main_name.text.begins_with("P1 · "), "the main panel names player 1 (%s)" % battle.hud._main_name.text)
+	var tagged := false
+	for row: Dictionary in battle.hud._ally_rows:
+		if row["label"].text.begins_with("P2 · ") and row["label"].get_theme_color("font_color") == Coop.color(1):
+			tagged = true
+	check(tagged, "player 2's card carries P2 in their colour")
+	Coop.join(1)
+	Coop.join(3)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(battle.hud._coop_line.visible and "P4 waiting" in battle.hud._coop_line.text, "a player with no free member shows as waiting")
+	battle.queue_free()
+	Coop.reset()
+	await get_tree().process_frame

@@ -80,6 +80,16 @@ func _ready() -> void:
 	town.menu._show_page("Craft", false)
 	await _settle(0.3)
 	await _shot("camp_craft")
+	# The Co-op page with three players on their pads.
+	Coop.reset()
+	Coop.last_device = -2
+	Coop.join(0)
+	Coop.join(1)
+	Coop.set_member(1, "ilka")
+	town.menu._show_page("Co-op", false)
+	await _settle(0.3)
+	await _shot("camp_coop")
+	Coop.reset()
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
