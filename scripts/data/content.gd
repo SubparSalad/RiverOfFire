@@ -22,6 +22,7 @@ extends RefCounted
 ##   data/specialties/<id>.tres    SpecialtyData -> specialties(), GameState.SPECIALTIES
 ##   data/regions/<id>.tres        RegionData -> regions(), WorldTerrain.REGIONS
 ##   data/dressings/<id>.tres      DressingData -> dressings(), WorldTerrain.DRESSINGS
+##   data/places/<id>.tres         PlaceData  -> places(), Places.PLACES (towns and dungeons)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -113,6 +114,10 @@ static func regions() -> Dictionary:
 
 static func dressings() -> Dictionary:
 	return table("dressings")
+
+
+static func places() -> Dictionary:
+	return table("places")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().

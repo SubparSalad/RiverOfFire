@@ -29,16 +29,11 @@ const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
 const WorldStreamer := preload("res://scripts/world/world_streamer.gd")
 const DryRiver := preload("res://scripts/world/regions/dry_river.gd")
 
+const Places := preload("res://scripts/data/places.gd")
+
 const TOWN_POS := DryRiver.TOWN_POS
 const CRATER_POS := DryRiver.CRATER_POS
-const ENTER_RADIUS := 6.0
 const START := DryRiver.START
-
-## [display name, where, what entering does]
-const PLACES := {
-	"town": ["Bethabara", TOWN_POS, "Enter Bethabara"],
-	"crater": ["Harrowmere Crater", CRATER_POS, "Descend into the crater"],
-}
 
 ## Where things are in the valley [G].
 const WOODS_NORTH := DryRiver.WOODS_NORTH
@@ -61,6 +56,9 @@ var terrain: WorldTerrain
 var streamer: WorldStreamer
 ## The region the leader stands in.
 var region := ""
+## Towns and dungeons that can be entered from the map now (data/places/,
+## in open regions): id -> PlaceData.to_dict().
+var places := {}
 
 var _hud: CanvasLayer
 var _title: Label
@@ -91,8 +89,10 @@ func _ready() -> void:
 	_build_sky()
 	var at := _spawn_point()
 	region = terrain.region_at(at.x, at.z)
+	GameState.place_name = region_name()
 	streamer.build_now(region)
 	streamer.update(at)
+	_find_places()
 	_spawn_party(at)
 	_spawn_enemies()
 	_build_hud()
@@ -110,6 +110,14 @@ func _spawn_point() -> Vector3:
 	if not terrain.walkable(at.x, at.z):
 		at = START
 	return at
+
+
+## The towns and dungeons in regions open in this act.
+func _find_places() -> void:
+	places.clear()
+	for id: String in Places.PLACES:
+		if terrain.is_open(Places.PLACES[id]["region"]):
+			places[id] = Places.PLACES[id]
 
 
 func region_name() -> String:
@@ -194,6 +202,7 @@ func _set_look(l: Dictionary) -> void:
 ## The leader crossed into another region: its name, its look.
 func _enter_region(id: String) -> void:
 	region = id
+	GameState.place_name = region_name()
 	if _title != null:
 		_title.text = region_name()
 	GameState.area_banner(region_name())
@@ -210,8 +219,10 @@ func redress() -> void:
 		leader.seed_trail(Vector3(0, 0, 1))
 	_last_ok = leader.position
 	region = terrain.region_at(leader.position.x, leader.position.z)
+	GameState.place_name = region_name()
 	streamer.build_now(region)
 	streamer.update(leader.position)
+	_find_places()
 	if _title != null:
 		_title.text = region_name()
 	_show_look(terrain.dressing_of(region), true)
@@ -498,8 +509,8 @@ func _process(delta: float) -> void:
 		label = spots[spot][0]
 		action = spots[spot][2]
 	elif near != "":
-		label = PLACES[near][0]
-		action = PLACES[near][2]
+		label = places[near]["map_label"]
+		action = places[near]["prompt"]
 	_place_label.text = label
 	_prompt.text = "" if action == "" or _busy or not GameState.can_interact() \
 		else "%s  %s" % [GameState.btn("interact"), action]
@@ -520,9 +531,9 @@ func _place_camera(snap: bool) -> void:
 
 
 func _nearest_place() -> String:
-	for id: String in PLACES:
-		var p: Vector3 = PLACES[id][1]
-		if Vector2(p.x - leader.position.x, p.z - leader.position.z).length() < ENTER_RADIUS + (6.0 if id == "crater" else 4.0):
+	for id: String in places:
+		var p: Vector3 = places[id]["map_pos"]
+		if Vector2(p.x - leader.position.x, p.z - leader.position.z).length() < float(places[id]["enter_radius"]):
 			return id
 	return ""
 
@@ -545,16 +556,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			enter(near)
 
 
+## Walk into a town or a dungeon: its file says where the party appears
+## inside and which quest stage entering sets.
 func enter(id: String) -> void:
 	_busy = true
 	GameState.world_pos = Vector3(leader.position.x, 0, leader.position.z)
-	if id == "town":
-		GameState.town_pos = Vector3(0, 0, -20.0)
-		await GameState.go_to("town")
+	var p: Dictionary = places[id]
+	if p["quest"] != "":
+		GameState.quest_set(p["quest"], int(p["quest_stage"]))
+	if p["location"] == "town":
+		GameState.town_pos = p["arrive"]
 	else:
-		GameState.quest_set("expedition", 2)
-		GameState.leader_pos = GameState.START_POS
-		await GameState.go_to("gates")
+		GameState.leader_pos = p["arrive"]
+	await GameState.go_to(p["location"])
 
 
 # --- HUD ----------------------------------------------------------------------------
@@ -563,7 +577,9 @@ func enter(id: String) -> void:
 ## region, quest spots, and anything standing on the map that wants a word
 ## (Uniques, the pack leader).
 func _minimap_markers() -> Array:
-	var out: Array = [[TOWN_POS, Color(0.55, 0.8, 0.95), "door"], [CRATER_POS, Color(0.93, 0.45, 0.2), "door"]]
+	var out: Array = []
+	for id: String in places:
+		out.append([places[id]["map_pos"], places[id]["marker_color"], "door"])
 	if region != "":
 		for p: Array in terrain.passes_of(region):
 			out.append([p[0], UiTheme.PARCHMENT, "door"])

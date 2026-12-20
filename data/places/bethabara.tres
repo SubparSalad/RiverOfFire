@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/place_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bethabara"
+name = "Bethabara"
+kind = "town"
+region = "dry_river"
+map_pos = Vector3(-30, 0, 30)
+enter_radius = 10.0
+prompt = "Enter Bethabara"
+marker_color = Color(0.55, 0.8, 0.95, 1)
+location = "town"
+arrive = Vector3(0, 0, -20)
+chatter = "town"
+npcs = "bethabara"
+shop = "lydia"
+inn_cost = 10
+fellowship = "bethabara_inn"
+order = 1
+source = "[S] Bethabara beyond Jordan, where John baptized, John 1:28; the town of the Way that stands there is [G]"

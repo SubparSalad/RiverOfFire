@@ -15,6 +15,7 @@ const TOMB_SITES := [[0, 0.72, 1.0], [1, 0.25, -1.0], [1, 0.55, 1.0], [1, 0.8, -
 static var _hills: FastNoiseLite = _make_noise()
 
 var _grass := PackedVector3Array()
+var _tries := 0
 
 
 static func _make_noise() -> FastNoiseLite:
@@ -133,9 +134,9 @@ func _trees() -> void:
 ## Thin, dry grass in the hollows.
 func _points() -> void:
 	var want := int(16000 * float(look("grass", 1.0)) * float(data.get("greenery", 1.0)))
-	var tries := 0
-	while _grass.size() < want and tries < want * 6:
-		tries += 1
+	var stop := _tries + SAMPLE_BATCH
+	while _grass.size() < want and _tries < want * 6 and _tries < stop:
+		_tries += 1
 		var p := center + Vector3(rng.randf_range(-56, 56), 0, rng.randf_range(-56, 56))
 		if track_dist(p.x, p.z) < 1.4 or height(p.x, p.z) > 5.0:
 			continue
@@ -143,6 +144,9 @@ func _points() -> void:
 		if rng.randf() > clampf(0.6 + n * 1.4, 0.1, 1.0):
 			continue
 		_grass.append(_y(p))
+	if _grass.size() < want and _tries < want * 6:
+		more.append(_points)
+		return
 	var tint_a: Color = look("grass_a", Color(0.34, 0.5, 0.17))
 	var tint_b: Color = look("grass_b", Color(0.56, 0.62, 0.24))
 	more.append_array(grass_steps(_grass, 0.02, tint_a.lerp(Color(0.5, 0.46, 0.26), 0.5), tint_b.lerp(Color(0.64, 0.56, 0.32), 0.5)))

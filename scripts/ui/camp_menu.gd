@@ -228,7 +228,7 @@ func _refresh_party() -> void:
 		_party_box.add_child(cell)
 		w += 96
 	var t := int(GameState.play_time)
-	var where: String = {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(GameState.location, "")
+	var where: String = GameState.place_name if GameState.place_name != "" else GameState.place_for(GameState.location)
 	_info.text = "%s\nDenarii  %d\nTime  %d:%02d\nSwallowed  %d / 412" % [where, GameState.denarii, t / 3600, (t / 60) % 60, GameState.swallowed_rescued]
 
 

@@ -23,9 +23,9 @@ var terrain: WorldTerrain
 var regions := {}
 ## Builds in progress: [region node, its steps, the next step's index].
 var _queue: Array = []
-## For tests and the debug overlay: steps run, frames that ran any, the
-## longest single step in microseconds.
-var stats := {"steps": 0, "frames": 0, "max_step_usec": 0}
+## For tests and tuning: steps run, frames that ran any, and the longest
+## single step (microseconds, and which region and step it was).
+var stats := {"steps": 0, "frames": 0, "max_step_usec": 0, "max_step": ""}
 
 
 func setup(t: WorldTerrain) -> void:
@@ -106,7 +106,10 @@ func _run_step(job: Array) -> bool:
 		var t0 := Time.get_ticks_usec()
 		list[i].call()
 		stats["steps"] = int(stats["steps"]) + 1
-		stats["max_step_usec"] = maxi(int(stats["max_step_usec"]), Time.get_ticks_usec() - t0)
+		var took := Time.get_ticks_usec() - t0
+		if took > int(stats["max_step_usec"]):
+			stats["max_step_usec"] = took
+			stats["max_step"] = "%s.%s" % [r.id, list[i].get_method()]
 		i += 1
 		if not r.more.is_empty():
 			var added: Array = r.more.duplicate()

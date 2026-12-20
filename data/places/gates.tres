@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/place_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gates"
+name = "The Gates of Hades"
+kind = "dungeon"
+region = "dry_river"
+map_pos = Vector3(35, 0, -35)
+map_label = "Harrowmere Crater"
+enter_radius = 12.0
+prompt = "Descend into the crater"
+marker_color = Color(0.93, 0.45, 0.2, 1)
+location = "gates"
+arrive = Vector3(0, 0, 40)
+quest = "expedition"
+quest_stage = 2
+area = "gates"
+chatter = "gates"
+order = 2
+source = "[S] the gates of Hades, Matt 16:18; the realm as a place is [T]; the crater over Harrowmere is [G]"

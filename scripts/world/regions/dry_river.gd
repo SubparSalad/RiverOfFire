@@ -31,6 +31,7 @@ var crater_light: OmniLight3D
 var _time := 0.0
 var _lush := PackedVector3Array()
 var _dry := PackedVector3Array()
+var _tries := 0
 
 
 ## Bethabara's plateau and the crater: a raised rim around a sunken bowl.
@@ -54,8 +55,8 @@ static func road_dist(p: Vector3) -> float:
 
 func steps() -> Array[Callable]:
 	var out := terrain_steps()
-	out.append_array([_stream, _bethabara_model, _crater_model, _mesas_and_walls, _boulders, _trees, _woods,
-		_shingle, _scrub, _meadow_points, _road, pass_markers, locust_swarms])
+	out.append_array([_stream, _bethabara_model, _crater_model, _mesas_and_walls, _boulders, _stream_trees, _groves,
+		_woods, _shingle, _scrub, _meadow_points, _road, pass_markers, locust_swarms])
 	return out
 
 
@@ -244,9 +245,9 @@ func _boulders() -> void:
 				rng, k == 0, 0.0, "sand")
 
 
-## Willows and oaks along the stream, olive groves on the slopes, cypress
-## spires, and only dead snags near the crater where the dark has reached.
-func _trees() -> void:
+## Willows and oaks along the stream, and only dead snags near the crater
+## where the dark has reached.
+func _stream_trees() -> void:
 	for i in 46:
 		var z := rng.randf_range(-52, 52)
 		var p := Vector3(terrain.river_x(z) + (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(4.0, 9.0), 0, z)
@@ -256,6 +257,10 @@ func _trees() -> void:
 			dead_tree(_y(p))
 		else:
 			tree_or_snag(_y(p) + Vector3(0, -0.1, 0), rng.randf_range(3.0, 4.6), "oak")
+
+
+## Olive groves on the slopes and cypress spires.
+func _groves() -> void:
 	for g: Vector3 in [Vector3(-38, 0, 40), Vector3(-12, 0, 44), Vector3(-44, 0, -16), Vector3(30, 0, 30)]:
 		for k in 7:
 			var p := g + Vector3(float(k % 3) * 3.2 - 3.2, 0, float(k / 3) * 3.2 - 3.2) + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.6, 0.6))
@@ -351,9 +356,9 @@ func _scrub() -> void:
 ## much there is.
 func _meadow_points() -> void:
 	var want := int(18000 * float(look("grass", 1.0)))
-	var tries := 0
-	while _lush.size() + _dry.size() < want and tries < want * 5:
-		tries += 1
+	var stop := _tries + SAMPLE_BATCH
+	while _lush.size() + _dry.size() < want and _tries < want * 5 and _tries < stop:
+		_tries += 1
 		var p := Vector3(rng.randf_range(-56, 56), 0, rng.randf_range(-56, 56))
 		var dc := p.distance_to(CRATER_POS)
 		if dc < 17.0 or absf(p.x - terrain.river_x(p.z)) < 2.2 or road_dist(p) < 1.1:
@@ -370,6 +375,9 @@ func _meadow_points() -> void:
 			_dry.append(_y(p))
 		else:
 			_lush.append(_y(p))
+	if _lush.size() + _dry.size() < want and _tries < want * 5:
+		more.append(_meadow_points)
+		return
 	# The tufts themselves are built a few thousand at a time, next.
 	more.append_array(grass_steps(_lush, look("flowers", 0.09), look("grass_a", Color(0.34, 0.5, 0.17)),
 		look("grass_b", Color(0.56, 0.62, 0.24))))

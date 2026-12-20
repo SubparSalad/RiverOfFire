@@ -17,6 +17,7 @@ const LANDING := Vector3(-24, 0, -146)
 
 var _grass := PackedVector3Array()
 var _reeds := PackedVector3Array()
+var _tries := 0
 
 
 static func shape(x: float, z: float, h: float) -> float:
@@ -33,7 +34,7 @@ static func blocks(x: float, z: float) -> bool:
 
 func steps() -> Array[Callable]:
 	var out := terrain_steps()
-	out.append_array([_water, _river, _jetty, build_walls.bind("sand"), _boulders, _trees, _points, pass_markers, locust_swarms])
+	out.append_array([_water, _river, _jetty, build_walls.bind("sand"), _boulders, _shore_trees, _groves, _points, pass_markers, locust_swarms])
 	return out
 
 
@@ -187,13 +188,17 @@ func _boulders() -> void:
 				rng, k == 0, 0.0, "sand")
 
 
-## Oaks and olive groves on the hills round the lake, cypress on the ridges.
-func _trees() -> void:
+## Oaks on the hills round the lake.
+func _shore_trees() -> void:
 	for i in 40:
 		var a := rng.randf() * TAU
 		var p := LAKE + Vector3(cos(a), 0, sin(a)) * rng.randf_range(LAKE_R + 6.0, LAKE_R + 18.0)
 		if clear(p) and absf(p.x - center.x) < 52.0 and absf(p.z - center.z) < 52.0:
 			tree_or_snag(_y(p) + Vector3(0, -0.1, 0), rng.randf_range(3.2, 4.8), "oak")
+
+
+## Olive groves on the slopes and cypress on the ridges.
+func _groves() -> void:
 	for g: Vector3 in [Vector3(-40, 0, -112), Vector3(36, 0, -104), Vector3(-44, 0, -184)]:
 		for k in 7:
 			var p := g + Vector3(float(k % 3) * 3.2 - 3.2, 0, float(k / 3) * 3.2 - 3.2) + Vector3(rng.randf_range(-0.6, 0.6), 0, rng.randf_range(-0.6, 0.6))
@@ -208,9 +213,9 @@ func _trees() -> void:
 ## Meadow grass on the hills, and reeds in a band along the waterline.
 func _points() -> void:
 	var want := int(14000 * float(look("grass", 1.0)) * float(data.get("greenery", 1.0)))
-	var tries := 0
-	while _grass.size() < want and tries < want * 5:
-		tries += 1
+	var stop := _tries + SAMPLE_BATCH
+	while _grass.size() < want and _tries < want * 5 and _tries < stop:
+		_tries += 1
 		var p := center + Vector3(rng.randf_range(-56, 56), 0, rng.randf_range(-56, 56))
 		var dl := Vector2(p.x - LAKE.x, p.z - LAKE.z).length()
 		if dl < LAKE_R + 2.0 or p.distance_to(LANDING) < 6.0 or height(p.x, p.z) > 4.5:
@@ -221,6 +226,9 @@ func _points() -> void:
 		if rng.randf() > clampf(0.75 + n * 1.4, 0.15, 1.0):
 			continue
 		_grass.append(_y(p))
+	if _grass.size() < want and _tries < want * 5:
+		more.append(_points)
+		return
 	for i in int(1600 * float(look("grass", 1.0))):
 		var a := rng.randf() * TAU
 		var p := LAKE + Vector3(cos(a), 0, sin(a)) * rng.randf_range(LAKE_R - 1.0, LAKE_R + 3.0)

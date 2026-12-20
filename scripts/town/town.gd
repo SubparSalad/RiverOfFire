@@ -17,16 +17,22 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
 const Content := preload("res://scripts/data/content.gd")
+const Places := preload("res://scripts/data/places.gd")
+
+## This town's file (data/places/bethabara.tres): its name, townsfolk, shop,
+## inn price, Fellowship scenes and chatter place.
+static var PLACE: Dictionary = Places.PLACES.get("bethabara", {})
+static var INN_COST: int = int(PLACE.get("inn_cost", 10))
 
 const EXIT_Z := -25.0
-const INN_COST := 10
 ## The town's waystone by the north gate [G]: once the party has prayed at the
 ## Gates' waystone, it carries them straight back down (script 21(m), return routes).
 const WAYSTONE := Vector3(5.5, 0, -19.0)
 
 ## id: [sprite sheet, name, position, persona for AI dialogue], loaded from
-## the resource files in res://data/npcs/bethabara/ (one NpcData per file).
-var PEOPLE: Dictionary = Content.npcs("bethabara")
+## the resource files in res://data/npcs/bethabara/ (one NpcData per file),
+## the folder the town's place file names.
+var PEOPLE: Dictionary = Content.npcs(PLACE.get("npcs", "bethabara"))
 
 var leader: FieldWalker
 var followers: Array[FieldWalker] = []
@@ -45,6 +51,7 @@ var _shop: Control
 
 func _ready() -> void:
 	GameState.location = "town"
+	GameState.place_name = PLACE.get("name", "Bethabara")
 	_rng.seed = 31
 	_build_world()
 	_spawn_people()
@@ -53,7 +60,7 @@ func _ready() -> void:
 	menu = CampMenu.new()
 	add_child(menu)
 	if GameState.flags.get("prologue", false):
-		GameState.area_banner("Bethabara")
+		GameState.area_banner(GameState.place_name)
 	_place_camera(true)
 	if not GameState.flags.get("prologue", false):
 		_prologue.call_deferred()
@@ -661,7 +668,7 @@ func _inn_talk() -> void:
 ## flag -> {place, member, with, affection, resolve, situation, lines}. The
 ## first night plays Rhys and Ilka's (F-22); each slice recruit gets one on a
 ## later rest (script/side/37-slice-recruits.md). Lower order plays first.
-static var FELLOWSHIP: Dictionary = Content.fellowship("bethabara_inn")
+static var FELLOWSHIP: Dictionary = Content.fellowship(PLACE.get("fellowship", "bethabara_inn"))
 
 
 ## The first Fellowship scene not yet seen whose pair is in the party, or "".
@@ -709,7 +716,7 @@ func _open_shop() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	_shop.add_child(vb)
-	var shop: Resource = Content.shop("lydia")
+	var shop: Resource = Content.shop(PLACE.get("shop", "lydia"))
 	vb.add_child(UiTheme.title_label(String(shop.get("title")), 40))
 	var purse := UiTheme.label("", 28, UiTheme.GOLD)
 	vb.add_child(purse)
@@ -799,7 +806,7 @@ func _build_hud() -> void:
 	mm.markers_fn = _minimap_markers
 	var chatter := Chatter.new()
 	add_child(chatter)
-	chatter.setup("town", leader, _walkers, people)
+	chatter.setup(PLACE.get("chatter", "town"), leader, _walkers, people)
 	var hint := UiTheme.label("%s  Camp menu     %s  Map     North gate: the Dry River" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98

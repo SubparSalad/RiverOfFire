@@ -13,6 +13,7 @@ const TownScript := preload("res://scripts/town/town.gd")
 const WorldScript := preload("res://scripts/world/world_map.gd")
 const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
 const WorldStreamer := preload("res://scripts/world/world_streamer.gd")
+const Places := preload("res://scripts/data/places.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
@@ -81,6 +82,8 @@ const SCRIPTS := [
 	"res://scripts/data/res/specialty_data.gd",
 	"res://scripts/data/res/region_data.gd",
 	"res://scripts/data/res/dressing_data.gd",
+	"res://scripts/data/res/place_data.gd",
+	"res://scripts/data/places.gd",
 	"res://scripts/ui/flame_cursor.gd",
 ]
 
@@ -177,7 +180,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 110 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 112 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -235,6 +238,7 @@ func _test_content() -> void:
 		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates", "lake_shore", "tombs"]],
 		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
 		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
+		"places": [Places.PLACES.keys(), ["bethabara", "gates"]],
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
 		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
 		"chatter places": [ChatterData.PARTY.keys(), ["town", "world", "gates"]],
@@ -259,6 +263,15 @@ func _test_content() -> void:
 	check(valley.get("level", 0) == 10 and forms.size() == 7 and forms[0] == {"w": 30, "enemies": ["jackal", "jackal"]}
 		and forms[6] == {"w": 5, "enemies": ["warder@leader", "drone", "warder"], "rare": true},
 		"an area file keeps its level and weighted formations")
+	var beth: Dictionary = Places.PLACES.get("bethabara", {})
+	var gates: Dictionary = Places.PLACES.get("gates", {})
+	check(beth.get("name", "") == "Bethabara" and beth.get("map_label", "") == "Bethabara" and beth.get("inn_cost", 0) == 10
+		and beth.get("shop", "") == "lydia" and beth.get("npcs", "") == "bethabara" and beth.get("fellowship", "") == "bethabara_inn"
+		and beth.get("location", "") == "town" and beth.get("area", "x") == "" and TownScript.INN_COST == 10,
+		"Bethabara's place file keeps its name, inn price, shop, townsfolk and Fellowship scenes")
+	check(gates.get("map_label", "") == "Harrowmere Crater" and gates.get("location", "") == "gates" and gates.get("area", "") == "gates"
+		and gates.get("quest", "") == "expedition" and gates.get("quest_stage", 0) == 2 and gates.get("arrive", Vector3.ZERO) == GameState.START_POS,
+		"the Gates' place file keeps its crater entrance, encounter area and the quest stage it sets")
 	var sizes := forms.map(func(f: Dictionary) -> int: return (f["enemies"] as Array).size())
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -319,6 +332,7 @@ func _test_content() -> void:
 ## hear about a broken link here, not from a crash in a fight.
 func _test_content_links() -> void:
 	print("[content links]")
+	const Content := preload("res://scripts/data/content.gd")
 	const Encounters := preload("res://scripts/data/encounters.gd")
 	const Quests := preload("res://scripts/data/quests.gd")
 	var known_loot := {}
@@ -431,6 +445,27 @@ func _test_content_links() -> void:
 			if back != 1:
 				bad.append("%s: pass %s has no matching pass in %s" % [id, side, beyond])
 	check(bad.is_empty(), "every region names a known area, builder and a dressing per act, and each pass is listed on both sides (bad: %s)" % [bad])
+	bad.clear()
+	for id: String in Places.PLACES:
+		var pl: Dictionary = Places.PLACES[id]
+		var reg: Dictionary = WorldTerrain.REGIONS.get(pl["region"], {})
+		if reg.is_empty() or WorldTerrain.tile_of(pl["map_pos"].x, pl["map_pos"].z) != reg["tile"]:
+			bad.append("%s: not in its region" % id)
+		if not ["town", "gates"].has(pl["location"]) or not ["town", "dungeon"].has(pl["kind"]) or float(pl["enter_radius"]) <= 0.0:
+			bad.append("%s: location, kind or radius" % id)
+		if pl["area"] != "" and not Encounters.AREAS.has(pl["area"]):
+			bad.append("%s: area %s" % [id, pl["area"]])
+		if pl["chatter"] != "" and not ChatterData.PARTY.has(pl["chatter"]):
+			bad.append("%s: chatter %s" % [id, pl["chatter"]])
+		if pl["quest"] != "" and not Quests.QUESTS.has(pl["quest"]):
+			bad.append("%s: quest %s" % [id, pl["quest"]])
+		if pl["shop"] != "" and Content.shop(pl["shop"]) == null:
+			bad.append("%s: shop %s" % [id, pl["shop"]])
+		if pl["npcs"] != "" and Content.npcs(pl["npcs"]).is_empty():
+			bad.append("%s: townsfolk folder %s" % [id, pl["npcs"]])
+		if pl["fellowship"] != "" and Content.fellowship(pl["fellowship"]).is_empty():
+			bad.append("%s: Fellowship place %s" % [id, pl["fellowship"]])
+	check(bad.is_empty(), "every town and dungeon stands in its region and names a known area, quest, shop, townsfolk and Fellowship place (bad: %s)" % [bad])
 
 
 func _test_scripts_load() -> void:
@@ -968,9 +1003,11 @@ func _test_world_map() -> void:
 	leader.scripted_dir = Vector3.ZERO
 	check(start_z - leader.position.z > 2.0, "leader walks across the map (%.2f)" % (start_z - leader.position.z))
 	leader.position = WorldScript.TOWN_POS + Vector3(0, 0, -8)
-	check(world._nearest_place() == "town", "Bethabara can be entered from the map")
+	check(world._nearest_place() == "bethabara", "Bethabara can be entered from the map")
 	leader.position = WorldScript.CRATER_POS + Vector3(-8, 0, 8)
-	check(world._nearest_place() == "crater", "the crater can be entered from the map")
+	check(world._nearest_place() == "gates", "the crater can be entered from the map")
+	check(Places.PLACES["bethabara"]["map_pos"] == WorldScript.TOWN_POS and Places.PLACES["gates"]["map_pos"] == WorldScript.CRATER_POS,
+		"the place files stand where the valley draws Bethabara and the crater")
 	_check_open_world_dressing(world, "valley", 30, 12)
 	_check_minimap(world, 2)
 	world.queue_free()
@@ -1036,17 +1073,19 @@ func _test_world_streaming() -> void:
 	check(world.find_children("Stream", "MeshInstance3D", true, false).size() == 1 and world.get_tree().get_nodes_in_group("locusts").is_empty(),
 		"the slice's valley has its stream and no locusts")
 	var leader = world.leader
+	streamer.stats = {"steps": 0, "frames": 0, "max_step_usec": 0, "max_step": ""}
 	leader.position = world._y(north + Vector3(0, 0, 18))
 	var lake_built: bool = await wait_until(func() -> bool: return streamer.is_built("lake"), 8.0)
 	var frames: int = streamer.stats["frames"]
-	print("  streamed the Lake: %d steps over %d frames, longest step %.1f ms" % [streamer.stats["steps"], frames,
-		float(streamer.stats["max_step_usec"]) / 1000.0])
+	print("  streamed the Lake: %d steps over %d frames, longest step %.1f ms (%s)" % [streamer.stats["steps"], frames,
+		float(streamer.stats["max_step_usec"]) / 1000.0, streamer.stats["max_step"]])
 	check(lake_built and frames >= 2, "nearing the north pass streams the Lake in over several frames (%d)" % frames)
 	check(streamer.loaded_ids() == ["dry_river", "lake"], "the far Tombs stay unbuilt (%s)" % [streamer.loaded_ids()])
 	leader.position = world._y(Vector3(-24, 0, -140))
 	await wait(0.2)
-	check(world.region == "lake" and world._title.text == "The Lake" and world.area_at(leader.position) == "lake_shore",
-		"crossing into the Lake names it and uses its encounter area")
+	check(world.region == "lake" and world._title.text == "The Lake" and world.area_at(leader.position) == "lake_shore"
+		and GameState.place_name == "The Lake", "crossing into the Lake names it and uses its encounter area")
+	check(GameState.save_game() and GameState.save_summary().begins_with("The Lake"), "a save made by the Lake says so on its slot")
 	leader.position = world._y(Vector3(-40, 0, -178))
 	await wait(0.2)
 	check(not streamer.regions.has("dry_river"), "walking on frees the valley behind (%s)" % [streamer.loaded_ids()])
