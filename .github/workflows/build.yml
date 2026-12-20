@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main, "claude/**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -75,14 +76,122 @@ jobs:
       - name: Launch the Linux export headless
         run: timeout 20 ./build/linux/RequiemTheTenKings.x86_64 --headless --quit-after 120 2>&1 | tee run.log; grep -E "SCRIPT ERROR" run.log && exit 1 || true
 
+      # Playable packages. The Linux build goes in a .tar.gz so it keeps its
+      # executable bit (artifact zips drop it).
+      - name: Package Linux and Windows
+        run: |
+          mkdir -p dist
+          cp .github/release/PLAY.txt build/linux/PLAY.txt
+          cp .github/release/PLAY.txt build/windows/PLAY.txt
+          tar -C build/linux -czf dist/RequiemTheTenKings-linux.tar.gz .
+          (cd build/windows && zip -qr ../../dist/RequiemTheTenKings-windows.zip .)
+          ls -la dist
       - uses: actions/upload-artifact@v4
         with:
           name: requiem-linux
-          path: build/linux
+          path: dist/RequiemTheTenKings-linux.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: requiem-windows
           path: build/windows
+
+  web:
+    name: Web export (played in headless Chrome)
+    runs-on: ubuntu-24.04
+    steps:
+      # The repository uses SHA-256 object IDs, which actions/checkout cannot fetch.
+      - name: Checkout (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_REF}"
+          git checkout -q FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Cache Godot and web export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-web-templates
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} and the web templates
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          if [ ! -x ~/godot/godot ]; then
+            mkdir -p ~/godot
+            curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q /tmp/godot.zip -d ~/godot
+            mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          fi
+          tdir=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          if [ ! -f "$tdir/web_nothreads_release.zip" ]; then
+            curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q /tmp/templates.tpz 'templates/web*' 'templates/version.txt' -d /tmp/tpl
+            mkdir -p "$tdir"
+            mv /tmp/tpl/templates/* "$tdir/"
+          fi
+          echo "$HOME/godot" >> "$GITHUB_PATH"
+
+      - name: Import project
+        run: |
+          godot --headless --path . --import 2>&1 | tee import.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" import.log; then exit 1; fi
+
+      - name: Export Web
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html 2>&1 | tee export_web.log
+          test -s build/web/index.html && test -s build/web/index.pck && test -s build/web/index.wasm
+          ls -la build/web
+
+      # Serve the build, open it in headless Chrome (software WebGL 2) and
+      # fail if the engine does not start or the game logs a script error.
+      - name: Play the web build in headless Chrome
+        run: |
+          npm install --no-save --silent playwright-core@1 > /dev/null
+          (cd build/web && python3 -m http.server 8060 > /dev/null 2>&1 &)
+          sleep 1
+          node .github/release/web_check.mjs http://localhost:8060/index.html
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-check
+          path: web_title.png
+          if-no-files-found: ignore
+      - name: Package Web
+        run: |
+          cp .github/release/PLAY.txt build/web/PLAY.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: requiem-web
+          path: build/web
+
+  release:
+    name: Publish a release (version tags only)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test-and-export, web]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create the release with the builds attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          cp artifacts/requiem-linux/RequiemTheTenKings-linux.tar.gz dist/
+          (cd artifacts/requiem-windows && zip -qr ../../dist/RequiemTheTenKings-windows.zip .)
+          (cd artifacts/requiem-web && zip -qr ../../dist/RequiemTheTenKings-web.zip .)
+          gh release create "${GITHUB_REF_NAME}" dist/* --repo "${GITHUB_REPOSITORY}" \
+            --title "Requiem: The Ten Kings ${GITHUB_REF_NAME}" --generate-notes --prerelease
 
   screenshots:
     name: Rendered screenshots (software Vulkan)

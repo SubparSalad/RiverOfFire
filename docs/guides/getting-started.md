@@ -9,7 +9,8 @@ From the **title screen**:
 | Option | What it does |
 |---|---|
 | New Game | Starts in Bethabara on the evening before the descent |
-| Continue | Loads your save (one slot) |
+| Continue | Loads your newest save, autosave included |
+| Load | Picks a save: the autosave or slots 1 to 3 |
 | Options | Graphics preset, retro filter, volume, AI dialogue |
 | Quit | Exits to the desktop |
 
@@ -109,7 +110,7 @@ Open it with Start / Tab anywhere outside battle. The panel beside the party nam
 | Tactics | Set how each AI ally fights (see [Party tactics](tactics.md)) |
 | Gifts and Arts | See each member's gifts, costs and Art loadout |
 | Options | Graphics preset, retro filter, volume, AI dialogue and API key |
-| Save | Save to the single slot. The slot names where you saved: the town, the dungeon or the world map region |
+| Save | Save to slot 1, 2 or 3 (◆ marks the slot in use). Each slot names where you saved: the town, the dungeon or the world map region. The autosave's line sits above them |
 
 ## Your first battle ✅
 

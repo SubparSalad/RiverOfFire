@@ -115,6 +115,7 @@ func _ready() -> void:
 	await _test_flame_cursor()
 	_test_fonts()
 	_test_items_and_saves()
+	_test_save_slots()
 	await _test_camp_menu()
 	await _test_endings()
 	await _test_dialogue_flow()
@@ -827,6 +828,73 @@ func _test_items_and_saves() -> void:
 	check(GameState.affection_of("tamsin", "rhys") == 10 and GameState.closest_to("rhys") == "ilka", "a recruit starts at 10; Ilka is closest to Rhys")
 	check(GameState.dismiss("tamsin") and not GameState.party_order.has("tamsin"), "a recruit can leave the party")
 	check(not GameState.dismiss("ilka"), "a lead cannot be dismissed")
+
+
+## Save slots, autosave, the .bak fallback, old saves and retired content.
+func _test_save_slots() -> void:
+	for slot: int in range(0, GameState.SLOTS + 1):
+		for ext: String in ["", ".bak", ".tmp"]:
+			DirAccess.remove_absolute(GameState.slot_path(slot) + ext)
+	check(not GameState.has_save() and GameState.latest_slot() == -1, "with every slot cleared there is no save")
+	GameState.new_game()
+	GameState.denarii = 11
+	check(GameState.save_game(2) and GameState.save_slot == 2, "saving to slot 2 makes it the slot in use")
+	GameState.denarii = 22
+	check(GameState.save_game(3), "slot 3 writes")
+	check(GameState.latest_slot() == 3, "the newest save is the one Continue picks")
+	check(GameState.load_game(2) and GameState.denarii == 11 and GameState.save_slot == 2, "each slot keeps its own run")
+	GameState.denarii = 33
+	check(GameState.autosave() and GameState.latest_slot() == GameState.AUTO_SLOT and GameState.save_slot == 2,
+		"the autosave writes slot 0, is the newest, and leaves the slot in use alone")
+	GameState.autosave_enabled = false
+	check(not GameState.autosave(), "autosave can be switched off")
+	GameState.autosave_enabled = true
+	GameState.settings["autosave"] = false
+	check(not GameState.autosave(), "the Autosave option turns it off")
+	GameState.settings["autosave"] = true
+	check(GameState.load_game(GameState.AUTO_SLOT) and GameState.denarii == 33, "the autosave loads")
+	# A write cut off halfway: the slot falls back to the save before it.
+	check(GameState.save_game(2) and FileAccess.file_exists(GameState.slot_path(2) + ".bak"), "saving over a slot keeps the old file as .bak")
+	var f := FileAccess.open(GameState.slot_path(2), FileAccess.WRITE)
+	f.store_string("{\"version\": 3, \"party\": {")
+	f.close()
+	check(GameState.load_game(2) and GameState.denarii == 11, "a broken slot loads from its .bak")
+	# A version 1 save (one slot, no act, no saved_at) with content since removed.
+	var old := GameState.save_data()
+	old.erase("act")
+	old.erase("saved_at")
+	old.erase("retired")
+	old["version"] = 1
+	old["inventory"] = {"bread": 2, "lost_relic": 1}
+	old["quests"] = {"expedition": {"stage": 1, "done": false}, "gone_quest": {"stage": 2, "done": false}}
+	var ilka: Dictionary = old["party"]["ilka"]
+	ilka["skills"] = {"color_sense": 2, "gone_skill": 4}
+	ilka["equip"] = {"charm": "gone_charm"}
+	f = FileAccess.open(GameState.slot_path(1), FileAccess.WRITE)
+	f.store_string(JSON.stringify(old))
+	f.close()
+	check(GameState.load_game(1), "a version 1 save loads")
+	check(GameState.act == 3 and GameState.item_count("bread") == 2 and GameState.item_count("lost_relic") == 0,
+		"an old save gets the slice's act and keeps known items")
+	check(int(GameState.retired.get("items", {}).get("lost_relic", 0)) == 1 and int(GameState.retired["items"].get("gone_charm", 0)) == 1,
+		"items and gear the game no longer has are set aside, not lost (%s)" % [GameState.retired])
+	check(GameState.quest_stage("expedition") == 1 and not GameState.quests.has("gone_quest") and GameState.retired.get("quests", {}).has("gone_quest"),
+		"unknown quests are set aside and known ones keep their stage")
+	check(GameState.skill_rank("ilka", "color_sense") == 2 and not GameState.party["ilka"]["skills"].has("gone_skill")
+		and GameState.party["ilka"]["equip"].is_empty(), "unknown skills and gear come off the member")
+	check(GameState.save_game(1), "a migrated save writes back")
+	var back: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.slot_path(1)))
+	check(int(back["version"]) == GameState.SAVE_VERSION and back["retired"]["items"].has("lost_relic"),
+		"it is written at the current version and keeps what was set aside")
+	# A save from a newer build loads, best effort, and says so on its slot.
+	back["version"] = GameState.SAVE_VERSION + 1
+	back["new_field"] = {"x": 1}
+	f = FileAccess.open(GameState.slot_path(3), FileAccess.WRITE)
+	f.store_string(JSON.stringify(back))
+	f.close()
+	check(GameState.load_game(3) and GameState.save_summary(3).ends_with("from a newer build"), "a save from a newer build loads and is marked")
+	GameState.save_slot = 1
+	GameState.new_game()
 
 
 func _test_camp_menu() -> void:
@@ -1740,11 +1808,11 @@ func _test_waystones() -> void:
 	check(GameState.save_game(), "a save with attuned waystones writes")
 	GameState.new_game()
 	check(GameState.load_game() and Array(GameState.waystones) == ["lake", "dry_river"], "attuned waystones come back from a save (%s)" % [GameState.waystones])
-	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.slot_path(GameState.save_slot)))
 	old.erase("waystones")
 	var old_flags: Dictionary = old["flags"]
 	old_flags["waystone_seen"] = true
-	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(GameState.slot_path(GameState.save_slot), FileAccess.WRITE)
 	f.store_string(JSON.stringify(old, "\t"))
 	f.close()
 	check(GameState.load_game() and Array(GameState.waystones) == ["gates_camp"],

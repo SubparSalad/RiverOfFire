@@ -8,7 +8,7 @@ extends CanvasLayer
 ##   Status       stats, gifts, Arts and the Armor of God slots
 ##   Tactics      how each AI-driven member fights, and who leads
 ##   Gifts & Arts what each member can do in battle
-##   Options      graphics, retro filter, volume, AI dialogue and API key
+##   Options      graphics, retro filter, volume, autosave, AI dialogue and API key
 ##   Save         one save slot
 ##   Quit         back to the title
 ## The title screen reuses the Options page through open_options_only().
@@ -878,6 +878,11 @@ func _page_options() -> void:
 		vol.text = "Sound effects:   %d%%" % int(round(v * 100))
 		Sfx.play("bell"))
 	_content.add_child(vol)
+	var auto := UiTheme.button("Autosave:   %s" % ("On" if s.get("autosave", true) else "Off"), 30)
+	auto.pressed.connect(func() -> void:
+		s["autosave"] = not s.get("autosave", true)
+		auto.text = "Autosave:   %s" % ("On" if s["autosave"] else "Off"))
+	_content.add_child(auto)
 
 	_content.add_child(UiTheme.label("AI dialogue", 32, UiTheme.GOLD, "bold"))
 	var ai := UiTheme.button("AI-written NPC and party dialogue:   %s" % ("On" if s["ai_dialogue"] else "Off"), 30)
@@ -914,12 +919,17 @@ func _page_options() -> void:
 
 
 func _page_save() -> void:
-	var where := GameState.save_summary()
-	_content.add_child(UiTheme.label("Slot 1:   %s" % (where if where != "" else "empty"), 28))
-	var b := UiTheme.button("Save here", 30)
-	b.pressed.connect(func() -> void:
-		var ok := GameState.save_game()
-		_toast_text("Saved." if ok else "Could not save.")
-		Sfx.play("bell" if ok else "scrape")
-		_show_page("Save", true))
-	_content.add_child(b)
+	var auto := GameState.save_summary(GameState.AUTO_SLOT)
+	_content.add_child(UiTheme.label("Autosave:   %s" % (auto if auto != "" else "empty"), 26, UiTheme.DIM))
+	_content.add_child(UiTheme.label("The autosave is written each time the party arrives somewhere new.", 24, UiTheme.DIM))
+	for slot: int in range(1, GameState.SLOTS + 1):
+		var where := GameState.save_summary(slot)
+		var mark := "  ◆" if slot == GameState.save_slot else ""
+		var b := UiTheme.button("Save to %s%s:   %s" % [GameState.slot_name(slot), mark, where if where != "" else "empty"], 28)
+		b.clip_text = true
+		b.pressed.connect(func() -> void:
+			var ok := GameState.save_game(slot)
+			_toast_text(("Saved to %s." % GameState.slot_name(slot)) if ok else "Could not save.")
+			Sfx.play("bell" if ok else "scrape")
+			_show_page("Save", true))
+		_content.add_child(b)
