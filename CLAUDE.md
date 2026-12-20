@@ -222,6 +222,13 @@ tests/               smoke test, screenshot renderer
 
 ## Known gaps against the docs
 
+- The wider cast (`PixelArt.CAST`: the companions, Tobin, Ilsabet, the Prince
+  and the kings' human faces) has sprites and portraits on the party's rig,
+  checked by `[cast art]` in the smoke test. No cast member but Rhys, Ilka,
+  Pell and Tamsin walks or fights in the slice yet, the kings' seraph forms
+  and 256 px boss sprites are still to come, and none of the cast wears the
+  per-act swap (only `Portraits.PARTY` does).
+
 - UI frames (`scripts/ui/ui_theme.gd`) follow the style guide: Ash 1 panels
   at 90 percent with a Bronze 3 inked border and olive corners in riveted
   wrought iron, gold leaf only on focus and pressed, a "parchment" frame with

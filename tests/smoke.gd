@@ -111,6 +111,7 @@ func _ready() -> void:
 	_test_act_palette_swap()
 	_test_party_look()
 	_test_portraits()
+	_test_cast_art()
 	_test_ui_frames()
 	await _test_flame_cursor()
 	_test_fonts()
@@ -1900,6 +1901,74 @@ func _check_minimap(scene: Node, min_markers: int) -> void:
 	var centre: Vector2 = mm.to_map(scene.leader.global_position)
 	var inner: Vector2 = mm._overlay.size * 0.5
 	check(centre.distance_to(inner) < 1.5, "the minimap is centred on the leader")
+
+
+## The wider cast (PixelArt.CAST): companions, Tobin and the villains each get
+## a full 4x4 sheet and a bust, on the palette, each one distinct; none of them
+## wears a Life colour (rule 3: they all go below the Gates, or stand on the
+## Act I surface), and Sky only on Halvard, who never leaves the surface.
+func _test_cast_art() -> void:
+	print("[cast art]")
+	var pal := {}
+	for c: Color in PixelArt.palette():
+		pal[c.to_rgba32() | 0xFF] = true
+	var life := {}
+	for c: Color in PixelArt.ramp("life"):
+		life[c.to_rgba32() | 0xFF] = true
+	var sky := {}
+	for c: Color in PixelArt.ramp("sky"):
+		sky[c.to_rgba32() | 0xFF] = true
+	var seen := {}
+	for id: String in PixelArt.CAST:
+		var s := PixelArt.sheet(id)
+		var img: Image = s["image"]
+		var size_ok: bool = img.get_width() == PixelArt.CELL_W * 4 and img.get_height() == PixelArt.CELL_H * 4 and s["albedo"] is Texture2D
+		var off := 0
+		var living := 0
+		var blue := 0
+		var opaque := 0
+		for y in range(0, img.get_height(), 2):
+			for x in range(0, img.get_width(), 2):
+				var c := img.get_pixel(x, y)
+				if c.a <= 0.5:
+					continue
+				opaque += 1
+				var k := c.to_rgba32() | 0xFF
+				if not pal.has(k):
+					off += 1
+				if life.has(k):
+					living += 1
+				if sky.has(k) and id != "halvard":
+					blue += 1
+		check(size_ok and opaque > 400 and off == 0 and living == 0 and blue == 0,
+			"cast sheet %s: 4x4, on the palette, no Life or Sky (%d off, %d life, %d sky)" % [id, off, living, blue])
+		var h: int = hash(img.get_data())
+		check(not seen.has(h), "cast sheet %s differs from every other" % id)
+		seen[h] = true
+		var bust: Image = Portraits.portrait(id).get_image()
+		var bust_bad := 0
+		for y in Portraits.H:
+			for x in Portraits.W:
+				var c := bust.get_pixel(x, y)
+				if c.a <= 0.5:
+					continue
+				var k := c.to_rgba32() | 0xFF
+				if not pal.has(k) or life.has(k) or (sky.has(k) and id != "halvard"):
+					bust_bad += 1
+		check(Portraits.has_portrait(id) and bust.get_width() == Portraits.W and bust_bad == 0,
+			"cast portrait %s: on the palette, no Life or Sky (%d stray)" % [id, bust_bad])
+	for id: String in PixelArt.COMPANIONS + PixelArt.VILLAINS:
+		check(PixelArt.CAST.has(id), "story-bible character %s has art" % id)
+	for w: String in PixelArt.CAST_WEAPONS:
+		var used := false
+		for id: String in PixelArt.CAST:
+			used = used or PixelArt.CAST[id]["weapon"] == w
+		check(used, "cast weapon %s is carried by someone" % w)
+	check(Portraits.for_speaker("Amos") != null and Portraits.for_speaker("Ilsabet") != null and Portraits.for_speaker("Crane") != null,
+		"the companions and kings speak with their faces")
+	var ys: Image = Portraits.portrait("ys").get_image()
+	var amos: Image = Portraits.portrait("amos").get_image()
+	check(ys.get_data() != amos.get_data(), "Ys has a machine face, not a man's")
 
 
 ## Portraits: every speaker with one gets a palette-snapped 128x160 bust,

@@ -11,6 +11,7 @@ const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const TownScript := preload("res://scripts/town/town.gd")
+const Portraits := preload("res://scripts/visual/portraits.gd")
 
 var out_dir := "user://screenshots"
 var prefix := "shot"
@@ -27,6 +28,7 @@ func _ready() -> void:
 	GameState.encounters_enabled = false
 
 	_sprite_sheets()
+	_cast_portraits()
 
 	var title = TitleScene.instantiate()
 	add_child(title)
@@ -288,6 +290,7 @@ func _ready() -> void:
 func _sprite_sheets() -> void:
 	var ids := ["rhys", "ilka", "tamsin", "pell", "warder", "inquisitor", "jackal", "locust", "ewe", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
 		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]
+	ids.append_array(PixelArt.CAST.keys())
 	var imgs: Array[Image] = []
 	var w := 0
 	var h := 0
@@ -311,6 +314,26 @@ func _sprite_sheets() -> void:
 	small.resize(960, int(960.0 * out.get_height() / out.get_width()), Image.INTERPOLATE_NEAREST)
 	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.8)
 	print("screenshot sprites -> %s" % path)
+
+
+## Every cast portrait (companions, Tobin, the villains) in a grid at 2x.
+func _cast_portraits() -> void:
+	var ids: Array = PixelArt.CAST.keys()
+	var cols := 7
+	var rows := (ids.size() + cols - 1) / cols
+	var out := Image.create(Portraits.W * cols, Portraits.H * rows, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0.09, 0.08, 0.1))
+	for i in ids.size():
+		var img: Image = Portraits.portrait(ids[i]).get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		out.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i((i % cols) * Portraits.W, (i / cols) * Portraits.H))
+	out.resize(out.get_width() * 2, out.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	var path := "%s/%s_cast_portraits.png" % [out_dir, prefix]
+	out.save_png(path)
+	var small: Image = out.duplicate()
+	small.resize(960, int(960.0 * out.get_height() / out.get_width()), Image.INTERPOLATE_NEAREST)
+	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.8)
+	print("screenshot cast portraits -> %s" % path)
 
 
 func _settle(seconds: float) -> void:
