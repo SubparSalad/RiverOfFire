@@ -27,7 +27,7 @@ const CELL_H := 96
 ## Metres per sprite pixel for party members: a 78 px character is ~1.9 m.
 const PIXEL_SIZE := 0.024
 
-## Master palette (docs/style-guide.md, "Global palette"): ten ramps of five
+## Master palette (docs/design/style-guide.md, "Global palette"): ten ramps of five
 ## steps, dark to light, 50 colours. Every sprite is snapped to it after
 ## drawing. Life and Sky belong to the living world (the Prelude); they never
 ## appear below the Gates of Hades except across the Great Chasm. Pure

@@ -1,5 +1,5 @@
 extends RefCounted
-## The UI look (docs/style-guide.md, "UI style"): an illuminated manuscript
+## The UI look (docs/design/style-guide.md, "UI style"): an illuminated manuscript
 ## on dark iron. Panels are a dark Ash 1 fill at 90 percent opacity with a
 ## thin hand-inked Bronze 3 border and small olive-branch corner ornaments,
 ## set in black wrought-iron frames with rivets. Parchment (Bone 4 and 5) is
@@ -15,7 +15,7 @@ const FONT_BOLD := "res://assets/fonts/LiberationSerif-Bold.ttf"
 const FONT_REGULAR := "res://assets/fonts/LiberationSerif-Regular.ttf"
 const FONT_ITALIC := "res://assets/fonts/LiberationSerif-Italic.ttf"
 
-# Master palette steps the UI draws from (docs/style-guide.md, palette table).
+# Master palette steps the UI draws from (docs/design/style-guide.md, palette table).
 const ASH_1 := Color("#0E0D0F")
 const ASH_2 := Color("#1F1C1F")
 const ASH_3 := Color("#37322F")
@@ -354,7 +354,7 @@ static func button(text: String, size: int = 30) -> Button:
 	return b
 
 
-## A full-screen vignette: darkened corners, a lit circle in the middle.
+## A full-screen vignette: darkened corners, a lit circle in the dark.
 static func vignette() -> TextureRect:
 	var g := Gradient.new()
 	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])

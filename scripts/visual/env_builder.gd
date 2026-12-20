@@ -91,7 +91,7 @@ static func make_environment(kind: String = "gates") -> WorldEnvironment:
 	return we
 
 
-## Tilt-shift depth of field: the HD-2D diorama feel.
+## Tilt-shift depth of field: a miniature diorama feel.
 static func make_camera_attributes(far: float = 24.0) -> CameraAttributesPractical:
 	var ca := CameraAttributesPractical.new()
 	ca.dof_blur_far_enabled = true

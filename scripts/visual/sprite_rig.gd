@@ -2,7 +2,7 @@ extends Node3D
 ## A pixel-art sprite standing in the 3D world.
 ##
 ## Draws one frame of a sprite sheet on a quad that always turns to face the
-## camera's yaw (upright, like HD-2D characters), lit by the scene's lights
+## camera's yaw (upright, like pixel sprites in a 3D diorama), lit by the scene's lights
 ## through the pixel_sprite shader. Also draws a soft blob shadow on the ground.
 
 const SHADER := preload("res://shaders/pixel_sprite.gdshader")
@@ -157,7 +157,7 @@ func _process(delta: float) -> void:
 		quad_mesh.position.y = _hover + sin(_hover_time * 3.0) * 0.12
 	var cam := get_viewport().get_camera_3d()
 	if cam:
-		# Upright like HD-2D sprites, leaning back halfway toward a steep
+		# Upright like diorama sprites, leaning back halfway toward a steep
 		# camera so 48 px characters keep their height on screen.
 		quad_mesh.global_rotation = Vector3(cam.global_rotation.x * 0.5, cam.global_rotation.y, 0.0)
 

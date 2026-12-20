@@ -1,0 +1,58 @@
+# Glossary
+
+Every term in the game and what it means. ✅ marks terms already in the current build.
+
+| Term | Meaning |
+|---|---|
+| **Anakim** | Twelve roaming giants, each dropping top gear (Num 13:33) |
+| **Armor of God** ✅ | The six equipment slots (Eph 6:13–17) |
+| **Arts** ✅ | Personal techniques on LB / RB, paid from Vigor or Battery |
+| **Ambush / Surprised** | Starting a battle with the enemy or the party stunned |
+| **Babylon path** | The playable evil branch |
+| **Bezalel's Craft** | Item creation (Exod 31:1–5) |
+| **Bond seal** | A set bonus unlocked by Fellowship |
+| **Book of Deeds** | The hidden record of how the lead treated every named NPC |
+| **Break** ✅ | Emptying an enemy's Ward pips: stunned, every hit a critical |
+| **Called to Aid** | Benched companions strike once from the D-pad |
+| **Captain** | An enemy leader that buffs allies until Broken |
+| **Command ring** | Items, Duet Arts, Tactics, Formation, Swap, Flee |
+| **Concord** | The merchant federation of the stars; the game's Babylon [G] |
+| **Concord Battery** ✅ | Rhys's resource for tech Arts |
+| **Counsel** | The closest companion speaks first at every major choice |
+| **Cradle** | Earth, abandoned and under quarantine |
+| **Denarii** ✅ | Coins of the towns of the Way |
+| **Discernment** ✅ | The gift that exposes a king's seraph disguise (1 John 4:1) |
+| **Duet Art** | A joint attack for a pair at affection 70+ |
+| **Fellowship** ✅ | Two-person scenes in towns and at campfires (Acts 2:42) |
+| **Formation** | Party layout that sets the Hymn Gauge bonuses |
+| **Gifts** ✅ | Prayers paid from the shared Prayer meter (1 Cor 12:8–10) |
+| **Harvest** | Hidden good and evil score, −100 to +100 (Gal 6:7) |
+| **Host** | An optional elite enemy shown as black mist |
+| **Hymn Gauge** | Three tiers filled by kills, crits and Breaks |
+| **Linked Arts** | Chain two Arts by double-pressing |
+| **Mark** | The Concord's mark, needed to buy or sell (Rev 13:16–17). Permanent |
+| **Memorials** | 36 landmarks that give SP, items or codex entries |
+| **Petition** ✅ | 100 Prayer; gifts cost 1, 2 or 3 |
+| **Prayer** ✅ | The shared meter (0–300) that fills by enduring |
+| **Prayer ring** ✅ | The gift menu (X); pauses or slows time |
+| **Radiance** ✅ | A disguised king's 90% damage reduction |
+| **Resolve** ✅ | Faith under pressure: multiplies Prayer, opens Resolve doors |
+| **Seal** | God's seal on the forehead: immunity to locust Torment (Rev 9:4) |
+| **Sorcery** | What enemies cast; it drains Vigor |
+| **Sorcery relics** | Cursed, powerful gear that drains Harvest |
+| **Stand Firm** ✅ | A perfectly timed backstep against a red flash (Eph 6:13) |
+| **Steadfast** ✅ | A gift that hits can't interrupt |
+| **The Swallowed** ✅ | The 412 people of Harrowmere taken alive into the earth (Num 16:31–33) |
+| **Tactics** ✅ | How an AI ally fights |
+| **Vigor** ✅ | Personal stamina for Arts. At 0 the character is Down (planned) |
+| **Vows** | Self-chosen challenges |
+| **Ward** ✅ | Iron-shield pips over every combatant, 100 points each |
+| **Waystone** ✅ | A pilgrim's stone: pray to heal, raise Resolve and Prayer |
+
+## Source tags
+
+| Tag | Meaning |
+|---|---|
+| **[S]** | Scripture, with the reference |
+| **[T]** | Later tradition (for example, naming the Watchers from 1 Enoch) |
+| **[G]** | Invented by the game |
