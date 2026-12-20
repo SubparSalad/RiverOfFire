@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_descent"
+title = "The Descent"
+kind = "main"
+stages = PackedStringArray("Go down from the Gates' camp into Sheol.", "Cross Sheol to the way down.", "Cross the Great Chasm to the way down.", "Cross Gehenna to the way down.", "Cross the Abyss to the way down.", "Cross Tartarus to the way down.", "Walk the Shore of the Lake of Fire to the road up.")
+targets = PackedStringArray("spot:gates_way", "spot:sheol_way", "spot:chasm_way", "spot:gehenna_way", "spot:abyss_way", "spot:tartarus_way", "spot:shore_way")
+desc = "The Porter is gone and the gates stand open. The swallowed were herded deeper, through all seven realms. Follow them down (story bible, Act III). [G]"
+order = 3
+source = "[G] the descent through the seven realms (story bible, Act III)"

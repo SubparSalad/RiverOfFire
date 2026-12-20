@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/realm_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sheol"
+numeral = "II"
+name = "Sheol"
+rule = "Sheol is without any order. The map redraws itself as you walk. The party slowly forgets: arts drop off the hotbar and the minimap fades."
+intro = [["", "A long fall through dark, then a floor of grey dust under a sky that is not a sky. On it, sitting, standing, lying, motionless: the dead. Thousands. They make no sound."], ["Rhys", "Are they... are these the swallowed?"], ["Ilka", "No. No. These are the dead. Just the dead. All the dead."], ["Ilka", "\"Shall thy wonders be known in the dark? and thy righteousness in the land of forgetfulness?\""]]
+king = "Seren Valloux, the Quiet Saint"
+dungeon = 11
+area = "sheol"
+chatter = "sheol"
+next = "chasm"
+waystone = "sheol_camp"
+background = Color(0.05, 0.05, 0.055, 1)
+ambient = Color(0.55, 0.55, 0.58, 1)
+ambient_energy = 0.5
+fog = Color(0.18, 0.18, 0.19, 1)
+fog_density = 0.02
+light = Color(1.0, 0.72, 0.42, 1)
+light_energy = 2.2
+floor_material = "flagstone"
+rock_palette = "cave"
+pillar_material = "dark_ashlar"
+sides = "dust"
+chains = false
+banners = false
+embers = 0
+smoke = false
+broken = 0.6
+order = 1
+source = "[S] Sheol, the land of forgetfulness, Ps 88:12; without any order, Job 10:22; the hall and its rule are [G]"

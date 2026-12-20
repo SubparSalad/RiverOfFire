@@ -93,6 +93,12 @@ Gall tears out of the harness and flees up the crane line. **Twelve of the swall
 
 That is the end of the slice. The end card counts your rescued and your time.
 
+### 6. Down through the realms 🚧
+
+After the Porter, the Gates' waystone also offers **Go down into Sheol**, and the main quest **The Descent** begins. Each realm below is one long hall on the Gates' plan: the stair back up at your back, a **waystone camp** just below it (pray to heal, attune it and travel), the realm's own enemies on the way down, and the **way down** at the far end into the next realm. The order is II. Sheol, III. the Great Chasm, IV. Gehenna, V. the Abyss, VI. Tartarus and VII. the Shore of the Lake of Fire; the Shore's far end is the road up to Bethabara. Enemies get stronger each realm (level 18 in Sheol to 33 on the Shore; see the [Bestiary](bestiary.md#act-iii-realm-enemies-)).
+
+The realms' kings, their rules (forgetting, heat, lamps, sulfur) and the swallowed to rescue are not in yet: each realm names its rule on the way in, and the walk is open end to end.
+
 ---
 
 ## Part 2: The full game route 🗺️ ⚠️

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/realm_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "chasm"
+numeral = "III"
+name = "The Great Chasm"
+rule = "Nothing crosses. The party cannot jump, climb, or fly across. Any attempt is turned back."
+intro = [["", "A ledge of flame along a gulf so wide the far side is only a line of light. Across it, very far off, a place of rest: green, cool, lit as if by early morning."], ["Rhys", "Luke?"], ["Rhys", "I thought that was a parable."]]
+king = "Damaris Holt, the Purple King"
+dungeon = 12
+area = "chasm"
+chatter = "chasm"
+next = "gehenna"
+waystone = "chasm_camp"
+background = Color(0.03, 0.008, 0.008, 1)
+ambient = Color(0.6, 0.3, 0.25, 1)
+ambient_energy = 0.45
+fog = Color(0.2, 0.06, 0.04, 1)
+fog_density = 0.012
+light = Color(1.0, 0.5, 0.25, 1)
+light_energy = 3.2
+floor_material = "hell_floor"
+rock_palette = "cave"
+pillar_material = "dark_ashlar"
+sides = "chasm"
+chains = true
+banners = true
+embers = 90
+smoke = false
+broken = 0.2
+order = 2
+source = "[S] a great gulf fixed, Luke 16:26; how literally to read it is [T]; the ledge and the bridge-engine are [G]"

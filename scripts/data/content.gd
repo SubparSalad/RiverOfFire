@@ -124,6 +124,11 @@ static func places() -> Dictionary:
 	return table("places")
 
 
+## The realms below the Gates, in the order of the descent (data/realms/).
+static func realms() -> Dictionary:
+	return table("realms")
+
+
 ## The ten named lead endings, in the matrix's order, and the rescue tiers
 ## that lie on top of them (story bible, "Branching and endings").
 static func endings() -> Dictionary:

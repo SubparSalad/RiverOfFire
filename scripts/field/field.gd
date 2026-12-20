@@ -21,6 +21,7 @@ const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
 const Places := preload("res://scripts/data/places.gd")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+const Realms := preload("res://scripts/data/realms.gd")
 
 ## This dungeon's file (data/places/gates.tres): its name, encounter area and
 ## chatter place.
@@ -517,7 +518,8 @@ func objective_target() -> Variant:
 
 ## The spots a stage target can name in the Gates ("spot:<id>"), id -> position.
 func objective_spots() -> Dictionary:
-	return {"waystone": GameState.WAYSTONE_POS, "sealed_door": Vector3(0, 0, DOOR_Z), "gates": Vector3(0, 0, GATES_Z)}
+	return {"waystone": GameState.WAYSTONE_POS, "sealed_door": Vector3(0, 0, DOOR_Z), "gates": Vector3(0, 0, GATES_Z),
+		"gates_way": GameState.WAYSTONE_POS}
 
 
 func _update_hud() -> void:
@@ -578,14 +580,24 @@ func _show_end_card() -> void:
 
 
 ## Once the Porter has fallen, the waystone's return route opens (script
-## 21(m)): the party can walk it back up to Bethabara's waystone.
+## 21(m)): the party can walk it back up to Bethabara's waystone, or go on
+## down through the open gates into the first realm (The Descent,
+## data/realms/; scenes/realm.tscn).
 func _offer_return_route() -> void:
 	if not GameState.boss_defeated:
 		return
-	var pick := await GameState.choose("The return route is open. Go up to Bethabara?", ["Stay", "Return to Bethabara"])
+	GameState.quest_start("the_descent")
+	var down := Realms.first()
+	var options := ["Stay", "Return to Bethabara"]
+	if down != "":
+		options.append("Go down into %s" % Realms.REALMS[down]["name"])
+	var pick := await GameState.choose("The return route is open. Go up to Bethabara?", options)
 	if pick == 1:
 		GameState.town_pos = TownScript.WAYSTONE + Vector3(0, 0, 2.5)
 		GameState.go_to("town")
+	elif pick == 2:
+		GameState.leader_pos = Vector3(0, 0, 40.0)
+		GameState.go_to(down)
 
 
 ## Waystone travel from the Gates' camp (data/waystones/gates_camp.tres)

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/realm_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tartarus"
+numeral = "VI"
+name = "Tartarus"
+rule = "Light is a resource. Lamps burn down. Without light, the darkness itself does damage. Keep the lamps lit."
+intro = [["", "Not a fall: a sinking. The darkness here is a thing. It pours, slowly, like tar. The lamps make small circles in it."], ["Rhys", "Peter?"], ["Ilka", "Chains of darkness."], ["", "A chain, each link as tall as a house, runs away into the dark. At its end, barely visible: a shape. Vast. Bound. Unmoving."]]
+king = "Ysolde Marr, the Unbinder"
+dungeon = 15
+area = "tartarus"
+chatter = "tartarus"
+next = "shore"
+waystone = "tartarus_camp"
+background = Color(0.004, 0.004, 0.006, 1)
+ambient = Color(0.3, 0.28, 0.3, 1)
+ambient_energy = 0.22
+fog = Color(0.01, 0.01, 0.012, 1)
+fog_density = 0.04
+light = Color(1.0, 0.66, 0.32, 1)
+light_energy = 3.0
+floor_material = "dark_ashlar"
+rock_palette = "cave"
+pillar_material = "dark_ashlar"
+sides = "dust"
+chains = true
+banners = false
+embers = 0
+smoke = false
+broken = 0.25
+order = 5
+source = "[S] cast down to hell and delivered into chains of darkness, 2 Pet 2:4; Jude 6; the hall is [G]"

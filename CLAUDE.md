@@ -172,6 +172,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/endings/` | `scripts/data/res/ending_data.gd` | `Endings.ENDINGS` (the ten named lead endings: path, lead, Harvest and rescue ranges, flags required and forbidden, no companion Marked, summary, KJV card, last image; `Endings.pick()` takes the first match by `priority`) |
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 | `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
+| `data/realms/` | `scripts/data/res/realm_data.gd` | `Realms.REALMS` and `scenes/realm.tscn` (`scripts/field/realm.gd`): the six realms below the Gates in the order of the descent, each with its look, area, chatter, intro lines, rule, king, waystone camp and the realm below; a realm id is a `GameState.location` |
 | `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's, walls, gates, lamps, trees, grass, exits; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
@@ -188,7 +189,7 @@ in `script/continuity.md`.
 ## Map of the code
 
 ```
-scenes/              main (title), town, world_map, field (the Gates), battle
+scenes/              main (title), town, world_map, field (the Gates), realm (the realms below), battle
 scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
                      Graphics (presets), Sfx, AIDialogue (optional Claude lines)
 scripts/town/        Bethabara (built from its data/town_layouts/ file) and its NPCs
@@ -196,7 +197,7 @@ scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
                      (world_streamer.gd), the region base (region.gd) and one
                      builder per region in regions/
-scripts/field/       dungeon field, party walker, field enemies
+scripts/field/       dungeon field (the Gates), realm kit (realm.gd), party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
                      Prayer ring, minimap, chatter bubbles, ending card viewer
