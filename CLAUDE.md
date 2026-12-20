@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, quests, enemies, areas, party, chatter, townsfolk, shops)
+data/            content as Godot resource files (items, gear, recipes, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -162,13 +162,17 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
 | `data/party/` | `scripts/data/res/member_data.gd` | `GameState.MEMBERS` and `RECRUITS` (starting stats, gifts, tactic, starting gear) |
 | `data/chatter/` | `scripts/data/res/chatter_data.gd` | `Chatter.PARTY` (field banter per place); townsfolk mutters are the `mutters` field of their `data/npcs/` file |
+| `data/fellowship/` | `scripts/data/res/fellowship_data.gd` | the town's `FELLOWSHIP` (inn scenes: pair, Affection, Resolve, lines word for word) |
+| `data/bosses/` | `scripts/data/res/boss_data.gd` | the king's script (`BossGall.NUM`: HP, Ward, phase timings, move power; see `docs/design/tuning.md`) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
 reads them as before. Files point at each other by id; the smoke test's
 `[content links]` checks every link (formation enemies, drops, starting gear,
-gifts, chatter speakers), so a broken id fails CI instead of a fight. Still
-in code, to move next: the Porter's numbers and the Fellowship scenes.
+gifts, chatter speakers, Fellowship pairs), so a broken id fails CI instead
+of a fight. Dialogue that depends on story flags (town talk, barks, the
+Swallowed) stays in code for now; a line moved into `data/` keeps its place
+in `script/continuity.md`.
 
 ## Map of the code
 
@@ -185,8 +189,8 @@ scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, quests, enemies,
-                     encounter areas, party members, chatter, townsfolk, shops
-                     as .tres files
+                     encounter areas, party members, chatter, Fellowship scenes,
+                     the Porter's numbers, townsfolk, shops as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame

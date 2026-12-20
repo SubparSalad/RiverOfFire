@@ -20,7 +20,7 @@ slice's way in:
 | 37(c) F-S1, F-S2 at the inn | Fellowship, Chapter 21 inn night (21(h)) | Written for the slice; they fit any later Bethabara night with the recruit in the party. |
 
 Every line below is in the build word for word (`scripts/town/town.gd`,
-`_pell_talk` and `RECRUIT_SCENES`; `scripts/world/world_map.gd`,
+`_pell_talk`; the inn scenes in `data/fellowship/`; `scripts/world/world_map.gd`,
 `_tamsin_talk`). When Acts I-II are built, 37(a) and 37(b) stay as the
 debug-start route only, and the inn scenes can play for a member who joined
 the full-game way. See [Continuity](../continuity.md), B7.

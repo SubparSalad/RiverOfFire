@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_inn"
+place = "bethabara_inn"
+member = "ilka"
+partner = "rhys"
+affection = 3
+resolve = 5
+situation = "Late at night by the inn's fire, over Hosea's free soup, the evening before they go down into the crater."
+lines = [["", "That night, by the inn's fire."], ["Ilka", "You eat like a soldier. Elbows out, guarding the bowl."], ["Rhys", "Fleet mess. If you don't guard it, a lieutenant takes it."], ["Ilka", "Nobody here is going to take your soup, Rhys."], ["Rhys", "...I'm starting to notice that."], ["", "Fellowship  ·  Rhys and Ilka grow closer. Resolve +5."]]
+order = 1
+source = "[G] F-22 \"Elbows out, again\", the build's inn scene (script/fellowship/32-fellowship.md)"

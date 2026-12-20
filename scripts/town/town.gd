@@ -645,20 +645,9 @@ func _inn_talk() -> void:
 	GameState.restore_party()
 	GameState.add_prayer(30)
 	await GameState.fade_in(0.6)
-	if not GameState.flags.get("fellowship_inn", false):
-		GameState.flags["fellowship_inn"] = true
-		GameState.change_resolve(5)
-		GameState.change_affection("rhys", "ilka", 3)
-		await GameState.say_banter("fellowship_inn", "Late at night by the inn's fire, over Hosea's free soup, the evening before they go down into the crater.", [
-			["", "That night, by the inn's fire."],
-			["Ilka", "You eat like a soldier. Elbows out, guarding the bowl."],
-			["Rhys", "Fleet mess. If you don't guard it, a lieutenant takes it."],
-			["Ilka", "Nobody here is going to take your soup, Rhys."],
-			["Rhys", "...I'm starting to notice that."],
-			["", "Fellowship  ·  Rhys and Ilka grow closer. Resolve +5."],
-		])
-	elif _recruit_scene() != "":
-		await _play_recruit_scene(_recruit_scene())
+	var scene := _fellowship_scene()
+	if scene != "":
+		await _play_fellowship(scene)
 	else:
 		await GameState.say([["", "The party rests. HP and Vigor restored."]])
 	var save := await GameState.choose("Record your journey?", ["Save", "Not now"])
@@ -668,55 +657,28 @@ func _inn_talk() -> void:
 		await GameState.say([["", "Your journey has been recorded."]])
 
 
-## Fellowship at the inn for the slice's recruits [G] (script/side/37-slice-recruits.md).
-## Each plays once, on a later rest, while that recruit is in the party.
-## Order matters: Pell's comes first if both are waiting.
-const RECRUIT_SCENES := {
-	"fellowship_pell_1": {
-		"member": "pell", "with": "rhys",
-		"situation": "Late at night by the inn's fire in Bethabara. Pell, twelve, can't sit still and pesters Rhys, her toy soldier, while Ilka, her big sister in all but blood, eats.",
-		"lines": [
-			["", "That night, Pell can't sit still by the fire."],
-			["Pell", "Rhys. Rhys. Do Concord soldiers sleep in their boots? Is that a rule? Who checks?"],
-			["Rhys", "Nobody checks. You just learn to."],
-			["Pell", "Ilka, he sleeps in his boots. Like a tin soldier in a box. Wind him up and he marches."],
-			["Ilka", "Leave him be, Pell. Eat your soup."],
-			["Pell", "I'm going to make him a key. For his back. A big brass clinkwhistle key."],
-			["Rhys", "...Can it be a small one?"],
-			["", "Fellowship  ·  Pell and Rhys grow closer."],
-		],
-	},
-	"fellowship_tamsin_1": {
-		"member": "tamsin", "with": "rhys",
-		"situation": "Late at night by the inn's fire in Bethabara. Tamsin, a huntress who lost her village of Reedwater, sits with her back to the wall and does not trust Rhys's Concord coat.",
-		"lines": [
-			["", "That night, Tamsin sits with her back to the wall, where she can see the door."],
-			["Rhys", "You can sit nearer the fire. Nobody here bites."],
-			["Tamsin", "You wear their coat. I've watched a fox walk like a dog before. It still takes the hens."],
-			["Rhys", "Fair. Watch me, then. See which way I run."],
-			["Tamsin", "...I will."],
-			["Ilka", "She watched you all through supper, Rhys. That's how she says thank you."],
-			["Tamsin", "It isn't. ...Pass the bread."],
-			["", "Fellowship  ·  Tamsin and Rhys grow closer."],
-		],
-	},
-}
+## Fellowship scenes at the inn, from res://data/fellowship/ (FellowshipData):
+## flag -> {place, member, with, affection, resolve, situation, lines}. The
+## first night plays Rhys and Ilka's (F-22); each slice recruit gets one on a
+## later rest (script/side/37-slice-recruits.md). Lower order plays first.
+static var FELLOWSHIP: Dictionary = Content.fellowship("bethabara_inn")
 
 
-## The first recruit scene not yet seen whose recruit is in the party, or "".
-func _recruit_scene() -> String:
-	for flag: String in RECRUIT_SCENES:
-		var sc: Dictionary = RECRUIT_SCENES[flag]
-		var member: String = sc["member"]
-		if GameState.party.has(member) and not GameState.flags.get(flag, false):
+## The first Fellowship scene not yet seen whose pair is in the party, or "".
+func _fellowship_scene() -> String:
+	for flag: String in FELLOWSHIP:
+		var sc: Dictionary = FELLOWSHIP[flag]
+		if GameState.party.has(sc["member"]) and GameState.party.has(sc["with"]) and not GameState.flags.get(flag, false):
 			return flag
 	return ""
 
 
-func _play_recruit_scene(flag: String) -> void:
-	var sc: Dictionary = RECRUIT_SCENES[flag]
+func _play_fellowship(flag: String) -> void:
+	var sc: Dictionary = FELLOWSHIP[flag]
 	GameState.flags[flag] = true
-	GameState.change_affection(sc["member"], sc["with"], 3)
+	if int(sc["resolve"]) != 0:
+		GameState.change_resolve(int(sc["resolve"]))
+	GameState.change_affection(sc["member"], sc["with"], int(sc["affection"]))
 	await GameState.say_banter(flag, sc["situation"], sc["lines"])
 
 

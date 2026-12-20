@@ -63,13 +63,15 @@ the boss's face, Ilka wants to step out and pray.
 |---|---|---|
 | Wind-up of each big move | 0.73 to 1.03 s (44 to 62 ticks) | Boss-focused action game telegraphs, 0.6 to 1.2 s |
 | Time between moves | 1.8 to 2.8 s, then 1.4 to 2.2 s, then 1.0 to 1.6 s as phases advance | Escalation per phase, as in action JRPG bosses |
-| Break (Ward) window | 25 s exposed after a Break | The classic Break gauge; a modern team-strike setup |
+| Radiance broken | 25 s exposed after Discernment | The classic Break gauge; a modern team-strike setup |
 | Fight length | About 4 to 5 minutes for the AI-only probe | A first story boss in a modern action JRPG runs 3 to 6 minutes |
 
 ## How to change a number
 
 1. Run the smoke test and note the `BALANCE:` line.
-2. Change the constant and this table together.
+2. Change the number and this table together. Combat constants live in the
+   scripts under `scripts/battle/`; a king's numbers live in his file under
+   `data/bosses/` (the Porter: `data/bosses/gall.tres`).
 3. Run it again. A first-boss change should keep the AI-only probe winning
    with 30% to 70% party HP left. Below that it is too hard for a player who
    is learning; above that the boss teaches nothing.
