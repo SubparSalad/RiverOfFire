@@ -420,7 +420,7 @@ func _test_town() -> void:
 	await get_tree().process_frame
 
 
-## The slice's recruits each get one Fellowship scene at the inn (script/side/36-slice-recruits.md).
+## The slice's recruits each get one Fellowship scene at the inn (script/side/37-slice-recruits.md).
 func _test_recruit_fellowship() -> void:
 	print("[recruit fellowship]")
 	for member: String in ["pell", "tamsin"]:

@@ -681,7 +681,7 @@ func _inn_talk() -> void:
 		await GameState.say([["", "Your journey has been recorded."]])
 
 
-## Fellowship at the inn for the slice's recruits [G] (script/side/36-slice-recruits.md).
+## Fellowship at the inn for the slice's recruits [G] (script/side/37-slice-recruits.md).
 ## Each plays once, on a later rest, while that recruit is in the party.
 ## Order matters: Pell's comes first if both are waiting.
 const RECRUIT_SCENES := {

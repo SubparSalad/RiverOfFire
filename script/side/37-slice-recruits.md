@@ -1,4 +1,4 @@
-# 36 · Slice Recruits: Pell's Junk Run and Tamsin's Trail
+# 37 · Slice Recruits: Pell's Junk Run and Tamsin's Trail
 
 Slice only · Act III debug-start · Bethabara and the valley around the crater · Recruits Pell and Tamsin · Two inn Fellowship scenes
 
@@ -15,19 +15,19 @@ slice's way in:
 
 | Slice | Full game | Notes |
 | --- | --- | --- |
-| 36(a) Pell's Junk Run, Bethabara | Chapter 04, Pell saved at Harrowmere | Pell greets Ilka as a neighbour from Harrowmere and names Calder as swallowed, which is true on the Pell route of Chapter 04. |
-| 36(b) Tamsin's Trail, the valley, after the Porter | Chapter 12, Tamsin chosen at the oracle-house | Tamsin names Reedwater, the village the oracle-house raid destroyed. |
-| 36(c) F-S1, F-S2 at the inn | Fellowship, Chapter 21 inn night (21(h)) | Written for the slice; they fit any later Bethabara night with the recruit in the party. |
+| 37(a) Pell's Junk Run, Bethabara | Chapter 04, Pell saved at Harrowmere | Pell greets Ilka as a neighbour from Harrowmere and names Calder as swallowed, which is true on the Pell route of Chapter 04. |
+| 37(b) Tamsin's Trail, the valley, after the Porter | Chapter 12, Tamsin chosen at the oracle-house | Tamsin names Reedwater, the village the oracle-house raid destroyed. |
+| 37(c) F-S1, F-S2 at the inn | Fellowship, Chapter 21 inn night (21(h)) | Written for the slice; they fit any later Bethabara night with the recruit in the party. |
 
 Every line below is in the build word for word (`scripts/town/town.gd`,
 `_pell_talk` and `RECRUIT_SCENES`; `scripts/world/world_map.gd`,
-`_tamsin_talk`). When Acts I-II are built, 36(a) and 36(b) stay as the
+`_tamsin_talk`). When Acts I-II are built, 37(a) and 37(b) stay as the
 debug-start route only, and the inn scenes can play for a member who joined
 the full-game way. See [Continuity](../continuity.md), B7.
 
 ---
 
-## 36(a) BETHABARA · THE STREET · PELL'S JUNK RUN
+## 37(a) BETHABARA · THE STREET · PELL'S JUNK RUN
 
 *(A girl of twelve sits on an upturned crate in the street, a tin of nails in
 her lap and soot to the elbows. PELL ASHGROVE.)*
@@ -61,7 +61,7 @@ her lap and soot to the elbows. PELL ASHGROVE.)*
 
 ---
 
-## 36(b) THE VALLEY · TAMSIN'S CAMP · TAMSIN'S TRAIL
+## 37(b) THE VALLEY · TAMSIN'S CAMP · TAMSIN'S TRAIL
 
 *(After the Porter falls. A lean-to of red cloth in the north woods, a small
 fire, and a young woman with a longbow who does not get up. TAMSIN REED.)*
@@ -97,7 +97,7 @@ fire, and a young woman with a longbow who does not get up. TAMSIN REED.)*
 
 ---
 
-## 36(c) BETHABARA · THE INN · FELLOWSHIP
+## 37(c) BETHABARA · THE INN · FELLOWSHIP
 
 *(These play on a rest at Hosea's inn after the first night's scene, F-22
 "Elbows out, again", has played. One scene a night, Pell's first, each once,
