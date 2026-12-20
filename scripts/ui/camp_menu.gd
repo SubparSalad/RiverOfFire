@@ -351,7 +351,7 @@ func _choose_item_target(id: String) -> void:
 	_content_title.text = "Use %s on..." % it["name"]
 	for mid: String in GameState.party_order:
 		var m: Dictionary = GameState.party[mid]
-		var b := UiTheme.button("%s     HP %d / %d" % [m["name"], m["hp"], m["max_hp"]], 30)
+		var b := UiTheme.button("%s     HP %d / %d" % [m["name"], m["hp"], GameState.stats(mid)["max_hp"]], 30)
 		b.pressed.connect(func() -> void:
 			var msg := GameState.use_item(id, mid)
 			_toast_text(msg if msg != "" else "It would do nothing now.")
@@ -555,7 +555,7 @@ func _page_skill_ranks() -> void:
 				Sfx.play("scrape", 1.0, -6.0)
 				_toast_text("Top rank." if GameState.skill_cost(id, sid) < 0 else "Not enough SP.")
 			_show_page("Skills", false)
-			_focus_named.call_deferred("skill_" + sid))
+			_focus_named("skill_" + sid))
 		grid.add_child(b)
 		grid.add_child(UiTheme.label("◆".repeat(rank) + "◇".repeat(GameState.SKILL_MAX - rank), 24, UiTheme.GOLD if rank > 0 else UiTheme.DIM))
 		grid.add_child(UiTheme.label("top" if cost < 0 else "%d SP" % cost, 24, UiTheme.PARCHMENT if cost >= 0 and sp >= cost else UiTheme.DIM))

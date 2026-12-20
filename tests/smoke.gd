@@ -746,9 +746,15 @@ func _test_camp_menu() -> void:
 	GameState.say([["Ilka", "A line for the log."]])
 	await get_tree().create_timer(0.2).timeout
 	check(GameState.dialogue_log.size() >= 1 and GameState.dialogue_log[-1][1] == "A line for the log.", "dialogue goes into the log")
-	var cmd_scroll: ScrollContainer = menu.find_child("CommandScroll", true, false)
-	check(cmd_scroll != null and menu._commands.get_combined_minimum_size().y <= cmd_scroll.size.y + 0.5,
-		"every camp command fits its panel at 16:9 without scrolling (%.0f of %.0f)" % [menu._commands.get_combined_minimum_size().y, cmd_scroll.size.y if cmd_scroll else 0.0])
+	# The tightest screen is 16:9: the 1080-high layout, where the command panel
+	# spans its anchors' share of the height less the frame's margins.
+	var panel: PanelContainer = menu._cmd_panel
+	var frame := panel.get_theme_stylebox("panel")
+	var room: float = ProjectSettings.get_setting("display/window/size/viewport_height") * (panel.anchor_bottom - panel.anchor_top) \
+		- frame.get_content_margin(SIDE_TOP) - frame.get_content_margin(SIDE_BOTTOM)
+	var need := menu._commands.get_combined_minimum_size().y
+	check(menu.find_child("CommandScroll", true, false) is ScrollContainer and need <= room,
+		"every camp command fits its panel at 16:9 without scrolling (%.0f of %.0f)" % [need, room])
 	for p: String in ["Items", "Skills", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
 		menu._show_page(p, false)
 		await get_tree().process_frame
@@ -764,9 +770,10 @@ func _test_camp_menu() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var focused := menu.get_viewport().gui_get_focus_owner()
-	check(hb_skill != null and GameState.skill_rank("rhys", "hammer_and_anvil") == 1 and int(GameState.party["rhys"]["sp"]) == sp0 - 10
-		and focused != null and focused.name == "skill_hammer_and_anvil",
-		"the Skills page raises a rank for SP and keeps focus on it")
+	check(hb_skill != null and GameState.skill_rank("rhys", "hammer_and_anvil") == 1 and int(GameState.party["rhys"]["sp"]) == sp0 - 10,
+		"the Skills page raises a rank for SP (rank %d, SP %d -> %d)" % [GameState.skill_rank("rhys", "hammer_and_anvil"), sp0, int(GameState.party["rhys"]["sp"])])
+	check(focused != null and String(focused.name) == "skill_hammer_and_anvil" and focused.is_inside_tree(),
+		"the Skills page keeps focus on the skill just raised (%s)" % (String(focused.get_path()) if focused else "nothing focused"))
 	var spec_box: Node = menu._content.find_child("Specialties", true, false)
 	var spec_text := ""
 	if spec_box:
@@ -831,7 +838,8 @@ func _test_town() -> void:
 	GameState.party["rhys"]["hp"] = 1
 	var money := GameState.denarii
 	await town.talk("hosea")
-	check(GameState.party["rhys"]["hp"] == GameState.party["rhys"]["max_hp"], "resting at the inn restores HP")
+	check(GameState.party["rhys"]["hp"] == GameState.stats("rhys")["max_hp"], "resting at the inn restores HP to the full max, skills and gear included (%d of %d)"
+		% [GameState.party["rhys"]["hp"], GameState.stats("rhys")["max_hp"]])
 	check(GameState.denarii == money - TownScript.INN_COST, "the inn costs %d denarii" % TownScript.INN_COST)
 	check(GameState.flags.get("fellowship_inn", false), "first night at the inn plays the Fellowship scene")
 	_check_open_world_dressing(town, "Bethabara", 8, 20)
@@ -1099,7 +1107,8 @@ func _test_field() -> void:
 	GameState.party["rhys"]["hp"] = 10
 	var resolve_before := GameState.resolve
 	await field._pray()
-	check(GameState.party["rhys"]["hp"] == GameState.party["rhys"]["max_hp"], "waystone restores HP")
+	check(GameState.party["rhys"]["hp"] == GameState.stats("rhys")["max_hp"], "waystone restores HP to the full max (%d of %d)"
+		% [GameState.party["rhys"]["hp"], GameState.stats("rhys")["max_hp"]])
 	check(GameState.resolve == resolve_before + 10, "waystone raises Resolve")
 	GameState.boss_defeated = true
 	await field._pray()
@@ -1171,6 +1180,8 @@ func _test_skills() -> void:
 		"Rhys starts with the skills and SP in his file")
 	check(GameState.specialty_level("rhys", "smithing") == 0 and GameState.specialty_level("ilka", "weaving") == 1
 		and GameState.specialty_level("rhys", "engineering") == 0, "a specialty is closed until every one of its skills has a rank")
+	check(GameState.party["rhys"]["hp"] == GameState.stats("rhys")["max_hp"] and GameState.stats("rhys")["max_hp"] == 326,
+		"a new game starts at full HP, counting Rhys's Mineralogy rank (%d / %d)" % [GameState.party["rhys"]["hp"], GameState.stats("rhys")["max_hp"]])
 	check(GameState.best_specialty("weaving") == [1, "ilka"] and GameState.best_specialty("smithing") == [0, ""], "the party's best crafter is found")
 	check(GameState.skill_cost("rhys", "mineralogy") == 20 and GameState.skill_cost("rhys", "hammer_and_anvil") == 10, "rank n costs n times the skill's cost")
 	var hp0: int = GameState.stats("rhys")["max_hp"]
@@ -1191,7 +1202,8 @@ func _test_skills() -> void:
 	GameState.party["rhys"]["skills"] = {"mineralogy": 2, "hammer_and_anvil": 2}
 	check(GameState.craft("iron_shot") and GameState.item_count("iron_stone") == 20, "with Smithing 2 the iron shot can be made")
 	GameState.recruit("pell")
-	check(GameState.best_specialty("engineering") == [1, "pell"], "Pell joins with Engineering open")
+	check(GameState.best_specialty("engineering") == [1, "pell"] and GameState.party["pell"]["hp"] == GameState.stats("pell")["max_hp"],
+		"Pell joins at full HP with Engineering open")
 	var atk_before: int = GameState.stats("pell")["atk"]
 	GameState.party["pell"]["skills"]["tools_and_wiring"] = 4
 	check(GameState.stats("pell")["atk"] == atk_before + 2, "each Tools and Wiring rank adds Attack")

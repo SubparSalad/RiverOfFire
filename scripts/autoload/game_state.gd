@@ -277,6 +277,8 @@ func new_game() -> void:
 	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
+	# Start at full HP, counting what skills and gear add.
+	restore_party()
 	quest_start("expedition")
 	_snapshot = {}
 
@@ -324,8 +326,8 @@ func recruit(id: String) -> bool:
 		lvl = maxi(lvl, int(party[mid]["level"]))
 	while int(party[id]["level"]) < lvl:
 		_level_up(party[id])
-	party[id]["hp"] = party[id]["max_hp"]
 	_equip_starting(id)
+	party[id]["hp"] = stats(id)["max_hp"]
 	party_order.append(id)
 	# A new friend starts warm with everyone who brought them in.
 	for mid: String in party_order:

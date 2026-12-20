@@ -481,7 +481,7 @@ func _update_hud() -> void:
 	var lines: Array[String] = []
 	for id: String in GameState.party_order:
 		var m: Dictionary = GameState.party[id]
-		lines.append("%s   Lv %d   HP %d / %d" % [m["name"], m["level"], m["hp"], m["max_hp"]])
+		lines.append("%s   Lv %d   HP %d / %d" % [m["name"], m["level"], m["hp"], GameState.stats(id)["max_hp"]])
 	lines.append("Resolve %d    Prayer %d / 300" % [GameState.resolve, int(GameState.prayer)])
 	lines.append("Swallowed rescued  %d / 412" % GameState.swallowed_rescued)
 	_status.text = "\n".join(lines)
