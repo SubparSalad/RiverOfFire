@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/specialty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "cooking"
+name = "Cooking"
+skills = PackedStringArray("taste", "knife_work", "agriculture")
+desc = "Food from the market and the catch: healing dishes and favourite foods."
+order = 4
+source = "[G] after [S] Gen 25:29-34, Jacob's pottage of lentils"

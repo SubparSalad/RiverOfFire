@@ -80,6 +80,20 @@ func _ready() -> void:
 	town.menu._show_page("Craft", false)
 	await _settle(0.3)
 	await _shot("camp_craft")
+	# The Act I crafts: Rhys opens Cooking beside Ilka's Compounding, Writing
+	# and Husbandry, with a market basket and a fish in the pack; the list
+	# scrolls to the Cooking recipes.
+	for sid: String in ["taste", "knife_work", "agriculture"]:
+		GameState.party["rhys"]["skills"][sid] = 1
+	for got: Array in [["lentils", 2], ["barley", 3], ["honey", 1], ["hyssop", 2], ["musht", 1], ["jackal_hide", 1]]:
+		GameState.add_item(String(got[0]), int(got[1]))
+	town.menu._show_page("Craft", false)
+	await _settle(0.2)
+	var stew: Button = town.menu._content.find_child("recipe_lentil_stew", true, false)
+	if stew:
+		stew.grab_focus()
+	await _settle(0.4)
+	await _shot("camp_craft_act1")
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
@@ -210,6 +224,24 @@ func _ready() -> void:
 	add_child(world)
 	await _settle(2.5)
 	await _shot("world_waystone")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# Fishing at the Lake: the party on the jetty, the float gone under and
+	# the bite cue up.
+	const Lake := preload("res://scripts/world/regions/lake.gd")
+	GameState.world_pos = Lake.FISH_JETTY + Vector3(0, 0, 0.4)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	var jetty: Node3D = world.find_child("Fishing_lake_jetty", true, false)
+	if jetty:
+		var cast = world.start_fishing(jetty)
+		await get_tree().process_frame
+		cast.set_process(false)
+		cast.advance(cast.bite_at + 0.1)
+	await _settle(0.4)
+	await _shot("world_fishing")
 	world.queue_free()
 	await get_tree().process_frame
 

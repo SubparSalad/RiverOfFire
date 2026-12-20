@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "agriculture"
+name = "Agriculture"
+group = "wisdom"
+stat = "hp"
+per_rank = 6.0
+cost = 10
+desc = "When to sow and when to reap, and what grows where. +6 max HP a rank."
+order = 12
+source = "[G] after [S] Isa 28:26, \"For his God doth instruct him to discretion\""

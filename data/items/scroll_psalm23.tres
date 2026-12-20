@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scroll_psalm23"
+name = "Scroll of Psalm 23"
+desc = "He restoreth my soul. Restores 150 HP to every living ally."
+price = 0
+hp = 150
+party = true
+order = 21
+source = "[S] Ps 23:3, \"He restoreth my soul\"; the scroll's effect is [G]"

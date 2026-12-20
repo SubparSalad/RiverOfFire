@@ -1061,15 +1061,27 @@ func _open_shop() -> void:
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var first: Button = null
 	var buttons := {}
+	# Items and priced materials (the Act I crafts' ingredients), in a list
+	# that scrolls with the focus once the stall stocks more than fit.
+	var scroll := ScrollContainer.new()
+	scroll.name = "Stock"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.custom_minimum_size = Vector2(0, 400)
+	vb.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
 	var refresh := func() -> void:
 		purse.text = "Denarii  %d" % GameState.denarii
 		for iid: String in buttons:
-			var it: Dictionary = GameState.ITEMS[iid]
+			var it: Dictionary = GameState.shop_entry(iid)
 			buttons[iid].text = "%s   %d d   (have %d)" % [it["name"], it["price"], GameState.item_count(iid)]
 	for iid: String in shop.get("stock"):
-		if not GameState.ITEMS.has(iid):
+		if GameState.shop_entry(iid).is_empty():
 			continue
-		var it: Dictionary = GameState.ITEMS[iid]
+		var it: Dictionary = GameState.shop_entry(iid)
 		var b := UiTheme.button("", 28)
 		b.pressed.connect(func() -> void:
 			if GameState.denarii >= it["price"]:
@@ -1082,7 +1094,7 @@ func _open_shop() -> void:
 		b.focus_entered.connect(func() -> void:
 			desc.text = it["desc"]
 			Sfx.play("tick", 1.0, -10.0))
-		vb.add_child(b)
+		list.add_child(b)
 		buttons[iid] = b
 		if first == null:
 			first = b

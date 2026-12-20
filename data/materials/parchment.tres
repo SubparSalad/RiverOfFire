@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "parchment"
+name = "Parchment"
+desc = "Hide scraped thin and stretched, ready for ink (2 Tim 4:13). [S] reference"
+order = 18
+source = "[S] 2 Tim 4:13, \"but especially the parchments\"; making it from hide is [T]"

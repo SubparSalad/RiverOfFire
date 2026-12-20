@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fish_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sardine"
+material = "sardine"
+waters = PackedStringArray("lake")
+weight = 50
+level = 0
+order = 2
+source = "[S] John 6:9, \"two small fishes\"; that they were lake sardines is [T]"

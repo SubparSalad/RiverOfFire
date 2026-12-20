@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "catfish"
+name = "Catfish"
+desc = "Whiskered and without scales, so unclean (Lev 11:10). Good only for bait. [S] reference"
+order = 27
+source = "[S] Lev 11:10, \"all that have not fins and scales\""

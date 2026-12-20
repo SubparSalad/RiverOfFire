@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bread_bait"
+craft = "Fishing"
+makes = "bait"
+count = 6
+needs = {"bread": 1}
+level = 1
+order = 90
+source = "[G] bait (content scope, Fishing)"

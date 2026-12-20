@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "barley_bread"
+craft = "Cooking"
+makes = "bread"
+count = 2
+needs = {"barley": 2}
+level = 1
+order = 20
+source = "[G] after the barley loaves of [S] John 6:9 (content scope, \"Recipes by specialty\", Cooking)"

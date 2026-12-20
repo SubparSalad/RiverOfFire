@@ -28,6 +28,7 @@ extends RefCounted
 ##   data/ending_tiers/<id>.tres   EndingTierData -> ending_tiers(), Endings.TIERS (rescue tiers)
 ##   data/waystones/<id>.tres      WaystoneData -> waystones(), Waystones.WAYSTONES (fast travel)
 ##   data/town_layouts/<id>.tres   TownLayoutData -> town_layout(id), a town's buildings, props, walls, lights and exits
+##   data/fish/<id>.tres           FishData   -> fish(), Fishing.FISH (the fishing pool)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -110,6 +111,11 @@ static func skills() -> Dictionary:
 
 static func specialties() -> Dictionary:
 	return table("specialties")
+
+
+## The fishing pool [G]: id -> {material, waters, weight, level}, in order.
+static func fish() -> Dictionary:
+	return table("fish")
 
 
 ## The world map's regions (one grid tile each) and the looks they wear by act.

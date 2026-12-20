@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ink"
+name = "Lampblack Ink"
+desc = "Lamp soot bound with gum. [G]"
+order = 19
+source = "[G] lampblack ink, after [S] Jer 36:18, \"I wrote them with ink in the book\""

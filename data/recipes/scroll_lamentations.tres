@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scroll_lamentations"
+craft = "Writing"
+makes = "scroll_lamentations"
+count = 1
+needs = {"parchment": 2, "ink": 2}
+level = 3
+order = 65
+source = "[S] Lam 3:22-23 (content scope, Writing)"

@@ -25,6 +25,8 @@ const ROCK := Color(0.42, 0.38, 0.32)
 const SAMPLE_BATCH := 4000
 ## Scatter keeps this far from a waystone, so the party can stand beside it.
 const WAYSTONE_CLEAR := 6.0
+## And this far from a fishing spot (the party stands on it to cast).
+const FISHING_CLEAR := 3.0
 
 signal built
 
@@ -44,6 +46,9 @@ var more: Array[Callable] = []
 ## This region's waystones (data/waystones/), found on first use.
 var _stones: Array[Vector3] = []
 var _stones_found := false
+## This region's fishing spots (fishing_spots()), found on first use.
+var _fish_spots: Array[Vector3] = []
+var _fish_found := false
 
 static var _terrain_mat: StandardMaterial3D
 static var _strip_index: PackedInt32Array
@@ -416,3 +421,51 @@ func locust_swarms() -> void:
 		p.visibility_aabb = AABB(Vector3(-40, -20, -40), Vector3(80, 40, 80))
 		p.add_to_group("locusts")
 		add_child(p)
+
+
+# --- fishing spots -------------------------------------------------------------------
+
+## Where the party can fish in this region [G] (content scope, Fishing):
+## spot id -> {pos, water ("lake" or "stream"), name}. None by default;
+## builders with water override it (it may depend on the act's dressing).
+func fishing_spots() -> Dictionary:
+	return {}
+
+
+## Is a point clear of this region's fishing spots (so scatter leaves the
+## water's edge open there)?
+func clear_of_fishing(p: Vector3, pad: float = 0.0) -> bool:
+	if not _fish_found:
+		_fish_found = true
+		var spots := fishing_spots()
+		for sid: String in spots:
+			var at: Vector3 = spots[sid]["pos"]
+			_fish_spots.append(at)
+	for at: Vector3 in _fish_spots:
+		if Vector2(p.x - at.x, p.z - at.z).length() < FISHING_CLEAR + pad:
+			return false
+	return true
+
+
+## A fishing spot's marker: a leaning stake with a coiled line and a wicker
+## creel by the water. Each is a Node3D named "Fishing_<id>" in the
+## "fishing_spot" group, carrying its id, water and name as metadata; the
+## world map offers "Cast a line" beside it (scripts/ui/fishing.gd).
+func build_fishing_spots() -> void:
+	var spots := fishing_spots()
+	for sid: String in spots:
+		var s: Dictionary = spots[sid]
+		var root := Node3D.new()
+		root.name = "Fishing_" + sid
+		root.position = _y(s["pos"])
+		root.set_meta("spot", sid)
+		root.set_meta("water", String(s["water"]))
+		root.set_meta("label", String(s["name"]))
+		root.add_to_group("fishing_spot")
+		add_child(root)
+		var stake := EnvBuilder.cylinder(root, 0.035, 0.05, 1.5, Vector3(0.55, 0.65, 0.0), "wood", 6)
+		stake.rotation.z = -0.4
+		var coil := EnvBuilder.cylinder(root, 0.16, 0.16, 0.05, Vector3(0.42, 0.95, 0.0), "cloth_tan", 10)
+		coil.rotation.x = PI * 0.5
+		EnvBuilder.box(root, Vector3(0.5, 0.36, 0.38), Vector3(-0.45, 0.18, 0.25), "bark")
+		EnvBuilder.box(root, Vector3(0.54, 0.05, 0.42), Vector3(-0.45, 0.38, 0.25), "wood")

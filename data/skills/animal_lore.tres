@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "animal_lore"
+name = "Animal Lore"
+group = "wisdom"
+stat = "hp"
+per_rank = 6.0
+cost = 10
+desc = "Reading a flock: hunger, fear and sickness, and the weather in the wool. +6 max HP a rank."
+order = 11
+source = "[G] after [S] Job 12:7, \"ask now the beasts, and they shall teach thee\""

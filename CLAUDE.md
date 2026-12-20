@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
+data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones, fish)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -157,6 +157,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/ammo/` | `scripts/data/res/ammo_data.gd` | `Gear.AMMO` |
 | `data/materials/` | `scripts/data/res/material_data.gd` | `Gear.MATERIALS` |
 | `data/recipes/` | `scripts/data/res/recipe_data.gd` | `Gear.RECIPES` (the Craft page) |
+| `data/fish/` | `scripts/data/res/fish_data.gd` | `Fishing.FISH` (`scripts/data/fishing.gd`: the fish pool, each fish's material, waters (`lake`, `stream`), weight and the Fishing level it needs; the window and pool rules are constants beside it) |
 | `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log; each stage's entry in `targets` is where the objective marker points: `place:`, `spot:`, `region:`, `npc:<town>/<id>` or `pos:<location>:x,z`, see `scripts/ui/objective_marker.gd`) |
 | `data/enemies/` | `scripts/data/res/enemy_data.gd` | `EnemyFighter.KINDS` (Commons and Uniques; tiers stay rules in code) |
 | `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
@@ -200,17 +201,17 @@ scripts/world/       world map host (world_map.gd), the shared height field and
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
-                     Prayer ring, minimap, chatter bubbles, ending card viewer
+                     Prayer ring, minimap, chatter bubbles, fishing minigame, ending card viewer
                      (debug room), objective marker (each scene's
                      objective_target() turns the stage target into a point)
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      places, endings (pick, rescue tier, companion cards),
-                     waystones, chatter lines (data only)
+                     waystones, fishing (window, pool, judge), chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
                      and their dressings, towns and dungeons, town layouts,
-                     endings and rescue tiers, waystones as .tres files
+                     endings and rescue tiers, waystones, fish as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
@@ -277,3 +278,18 @@ tests/               smoke test, screenshot renderer
   (`scripts/ui/ending_viewer.gd`). Nothing in the slice sets the ending flags
   (`Endings.FLAGS`) or a companion's Mark (`marked_<id>`) yet, and with no
   choice of lead the walking leader stands in for it.
+- Act I crafts (Cooking, Compounding, Writing, Husbandry, Fishing) are data:
+  their skills, specialties, recipes, materials and items. An item's effect
+  fields are `hp`, `vigor`, `revive`, `party` (every living ally),
+  `resolve`, `prayer` and `favorite` (a member id healed fully); the camp
+  menu uses them through `GameState.use_item`, and in battle AI allies eat
+  any single-target healing item (`battle.gd` `_heal_items()`). A material with a `price` can be in a
+  shop's `stock` (`GameState.shop_entry()`). Fishing spots are a region's
+  `fishing_spots()` (raised as `Fishing_<id>` in the `fishing_spot` group,
+  kept clear of scatter by `clear_of_fishing()`); `GameState.fish_caught`
+  and `fish_log` are saved. Not yet: skill sets sold in Act I shops (no
+  Act I town shop exists yet, every skill is raised on the Skills page),
+  poison, blindness and other statuses (salves and scrolls use Vigor,
+  Prayer, Resolve and healing instead), Donkey Tack's use (Beast of
+  Burden), favourite foods for companions who have not joined, and a
+  reward for the 153rd fish.

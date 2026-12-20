@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "cast_net"
+craft = "Fishing"
+makes = "cast_net"
+count = 1
+needs = {"reed_bundle": 2, "ash_cloth": 2}
+level = 2
+order = 93
+source = "[G] after [S] Matt 4:18"

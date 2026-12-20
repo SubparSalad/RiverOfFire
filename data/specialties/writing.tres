@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/specialty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "writing"
+name = "Writing"
+skills = PackedStringArray("scripture", "pen_and_ink", "languages")
+desc = "Parchment, ink and scrolls of scripture that steady the party."
+order = 6
+source = "[G] after [S] Jer 36:18, \"I wrote them with ink in the book\""

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lentil_stew"
+craft = "Cooking"
+makes = "lentil_stew"
+count = 2
+needs = {"lentils": 2, "barley": 1}
+level = 1
+order = 21
+source = "[S] Gen 25:34, bread and pottage of lentils (content scope, \"Recipes by specialty\", Cooking)"

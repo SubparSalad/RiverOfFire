@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "healing_arts"
+name = "Healing Arts"
+group = "wisdom"
+stat = "faith"
+per_rank = 1.0
+cost = 10
+desc = "Cleaning a wound, binding it, setting a bone. +1 Faith a rank."
+order = 8
+source = "[G] after [S] Ezek 47:12, \"the leaf thereof for medicine\""

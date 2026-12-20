@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "stillness"
+name = "Stillness"
+group = "senses"
+stat = "speed"
+per_rank = 0.05
+cost = 10
+desc = "Waiting without a sound until the float goes under. Widens the bite window when fishing. +0.05 Speed a rank."
+order = 15
+source = "[G] after [S] Ps 46:10, \"Be still, and know that I am God\""

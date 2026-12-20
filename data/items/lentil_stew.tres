@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lentil_stew"
+name = "Lentil Stew"
+desc = "Red pottage, thick with barley. Restores 250 HP to one ally."
+price = 0
+hp = 250
+order = 10
+source = "[S] Gen 25:29-34, Jacob's pottage of lentils; the recipe is [G]"

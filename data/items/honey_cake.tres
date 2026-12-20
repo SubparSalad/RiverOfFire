@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "honey_cake"
+name = "Honey Cakes"
+desc = "Like wafers made with honey. Restores 120 HP; fully heals Pell, whose favourite they are."
+price = 0
+hp = 120
+favorite = "pell"
+order = 11
+source = "[S] Exod 16:31, \"like wafers made with honey\"; Pell's favourite is [G] (content scope)"

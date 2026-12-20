@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fig_cake"
+name = "Fig Cakes"
+desc = "Pressed figs, made to carry. Restores 320 HP to one ally."
+price = 0
+hp = 320
+order = 14
+source = "[S] 1 Sam 25:18, \"two hundred cakes of figs\""
