@@ -84,7 +84,7 @@ The party's clothes wear the journey. In the slice they start in the dust and so
 
 ## The camp menu ✅
 
-Open it with Start / Tab anywhere outside battle. The pages are, in order: Items, Equip, Skills, Craft, Quests, Log, Status, Tactics, Gifts & Arts, Options, Save and Quit to Title. **Skills** spends SP from battle on skill ranks, which open the crafting specialties ([Skills](crafting/skills.md#in-the-build-)). (A Debug page is added when the game is started in debug mode: see the [FAQ](faq.md#testing-and-the-debug-room).)
+Open it with Start / Tab anywhere outside battle. The panel beside the party names where you are (the town, the dungeon or the world map region), with your denarii, play time and the Swallowed rescued. The pages are, in order: Items, Equip, Skills, Craft, Quests, Log, Status, Tactics, Gifts & Arts, Options, Save and Quit to Title. **Skills** spends SP from battle on skill ranks, which open the crafting specialties ([Skills](crafting/skills.md#in-the-build-)). (A Debug page is added when the game is started in debug mode: see the [FAQ](faq.md#testing-and-the-debug-room).)
 
 | Page | Use it to |
 |---|---|
@@ -97,7 +97,7 @@ Open it with Start / Tab anywhere outside battle. The pages are, in order: Items
 | Tactics | Set how each AI ally fights (see [Party tactics](tactics.md)) |
 | Gifts and Arts | See each member's gifts, costs and Art loadout |
 | Options | Graphics preset, retro filter, volume, AI dialogue and API key |
-| Save | Save to the single slot |
+| Save | Save to the single slot. The slot names where you saved: the town, the dungeon or the world map region |
 
 ## Your first battle ✅
 

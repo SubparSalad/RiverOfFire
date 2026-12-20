@@ -161,7 +161,7 @@ Both need the Godot 4.7.2 export templates (Editor → Manage Export Templates).
 │   ├── data/                           content loader and the tables it fills (gear, quests, encounters, chatter)
 │   ├── ui/                             theme, camp menu, battle HUD, Prayer ring, minimap
 │   └── visual/                         procedural pixel art, portraits, sprite rig, set dressing
-├── data/                               content as resource files: items, gear, recipes, quests, enemies, areas, party, chatter, people, world regions and their looks
+├── data/                               content as resource files: items, gear, recipes, quests, enemies, areas, party, chatter, people, world regions and their looks, towns and dungeons
 ├── shaders/                            sprites, triplanar stone and bronze, rock, lava, flame
 ├── assets/fonts/                       EB Garamond and Uncial Antiqua (SIL Open Font License)
 ├── tests/                              headless smoke test, screenshot renderer
