@@ -12,12 +12,23 @@ extends CanvasLayer
 
 signal defeat_choice(choice: String)
 
-const RED := Color(0.77, 0.29, 0.18)
-const BLUE := Color(0.25, 0.64, 0.71)
-const GOLD := Color(0.87, 0.75, 0.48)
-const BONE := Color(0.91, 0.86, 0.75)
+## Every colour is a master palette step (style guide, "UI style"): HP on
+## the Blood ramp, Vigor and Battery in Concord, Prayer in Holy gold leaf.
+const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const RED := UiTheme.BLOOD_5
+const BLUE := UiTheme.CONCORD_4
+const GOLD := UiTheme.BRONZE_5
+const BONE := UiTheme.BONE_5
+const PRAYER := UiTheme.HOLY_4
+## Low HP: numbers turn Ember 5 and the bar pulses below this share.
+const LOW_HP := 0.25
+const LOW := UiTheme.EMBER_5
+## The pale trail that shows a hit's size, then drains after TRAIL_DELAY.
+const TRAIL := UiTheme.BONE_4
+const TRAIL_DELAY := 0.35
+const TRAIL_SPEED := 0.8
 ## Idle Ward pips: Ash 5.
-const PIP_GREY := Color("#8A7F72")
+const PIP_GREY := UiTheme.ASH_5
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const PixelFont := preload("res://scripts/ui/pixel_font.gd")
 
@@ -44,6 +55,11 @@ var _bark: Label
 var _announce: Label
 var _skill: Label
 var _flash: ColorRect
+var _boss_name: Label
+## Each damage trail: {"bar": the HP bar, "trail": the pale bar behind it,
+## "wait": seconds before it drains}.
+var _trails: Array[Dictionary] = []
+var _pulse := 0.0
 var _pip_labels := {}
 var _bark_tween: Tween
 var _announce_tween: Tween
@@ -81,7 +97,7 @@ func setup(b) -> void:
 	_main_hp_text = PixelFont.label("", PixelFont.HUD_SCALE, BONE)
 	mv.add_child(_main_hp_text)
 	_main_hp = GameState.bar(RED, Vector2(580, 26))
-	mv.add_child(_main_hp)
+	mv.add_child(_with_trail(_main_hp))
 	_main_vg_text = PixelFont.label("", PixelFont.HUD_SCALE, BONE)
 	mv.add_child(_main_vg_text)
 	_main_vg = GameState.bar(BLUE, Vector2(580, 16))
@@ -92,7 +108,7 @@ func setup(b) -> void:
 	ph.add_theme_constant_override("separation", 6)
 	mv.add_child(ph)
 	for i in 3:
-		var pb := GameState.bar(GOLD, Vector2(189, 14))
+		var pb := GameState.bar(PRAYER, Vector2(189, 14))
 		pb.max_value = 100
 		ph.add_child(pb)
 		_prayer_bars.append(pb)
@@ -136,13 +152,13 @@ func setup(b) -> void:
 		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		top.add_child(num)
 		var hp := GameState.bar(RED, Vector2(0, 12))
-		col.add_child(hp)
+		col.add_child(_with_trail(hp))
 		var vg := GameState.bar(BLUE, Vector2(0, 7))
 		col.add_child(vg)
 		_ally_rows.append({"fighter": f, "label": l, "num": num, "hp": hp, "vg": vg, "card": card})
 
 	# Controls help, bottom right.
-	_help = GameState.label("", 26, Color(0.78, 0.69, 0.56))
+	_help = GameState.label("", 26, UiTheme.BONE_4)
 	_help.anchor_left = 1.0
 	_help.anchor_right = 1.0
 	_help.anchor_top = 1.0
@@ -162,11 +178,12 @@ func setup(b) -> void:
 	_boss_box.offset_top = 24
 	_boss_box.visible = battle.boss != null
 	add_child(_boss_box)
-	var bn := GameState.label("TADDEUS GALL  ·  The Porter", 36, GOLD)
-	bn.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_boss_box.add_child(bn)
+	# The king's name and title come from his data file (data/bosses/).
+	_boss_name = GameState.label(boss_title(battle.boss), 36, GOLD)
+	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boss_box.add_child(_boss_name)
 	_boss_bar = GameState.bar(RED, Vector2(0, 24))
-	_boss_box.add_child(_boss_bar)
+	_boss_box.add_child(_with_trail(_boss_bar))
 	_boss_pips = PixelFont.label("", PixelFont.HUD_SCALE, PIP_GREY)
 	_boss_pips.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_box.add_child(_boss_pips)
@@ -177,10 +194,10 @@ func setup(b) -> void:
 	_gate_box = VBoxContainer.new()
 	_gate_box.visible = false
 	_boss_box.add_child(_gate_box)
-	_gate_text = GameState.label("", 30, Color(0.93, 0.54, 0.15))
+	_gate_text = GameState.label("", 30, UiTheme.EMBER_4)
 	_gate_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_gate_box.add_child(_gate_text)
-	_gate_bar = GameState.bar(Color(0.76, 0.34, 0.05), Vector2(0, 18))
+	_gate_bar = GameState.bar(UiTheme.EMBER_4, Vector2(0, 18))
 	_gate_box.add_child(_gate_bar)
 
 	_bark = _centered_label(36, 0.3, 0.37, BONE)
@@ -192,6 +209,52 @@ func setup(b) -> void:
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_flash)
+
+
+## The king's bar heading: "NAME  ·  Title", from the boss's data.
+static func boss_title(b) -> String:
+	if b == null or not is_instance_valid(b):
+		return ""
+	var t: String = String(b.get("boss_title")) if b.get("boss_title") != null else ""
+	return String(b.display_name).to_upper() + ("  ·  " + t if t != "" else "")
+
+
+## Wraps an HP bar with a pale trail bar behind it: a hit leaves the lost
+## share showing for TRAIL_DELAY seconds, then it drains (classic action JRPG
+## feel, and the size of each hit reads at a glance).
+func _with_trail(bar: ProgressBar) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = bar.custom_minimum_size
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var trail := GameState.bar(TRAIL, bar.custom_minimum_size)
+	trail.name = "Trail"
+	trail.set_anchors_preset(Control.PRESET_FULL_RECT)
+	trail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(trail)
+	bar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+	holder.add_child(bar)
+	_trails.append({"bar": bar, "trail": trail, "wait": 0.0})
+	return holder
+
+
+func _update_trails(delta: float) -> void:
+	for t: Dictionary in _trails:
+		var bar: ProgressBar = t["bar"]
+		var trail: ProgressBar = t["trail"]
+		trail.max_value = bar.max_value
+		if trail.value <= bar.value:
+			trail.value = bar.value
+			t["wait"] = TRAIL_DELAY
+		elif t["wait"] > 0.0:
+			t["wait"] = float(t["wait"]) - delta
+		else:
+			trail.value = maxf(bar.value, trail.value - bar.max_value * TRAIL_SPEED * delta)
+
+
+## Low HP: the bar breathes and its numbers turn Ember while under LOW_HP.
+static func is_low(hp: float, max_hp: float) -> bool:
+	return hp > 0.0 and max_hp > 0.0 and hp / max_hp < LOW_HP
 
 
 func _face_rect(size: Vector2) -> TextureRect:
@@ -223,15 +286,20 @@ static func pips_text(who) -> String:
 	return "◆".repeat(n) + "◇".repeat(maxi(0, who.ward_pips_max - n))
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if battle == null:
 		return
+	_pulse = fmod(_pulse + delta * 4.0, TAU)
+	var glow := 1.0 + 0.35 * (0.5 + 0.5 * sin(_pulse))
 	var c = battle.controlled
 	if c and is_instance_valid(c):
 		_main_name.text = c.display_name + ("" if c.is_alive() else "  (down)")
 		_main_hp_text.text = "HP  %d / %d      Ward  %s" % [c.hp, c.max_hp, pips_text(c)]
 		_main_hp.max_value = c.max_hp
 		_main_hp.value = c.hp
+		var low := is_low(c.hp, c.max_hp)
+		_main_hp.modulate = Color(glow, glow, glow) if low else Color(1, 1, 1)
+		_main_hp_text.add_theme_color_override("font_color", PixelFont.snap(LOW if low else BONE))
 		_main_vg_text.text = "%s  %d / %d" % [c.resource_name(), int(c.vigor), c.max_vigor]
 		_main_vg.max_value = c.max_vigor
 		_main_vg.value = c.vigor
@@ -246,6 +314,9 @@ func _process(_delta: float) -> void:
 		num.text = "%d / %d" % [f.hp, f.max_hp] if f.is_alive() else "(down)"
 		row["hp"].max_value = f.max_hp
 		row["hp"].value = f.hp
+		var ally_low := is_low(f.hp, f.max_hp)
+		num.add_theme_color_override("font_color", PixelFont.snap(LOW if ally_low else BONE))
+		row["hp"].modulate = Color(glow, glow, glow) if ally_low else Color(1, 1, 1)
 		row["vg"].max_value = f.max_vigor
 		row["vg"].value = f.vigor
 	for i in 3:
@@ -291,6 +362,7 @@ func _process(_delta: float) -> void:
 			_gate_bar.value = gp * 100.0
 			_gate_text.text = "THE GATES ARE CLOSING   hold them: %d / %d hits" % [b.gate_hits, battle.gate_hits_needed]
 	_update_pips()
+	_update_trails(delta)
 	_bark.visible = not battle.ring.is_open()
 
 
@@ -400,6 +472,10 @@ func show_defeat_menu() -> String:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(l)
 		_menu_rows.append(l)
+	var hint := GameState.label("%s choose" % GameState.btn("confirm"), 24, UiTheme.DIM)
+	hint.name = "DefeatHint"
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(hint)
 	_menu_index = 0
 	_menu_open = true
 	_refresh_menu()
@@ -407,10 +483,16 @@ func show_defeat_menu() -> String:
 	return choice
 
 
+## The selected row is in gold leaf behind a diamond (style guide,
+## "Selection"); the other is faded ink.
+const MARK := "◆  "
+
+
 func _refresh_menu() -> void:
 	for i in _menu_rows.size():
-		_menu_rows[i].modulate = Color(1, 1, 1) if i == _menu_index else Color(0.6, 0.56, 0.5)
-		_menu_rows[i].text = ("▶ " if i == _menu_index else "") + _menu_rows[i].text.trim_prefix("▶ ")
+		var on := i == _menu_index
+		_menu_rows[i].add_theme_color_override("font_color", UiTheme.GOLD_LEAF if on else UiTheme.DIM)
+		_menu_rows[i].text = (MARK if on else "") + _menu_rows[i].text.trim_prefix(MARK)
 
 
 func _input(event: InputEvent) -> void:
@@ -419,9 +501,11 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down") \
 			or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 		_menu_index = 1 - _menu_index
+		Sfx.play("tick", 1.0, -10.0)
 		_refresh_menu()
 	elif event.is_action_pressed("attack") or event.is_action_pressed("ui_accept") or event.is_action_pressed("interact"):
 		_menu_open = false
+		Sfx.play("bell", 1.0, -6.0)
 		defeat_choice.emit("retry" if _menu_index == 0 else "waystone")
 	else:
 		return

@@ -23,6 +23,14 @@ const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
 signal closed
 
 const PAGES := ["Items", "Equip", "Skills", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+## Bar colours match the battle HUD (master palette): HP on the Blood ramp,
+## Vigor and Battery in Concord, EXP in Bronze.
+const HP_COLOR := UiTheme.BLOOD_5
+const VIGOR_COLOR := UiTheme.CONCORD_4
+const EXP_COLOR := UiTheme.BRONZE_4
+## Pages where left and right change the member.
+const MEMBER_PAGES := ["Status", "Equip", "Skills"]
+const COMPARE_KEYS := {"atk": "Attack", "def": "Defense", "faith": "Faith", "max_hp": "HP"}
 ## Names for GameState.act in the debug room (style guide, "The descent").
 const ACT_NAMES := ["Opening", "Act I", "Act II", "Act III", "Act IV"]
 
@@ -31,6 +39,9 @@ var _commands: VBoxContainer
 var _cmd_panel: PanelContainer
 var _content: VBoxContainer
 var _content_title: Label
+var _hint: Label
+var _hint_pad := false
+var _compare: Label
 var _party_box: HBoxContainer
 var _info: Label
 var _toast: Label
@@ -97,7 +108,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		elif _last_command:
 			_last_command.grab_focus()
-	elif (_page == "Status" or _page == "Equip" or _page == "Skills") and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
+	elif _page in MEMBER_PAGES and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
 		var f := get_viewport().gui_get_focus_owner()
 		if f != null and f.get_parent() == _commands:
 			return
@@ -183,8 +194,18 @@ func _build() -> void:
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 12)
 	scroll.add_child(vb)
+	# The page title, with the buttons that work here on the right; the hints
+	# follow the last device used (style guide, "Controller and Steam Deck").
+	var head := HBoxContainer.new()
+	vb.add_child(head)
 	_content_title = UiTheme.title_label("", 40)
-	vb.add_child(_content_title)
+	_content_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_content_title)
+	_hint = UiTheme.label("", 24, UiTheme.DIM)
+	_hint.name = "PageHint"
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	head.add_child(_hint)
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 10)
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -197,6 +218,21 @@ func _build() -> void:
 	_toast.anchor_bottom = 0.995
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_root.add_child(_toast)
+
+
+## The button hints for the open page: confirm and back, and left and right
+## on the member pages.
+func hint_text() -> String:
+	var parts: Array[String] = ["%s choose" % GameState.btn("confirm"), "%s back" % GameState.btn("cancel")]
+	if _page in MEMBER_PAGES:
+		parts.append("◀ ▶ member")
+	return "    ".join(parts)
+
+
+func _process(_delta: float) -> void:
+	if visible and _hint and _hint_pad != GameState.using_pad:
+		_hint_pad = GameState.using_pad
+		_hint.text = hint_text()
 
 
 func _refresh_party() -> void:
@@ -216,13 +252,15 @@ func _refresh_party() -> void:
 		var lead := "   (leader)" if id == GameState.leader_id else ""
 		col.add_child(UiTheme.label("%s%s" % [m["name"], lead], 32, UiTheme.speaker_color(m["name"]), "bold"))
 		col.add_child(UiTheme.label("Lv %d   %s" % [m["level"], m["title"]], 24, UiTheme.DIM))
-		var hp_bar := UiTheme.bar(Color(0.72, 0.16, 0.1), Vector2(w - 40, 18))
-		hp_bar.max_value = GameState.stats(id)["max_hp"]
+		var max_hp: int = GameState.stats(id)["max_hp"]
+		var hp_bar := UiTheme.bar(HP_COLOR, Vector2(w - 40, 18))
+		hp_bar.max_value = max_hp
 		hp_bar.value = m["hp"]
-		col.add_child(UiTheme.label("HP  %d / %d" % [m["hp"], GameState.stats(id)["max_hp"]], 24))
+		var low: bool = int(m["hp"]) * 4 < max_hp
+		col.add_child(UiTheme.label("HP  %d / %d" % [m["hp"], max_hp], 24, UiTheme.EMBER_5 if low else UiTheme.PARCHMENT))
 		col.add_child(hp_bar)
 		var res := "Battery" if m["art_resource"] == "battery" else "Vigor"
-		var v_bar := UiTheme.bar(Color(0.25, 0.6, 0.72) if res == "Battery" else Color(0.75, 0.6, 0.25), Vector2(w - 40, 12))
+		var v_bar := UiTheme.bar(VIGOR_COLOR, Vector2(w - 40, 12))
 		v_bar.max_value = m["max_vigor"]
 		v_bar.value = m["vigor"]
 		col.add_child(UiTheme.label("%s  %d / %d" % [res, m["vigor"], m["max_vigor"]], 24))
@@ -265,6 +303,8 @@ func _show_page(p: String, focus: bool) -> void:
 	_page = p
 	_clear()
 	_content_title.text = p
+	_hint.text = hint_text()
+	_hint_pad = GameState.using_pad
 	match p:
 		"Items":
 			_page_items()
@@ -387,6 +427,12 @@ func _page_status() -> void:
 		"Tactic  %s" % GameState.TACTICS[m["tactic"]]["name"],
 	]:
 		left.add_child(UiTheme.label(line, 28))
+		if line.begins_with("Level"):
+			var xp := UiTheme.bar(EXP_COLOR, Vector2(420, 10))
+			xp.name = "ExpBar"
+			xp.max_value = need
+			xp.value = clampf(float(m["exp"]), 0.0, need)
+			left.add_child(xp)
 	var right := VBoxContainer.new()
 	cols.add_child(right)
 	right.add_child(UiTheme.label("The Armor of God", 30, UiTheme.GOLD, "bold"))
@@ -465,12 +511,18 @@ func _choose_gear(id: String, slot: String) -> void:
 	_clear()
 	_content_title.text = "%s  ·  %s" % [GameState.party[id]["name"], Gear.SLOT_NAMES[slot]]
 	var cur: String = GameState.party[id]["equip"].get(slot, "")
+	# What the focused piece would change, against what is worn now.
+	_compare = UiTheme.label(compare_text(id, slot, cur), 26, UiTheme.PARCHMENT)
+	_compare.name = "GearCompare"
+	_content.add_child(_compare)
 	for gid: String in GameState.gear_choices(id, slot):
 		var g: Dictionary = Gear.GEAR[gid]
 		var worn := "   (worn)" if gid == cur else ("   x%d" % GameState.item_count(gid))
 		var b := UiTheme.button("%s%s     %s" % [g["name"], worn, _gear_bonus_text(gid)], 26)
 		b.add_theme_color_override("font_color", Gear.tier_color(gid))
-		b.focus_entered.connect(func() -> void: _info.text = "%s  ·  %s" % [Gear.TIERS[g["tier"]]["name"], g["desc"]])
+		b.focus_entered.connect(func() -> void:
+			_info.text = "%s  ·  %s" % [Gear.TIERS[g["tier"]]["name"], g["desc"]]
+			_show_compare(id, slot, gid))
 		b.pressed.connect(func() -> void:
 			GameState.equip(id, slot, gid)
 			Sfx.play("coin", 0.8, -6.0)
@@ -483,11 +535,55 @@ func _choose_gear(id: String, slot: String) -> void:
 			GameState.equip(id, slot, "")
 			_refresh_party()
 			_show_page("Equip", true))
+		off.focus_entered.connect(_show_compare.bind(id, slot, ""))
 		_content.add_child(off)
 	var back := UiTheme.button("Back", 26)
 	back.pressed.connect(func() -> void: _show_page("Equip", true))
 	_content.add_child(back)
 	_focus_first.call_deferred()
+
+
+func _show_compare(id: String, slot: String, gid: String) -> void:
+	_compare.text = compare_text(id, slot, gid)
+	_compare.add_theme_color_override("font_color", compare_color(id, slot, gid))
+
+
+## Stats if `gid` were worn in `slot` instead of what is there now.
+static func stats_with(id: String, slot: String, gid: String) -> Dictionary:
+	var equip: Dictionary = GameState.party[id]["equip"]
+	var had: String = equip.get(slot, "")
+	equip[slot] = gid
+	var st: Dictionary = GameState.stats(id)
+	if had == "":
+		equip.erase(slot)
+	else:
+		equip[slot] = had
+	return st
+
+
+## "Attack 12 → 14 (+2)    Defense 8 ..." for the Equip chooser.
+static func compare_text(id: String, slot: String, gid: String) -> String:
+	var now: Dictionary = GameState.stats(id)
+	var then: Dictionary = stats_with(id, slot, gid)
+	var parts: Array[String] = []
+	for k: String in COMPARE_KEYS:
+		var a: int = int(now[k])
+		var b: int = int(then[k])
+		if a == b:
+			parts.append("%s %d" % [COMPARE_KEYS[k], a])
+		else:
+			parts.append("%s %d → %d (%s%d)" % [COMPARE_KEYS[k], a, b, "+" if b > a else "−", absi(b - a)])
+	return "    ".join(parts)
+
+
+## Gold leaf when the change is a gain overall, Ember when a loss.
+static func compare_color(id: String, slot: String, gid: String) -> Color:
+	var now: Dictionary = GameState.stats(id)
+	var then: Dictionary = stats_with(id, slot, gid)
+	var d := 0
+	for k: String in COMPARE_KEYS:
+		d += int(then[k]) - int(now[k])
+	return UiTheme.GOLD_LEAF if d > 0 else (UiTheme.EMBER_4 if d < 0 else UiTheme.PARCHMENT)
 
 
 func _page_craft() -> void:
