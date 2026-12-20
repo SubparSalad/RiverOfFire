@@ -124,6 +124,7 @@ func _ready() -> void:
 	await _test_world_map()
 	await _test_world_streaming()
 	await _test_waystones()
+	await _test_collectibles()
 	await _test_field()
 	await _test_objective_marker()
 	_test_gear_and_crafting()
@@ -481,6 +482,7 @@ func _test_content_links() -> void:
 	check(bad.is_empty(), "every town and dungeon stands in its region and names a known area, quest, shop, townsfolk and Fellowship place (bad: %s)" % [bad])
 	_check_objective_target_links()
 	_check_town_layout_links()
+	_check_collectible_links()
 
 
 func _test_scripts_load() -> void:
@@ -1818,6 +1820,425 @@ func _test_waystones() -> void:
 	await world.pray_at_waystone("tombs")
 	check(not world._busy and world.region == "tombs", "praying where other waystones are attuned offers Travel, and the party can stay")
 	world.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+## [content links] for the hidden sets (data/collectibles/, data/coin_rewards/):
+## every find is a coin or a jar in a known region, town or dungeon, on open
+## ground the scatter leaves bare, clear of entrances, waystones, people and
+## walls; each area in the build holds the content scope's count; Widow
+## Hanna's rewards come at 5, 10, 20, 30, 40 and 50 coins and name known things.
+func _check_collectible_links() -> void:
+	const Collectibles := preload("res://scripts/data/collectibles.gd")
+	const Content := preload("res://scripts/data/content.gd")
+	var all: Dictionary = Collectibles.ALL
+	var files := Array(ResourceLoader.list_directory("res://data/collectibles")).filter(func(f: String) -> bool: return not f.ends_with("/"))
+	check(all.size() == files.size() and all.size() >= 18, "every hidden-set file loads under its own id (%d of %d)" % [all.size(), files.size()])
+	var t3 := WorldTerrain.new(3)
+	var bad: Array[String] = []
+	for id: String in all:
+		var c: Dictionary = all[id]
+		var kind := String(c["kind"])
+		var p: Vector3 = c["position"]
+		if not Collectibles.KINDS.has(kind) or not Collectibles.HIDING.has(c["hidden_under"]) or (kind == "jar" and c["hidden_under"] != ""):
+			bad.append("%s: kind or hiding" % id)
+		if not Collectibles.PLAN.has(c["scope"]) or String(c["hint"]).strip_edges() == "":
+			bad.append("%s: scope or hint" % id)
+		match String(c["location"]):
+			"world":
+				var reg: Dictionary = WorldTerrain.REGIONS.get(c["region"], {})
+				if reg.is_empty() or WorldTerrain.tile_of(p.x, p.z) != reg["tile"] or c["scope"] != c["region"] or c["place"] != "":
+					bad.append("%s: not in its region's tile, or counted elsewhere" % id)
+				else:
+					_check_world_find(id, String(c["region"]), p, reg, t3, bad)
+			"town", "gates":
+				var pl: Dictionary = Places.PLACES.get(c["place"], {})
+				if pl.is_empty() or pl["location"] != c["location"] or c["region"] != "":
+					bad.append("%s: place %s" % [id, c["place"]])
+				elif c["scope"] != ("realms" if pl["kind"] == "dungeon" else pl["region"]):
+					bad.append("%s: counted toward %s" % [id, c["scope"]])
+			_:
+				bad.append("%s: location %s" % [id, c["location"]])
+	check(bad.is_empty(), "each Lost Coin and Empty Jar lies in a known region, town or dungeon, on bare walkable ground clear of entrances, waystones and quest spots (bad: %s)" % [bad])
+	# Bethabara's finds: inside the walls, out of the houses, clear of people,
+	# trees, the well, the stall and the waystone.
+	bad.clear()
+	var lay: Dictionary = TownScript.LAYOUT
+	for id: String in Collectibles.in_scene("town", "bethabara"):
+		var p: Vector3 = all[id]["position"]
+		if absf(p.x) > 24.0 or absf(p.z) > 24.0:
+			bad.append("%s: outside the walls" % id)
+		for b: Dictionary in lay.get("buildings", []):
+			var size: Vector2 = Vector2(8, 16) if b.get("style", "") == "chapel" else b.get("size", Vector2(6, 6))
+			if ["east", "west"].has(b.get("faces", "south")):
+				size = Vector2(size.y, size.x)
+			var at: Vector3 = b["pos"]
+			if absf(p.x - at.x) < size.x * 0.5 + 0.4 and absf(p.z - at.z) < size.y * 0.5 + 0.4:
+				bad.append("%s: inside a building at %s" % [id, at])
+		var solid: Array = []
+		for pr: Dictionary in lay.get("props", []):
+			solid.append([pr["pos"], 3.0])
+		for t: Dictionary in lay.get("trees", []):
+			if t.get("collide", true):
+				solid.append([t["pos"], 1.5])
+		var people: Dictionary = Content.npcs("bethabara")
+		for nid: String in people:
+			solid.append([people[nid][2], 3.2])
+		for s: Array in solid:
+			var at: Vector3 = s[0]
+			if Vector2(at.x - p.x, at.z - p.z).length() < float(s[1]):
+				bad.append("%s: crowds %s" % [id, at])
+	check(bad.is_empty(), "Bethabara's finds lie inside its walls, out of its houses and clear of its people, trees and props (bad: %s)" % [bad])
+	# Two finds in one scene never share a spot, so each prompt is its own.
+	bad.clear()
+	var ids: Array = all.keys()
+	for i in ids.size():
+		for j in range(i + 1, ids.size()):
+			var a: Dictionary = all[ids[i]]
+			var b: Dictionary = all[ids[j]]
+			var pa: Vector3 = a["position"]
+			var pb: Vector3 = b["position"]
+			if a["location"] == b["location"] and a["place"] == b["place"] and Vector2(pa.x - pb.x, pa.z - pb.z).length() < 2.5:
+				bad.append("%s and %s" % [ids[i], ids[j]])
+	check(bad.is_empty(), "no two finds lie within 2.5 m of each other (bad: %s)" % [bad])
+
+	# The content scope's table: 50 coins and 24 jars in all, and each area in
+	# the build holds its share (Harrowmere's four jars come with its town).
+	var plan := [0, 0]
+	for row: String in Collectibles.PLAN:
+		plan[0] += int(Collectibles.PLAN[row][0])
+		plan[1] += int(Collectibles.PLAN[row][1])
+	check(plan[0] == 50 and plan[1] == 24 and Collectibles.SET_SIZE == {"coin": 50, "jar": 24},
+		"the content scope's table hides 50 Lost Coins and 24 Empty Jars (%d, %d)" % [plan[0], plan[1]])
+	bad.clear()
+	var harrow := 0
+	for id: String in all:
+		if all[id]["place"] == "harrowmere" and all[id]["kind"] == "jar":
+			harrow += 1
+	for row: String in ["dry_river", "lake", "tombs"]:
+		var want: Array = Collectibles.PLAN[row]
+		var coins := Collectibles.placed("coin", row)
+		var jars := Collectibles.placed("jar", row) - (harrow if row == "dry_river" else 0)
+		var want_jars := int(want[1]) - (Collectibles.HARROWMERE_JARS if row == "dry_river" else 0)
+		if coins != int(want[0]) or jars != want_jars:
+			bad.append("%s: %d coins, %d jars" % [row, coins, jars])
+	check(bad.is_empty() and harrow <= Collectibles.HARROWMERE_JARS,
+		"the Dry River basin, the Lake and the Wilderness of Tombs hold the content scope's coins and jars (bad: %s)" % [bad])
+	var gates_coins := 0
+	for id: String in Collectibles.in_scene("gates", "gates"):
+		gates_coins += 1 if all[id]["kind"] == "coin" else 0
+	check(gates_coins >= 1 and gates_coins <= 2 and Collectibles.placed("coin", "realms") <= 10 and Collectibles.placed("jar", "realms") <= 1
+		and Collectibles.placed("coin") <= 50 and Collectibles.placed("jar") <= 24,
+		"the Gates hide one or two of the realms' ten coins, and no set holds more than the game's total (%d in the Gates)" % gates_coins)
+	var buried := {}
+	for id: String in all:
+		buried[all[id]["hidden_under"]] = true
+	check(buried.has("rubble") and buried.has("ash") and buried.has(""), "some coins lie in the open, some under rubble and some under ash")
+
+	# Widow Hanna's rewards.
+	var rw: Dictionary = Collectibles.REWARDS
+	var steps: Array = rw.values().map(func(r: Dictionary) -> int: return int(r["coins"]))
+	bad.clear()
+	for rid: String in rw:
+		var r: Dictionary = rw[rid]
+		var item := String(r["item"])
+		var known := GameState.ITEMS.has(item) or Gear.GEAR.has(item) or Gear.AMMO.has(item) or Gear.MATERIALS.has(item)
+		if String(r["name"]).strip_edges() == "" or (item == "" and String(r["scene"]) == "") or (item != "" and (not known or int(r["count"]) < 1)):
+			bad.append(rid)
+	check(steps == [5, 10, 20, 30, 40, 50] and bad.is_empty() and rw.get("hanna_50", {}).get("scene", "") == "rejoice_with_me",
+		"Widow Hanna rewards 5, 10, 20, 30 and 40 coins with known things and opens the feast at 50 (%s, bad: %s)" % [steps, bad])
+
+
+## One world find's ground: walkable, a metre inside the ground its region's
+## builder keeps bare (so no rock or tree grows over it), and clear of town
+## entrances, waystones, quest spots and the start.
+func _check_world_find(id: String, region_id: String, p: Vector3, reg: Dictionary, t3: WorldTerrain, bad: Array[String]) -> void:
+	const Waystones := preload("res://scripts/data/waystones.gd")
+	const HiddenFinds := preload("res://scripts/field/hidden_finds.gd")
+	if not t3.walkable(p.x, p.z):
+		bad.append("%s: not on walkable ground" % id)
+	var builder: Node3D = WorldTerrain.BUILDERS[reg["builder"]].new()
+	builder.call("setup", region_id, reg, t3.dressing_of(region_id), t3)
+	if bool(builder.call("clear", p, -1.0)):
+		bad.append("%s: where scatter may grow" % id)
+	builder.free()
+	for pid: String in Places.PLACES:
+		var mp: Vector3 = Places.PLACES[pid]["map_pos"]
+		if Vector2(mp.x - p.x, mp.z - p.z).length() < float(Places.PLACES[pid]["enter_radius"]) + HiddenFinds.PICK_RADIUS:
+			bad.append("%s: inside %s's entrance" % [id, pid])
+	for wid: String in Waystones.in_location("world"):
+		var wp: Vector3 = Waystones.WAYSTONES[wid]["position"]
+		if Vector2(wp.x - p.x, wp.z - p.z).length() < WorldScript.WAYSTONE_RADIUS + HiddenFinds.PICK_RADIUS + 0.5:
+			bad.append("%s: at the %s waystone" % [id, wid])
+	for spot: Vector3 in [WorldScript.TAMSIN_CAMP, WorldScript.EWE_POS, WorldScript.PACK_POS, WorldScript.START]:
+		if Vector2(spot.x - p.x, spot.z - p.z).length() < 5.0:
+			bad.append("%s: on a quest spot or the start" % id)
+
+
+## Lost Coins and Empty Jars, tracked from the first hour (content scope,
+## Phase 2): the sweep and walk actions, burial and the sweep, the glint's
+## lamp-and-pace rule, picking up in each scene, saves old and new, the Book
+## of Deeds and Widow Hanna's rewards.
+func _test_collectibles() -> void:
+	print("[collectibles]")
+	const Collectibles := preload("res://scripts/data/collectibles.gd")
+	const HiddenFinds := preload("res://scripts/field/hidden_finds.gd")
+	const FieldWalker := preload("res://scripts/field/field_walker.gd")
+	const InputSetupScript := preload("res://scripts/autoload/input_setup.gd")
+	for path: String in ["res://scripts/data/res/collectible_data.gd", "res://scripts/data/res/coin_reward_data.gd",
+			"res://scripts/data/collectibles.gd", "res://scripts/field/hidden_finds.gd"]:
+		var sc: Script = load(path)
+		check(sc != null and sc.can_instantiate(), "loads " + path)
+
+	# The field actions: sweep (hold B / K) and the walk toggle (L3 / Shift).
+	for a: String in ["sweep", "walk"]:
+		var keys := 0
+		var pads := 0
+		if InputMap.has_action(a):
+			for ev: InputEvent in InputMap.action_get_events(a):
+				if ev is InputEventKey:
+					keys += 1
+				elif ev is InputEventJoypadButton:
+					pads += 1
+		check(keys >= 1 and pads >= 1 and GameState.BUTTONS.has(a), "action %s is bound to a key and a pad button, with a hint" % a)
+	var clash: Array[String] = []
+	for other: String in InputSetupScript.KEYS:
+		var ks: Array = InputSetupScript.KEYS[other]
+		if (other != "walk" and ks.has(KEY_SHIFT)) or (not ["sweep", "backstep"].has(other) and ks.has(KEY_K)):
+			clash.append(other)
+	for other: String in InputSetupScript.PADS:
+		var bs: Array = InputSetupScript.PADS[other]
+		if (other != "walk" and bs.has(JOY_BUTTON_LEFT_STICK)) or (not ["sweep", "backstep"].has(other) and bs.has(JOY_BUTTON_B)):
+			clash.append(other)
+	check(clash.is_empty(), "sweep shares B / K only with Backstep (battle only), and walk's L3 / Shift with nothing (clashes: %s)" % [clash])
+	check(5.5 * FieldWalker.WALK_SCALE < HiddenFinds.SLOW_SPEED and 5.5 > HiddenFinds.SLOW_SPEED,
+		"a walking leader is slow enough to see a glint, a running one is not")
+
+	# GameState: burial, the sweep, picking up.
+	GameState.new_game()
+	check(GameState.collected.is_empty() and GameState.lost_coins() == 0 and GameState.empty_jars() == 0, "a new game has found nothing")
+	check(not GameState.is_uncovered("coin_valley_ash") and not GameState.collect("coin_valley_ash") and GameState.is_uncovered("coin_valley_road"),
+		"a coin under ash cannot be picked up before it is swept; one in the open can")
+	check(GameState.sweep_find("coin_valley_ash") and not GameState.sweep_find("coin_valley_ash") and not GameState.sweep_find("coin_valley_road")
+		and not GameState.sweep_find("nowhere"), "a sweep turns up a buried coin once; an open coin or an unknown id is never swept")
+	var toasts0 := _live_toasts().size()
+	check(GameState.collect("coin_valley_ash") and not GameState.collect("coin_valley_ash") and not GameState.collect("nowhere")
+		and GameState.lost_coins() == 1 and GameState.has_found("coin_valley_ash"), "a swept coin is picked up once and counted")
+	var toast_ok := false
+	for t: Control in _live_toasts():
+		if t is Label and (t as Label).text.begins_with("Lost Coin found   1 / 50"):
+			toast_ok = true
+	check(_live_toasts().size() > toasts0 and toast_ok, "picking up a coin shows a toast with the count")
+	check(GameState.collect("jar_lake_nets") and GameState.empty_jars() == 1 and GameState.lost_coins() == 1, "an Empty Jar counts toward its own set")
+
+	# Widow Hanna's rewards (the hook her scene in Ashgate will use).
+	GameState.new_game()
+	check(GameState.hanna_next_reward() == "hanna_05" and GameState.hanna_rewards_due().is_empty(), "before 5 coins Hanna owes nothing; her next reward is at 5")
+	var coin_ids: Array[String] = []
+	for k: String in Collectibles.ALL:
+		if Collectibles.ALL[k]["kind"] == "coin":
+			coin_ids.append(k)
+	for i in 5:
+		GameState.collected[coin_ids[i]] = "found"
+	var due: Array[String] = GameState.hanna_rewards_due()
+	check(GameState.lost_coins() == 5 and due.size() == 1 and due[0] == "hanna_05" and GameState.hanna_next_reward() == "hanna_10",
+		"at 5 coins Hanna's first reward is due (%s)" % [GameState.hanna_rewards_due()])
+	var oil := GameState.item_count("oil")
+	check(GameState.give_hanna_reward("hanna_05") and not GameState.give_hanna_reward("hanna_05") and not GameState.give_hanna_reward("hanna_10")
+		and GameState.item_count("oil") == oil + 3 and GameState.hanna_rewards_due().is_empty(),
+		"Hanna gives a due reward once (three Lamp Oil), and nothing early")
+
+	# Saves keep the finds; a save from before the hidden sets loads with none.
+	GameState.new_game()
+	GameState.sweep_find("coin_valley_wall")
+	GameState.collect("coin_valley_road")
+	GameState.collect("jar_bethabara_cellar")
+	var kept: Dictionary = GameState.collected.duplicate()
+	check(GameState.save_game(), "a save with finds writes")
+	GameState.new_game()
+	check(GameState.collected.is_empty() and GameState.load_game() and GameState.collected == kept and GameState.lost_coins() == 1
+		and GameState.empty_jars() == 1 and GameState.is_uncovered("coin_valley_wall") and not GameState.has_found("coin_valley_wall"),
+		"found and swept finds come back from a save (%s)" % [GameState.collected])
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	old.erase("collected")
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(old, "\t"))
+	f.close()
+	check(GameState.load_game() and GameState.collected.is_empty() and GameState.lost_coins() == 0, "a save from before the hidden sets loads with nothing found")
+	GameState._load_collected({"collected": {"coin_lake_pass": "found", "nowhere": "found", "jar_lake_nets": "lost", "coin_tombs_far": 3}})
+	check(GameState.collected == {"coin_lake_pass": "found"}, "a save's unknown finds and states are dropped (%s)" % [GameState.collected])
+
+	# On the world map: the glint, the sweep, picking up.
+	GameState.new_game()
+	GameState.act = 3
+	var road_file: Vector3 = Collectibles.ALL["coin_valley_road"]["position"]
+	GameState.world_pos = road_file + Vector3(0, 0, 4.0)
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var finds = world.finds
+	check(finds != null and finds.nodes.has("coin_valley_road") and finds.nodes.has("coin_valley_ash") and finds.nodes.has("coin_lake_landing")
+		and finds.nodes.has("jar_tombs_door") and not finds.nodes.has("coin_bethabara_yard"), "the world map lays out the finds of its open regions, and only those")
+	var road: Node3D = finds.nodes.get("coin_valley_road")
+	var road_at: Vector3 = road.position if road != null else Vector3.ZERO
+	check(road != null and absf(road_at.y - world.height(road_at.x, road_at.z)) < 0.01 and road.get_node_or_null("Coin") != null
+		and road.get_node_or_null("Glint") != null, "a coin lies on the ground with its glint ready")
+	check(finds.lamp_lit(), "the party's lamp is lit in the valley in Act III")
+	finds.set_process(false)
+	var beside: Vector3 = road_at + Vector3(1.0, 0, 0)
+	finds.refresh(beside, 0.0, true)
+	var still_lit: bool = finds.glinting("coin_valley_road")
+	finds.refresh(beside, 5.5 * FieldWalker.WALK_SCALE, true)
+	var walk_lit: bool = finds.glinting("coin_valley_road")
+	finds.refresh(beside, 5.5, true)
+	var run_lit: bool = finds.glinting("coin_valley_road")
+	finds.refresh(beside, 0.0, false)
+	var dark_lit: bool = finds.glinting("coin_valley_road")
+	finds.refresh(road_at + Vector3(GameState.glint_radius() + 2.0, 0, 0), 0.0, true)
+	var far_lit: bool = finds.glinting("coin_valley_road")
+	check(still_lit and walk_lit and not run_lit and not dark_lit and not far_lit,
+		"a coin glints only with the lamp lit and the leader standing or walking near it (still %s, walk %s, run %s, dark %s, far %s)"
+		% [still_lit, walk_lit, run_lit, dark_lit, far_lit])
+	world._show_look(WorldTerrain.DRESSINGS["full"], true)
+	check(not finds.lamp_lit(), "under the Prelude's full sun the party's lamp is out, so nothing glints")
+	world._show_look(world.terrain.dressing_of(world.region), true)
+	var ash: Node3D = finds.nodes.get("coin_valley_ash")
+	var ash_at: Vector3 = ash.position if ash != null else Vector3.ZERO
+	finds.refresh(ash_at, 0.0, true)
+	check(ash != null and ash.get_node_or_null("Heap") != null and not (ash.get_node("Coin") as Node3D).visible and not finds.glinting("coin_valley_ash"),
+		"a coin under ash shows only its heap, and no glint, until it is swept")
+	# The real loop: standing beside the coin, it glints and offers itself.
+	finds.set_process(true)
+	world.leader.position = world._y(road_at + Vector3(0.8, 0, 0))
+	var offered: bool = await wait_until(func() -> bool: return String(world._prompt.text).ends_with("Pick up the lost coin"), 1.5)
+	check(offered and finds.glinting("coin_valley_road") and finds.offer == "pick:coin_valley_road",
+		"standing still beside a coin by lamplight, it glints and the prompt offers it (%s)" % world._prompt.text)
+	_push_action("interact")
+	await wait_until(func() -> bool: return GameState.has_found("coin_valley_road"), 1.0)
+	check(GameState.has_found("coin_valley_road") and GameState.lost_coins() == 1 and not finds.nodes.has("coin_valley_road"),
+		"pressing A picks the coin up and it leaves the map")
+	world.leader.position = world._y(ash_at + Vector3(1.0, 0, 0))
+	var sweep_offered: bool = await wait_until(func() -> bool: return String(world._prompt.text).ends_with("Sweep the ash"), 1.5)
+	check(sweep_offered and finds.offer == "sweep:coin_valley_ash", "beside a heap of ash the prompt says to sweep it (%s)" % world._prompt.text)
+	var got: Array = finds.sweep()
+	check(got.size() == 1 and String(got[0]) == "coin_valley_ash" and GameState.is_uncovered("coin_valley_ash") and ash.get_node_or_null("Heap") == null
+		and (ash.get_node("Coin") as Node3D).visible and finds.seen.has("coin_valley_ash"), "the sweep turns up the coin under the ash (%s)" % [got])
+	check(finds.sweep_at(ash_at).is_empty(), "sweeping again turns up nothing more")
+	check(finds.pick("coin_valley_ash") and GameState.lost_coins() == 2 and not finds.pick("coin_valley_ash"), "the swept coin is picked up")
+	# A swept coin left lying stays bare when the map is built again.
+	GameState.sweep_find("coin_valley_wall")
+	finds.build()
+	var wall: Node3D = finds.nodes.get("coin_valley_wall")
+	check(wall != null and wall.get_node_or_null("Heap") == null and (wall.get_node("Coin") as Node3D).visible and finds.seen.has("coin_valley_wall")
+		and not finds.nodes.has("coin_valley_road") and not finds.nodes.has("coin_valley_ash"),
+		"found coins stay gone and a swept one stays bare when the map is laid out again")
+	# The walk toggle (L3 / Shift) slows the leader to a walk and back.
+	await wait(0.35)
+	_push_action("walk")
+	await get_tree().process_frame
+	var walking_on: bool = FieldWalker.walking
+	Input.action_press("move_up")
+	var slow: Vector3 = world.leader._leader_move()
+	_push_action("walk")
+	await get_tree().process_frame
+	var fast: Vector3 = world.leader._leader_move()
+	Input.action_release("move_up")
+	check(walking_on and not FieldWalker.walking and absf(slow.length() - FieldWalker.WALK_SCALE) < 0.01 and absf(fast.length() - 1.0) < 0.01,
+		"the walk toggle slows the leader to a walk and back (%.2f, %.2f)" % [slow.length(), fast.length()])
+	FieldWalker.walking = false
+	world.queue_free()
+	await get_tree().process_frame
+	# Before Act I only the valley is open: no finds in the Lake or the Tombs.
+	GameState.act = 0
+	GameState.world_pos = Vector3.ZERO
+	world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	check(world.finds.nodes.has("coin_valley_wall") and not world.finds.nodes.has("coin_lake_landing") and not world.finds.nodes.has("jar_tombs_door"),
+		"before Act I the Lake's and the Tombs' finds wait with their regions")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.act = 3
+
+	# In Bethabara: a jar to take, and the town's coins.
+	GameState.flags["prologue"] = true
+	GameState.collected["jar_bethabara_cellar"] = "found"
+	var jar_file: Vector3 = Collectibles.ALL["jar_bethabara_cellar"]["position"]
+	GameState.town_pos = jar_file + Vector3(0, 0, 1.0)
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	var tf = town.finds
+	var in_town: Array = Collectibles.in_scene("town", "bethabara").keys()
+	in_town.erase("jar_bethabara_cellar")
+	check(tf != null and tf.place == "bethabara" and tf.nodes.has("jar_bethabara_door") and tf.nodes.has("coin_bethabara_yard")
+		and tf.nodes.has("coin_bethabara_wall") and not tf.nodes.has("jar_bethabara_cellar") and tf.nodes.size() == in_town.size()
+		and (tf.nodes["coin_bethabara_wall"] as Node3D).get_node_or_null("Heap") != null and tf.lamp_lit(),
+		"Bethabara lays out its own finds (the jar already found stays gone), a buried coin under its heap, and the party's lamp is lit")
+	GameState.collected.erase("jar_bethabara_cellar")
+	tf.build()
+	town.leader.position = jar_file + Vector3(0, 0, 0.9)
+	var jar_offered: bool = await wait_until(func() -> bool: return String(town._prompt.text).ends_with("Take the empty jar"), 1.5)
+	check(jar_offered, "beside a jar the town's prompt offers it (%s)" % town._prompt.text)
+	_push_action("interact")
+	await wait_until(func() -> bool: return GameState.has_found("jar_bethabara_cellar"), 1.0)
+	check(GameState.empty_jars() == 1 and not tf.nodes.has("jar_bethabara_cellar"), "pressing A takes the jar")
+	# The town's own prompt (a person, a door, the waystone) comes first.
+	tf.set_process(false)
+	var wall_at: Vector3 = (tf.nodes["coin_bethabara_wall"] as Node3D).position
+	var own := Label.new()
+	own.text = "(A)  Talk"
+	tf.prompt_label = own
+	tf._update_offer(wall_at)
+	var kept_own: bool = tf.offer == "" and own.text == "(A)  Talk"
+	own.text = ""
+	tf._update_offer(wall_at)
+	check(kept_own and tf.offer == "sweep:coin_bethabara_wall" and own.text.ends_with("Sweep the rubble"),
+		"a find's prompt waits while the scene shows its own, and shows when the label is free (%s)" % own.text)
+	tf.prompt_label = town._prompt
+	own.free()
+	town.queue_free()
+	await get_tree().process_frame
+
+	# In the Gates: a coin under ash by a brazier.
+	GameState.flags["intro"] = true
+	GameState.flags["banter_drones"] = true
+	GameState.flags["banter_swallowed"] = true
+	var gates_file: Vector3 = Collectibles.ALL["coin_gates_brazier"]["position"]
+	GameState.leader_pos = gates_file + Vector3(0, 0, 2.0)
+	var field = FieldScene.instantiate()
+	add_child(field)
+	await wait(0.3)
+	var gf = field.finds
+	var brazier_coin: Node3D = gf.nodes.get("coin_gates_brazier") if gf != null else null
+	check(brazier_coin != null and brazier_coin.get_node_or_null("Heap") != null and gf.lamp_lit(), "the Gates lay out their coin under ash, and the lamp is lit below")
+	field.leader.position = gates_file + Vector3(0.8, 0, 0)
+	await wait(0.2)
+	gf.sweep()
+	check(GameState.is_uncovered("coin_gates_brazier") and gf.pick("coin_gates_brazier") and GameState.lost_coins() == 3, "the party sweeps the Gates' ash and takes the coin (%d coins)" % GameState.lost_coins())
+	field.queue_free()
+	await get_tree().process_frame
+
+	# The Book of Deeds, under the quest log.
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	menu._show_page("Quests", false)
+	await get_tree().process_frame
+	var bc := menu._content.find_child("DeedsCoins", true, false) as Button
+	var bj := menu._content.find_child("DeedsJars", true, false) as Button
+	var bh := menu._content.find_child("DeedsHanna", true, false) as Button
+	check(bc != null and bj != null and bh != null and bc.text.ends_with("Lost Coins   3 / 50") and bj.text.ends_with("Empty Jars   1 / 24")
+		and bh.text.contains("next reward at 5 coins"),
+		"the Book of Deeds counts the Lost Coins and Empty Jars found and names Widow Hanna's next reward (%s; %s; %s)"
+		% [bc.text if bc else "-", bj.text if bj else "-", bh.text if bh else "-"])
+	if bc:
+		bc.grab_focus()
+		await get_tree().process_frame
+	check(bc != null and menu._info.text.contains("Hold"), "a Book of Deeds row explains itself in the info box")
+	menu.close()
+	menu.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
 

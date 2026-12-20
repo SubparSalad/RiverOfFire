@@ -19,6 +19,7 @@ const Quests := preload("res://scripts/data/quests.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const Endings := preload("res://scripts/data/endings.gd")
 const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
+const Collectibles := preload("res://scripts/data/collectibles.gd")
 
 signal closed
 
@@ -617,6 +618,42 @@ func _page_quests() -> void:
 				_content.add_child(b)
 		if not any:
 			_content.add_child(UiTheme.label("      None yet.", 24, UiTheme.DIM))
+	_deeds_section()
+
+
+## The Book of Deeds, under the quest log: the hidden sets found so far (Lost
+## Coins, Luke 15:8-10; Empty Jars, 2 Kgs 4:1-7) and what Widow Hanna gives
+## next for coins. Each row takes focus and explains itself in the info box.
+func _deeds_section() -> void:
+	_content.add_child(UiTheme.label("Book of Deeds", 30, UiTheme.GOLD, "bold"))
+	var coins := GameState.lost_coins()
+	var jars := GameState.empty_jars()
+	var rows: Array = [
+		["DeedsCoins", "Lost Coins   %d / %d" % [coins, int(Collectibles.SET_SIZE["coin"])],
+			"Coins glint by lamplight\nto a party at a walk (%s).\nHold %s to sweep." % [GameState.btn("walk"), GameState.btn("sweep").trim_prefix("Hold ")]],
+		["DeedsJars", "Empty Jars   %d / %d" % [jars, int(Collectibles.SET_SIZE["jar"])],
+			"\"Even empty vessels;\nborrow not a few.\"\n2 Kings 4:3"],
+		["DeedsHanna", hanna_line(), "Widow Hanna travels\nwith the refugees.\nBring her Lost Coins."],
+	]
+	for r: Array in rows:
+		var b := UiTheme.button("◇  " + String(r[1]), 26)
+		b.name = String(r[0])
+		var info := String(r[2])
+		b.focus_entered.connect(func() -> void: _info.text = info)
+		_content.add_child(b)
+
+
+## Widow Hanna's line in the Book of Deeds: rewards waiting for her to give,
+## the next one and the coins it needs, or every reward given.
+func hanna_line() -> String:
+	var due := GameState.hanna_rewards_due()
+	if not due.is_empty():
+		return "Widow Hanna has %d reward%s waiting" % [due.size(), "" if due.size() == 1 else "s"]
+	var next := GameState.hanna_next_reward()
+	if next == "":
+		return "Widow Hanna has given every reward"
+	var r: Dictionary = Collectibles.REWARDS[next]
+	return "Widow Hanna's next reward at %d coins: %s" % [int(r["coins"]), String(r["name"])]
 
 
 ## The dialogue log: the last lines said, newest at the bottom. Each line

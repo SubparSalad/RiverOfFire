@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_lake_landing"
+kind = "coin"
+location = "world"
+region = "lake"
+place = ""
+position = Vector3(-23, 0, -146.5)
+hidden_under = ""
+scope = "lake"
+hint = "At the foot of the fishers' jetty."
+order = 8
+source = "[S] the lost piece of silver, Luke 15:8-10; two ships standing by the lake, Luke 5:2 [S]; the coin left at the foot of the fishers' jetty at the Lake's landing is [G]"

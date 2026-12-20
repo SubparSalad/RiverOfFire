@@ -25,10 +25,16 @@
 
 None can be missed for good: every area stays open, and the realms have return routes after each king falls.
 
-### Lost Coins (50) · Luke 15:8–10
+Lost Coins and Empty Jars are in the build ✅ and counted from the first hour; the Stones, the Sheep and the Ledger cards are still 🗺️ planned.
+
+**In the current build:** the Dry River valley, Bethabara, the Lake, the Wilderness of Tombs and the Gates of Hades hide **13 coins and 5 jars** between them. The other regions' finds arrive with their regions, and Harrowmere's four jars with the town. Your count is kept in the **Book of Deeds**, at the foot of the camp menu's **Quests** page, beside Widow Hanna's next reward.
+
+### Lost Coins (50) · Luke 15:8–10 ✅
 The woman who lights a lamp and sweeps the house for one lost coin.
-- Coins **only glint when the party's lamp is lit and the lead walks slowly**. Hold B to **sweep** rubble and ash for buried ones.
-- Bring them to **Widow Hanna**, who travels with the refugees. Rewards at **5, 10, 20, 30, 40**; at **50** she throws a feast (**Rejoice With Me**, below).
+- Coins **only glint when the party's lamp is lit and the lead walks slowly or stands still** within a few paces. The party runs by default: press **L3** (Shift) to toggle walking. In the Prelude's sunlight nobody carries a lamp, so the valley's coins wait for Act I.
+- Once you have seen a coin glint, step up to it and press **A** to pick it up. A toast shows your count.
+- A low heap of stones or a mound of ash may hide one. Stand beside it and **hold B** (Hold K) to **sweep**; a buried coin turns up, and stays bare if you leave it for later.
+- Bring them to **Widow Hanna**, who travels with the refugees. Rewards at **5, 10, 20, 30, 40**; at **50** she throws a feast (**Rejoice With Me**, below). 🗺️ Hanna is not in the build yet: the Book of Deeds already names her next reward, and she will hand over every reward you have earned when you meet her.
 - The Prelude hides one, to tell you the set exists. Engineering's **lamp lens** and Naioth's **Lamp of Naioth** widen the glint radius.
 
 | Region | Coins | Region | Coins |
@@ -52,8 +58,9 @@ A single lost lamb, **never marked on the map**, heard bleating before it is eve
 - It **can only be caught after the Great Chasm**; earlier sightings are only heard.
 - Reward: **Ilka's ultimate shepherd's staff** and a secret Fellowship scene.
 
-### Empty Jars (24) · 2 Kgs 4:1–7
+### Empty Jars (24) · 2 Kgs 4:1–7 ✅
 Elisha told the widow to borrow "not too few."
+- Plain clay jars, no glint: walk up and press **A** to take one.
 - Hidden in houses, cellars and ruins. **Four are in Harrowmere**: any you leave when it is swallowed turn up again in the town's ruins in Sheol.
 - Ingredients for **the Widow's Jar** (below): the more jars, the more charges.
 

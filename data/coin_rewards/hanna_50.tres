@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/coin_reward_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hanna_50"
+coins = 50
+name = "Rejoice With Me: a feast for everyone"
+item = ""
+count = 0
+scene = "rejoice_with_me"
+order = 6
+source = "[S] the woman and her lost coin, Luke 15:8-10, and the widow's two mites, Luke 21:2; Rejoice with me; for I have found the piece which I had lost, Luke 15:9 [S]; the feast in the refugee camp (the secret Fellowship scene Rejoice With Me) is [G]; Widow Hanna and her rewards are [G]"

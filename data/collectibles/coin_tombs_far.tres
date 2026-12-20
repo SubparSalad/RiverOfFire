@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_tombs_far"
+kind = "coin"
+location = "world"
+region = "tombs"
+place = ""
+position = Vector3(155, 0, 12.6)
+hidden_under = "rubble"
+scope = "tombs"
+hint = "Under rubble where the track climbs toward the far hills."
+order = 15
+source = "[S] the lost piece of silver, Luke 15:8-10; the man who dwelt among the tombs, Mark 5:2-5 [S]; the coin left at rubble at the far end of the tombs track is [G]"

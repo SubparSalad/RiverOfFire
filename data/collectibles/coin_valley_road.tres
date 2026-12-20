@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_valley_road"
+kind = "coin"
+location = "world"
+region = "dry_river"
+place = ""
+position = Vector3(-12.1, 0, 7.5)
+hidden_under = ""
+scope = "dry_river"
+hint = "On the verge of the pilgrim road, a short walk out of Bethabara."
+order = 1
+source = "[S] the lost piece of silver, Luke 15:8-10; Bethabara beyond Jordan, John 1:28 [S]; the coin left at the verge of the pilgrim road out of Bethabara is [G]"

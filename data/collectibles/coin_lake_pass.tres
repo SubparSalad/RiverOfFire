@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_lake_pass"
+kind = "coin"
+location = "world"
+region = "lake"
+place = ""
+position = Vector3(2.5, 0, -90.5)
+hidden_under = ""
+scope = "lake"
+hint = "Where the road from the valley first sees the water."
+order = 10
+source = "[S] the lost piece of silver, Luke 15:8-10; the coin left at the pass between the valley and the Lake is [G]"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_bethabara_yard"
+kind = "coin"
+location = "town"
+region = ""
+place = "bethabara"
+position = Vector3(21.5, 0, 9)
+hidden_under = ""
+scope = "dry_river"
+hint = "Behind the house by the east wall, where nobody sweeps."
+order = 4
+source = "[S] the lost piece of silver, Luke 15:8-10; Bethabara beyond Jordan, John 1:28 [S]; the coin left at a yard behind a house by Bethabara's east wall is [G]"

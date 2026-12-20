@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_tombs_pass"
+kind = "coin"
+location = "world"
+region = "tombs"
+place = ""
+position = Vector3(91.9, 0, -8.6)
+hidden_under = ""
+scope = "tombs"
+hint = "Just inside the pass from the valley, by the track."
+order = 16
+source = "[S] the lost piece of silver, Luke 15:8-10; the man who dwelt among the tombs, Mark 5:2-5 [S]; the coin left at the tombs track just inside the pass from the valley is [G]"

@@ -36,6 +36,7 @@ const WAYSTONE_RADIUS := 3.2
 ## The world map's waystones (data/waystones/), id -> waystone.
 static var STONES: Dictionary = Waystones.in_location("world")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+const HiddenFinds := preload("res://scripts/field/hidden_finds.gd")
 
 const TOWN_POS := DryRiver.TOWN_POS
 const CRATER_POS := DryRiver.CRATER_POS
@@ -83,6 +84,8 @@ var _look_to := {}
 ## Quest and Unique spots: id -> [label, position, prompt]. Rebuilt as quests move.
 var spots := {}
 var _spot_nodes := {}
+## The Lost Coins and Empty Jars lying in open regions (data/collectibles/).
+var finds: HiddenFinds
 
 
 func _ready() -> void:
@@ -102,6 +105,7 @@ func _ready() -> void:
 	_spawn_party(at)
 	_spawn_enemies()
 	_build_hud()
+	_add_finds()
 	menu = CampMenu.new()
 	add_child(menu)
 	_show_look(terrain.dressing_of(region), true)
@@ -652,6 +656,19 @@ func jump_to(at: Vector3) -> void:
 		_show_look(terrain.dressing_of(here), true)
 	_place_camera(true)
 	GameState.world_pos = Vector3(leader.position.x, 0, leader.position.z)
+
+
+# --- hidden sets -------------------------------------------------------------------------
+
+## Lost Coins and Empty Jars on the map (scripts/field/hidden_finds.gd), in
+## the regions open in this act. Their prompts share the map's prompt line.
+func _add_finds() -> void:
+	finds = HiddenFinds.new()
+	finds.name = "HiddenFinds"
+	add_child(finds)
+	var busy := func() -> bool: return _busy
+	var region_open := func(r: String) -> bool: return terrain.is_open(r)
+	finds.setup("world", "", leader, height, _prompt, busy, region_open)
 
 
 # --- HUD ----------------------------------------------------------------------------

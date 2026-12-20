@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_valley_wall"
+kind = "coin"
+location = "world"
+region = "dry_river"
+place = ""
+position = Vector3(12.8, 0, -15)
+hidden_under = "rubble"
+scope = "dry_river"
+hint = "Under the stones of a fallen wayside wall, where the road bends toward the crater."
+order = 2
+source = "[S] the lost piece of silver, Luke 15:8-10; the coin left at a fallen wayside wall on the pilgrim road is [G]"

@@ -195,6 +195,7 @@ const BUTTONS := {
 	"move": ["WASD", "Stick"], "confirm": ["J / Enter", "(A)"], "cancel": ["K / Esc", "(B)"],
 	"menu": ["Tab / Esc", "(Start)"], "flee": ["Hold L", "Hold (Back)"], "minimap": ["M", "(Back)"],
 	"fast_forward": ["Ctrl", "(RB)"], "skip_scene": ["Backspace", "(Back)"],
+	"sweep": ["Hold K", "Hold (B)"], "walk": ["Shift", "(L3)"],
 }
 
 ## Tests set this so dialogue advances by itself.
@@ -305,6 +306,7 @@ func new_game() -> void:
 	encounter_opening = "normal"
 	uniques = {}
 	waystones.clear()
+	collected = {}
 	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
@@ -1220,6 +1222,126 @@ func _load_waystones(d: Dictionary) -> void:
 		attune_waystone("gates_camp")
 
 
+# --- hidden sets --------------------------------------------------------------------
+## Lost Coins [S] Luke 15:8-10 and Empty Jars [S] 2 Kgs 4:1-7 (story bible,
+## "The four hidden sets"; data/collectibles/), tracked from the first hour.
+## `collected` keeps every find the party has touched: "swept" once a sweep
+## turns up a coin hidden under rubble or ash, "found" once it is picked up.
+## Widow Hanna [G] rewards Lost Coins (data/coin_rewards/); a reward she has
+## given is the flag "<reward id>_given". She travels with the refugees to
+## Ashgate, which comes later: hanna_rewards_due() is the hook her scene uses.
+
+const Collectibles := preload("res://scripts/data/collectibles.gd")
+
+## Find id -> "swept" or "found".
+var collected := {}
+
+
+func has_found(id: String) -> bool:
+	return collected.get(id, "") == "found"
+
+
+## Is a find out in the open: never hidden, swept, or already found?
+func is_uncovered(id: String) -> bool:
+	var c: Dictionary = Collectibles.ALL.get(id, {})
+	return String(c.get("hidden_under", "")) == "" or collected.has(id)
+
+
+## A sweep turned up a hidden coin. True the first time; false if it was
+## already uncovered or the id is unknown.
+func sweep_find(id: String) -> bool:
+	if not Collectibles.ALL.has(id) or is_uncovered(id):
+		return false
+	collected[id] = "swept"
+	return true
+
+
+## Pick up a find: it counts toward its set and a toast says how many. True
+## the first time; false for one already found, still buried, or unknown.
+func collect(id: String) -> bool:
+	if not Collectibles.ALL.has(id) or has_found(id) or not is_uncovered(id):
+		return false
+	collected[id] = "found"
+	var kind := String(Collectibles.ALL[id]["kind"])
+	_quest_toast("%s found   %d / %d" % [Collectibles.NAMES.get(kind, kind), found_count(kind), int(Collectibles.SET_SIZE.get(kind, 0))])
+	return true
+
+
+## How many finds of a kind ("coin", "jar") the party has picked up.
+func found_count(kind: String) -> int:
+	var n := 0
+	for id: String in collected:
+		if collected[id] == "found" and Collectibles.ALL.has(id) and Collectibles.ALL[id]["kind"] == kind:
+			n += 1
+	return n
+
+
+func lost_coins() -> int:
+	return found_count("coin")
+
+
+## Empty Jars found: the Widow's Jar recipe [S] 2 Kgs 4:1-7 grows with them.
+func empty_jars() -> int:
+	return found_count("jar")
+
+
+## How far a coin's glint carries (metres): 7, plus any gear's "glint_radius"
+## (the Lamp of Naioth and Engineering's lamp lens widen it).
+func glint_radius() -> float:
+	var r := 7.0
+	for id: String in party_order:
+		var eq: Dictionary = party[id].get("equip", {})
+		for slot: String in eq:
+			r += float(Gear.GEAR.get(eq[slot], {}).get("glint_radius", 0.0))
+	return r
+
+
+## Widow Hanna's rewards the party has earned and she has not given yet, in
+## the order she gives them (data/coin_rewards/).
+func hanna_rewards_due() -> Array[String]:
+	var out: Array[String] = []
+	for rid: String in Collectibles.REWARDS:
+		if lost_coins() >= int(Collectibles.REWARDS[rid]["coins"]) and not flags.get(rid + "_given", false):
+			out.append(rid)
+	return out
+
+
+## The first reward the party has not earned yet, or "" past the last.
+func hanna_next_reward() -> String:
+	for rid: String in Collectibles.REWARDS:
+		if lost_coins() < int(Collectibles.REWARDS[rid]["coins"]):
+			return rid
+	return ""
+
+
+## Hanna gives a reward that is due: its item goes in the pack, and the flag
+## marks it given (a scene reward also sets the flag "<scene>_open"). False
+## when it is not due.
+func give_hanna_reward(rid: String) -> bool:
+	if not hanna_rewards_due().has(rid):
+		return false
+	var r: Dictionary = Collectibles.REWARDS[rid]
+	if String(r["item"]) != "":
+		add_item(String(r["item"]), int(r["count"]))
+	if String(r["scene"]) != "":
+		flags[String(r["scene"]) + "_open"] = true
+	flags[rid + "_given"] = true
+	return true
+
+
+## Finds from a save. Saves made before the hidden sets were kept have none;
+## ids no file knows any more, and unknown states, are dropped.
+func _load_collected(d: Dictionary) -> void:
+	collected = {}
+	var saved: Variant = d.get("collected", {})
+	if not saved is Dictionary:
+		return
+	for k: Variant in saved:
+		var state := String(saved[k])
+		if Collectibles.ALL.has(String(k)) and (state == "swept" or state == "found"):
+			collected[String(k)] = state
+
+
 # --- saving -----------------------------------------------------------------------
 
 func has_save() -> bool:
@@ -1257,6 +1379,7 @@ func save_game() -> bool:
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
 	d["waystones"] = waystones
+	d["collected"] = collected
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -1318,6 +1441,7 @@ func load_game() -> bool:
 		area_fights[k] = int(af[k])
 	uniques = d.get("uniques", {})
 	_load_waystones(d)
+	_load_collected(d)
 	var order: Array = d.get("party_order", ["rhys", "ilka"])
 	party_order.clear()
 	for id: Variant in order:

@@ -28,6 +28,11 @@ const KEYS := {
 	# skip a scene. Neither key is used anywhere else.
 	"fast_forward": [KEY_CTRL],
 	"skip_scene": [KEY_BACKSPACE],
+	# Field (combat spec, "Field mapping"): hold to sweep for a buried Lost
+	# Coin (K is Backstep only in battle, where nothing sweeps), and toggle
+	# walking so coins glint (Shift is used nowhere else).
+	"sweep": [KEY_K],
+	"walk": [KEY_SHIFT],
 }
 
 const PADS := {
@@ -49,6 +54,11 @@ const PADS := {
 	# and the minimap ignores Back while a conversation is up.
 	"fast_forward": [JOY_BUTTON_RIGHT_SHOULDER],
 	"skip_scene": [JOY_BUTTON_BACK],
+	# The combat spec's field mapping: B is cancel, held to sweep (Backstep is
+	# B only in battle; menus and choices take B before the field can); L3
+	# toggles walk (L3 is unused outside battle).
+	"sweep": [JOY_BUTTON_B],
+	"walk": [JOY_BUTTON_LEFT_STICK],
 }
 
 ## [axis, direction]. RT is the switch modifier: hold it and press LB / RB.

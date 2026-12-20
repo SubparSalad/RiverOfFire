@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_bethabara_wall"
+kind = "coin"
+location = "town"
+region = ""
+place = "bethabara"
+position = Vector3(-16.5, 0, -21)
+hidden_under = "rubble"
+scope = "dry_river"
+hint = "Under stones fallen from the north wall, among the cypresses."
+order = 5
+source = "[S] the lost piece of silver, Luke 15:8-10; Bethabara beyond Jordan, John 1:28 [S]; the coin left at stones fallen from Bethabara's north wall is [G]"

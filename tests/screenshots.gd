@@ -70,6 +70,18 @@ func _ready() -> void:
 	town.menu._show_page("Quests", false)
 	await _settle(0.3)
 	await _shot("camp_quests")
+	# The Book of Deeds under the quest log, with a few finds counted and its
+	# Lost Coins row focused (the page scrolls to it).
+	for id: String in ["coin_valley_road", "coin_valley_ash", "coin_bethabara_yard", "jar_lake_nets"]:
+		GameState.collected[id] = "found"
+	town.menu._show_page("Quests", false)
+	await _settle(0.2)
+	var deeds := town.menu._content.find_child("DeedsCoins", true, false) as Button
+	if deeds != null:
+		deeds.grab_focus()
+	await _settle(0.4)
+	await _shot("camp_deeds")
+	GameState.collected.clear()
 	# Rhys trains Hammer and Anvil, which opens Smithing beside Ilka's
 	# Weaving and Pell's Engineering.
 	GameState.raise_skill("rhys", "hammer_and_anvil")
@@ -210,6 +222,24 @@ func _ready() -> void:
 	add_child(world)
 	await _settle(2.5)
 	await _shot("world_waystone")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# A Lost Coin by lamplight: the leader standing beside the coin on the
+	# pilgrim road, its glint showing and the prompt offering it. The build
+	# has no night yet, so the shot dims the valley's sky and sun to one.
+	const Collectibles := preload("res://scripts/data/collectibles.gd")
+	var coin_at: Vector3 = Collectibles.ALL["coin_valley_road"]["position"]
+	GameState.world_pos = coin_at + Vector3(1.3, 0, 0.5)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.0)
+	world._set_look({"sky_top": PixelArt.ramp_color("ash", 0), "sky_horizon": PixelArt.ramp_color("concord", 0),
+		"cloud_lit": PixelArt.ramp_color("ash", 1), "cloud_shade": PixelArt.ramp_color("ash", 0),
+		"sun_color": PixelArt.ramp_color("sky", 2), "sun_energy": 0.06, "ambient_energy": 0.1,
+		"fog_color": PixelArt.ramp_color("ash", 0)})
+	await _settle(1.0)
+	await _shot("world_coin_glint")
 	world.queue_free()
 	await get_tree().process_frame
 

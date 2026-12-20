@@ -23,6 +23,8 @@ The game is built for a controller. Labels are Xbox / Steam Deck, with PlayStati
 |---|---|---|
 | Move | Left stick / D-pad | WASD / arrows |
 | Talk, examine, enter a place | A [Cross] | E |
+| Walk / run (toggle; the party runs by default) | L3 (press the left stick) | Shift |
+| Sweep rubble or ash for a buried Lost Coin | Hold B [Circle] | Hold K |
 | Camp menu | Start / Menu | Tab / Esc |
 | Minimap on / off | Back / View | M |
 | Confirm / cancel in menus | A / B | J or Enter / K or Esc |

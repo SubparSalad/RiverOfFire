@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/coin_reward_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hanna_20"
+coins = 20
+name = "Pilgrim Boots"
+item = "pilgrim_boots"
+count = 1
+scene = ""
+order = 3
+source = "[S] the woman and her lost coin, Luke 15:8-10, and the widow's two mites, Luke 21:2; feet shod with the preparation of the gospel of peace, Eph 6:15 [S]; Widow Hanna and her rewards are [G]"

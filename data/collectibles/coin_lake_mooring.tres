@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "coin_lake_mooring"
+kind = "coin"
+location = "world"
+region = "lake"
+place = ""
+position = Vector3(-25.5, 0, -145)
+hidden_under = "rubble"
+scope = "lake"
+hint = "Under the old mooring stones on the landing."
+order = 9
+source = "[S] the lost piece of silver, Luke 15:8-10; two ships standing by the lake, Luke 5:2 [S]; the coin left at the fishers' mooring stones at the Lake's landing is [G]"
