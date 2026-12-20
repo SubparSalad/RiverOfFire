@@ -680,7 +680,7 @@ hanging on a crane hook at the top of the Gates, still lit.)*
 *(Then on the rig at the top of the Gates, the crane hook empty, swinging.)*
 {End}
 
-→ Ending: **One Hour of Kings** (Chapter 30). No Layer 4.
+→ Ending: **One Hour of Kings** (Chapter 30), then Layer 4.
 
 ---
 

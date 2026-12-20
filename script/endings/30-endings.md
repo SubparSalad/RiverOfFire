@@ -200,7 +200,10 @@ without them. The lead's name is not said in it.)*
 **[CARD]** "These have one mind, and shall give their power and strength unto the
 beast... and the Lamb shall overcome them." · Revelation 17:13-14 (KJV) [S] Rev 17:13-14
 
-*(Silent credits. No Layer 4.)*
+*(Silent credits. Then Layer 4: the city still comes down, over the field the
+lead was crowned on.)*
+
+→ Layer 4.
 
 ## You Will Be Like God
 
@@ -217,6 +220,8 @@ on the throne goes out.)*
 throne, cracked, in the ruined temple, with the sun coming out over it.)*
 
 **[CARD]** "...shewing himself that he is God." · 2 Thessalonians 2:4 (KJV) [S] 2 Thess 2:4
+
+→ Layer 4.
 
 ## In His Image
 
@@ -424,8 +429,9 @@ GRAVITY. Fresh flowers on it.)*
 
 # Layer 4 · The last image
 
-*(Every ending except The Second Death, One Hour of Kings and You Will Be Like
-God closes on the same shot.)*
+*(Every ending except The Second Death closes on the same shot, as the story
+bible says. After One Hour of Kings and You Will Be Like God it comes without
+the lead: the city comes down on a world they are not in.)*
 
 *(The sky over the Cradle. Sun. Then something coming down out of the sky that is
 not a ship, not a star, not a seraph: a city. Light like jasper, clear as

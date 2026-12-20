@@ -23,8 +23,7 @@ script does and why. Change the bible or the build, then update this file.
 | C13 | Teacher Selah and Amos | Selah taught Amos his letters when he was seven and she was forty, so she is 87 in the main game (Amos is 54). | Gives Naioth's teacher a link to the cast without touching the plot, which the bible forbids. [G] |
 | C14 | The carved sheep in Act II and Act IV | In S-02, Ilka finds the sheep in Ilsabet's quarters and leaves it there. Ilsabet takes it back before the tower burns and has it in her coat in 29(c). | Lets both "The Carved Sheep" and the Act IV pavilion scene use the same object. [G] |
 | C15 | Calder's late wife | Named **Liora**. | The bible says only that she died. "Ruth" was avoided because Ilka quotes the Book of Ruth in F-41. [G] |
-| C16 | Endings without the last image | The Second Death, One Hour of Kings and You Will Be Like God end without Layer 4. | The bible excepts only The Second Death; the script treats the two crowned endings as closed too, because the lead never comes home in either. Owner to confirm. [G] |
-| C17 | Doran's fights | Each Doran fight plays only if he was spared in the one before (`doran_spared_1` gates Chapter 13, `doran_spared_2` gates Chapter 20). The Babylon path skips Chapter 20, so there he can be spared at most twice, and its checks ask for two. | Killing him ends his story, as Chapter 07 says. [G] |
+| C16 | Doran's fights | Each Doran fight plays only if he was spared in the one before (`doran_spared_1` gates Chapter 13, `doran_spared_2` gates Chapter 20). The Babylon path skips Chapter 20, so there he can be spared at most twice, and its checks ask for two. | Killing him ends his story, as Chapter 07 says. [G] |
 
 ## Where the script and the build differ
 
