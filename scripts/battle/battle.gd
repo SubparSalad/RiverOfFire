@@ -865,9 +865,9 @@ func _on_died(who) -> void:
 				hud.bark(who.display_name, String(who.data.get("end", "")))
 	if who.team == 1 and who != boss:
 		Sfx.play("enemy_down", randf_range(0.9, 1.1), -3.0)
-		get_tree().create_timer(0.7).timeout.connect(func() -> void:
-			if is_instance_valid(who):
-				who.queue_free())
+		# A bound method, not a lambda: if the battle ends first and frees the
+		# enemy, Godot drops the connection instead of calling a freed capture.
+		get_tree().create_timer(0.7).timeout.connect(who.queue_free)
 
 
 func _check_end() -> void:

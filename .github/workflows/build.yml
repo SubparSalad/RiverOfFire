@@ -60,6 +60,7 @@ jobs:
         run: |
           timeout 900 godot --headless --path . res://tests/smoke.tscn 2>&1 | tee smoke.log
           if grep -E "SCRIPT ERROR|Parse Error" smoke.log; then echo "Runtime script errors found"; exit 1; fi
+          if grep -E "^ERROR:" smoke.log; then echo "Engine errors found"; exit 1; fi
           grep -qE "^SMOKE: [0-9]+ checks, 0 failed" smoke.log || { echo "Smoke checks failed"; exit 1; }
 
       - name: Export Linux and Windows
