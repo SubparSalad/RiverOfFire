@@ -69,6 +69,8 @@ const SCRIPTS := [
 	"res://scripts/data/res/chatter_data.gd",
 	"res://scripts/data/res/fellowship_data.gd",
 	"res://scripts/data/res/boss_data.gd",
+	"res://scripts/data/res/skill_data.gd",
+	"res://scripts/data/res/specialty_data.gd",
 	"res://scripts/ui/flame_cursor.gd",
 ]
 
@@ -100,6 +102,7 @@ func _ready() -> void:
 	await _test_world_map()
 	await _test_field()
 	_test_gear_and_crafting()
+	_test_skills()
 	await _test_quests_and_recruits()
 	await _test_random_encounters()
 	await _test_enemy_classes()
@@ -163,7 +166,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 92 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 101 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -206,8 +209,8 @@ func _test_content() -> void:
 	check(is_equal_approx(float(Gear.GEAR.get("sabbath_stone", {}).get("prayer_gain", 0.0)), 0.25), "float stats survive")
 	check(Gear.AMMO.get("river_stone", {}) == {"name": "River Stones", "user": "ilka", "infinite": true, "power": 1.0, "ward": 1.0,
 		"desc": "Smooth stones from the brook (1 Sam 17:40). [S] reference"}, "an ammo file keeps its fields, with no price when infinite")
-	check(Gear.RECIPES.get("almond_rod", {}) == {"craft": "Smithing", "makes": ["almond_rod", 1], "needs": {"ash_cloth": 2, "locust_wing": 2, "iron_scrap": 2}},
-		"a recipe file keeps craft, product and needs")
+	check(Gear.RECIPES.get("almond_rod", {}) == {"craft": "Smithing", "makes": ["almond_rod", 1], "needs": {"ash_cloth": 2, "locust_wing": 2, "iron_scrap": 2}, "level": 3},
+		"a recipe file keeps craft, product, needs and the specialty level it needs")
 	var ewe: Dictionary = Quests.QUESTS.get("lost_ewe", {})
 	check(ewe.get("kind", "") == "optional" and ewe.get("stages", []) is Array and (ewe.get("stages", []) as Array).size() == 2,
 		"a quest file gives its stages as an Array")
@@ -222,6 +225,8 @@ func _test_content() -> void:
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
 		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
 		"chatter places": [ChatterData.PARTY.keys(), ["town", "world", "gates"]],
+		"skills": [GameState.SKILLS.keys(), ["mineralogy", "concord_tech", "color_sense", "hammer_and_anvil", "needle_and_loom", "tools_and_wiring"]],
+		"specialties": [GameState.SPECIALTIES.keys(), ["smithing", "weaving", "engineering"]],
 	}
 	for k: String in orders2:
 		check(orders2[k][0] == orders2[k][1], "%s load from their files in the old order (%s)" % [k, orders2[k][0]])
@@ -364,6 +369,24 @@ func _test_content_links() -> void:
 				or (sc["lines"] as Array).is_empty():
 			bad.append(flag)
 	check(bad.is_empty(), "every Fellowship scene is about two party members and has lines (bad: %s)" % [bad])
+	bad.clear()
+	for spec: String in GameState.SPECIALTIES:
+		for sid: String in GameState.SPECIALTIES[spec]["skills"]:
+			if not GameState.SKILLS.has(sid):
+				bad.append("%s needs unknown skill %s" % [spec, sid])
+	for rid: String in Gear.RECIPES:
+		var lv := int(Gear.RECIPES[rid].get("level", 0))
+		if GameState.specialty_of(String(Gear.RECIPES[rid]["craft"])) == "" or lv < 1 or lv > GameState.SKILL_MAX:
+			bad.append("recipe %s" % rid)
+	for id: String in GameState.MEMBERS:
+		for sid: String in GameState.MEMBERS[id]["skills"]:
+			var r := int(GameState.MEMBERS[id]["skills"][sid])
+			if not GameState.SKILLS.has(sid) or r < 0 or r > GameState.SKILL_MAX:
+				bad.append("%s: skill %s" % [id, sid])
+	for sid: String in GameState.SKILLS:
+		if not ["hp", "atk", "def", "faith", "speed", ""].has(GameState.SKILLS[sid]["stat"]):
+			bad.append("skill %s raises an unknown stat" % sid)
+	check(bad.is_empty(), "every specialty needs known skills, every recipe a known specialty and level, every member known skills (bad: %s)" % [bad])
 
 
 func _test_scripts_load() -> void:
@@ -723,10 +746,34 @@ func _test_camp_menu() -> void:
 	GameState.say([["Ilka", "A line for the log."]])
 	await get_tree().create_timer(0.2).timeout
 	check(GameState.dialogue_log.size() >= 1 and GameState.dialogue_log[-1][1] == "A line for the log.", "dialogue goes into the log")
-	for p: String in ["Items", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
+	var cmd_scroll: ScrollContainer = menu.find_child("CommandScroll", true, false)
+	check(cmd_scroll != null and menu._commands.get_combined_minimum_size().y <= cmd_scroll.size.y + 0.5,
+		"every camp command fits its panel at 16:9 without scrolling (%.0f of %.0f)" % [menu._commands.get_combined_minimum_size().y, cmd_scroll.size.y if cmd_scroll else 0.0])
+	for p: String in ["Items", "Skills", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save"]:
 		menu._show_page(p, false)
 		await get_tree().process_frame
 		check(menu._content.get_child_count() > 0, "camp menu page " + p)
+	# Skills: a press spends SP on a rank and keeps focus on that skill.
+	menu._status_member = 0
+	menu._show_page("Skills", false)
+	await get_tree().process_frame
+	var hb_skill: Button = menu._content.find_child("skill_hammer_and_anvil", true, false)
+	var sp0 := int(GameState.party["rhys"]["sp"])
+	if hb_skill:
+		hb_skill.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var focused := menu.get_viewport().gui_get_focus_owner()
+	check(hb_skill != null and GameState.skill_rank("rhys", "hammer_and_anvil") == 1 and int(GameState.party["rhys"]["sp"]) == sp0 - 10
+		and focused != null and focused.name == "skill_hammer_and_anvil",
+		"the Skills page raises a rank for SP and keeps focus on it")
+	var spec_box: Node = menu._content.find_child("Specialties", true, false)
+	var spec_text := ""
+	if spec_box:
+		for l in spec_box.get_children():
+			if l is Label:
+				spec_text += (l as Label).text + "\n"
+	check(spec_text.contains("Smithing   level 1") and spec_text.contains("Weaving   closed"), "the Skills page shows Rhys's open and closed specialties")
 	menu._show_page("Status", false)
 	await get_tree().process_frame
 	var faces := menu.get_tree().get_nodes_in_group("portrait").filter(func(n: Node) -> bool: return menu.is_ancestor_of(n))
@@ -1084,7 +1131,11 @@ func _test_gear_and_crafting() -> void:
 	GameState.add_item("scale_coat")
 	GameState.equip("ilka", "breastplate", "scale_coat")
 	check(GameState.stats("ilka")["def"] == def0 + 7, "armor adds Defense")
-	check(not GameState.can_craft("barbed_arrows"), "no recipe without materials")
+	check(GameState.craft_block("barbed_arrows") == "Needs Smithing 1." and not GameState.craft("barbed_arrows"),
+		"Smithing recipes wait until someone in the party has Smithing open")
+	check(GameState.raise_skill("rhys", "hammer_and_anvil") and GameState.specialty_level("rhys", "smithing") == 1,
+		"Rhys trains Hammer and Anvil and opens Smithing")
+	check(not GameState.can_craft("barbed_arrows") and GameState.craft_block("barbed_arrows") == "Missing materials.", "no recipe without materials")
 	GameState.add_item("reed_bundle")
 	GameState.add_item("iron_scrap")
 	check(GameState.craft("barbed_arrows") and GameState.item_count("barbed_arrow") == 20, "crafting makes 20 barbed arrows")
@@ -1108,6 +1159,51 @@ func _test_gear_and_crafting() -> void:
 		if GameState.item_name(String(Gear.RECIPES[rid]["makes"][0])) == String(Gear.RECIPES[rid]["makes"][0]):
 			missing += 1
 	check(missing == 0, "every recipe names real items")
+
+
+## Skills, specialties and crafting (story bible, "Skills, specialties and
+## arts"): SP from battle, ranks that raise stats, specialties that open at
+## rank 1 of every skill and level with their average, recipes that need them.
+func _test_skills() -> void:
+	print("[skills and specialties]")
+	GameState.new_game()
+	check(GameState.party["rhys"]["skills"] == {"concord_tech": 2, "mineralogy": 1} and int(GameState.party["rhys"]["sp"]) == 20,
+		"Rhys starts with the skills and SP in his file")
+	check(GameState.specialty_level("rhys", "smithing") == 0 and GameState.specialty_level("ilka", "weaving") == 1
+		and GameState.specialty_level("rhys", "engineering") == 0, "a specialty is closed until every one of its skills has a rank")
+	check(GameState.best_specialty("weaving") == [1, "ilka"] and GameState.best_specialty("smithing") == [0, ""], "the party's best crafter is found")
+	check(GameState.skill_cost("rhys", "mineralogy") == 20 and GameState.skill_cost("rhys", "hammer_and_anvil") == 10, "rank n costs n times the skill's cost")
+	var hp0: int = GameState.stats("rhys")["max_hp"]
+	check(GameState.raise_skill("rhys", "mineralogy") and GameState.skill_rank("rhys", "mineralogy") == 2 and int(GameState.party["rhys"]["sp"]) == 0,
+		"raising a rank spends its SP")
+	check(GameState.stats("rhys")["max_hp"] == hp0 + 6, "a Mineralogy rank adds 6 max HP (%d -> %d)" % [hp0, GameState.stats("rhys")["max_hp"]])
+	check(not GameState.raise_skill("rhys", "hammer_and_anvil") and GameState.skill_rank("rhys", "hammer_and_anvil") == 0, "no rank without the SP")
+	GameState.award_exp(100)
+	check(int(GameState.party["rhys"]["sp"]) == 10 and int(GameState.party["ilka"]["sp"]) == 30, "battle EXP brings SP (100 EXP, 10 SP)")
+	GameState.party["rhys"]["skills"] = {"mineralogy": 3, "hammer_and_anvil": 2}
+	check(GameState.specialty_level("rhys", "smithing") == 2, "a specialty's level is the average of its skills, rounded down")
+	GameState.party["rhys"]["skills"]["hammer_and_anvil"] = GameState.SKILL_MAX
+	check(GameState.skill_cost("rhys", "hammer_and_anvil") == -1 and not GameState.raise_skill("rhys", "hammer_and_anvil"), "rank 10 is the top")
+	GameState.party["rhys"]["skills"] = {"mineralogy": 1, "hammer_and_anvil": 1}
+	GameState.add_item("iron_scrap", 4)
+	check(GameState.craft_block("iron_shot") == "Needs Smithing 2." and GameState.can_craft("flint_stones") == false
+		and GameState.craft_block("flint_stones") == "Missing materials.", "a recipe above the party's level waits for training")
+	GameState.party["rhys"]["skills"] = {"mineralogy": 2, "hammer_and_anvil": 2}
+	check(GameState.craft("iron_shot") and GameState.item_count("iron_stone") == 20, "with Smithing 2 the iron shot can be made")
+	GameState.recruit("pell")
+	check(GameState.best_specialty("engineering") == [1, "pell"], "Pell joins with Engineering open")
+	var atk_before: int = GameState.stats("pell")["atk"]
+	GameState.party["pell"]["skills"]["tools_and_wiring"] = 4
+	check(GameState.stats("pell")["atk"] == atk_before + 2, "each Tools and Wiring rank adds Attack")
+	# Skills and SP survive a save.
+	GameState.party["ilka"]["sp"] = 37
+	GameState.party["ilka"]["skills"]["color_sense"] = 3
+	check(GameState.save_game(), "saved with skills")
+	GameState.new_game()
+	check(GameState.load_game() and int(GameState.party["ilka"]["sp"]) == 37 and GameState.skill_rank("ilka", "color_sense") == 3
+		and GameState.party["ilka"]["skills"]["color_sense"] is int and GameState.skill_rank("pell", "tools_and_wiring") == 4,
+		"skill ranks and SP come back from a save as whole numbers")
+	GameState.new_game()
 
 
 func _test_quests_and_recruits() -> void:

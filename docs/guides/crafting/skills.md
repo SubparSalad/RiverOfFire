@@ -1,6 +1,35 @@
-# Skills 🗺️
+# Skills ✅ 🗺️
 
-> Planned. From the [content scope](../../design/content-scope.md#the-48-skills).
+> ✅ playable · 🗺️ planned. Six skills and three specialties are in the current main build (0.4.0 plus the Unreleased changes); the rest is from the [content scope](../../design/content-scope.md#the-48-skills) and may change.
+
+## In the build ✅
+
+Open the camp menu and choose **Skills**; left and right change the member. Each line shows a skill, its rank as ten diamonds (◆ earned, ◇ to go) and the SP for the next rank. Highlight a skill to read what it does; press to buy the rank.
+
+- **SP** comes from battle: every member earns 1 SP for every 10 EXP the fight gives (at least 1). Everyone starts with 20 SP, and a recruit joins with 20.
+- **Cost:** rank *n* costs 10 × *n* SP (rank 1 is 10, rank 2 is 20, and so on). Rank 10 is the top.
+- **Stats:** every rank raises one stat, shown on the Status page.
+- **Specialties** open when all their skills reach rank 1. Their level is the average of those ranks, rounded down, and the Craft page's recipes need a level (see [Crafting](README.md#what-you-can-craft-now-)).
+
+| Skill | Group | Each rank adds | Feeds |
+|---|---|---|---|
+| Mineralogy | Wisdom | +6 max HP | Smithing |
+| Concord Tech | Wisdom | +1 Faith | Engineering |
+| Color Sense | Senses | +0.05 Speed | Weaving |
+| Hammer and Anvil | Handcraft | +1 Attack | Smithing |
+| Needle and Loom | Handcraft | +1 Defense | Weaving |
+| Tools and Wiring | Handcraft | +1 Attack | Engineering |
+
+| Member | Starts with | Specialties open |
+|---|---|---|
+| Rhys | Concord Tech 2, Mineralogy 1 | None: one rank of Hammer and Anvil opens Smithing, one of Tools and Wiring opens Engineering |
+| Ilka | Needle and Loom 1, Color Sense 1 | Weaving 1 |
+| Tamsin | Mineralogy 1, Hammer and Anvil 1 | Smithing 1 |
+| Pell | Concord Tech 1, Tools and Wiring 2 | Engineering 1 |
+
+**Tip:** Rhys's 20 starting SP open Smithing at once (10 SP), which is what Ilka's flint and iron shot need. Iron Shot, Pilgrim Boots and the Bronze Helm need level 2: both skills of the specialty at rank 2 or more.
+
+## The full design 🗺️
 
 Skills have ranks 0 to 10. The first three groups are bought with **SP**; Battle skills use a separate **BP** pool, trained at Naioth's sparring yard and Vesper's arena.
 

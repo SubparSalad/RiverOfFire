@@ -9,5 +9,6 @@ craft = "Smithing"
 makes = "almond_rod"
 count = 1
 needs = {"ash_cloth": 2, "locust_wing": 2, "iron_scrap": 2}
+level = 3
 order = 9
 source = "[G] crafting (content scope, Bezalel's craft, Ex 31:2-5 [S])"

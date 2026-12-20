@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/specialty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "weaving"
+name = "Weaving"
+skills = PackedStringArray("needle_and_loom", "color_sense")
+desc = "Cloth, leather and light armor."
+order = 2
+source = "[G] after [S] Exod 35:35, \"them that do any work, and of those that devise cunning work\""

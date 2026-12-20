@@ -18,5 +18,7 @@ gifts = ["healing", "laying_on_hands", "discernment"]
 art_resource = "vigor"
 tactic = "stay_back_support"
 starting = {"weapon": "shepherds_staff", "belt": "rope_girdle", "shoes": "sandals"}
+skills = {"needle_and_loom": 1, "color_sense": 1}
+sp = 20
 order = 2
 source = "[G] Ilka Venn, co-lead (story bible, the cast); her gifts after [S] 1 Cor 12:8-10"

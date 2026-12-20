@@ -27,6 +27,10 @@ extends Resource
 ## Level and Ward pips on joining.
 @export var level := 12
 @export var ward_pips := 3
+## Skill ranks they start with: skill id from data/skills/ -> rank (0 to 10).
+@export var skills: Dictionary = {}
+## Unspent SP on joining (story bible, "Layer 1: Skills").
+@export var sp := 20
 ## Starting equipment: slot -> gear id from data/gear/.
 @export var starting: Dictionary = {}
 ## File order (lower first): the party order of a new game.
@@ -40,4 +44,5 @@ func to_dict() -> Dictionary:
 		"name": name, "title": title, "founding": founding, "hp": hp, "atk": atk, "def": defense,
 		"faith": faith, "speed": speed, "vigor": vigor, "gifts": gifts.duplicate(), "art_resource": art_resource,
 		"tactic": tactic, "level": level, "ward_pips": ward_pips, "starting": starting.duplicate(),
+		"skills": skills.duplicate(), "sp": sp,
 	}

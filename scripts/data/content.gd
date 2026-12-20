@@ -18,6 +18,8 @@ extends RefCounted
 ##   NpcData.mutters               -> mutters(), Chatter.TOWNSFOLK
 ##   data/fellowship/<flag>.tres   FellowshipData -> fellowship(place), the town's FELLOWSHIP
 ##   data/bosses/<id>.tres         BossData   -> loaded by the king's script (boss_gall.gd)
+##   data/skills/<id>.tres         SkillData  -> skills(), GameState.SKILLS
+##   data/specialties/<id>.tres    SpecialtyData -> specialties(), GameState.SPECIALTIES
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -92,6 +94,14 @@ static func enemies() -> Dictionary:
 
 static func areas() -> Dictionary:
 	return table("areas")
+
+
+static func skills() -> Dictionary:
+	return table("skills")
+
+
+static func specialties() -> Dictionary:
+	return table("specialties")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().

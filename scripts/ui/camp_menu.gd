@@ -20,12 +20,13 @@ const Portraits := preload("res://scripts/visual/portraits.gd")
 
 signal closed
 
-const PAGES := ["Items", "Equip", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+const PAGES := ["Items", "Equip", "Skills", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
 ## Names for GameState.act in the debug room (style guide, "The descent").
 const ACT_NAMES := ["Opening", "Act I", "Act II", "Act III", "Act IV"]
 
 var _root: Control
 var _commands: VBoxContainer
+var _cmd_panel: PanelContainer
 var _content: VBoxContainer
 var _content_title: Label
 var _party_box: HBoxContainer
@@ -56,7 +57,7 @@ func open() -> void:
 	get_tree().paused = true
 	GameState.menu_open = true
 	Sfx.play("open", 1.0, -6.0)
-	_commands.get_parent().visible = true
+	_cmd_panel.visible = true
 	_party_box.get_parent().visible = true
 	_refresh_party()
 	_show_page("Items", false)
@@ -68,7 +69,7 @@ func open_options_only() -> void:
 	_options_only = true
 	visible = true
 	GameState.menu_open = true
-	_commands.get_parent().visible = false
+	_cmd_panel.visible = false
 	_party_box.get_parent().visible = false
 	_show_page("Options", true)
 
@@ -94,7 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		elif _last_command:
 			_last_command.grab_focus()
-	elif (_page == "Status" or _page == "Equip") and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
+	elif (_page == "Status" or _page == "Equip" or _page == "Skills") and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
 		var f := get_viewport().gui_get_focus_owner()
 		if f != null and f.get_parent() == _commands:
 			return
@@ -120,16 +121,25 @@ func _build() -> void:
 	cmd_panel.anchor_left = 0.03
 	cmd_panel.anchor_right = 0.25
 	cmd_panel.anchor_top = 0.05
-	cmd_panel.anchor_bottom = 0.72
+	cmd_panel.anchor_bottom = 0.73
 	_root.add_child(cmd_panel)
+	_cmd_panel = cmd_panel
+	# Twelve commands fit the panel at 16:9 (the tightest shape; the Steam
+	# Deck's 16:10 is taller). With Debug added the list scrolls with focus.
+	var cmd_scroll := ScrollContainer.new()
+	cmd_scroll.name = "CommandScroll"
+	cmd_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cmd_scroll.follow_focus = true
+	cmd_panel.add_child(cmd_scroll)
 	_commands = VBoxContainer.new()
-	_commands.add_theme_constant_override("separation", 6)
-	cmd_panel.add_child(_commands)
+	_commands.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_commands.add_theme_constant_override("separation", 2)
+	cmd_scroll.add_child(_commands)
 	var pages: Array = PAGES.duplicate()
 	if GameState.debug_mode:
 		pages.insert(pages.size() - 1, "Debug")
 	for p: String in pages:
-		var b := UiTheme.button(p, 28)
+		var b := UiTheme.button(p, 24)
 		b.pressed.connect(_on_command.bind(p, b))
 		b.focus_entered.connect(func() -> void:
 			Sfx.play("tick", 1.0, -10.0)
@@ -258,6 +268,8 @@ func _show_page(p: String, focus: bool) -> void:
 			_page_items()
 		"Equip":
 			_page_equip()
+		"Skills":
+			_page_skill_ranks()
 		"Craft":
 			_page_craft()
 		"Quests":
@@ -477,25 +489,100 @@ func _choose_gear(id: String, slot: String) -> void:
 
 
 func _page_craft() -> void:
-	_content.add_child(UiTheme.label("Smithing, Weaving and Engineering at the campfire.", 26, UiTheme.DIM))
+	var open: Array[String] = []
+	for spec: String in GameState.SPECIALTIES:
+		var best: Array = GameState.best_specialty(spec)
+		if int(best[0]) > 0:
+			open.append("%s %d (%s)" % [GameState.SPECIALTIES[spec]["name"], best[0], GameState.party[best[1]]["name"].split(" ")[0]])
+	_content.add_child(UiTheme.label("Bezalel's Craft at the campfire:  " + (",  ".join(open) if not open.is_empty() else "no specialty open yet. Raise skills first."),
+		24, UiTheme.DIM))
 	for rid: String in Gear.RECIPES:
 		var r: Dictionary = Gear.RECIPES[rid]
 		var needs: Array[String] = []
 		for k: String in r["needs"]:
 			needs.append("%s %d/%d" % [GameState.item_name(k), GameState.item_count(k), r["needs"][k]])
 		var makes := "%s x%d" % [GameState.item_name(r["makes"][0]), r["makes"][1]]
-		var b := UiTheme.button("%s  ·  %s     %s" % [r["craft"], makes, ",  ".join(needs)], 24)
-		if not GameState.can_craft(rid):
+		var b := UiTheme.button("%s %d  ·  %s     %s" % [r["craft"], int(r.get("level", 1)), makes, ",  ".join(needs)], 24)
+		var block: String = GameState.craft_block(rid)
+		if block != "":
 			b.modulate = Color(1, 1, 1, 0.5)
+		b.focus_entered.connect(func() -> void:
+			_info.text = GameState.craft_block(rid) if GameState.craft_block(rid) != "" else "Ready to make.")
 		b.pressed.connect(func() -> void:
+			var why: String = GameState.craft_block(rid)
 			if GameState.craft(rid):
 				Sfx.play("bell", 1.2, -6.0)
 				_toast_text("Made %s." % makes)
 				_show_page("Craft", true)
 			else:
 				Sfx.play("scrape", 1.0, -6.0)
-				_toast_text("Missing materials."))
+				_toast_text(why))
 		_content.add_child(b)
+
+
+## Skills (story bible, "Layer 1"): spend SP on ranks, see which specialties
+## (Layer 2, Bezalel's Craft) are open. Left and right change the member.
+func _page_skill_ranks() -> void:
+	var id: String = GameState.party_order[_status_member % GameState.party_order.size()]
+	var m: Dictionary = GameState.party[id]
+	var sp := int(m.get("sp", 0))
+	_content_title.text = "Skills  ·  %s" % m["name"]
+	_content.add_child(UiTheme.label("%d SP to spend.  SP comes from battle." % sp, 26, UiTheme.GOLD))
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 40)
+	_content.add_child(cols)
+	var grid := GridContainer.new()
+	grid.name = "SkillGrid"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 16)
+	cols.add_child(grid)
+	for sid: String in GameState.SKILLS:
+		var sk: Dictionary = GameState.SKILLS[sid]
+		var rank: int = GameState.skill_rank(id, sid)
+		var cost: int = GameState.skill_cost(id, sid)
+		var b := UiTheme.button(sk["name"], 24)
+		b.name = "skill_" + sid
+		b.custom_minimum_size.x = 250
+		if cost < 0 or sp < cost:
+			b.modulate = Color(1, 1, 1, 0.6)
+		b.focus_entered.connect(func() -> void: _info.text = "%s  ·  %s" % [String(sk["group"]).capitalize(), sk["desc"]])
+		b.pressed.connect(func() -> void:
+			if GameState.raise_skill(id, sid):
+				Sfx.play("bell", 1.2, -6.0)
+				_toast_text("%s rank %d." % [sk["name"], GameState.skill_rank(id, sid)])
+				_refresh_party()
+			else:
+				Sfx.play("scrape", 1.0, -6.0)
+				_toast_text("Top rank." if GameState.skill_cost(id, sid) < 0 else "Not enough SP.")
+			_show_page("Skills", false)
+			_focus_named.call_deferred("skill_" + sid))
+		grid.add_child(b)
+		grid.add_child(UiTheme.label("◆".repeat(rank) + "◇".repeat(GameState.SKILL_MAX - rank), 24, UiTheme.GOLD if rank > 0 else UiTheme.DIM))
+		grid.add_child(UiTheme.label("top" if cost < 0 else "%d SP" % cost, 24, UiTheme.PARCHMENT if cost >= 0 and sp >= cost else UiTheme.DIM))
+	var right := VBoxContainer.new()
+	right.name = "Specialties"
+	cols.add_child(right)
+	right.add_child(UiTheme.label("Bezalel's Craft", 28, UiTheme.GOLD, "bold"))
+	for spec: String in GameState.SPECIALTIES:
+		var sd: Dictionary = GameState.SPECIALTIES[spec]
+		var lv: int = GameState.specialty_level(id, spec)
+		right.add_child(UiTheme.label("%s   %s" % [sd["name"], "level %d" % lv if lv > 0 else "closed"], 26,
+			UiTheme.PARCHMENT if lv > 0 else UiTheme.DIM))
+		var names: Array[String] = []
+		for sid: String in sd["skills"]:
+			names.append(String(GameState.SKILLS.get(sid, {}).get("name", sid)))
+		right.add_child(UiTheme.label("    " + " + ".join(names), 24, UiTheme.DIM))
+	var nav := UiTheme.button("◀  Next member  ▶", 26)
+	nav.pressed.connect(func() -> void:
+		_status_member += 1
+		_show_page("Skills", true))
+	_content.add_child(nav)
+
+
+func _focus_named(node_name: String) -> void:
+	var n := _content.find_child(node_name, true, false)
+	if n is Control:
+		(n as Control).grab_focus()
 
 
 func _page_quests() -> void:

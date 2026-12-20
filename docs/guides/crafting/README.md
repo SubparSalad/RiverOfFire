@@ -1,22 +1,24 @@
 # Crafting: Bezalel's Craft
 
-> **A first slice of crafting is playable ✅** in the current main build (0.4.0 plus the Unreleased changes): the camp menu's **Craft** page, nine recipes, and the materials enemies drop. The skills, specialties, talents, tools and masterworks below are still **planned 🗺️**. This guide follows the [story bible](../../design/story-bible.md#skills-specialties-and-arts) and the [content scope](../../design/content-scope.md#skills-specialties-and-recipes), and will be updated with real numbers as each craft is built.
+> **A first slice of crafting is playable ✅** in the current main build (0.4.0 plus the Unreleased changes): the camp menu's **Skills** and **Craft** pages, six skills, three specialties (Smithing, Weaving, Engineering), nine recipes, and the materials enemies drop. The other skills and specialties, talents, tools and masterworks below are still **planned 🗺️**. This guide follows the [story bible](../../design/story-bible.md#skills-specialties-and-arts) and the [content scope](../../design/content-scope.md#skills-specialties-and-recipes), and will be updated with real numbers as each craft is built.
 
 ## What you can craft now ✅
 
-Open the camp menu (Start / Tab) and choose **Craft**. It works anywhere the camp menu opens: town, the world map and the Gates. Each line shows the craft, what it makes and what it needs; pick a recipe you can afford and the materials are spent and the product goes to your pack. Recipes you cannot afford are greyed out. There are no skills to train, no tools and no chance of failure yet: the **craft name** on each line is the specialty the recipe will belong to in the full game.
+Open the camp menu (Start / Tab) and choose **Craft**. It works anywhere the camp menu opens: town, the world map and the Gates. Each line shows the specialty and level it needs, what it makes and what it needs; pick a recipe you can make and the materials are spent and the product goes to your pack. A greyed-out recipe says why when you highlight it: *Needs Smithing 2.* or *Missing materials.* The top line lists who in the party has each specialty open. There are no tools and no chance of failure yet.
 
-| Recipe | Craft | Makes | Needs |
-|---|---|---|---|
-| Flint Stones | [Smithing](smithing.md) | 20 Flint Stones (Ilka) | 2 Flint |
-| Iron Shot | [Smithing](smithing.md) | 20 Iron Shot (Ilka) | 2 Iron Scrap |
-| Barbed Arrows | [Smithing](smithing.md) | 20 Barbed Arrows (Tamsin) | 1 Reed Bundle, 1 Iron Scrap |
-| Bronze Helm | [Smithing](smithing.md) | 1 Bronze Helm (Fine) | 4 Iron Scrap, 1 Locust Wing |
-| Almond Rod | [Smithing](smithing.md) | 1 Almond Rod (Masterwork, Ilka) | 2 Ashen Cloth, 2 Locust Wing, 2 Iron Scrap |
-| Fire Arrows | [Weaving](weaving.md) | 20 Fire Arrows (Tamsin) | 1 Reed Bundle, 1 Lamp Oil |
-| Leather Girdle | [Weaving](weaving.md) | 1 Leather Girdle (Fine) | 3 Jackal Hide |
-| Pilgrim Boots | [Weaving](weaving.md) | 1 Pilgrim Boots (Fine) | 2 Jackal Hide, 1 Iron Scrap |
-| Powder Kegs | [Engineering](engineering.md) | 10 Powder Kegs (Pell) | 1 Iron Scrap, 1 Lamp Oil |
+**Opening a specialty.** Battles give every member SP (1 for every 10 EXP). On the **Skills** page, spend it on skill ranks (left and right change the member). A specialty opens for a member when every skill it needs is at rank 1, and its level is the average of those ranks, rounded down. A recipe needs one member at its level; who makes it doesn't matter. See [Skills](skills.md#in-the-build-).
+
+| Recipe | Craft | Level | Makes | Needs |
+|---|---|---|---|---|
+| Flint Stones | [Smithing](smithing.md) | 1 | 20 Flint Stones (Ilka) | 2 Flint |
+| Iron Shot | [Smithing](smithing.md) | 2 | 20 Iron Shot (Ilka) | 2 Iron Scrap |
+| Barbed Arrows | [Smithing](smithing.md) | 1 | 20 Barbed Arrows (Tamsin) | 1 Reed Bundle, 1 Iron Scrap |
+| Bronze Helm | [Smithing](smithing.md) | 2 | 1 Bronze Helm (Fine) | 4 Iron Scrap, 1 Locust Wing |
+| Almond Rod | [Smithing](smithing.md) | 3 | 1 Almond Rod (Masterwork, Ilka) | 2 Ashen Cloth, 2 Locust Wing, 2 Iron Scrap |
+| Fire Arrows | [Weaving](weaving.md) | 1 | 20 Fire Arrows (Tamsin) | 1 Reed Bundle, 1 Lamp Oil |
+| Leather Girdle | [Weaving](weaving.md) | 1 | 1 Leather Girdle (Fine) | 3 Jackal Hide |
+| Pilgrim Boots | [Weaving](weaving.md) | 2 | 1 Pilgrim Boots (Fine) | 2 Jackal Hide, 1 Iron Scrap |
+| Powder Kegs | [Engineering](engineering.md) | 1 | 10 Powder Kegs (Pell) | 1 Iron Scrap, 1 Lamp Oil |
 
 Materials (Iron Scrap, Jackal Hide, Reed Bundle, Flint, Locust Wing, Ashen Cloth) drop from enemies; see [Items and equipment](../items.md#loot-and-drops-) for which enemy drops what. Lamp Oil is bought at Lydia's stall. The finished gear and ammunition are described in [Items](../items.md#gear-).
 
@@ -37,7 +39,7 @@ Skills (48, ranks 0–10, bought with SP)
 1. **Earn SP** from battles, Memorials and Vows.
 2. **Buy skill books** (sets of three) in towns, then spend SP to raise skills. Each rank also raises a stat.
 3. A **specialty** opens as soon as every skill it needs is at rank 1. Its level is the average of those skills.
-4. Each specialty can use an optional **tool** and **enhancer** items, as in R.
+4. Each specialty can use an optional **tool** and **enhancer** items.
 5. **Talents** are hidden per character. Repeating a craft a character is bad at can reveal a talent and bonus SP. Talents raise success and decide who is best at what.
 
 ### Masterworks and the Sabbath

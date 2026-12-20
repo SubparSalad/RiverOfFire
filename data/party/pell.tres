@@ -18,5 +18,7 @@ gifts = []
 art_resource = "vigor"
 tactic = "stay_back_support"
 starting = {"weapon": "scrap_satchel", "shoes": "sandals", "helmet": "felt_cap"}
+skills = {"concord_tech": 1, "tools_and_wiring": 2}
+sp = 20
 order = 4
 source = "[G] Pell Ashgrove, recruit (story bible, the cast)"

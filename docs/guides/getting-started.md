@@ -84,7 +84,7 @@ The party's clothes wear the journey. In the slice they start in the dust and so
 
 ## The camp menu ✅
 
-Open it with Start / Tab anywhere outside battle. The pages are, in order: Items, Equip, Craft, Quests, Log, Status, Tactics, Gifts & Arts, Options, Save and Quit to Title. (A Debug page is added when the game is started in debug mode: see the [FAQ](faq.md#testing-and-the-debug-room).)
+Open it with Start / Tab anywhere outside battle. The pages are, in order: Items, Equip, Skills, Craft, Quests, Log, Status, Tactics, Gifts & Arts, Options, Save and Quit to Title. **Skills** spends SP from battle on skill ranks, which open the crafting specialties ([Skills](crafting/skills.md#in-the-build-)). (A Debug page is added when the game is started in debug mode: see the [FAQ](faq.md#testing-and-the-debug-room).)
 
 | Page | Use it to |
 |---|---|
