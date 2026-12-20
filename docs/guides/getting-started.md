@@ -98,6 +98,8 @@ The party's clothes wear the journey. In the slice they start in the dust and so
 
 Open it with Start / Tab anywhere outside battle. The panel beside the party names where you are (the town, the dungeon or the world map region), with your denarii, play time and the Swallowed rescued. The pages are, in order: Items, Equip, Skills, Craft, Quests, Log, Status, Tactics, Gifts & Arts, Options, Save and Quit to Title. **Skills** spends SP from battle on skill ranks, which open the crafting specialties ([Skills](crafting/skills.md#in-the-build-)). (A Debug page is added when the game is started in debug mode: see the [FAQ](faq.md#testing-and-the-debug-room).)
 
+The buttons that work on each page are named at the top right, for the pad or the keyboard, whichever you used last. On Equip, picking a slot lists what fits it, and the line above the list shows how Attack, Defense, Faith and HP would change from what is worn now: gold for a gain, ember for a loss. Status shows a bar for the experience still needed to the next level.
+
 | Page | Use it to |
 |---|---|
 | Items | Use bread, balm, oil or myrrh on a member |

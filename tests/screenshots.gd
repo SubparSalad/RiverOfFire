@@ -67,6 +67,10 @@ func _ready() -> void:
 	town.menu._show_page("Equip", false)
 	await _settle(0.3)
 	await _shot("camp_equip")
+	# The gear chooser compares the focused piece with what is worn.
+	town.menu._choose_gear("rhys", "weapon")
+	await _settle(0.3)
+	await _shot("camp_equip_compare")
 	town.menu._show_page("Quests", false)
 	await _settle(0.3)
 	await _shot("camp_quests")

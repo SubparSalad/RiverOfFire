@@ -40,6 +40,8 @@ var exp_value := 600
 var gate_hits := 0
 var shut_timer := NUM.shut_first
 var exposed_time := 0.0
+## The title under his name on the king bar (data/bosses/gall.tres).
+var boss_title: String = NUM.title
 
 var _cd := 2.5
 var _move_cd := {"hook": 0.0, "chain": 0.0}

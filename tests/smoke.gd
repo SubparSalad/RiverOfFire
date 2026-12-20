@@ -877,8 +877,27 @@ func _test_camp_menu() -> void:
 			if l is Label:
 				spec_text += (l as Label).text + "\n"
 	check(spec_text.contains("Smithing   level 1") and spec_text.contains("Weaving   closed"), "the Skills page shows Rhys's open and closed specialties")
+	# Every page names the buttons that work on it, for the last device used.
+	GameState.using_pad = true
+	menu._show_page("Equip", false)
+	var hint: Label = menu.find_child("PageHint", true, false)
+	check(hint != null and hint.text.contains(GameState.btn("confirm")) and hint.text.contains("member"),
+		"the camp menu shows pad hints on the Equip page (%s)" % (hint.text if hint else "none"))
+	GameState.using_pad = false
+	await get_tree().process_frame
+	check(hint != null and hint.text.contains(GameState.btn("cancel")), "the page hints follow the keyboard again (%s)" % (hint.text if hint else "none"))
+	# The gear chooser compares the focused piece with what is worn.
+	GameState.add_item("tempered_blade")
+	menu._choose_gear("rhys", "weapon")
+	await get_tree().process_frame
+	var cmp: Label = menu.find_child("GearCompare", true, false)
+	var before_eq: Dictionary = GameState.party["rhys"]["equip"].duplicate()
+	var cmp_txt: String = CampMenu.compare_text("rhys", "weapon", "tempered_blade")
+	check(cmp != null and cmp_txt.contains("Attack") and cmp_txt.contains("→") and GameState.party["rhys"]["equip"] == before_eq,
+		"the Equip chooser shows the stat change and leaves the gear as it was (%s)" % cmp_txt)
 	menu._show_page("Status", false)
 	await get_tree().process_frame
+	check(menu._content.find_child("ExpBar", true, false) is ProgressBar, "the Status page shows an EXP bar")
 	var faces := menu.get_tree().get_nodes_in_group("portrait").filter(func(n: Node) -> bool: return menu.is_ancestor_of(n))
 	check(faces.size() >= GameState.party_order.size() + 1, "the camp menu shows each member's face and a Status portrait (%d)" % faces.size())
 	menu.close()
@@ -2907,6 +2926,7 @@ func _test_auto_battle() -> void:
 func _test_pixel_font() -> void:
 	print("[pixel font]")
 	const PF := preload("res://scripts/ui/pixel_font.gd")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
 	var f: FontFile = PF.font()
 	check(f != null and f == PF.font(), "the pixel font builds once and is cached")
 	check(f.fixed_size == PF.SIZE and f.antialiasing == TextServer.FONT_ANTIALIASING_NONE
@@ -2981,6 +3001,44 @@ func _test_pixel_font() -> void:
 		if pl.font != f or not PF.covers(pl.text):
 			pips_ok = false
 	check(pips_ok, "the Ward pips over enemies use the pixel font")
+	# HUD polish: the king's name comes from his data file, HP bars keep a
+	# pale trail that shows a hit's size and then drains, low HP turns Ember,
+	# and the defeat menu marks its choice in gold leaf.
+	check(hud._boss_name.text == "TADDEUS GALL  ·  The Porter", "the king bar names the boss from data/bosses/ (%s)" % hud._boss_name.text)
+	var me = battle.controlled
+	var hp_before: int = me.hp
+	me.hp = maxi(1, int(me.max_hp * 0.2))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var low_ok: bool = hud._main_hp_text.get_theme_color("font_color").is_equal_approx(PF.snap(hud.LOW))
+	var tbar := GameState.bar(Color.WHITE, Vector2(100, 10))
+	var holder: Control = hud._with_trail(tbar)
+	var trail: ProgressBar = holder.get_node("Trail")
+	tbar.max_value = 100
+	tbar.value = 100
+	hud._update_trails(0.01)
+	tbar.value = 40
+	hud._update_trails(0.1)
+	var lagging: bool = is_equal_approx(trail.value, 100.0)
+	hud._update_trails(0.3)
+	hud._update_trails(0.5)
+	var draining: bool = trail.value < 100.0 and trail.value > 40.0
+	hud._update_trails(1.0)
+	check(lagging and draining and is_equal_approx(trail.value, 40.0),
+		"an HP trail holds a hit's size, then drains to the bar (%.0f)" % trail.value)
+	hud._trails.pop_back()
+	holder.free()
+	check(low_ok and PixelArt.palette().has(PF.snap(hud.LOW)), "low HP numbers turn Ember, a palette colour")
+	me.hp = hp_before
+	var rows: Array[Label] = [GameState.label("Retry the battle"), GameState.label("Wake")]
+	hud._menu_rows = rows
+	hud._menu_index = 0
+	hud._refresh_menu()
+	check(rows[0].text.begins_with(hud.MARK) and rows[0].get_theme_color("font_color") == UiT.GOLD_LEAF
+		and not rows[1].text.begins_with(hud.MARK), "the defeat menu marks the choice with a diamond in gold leaf")
+	for rl in rows:
+		rl.free()
+	hud._menu_rows.clear()
 	battle.popup_number(battle.boss, "123!", PF.CRIT)
 	battle.popup_number(battle.party_member("rhys"), "+45", PF.HEAL)
 	battle.popup_number(battle.boss, "BREAK", Color(1.0, 0.82, 0.48))
