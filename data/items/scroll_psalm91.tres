@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scroll_psalm91"
+name = "Scroll of Psalm 91"
+desc = "He shall cover thee with his feathers. Adds a Petition (100) to the Prayer meter."
+price = 0
+prayer = 100
+order = 22
+source = "[S] Ps 91:4, \"He shall cover thee with his feathers\"; the scroll's effect is [G]"

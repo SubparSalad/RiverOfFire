@@ -22,6 +22,10 @@ const WOODS_NORTH := Vector3(-6, 0, -50)
 const TAMSIN_CAMP := Vector3(-10, 0, -40)
 const EWE_POS := Vector3(14, 0, -24)
 const PACK_POS := Vector3(44, 0, 8)
+## Fishing [G]: a pool on the stream's west bank, north of Bethabara, in the
+## acts the river has water (a stream in the slice, the full river in the
+## Prelude). The spot stands back from the water as far as the river is wide.
+const FISH_POOL_Z := 20.0
 const WOODS := [Vector3(-48, 0, -44), Vector3(-50, 0, 6), Vector3(8, 0, 50), Vector3(48, 0, 46), WOODS_NORTH]
 ## Mesas on the horizon (the north one stands aside of the pass to the Lake).
 const MESAS := [Vector3(-46, 0, -38), Vector3(-20, 0, -50), Vector3(48, 0, 18), Vector3(22, 0, 46),
@@ -58,7 +62,17 @@ func steps() -> Array[Callable]:
 	out.append_array([_stream, _bethabara_model, _crater_model, _mesas_and_walls, _boulders, _stream_trees, _groves,
 		_woods, _shingle, _scrub, _meadow_points, _road, pass_markers, locust_swarms])
 	out.append(build_waystones)
+	out.append(build_fishing_spots)
 	return out
+
+
+func fishing_spots() -> Dictionary:
+	var water: String = look("water", "stream")
+	if water == "dry":
+		return {}
+	var cx: float = terrain.river_x(FISH_POOL_Z)
+	var back := 6.4 if water == "full" else 3.6
+	return {"stream_pool": {"pos": Vector3(cx - back, 0, FISH_POOL_Z), "water": "stream", "name": "A pool in the stream"}}
 
 
 func _process(delta: float) -> void:
@@ -96,7 +110,7 @@ func clear(p: Vector3, pad: float = 0.0) -> bool:
 	for spot: Vector3 in [TAMSIN_CAMP, EWE_POS, PACK_POS]:
 		if p.distance_to(spot) <= 4.0 + pad:
 			return false
-	return clear_of_passes(p, pad) and clear_of_waystones(p, pad)
+	return clear_of_passes(p, pad) and clear_of_waystones(p, pad) and clear_of_fishing(p, pad)
 
 
 # --- build steps ------------------------------------------------------------------------
@@ -298,6 +312,8 @@ func _shingle() -> void:
 		var z := rng.randf_range(-56, 56)
 		var side := -1.0 if rng.randf() < 0.5 else 1.0
 		var p := Vector3(terrain.river_x(z) + side * rng.randf_range(1.8, 4.5), 0, z)
+		if not clear_of_fishing(p):
+			p.x = terrain.river_x(z) * 2.0 - p.x
 		var s := rng.randf_range(0.6, 2.2)
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.6, 1.0), s * rng.randf_range(0.8, 1.3)))
 		mm.set_instance_transform(i, Transform3D(b, _y(p) + Vector3(0, 0.02, 0)))
@@ -362,7 +378,7 @@ func _meadow_points() -> void:
 		_tries += 1
 		var p := Vector3(rng.randf_range(-56, 56), 0, rng.randf_range(-56, 56))
 		var dc := p.distance_to(CRATER_POS)
-		if dc < 17.0 or absf(p.x - terrain.river_x(p.z)) < 2.2 or road_dist(p) < 1.1:
+		if dc < 17.0 or absf(p.x - terrain.river_x(p.z)) < 2.2 or road_dist(p) < 1.1 or not clear_of_fishing(p):
 			continue
 		if p.distance_to(TOWN_POS) < 6.0 or height(p.x, p.z) > 4.5:
 			continue

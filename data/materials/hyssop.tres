@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hyssop"
+name = "Hyssop"
+desc = "A bunch of hyssop, the herb of cleansing (Ps 51:7). [S] reference"
+price = 5
+order = 16
+source = "[S] Ps 51:7; 1 Kgs 4:33"

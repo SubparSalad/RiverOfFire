@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lampblack_ink"
+craft = "Writing"
+makes = "ink"
+count = 4
+needs = {"oil": 1}
+level = 1
+order = 61
+source = "[G] lampblack, after [S] Jer 36:18"

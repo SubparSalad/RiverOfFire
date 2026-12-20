@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "taste"
+name = "Taste"
+group = "senses"
+stat = "speed"
+per_rank = 0.05
+cost = 10
+desc = "Salt, smoke and sweetness: knowing when a dish is done. +0.05 Speed a rank."
+order = 13
+source = "[G] after [S] Job 6:6, \"Can that which is unsavoury be eaten without salt?\""

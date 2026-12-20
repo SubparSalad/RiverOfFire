@@ -1,6 +1,6 @@
 # Skills ✅ 🗺️
 
-> ✅ playable · 🗺️ planned. Six skills and three specialties are in the current main build (0.4.0 plus the Unreleased changes); the rest is from the [content scope](../../design/content-scope.md#the-48-skills) and may change.
+> ✅ playable · 🗺️ planned. Twenty-one skills and eight specialties are in the current main build (0.4.0 plus the Unreleased changes); the rest is from the [content scope](../../design/content-scope.md#the-48-skills) and may change.
 
 ## In the build ✅
 
@@ -19,15 +19,32 @@ Open the camp menu and choose **Skills**; left and right change the member. Each
 | Hammer and Anvil | Handcraft | +1 Attack | Smithing |
 | Needle and Loom | Handcraft | +1 Defense | Weaving |
 | Tools and Wiring | Handcraft | +1 Attack | Engineering |
+| Herb Lore | Wisdom | +6 max HP | Compounding |
+| Healing Arts | Wisdom | +1 Faith | Compounding |
+| Scripture | Wisdom | +1 Faith | Writing |
+| Languages | Wisdom | +1 Faith | Writing |
+| Animal Lore | Wisdom | +6 max HP | Husbandry |
+| Agriculture | Wisdom | +6 max HP | Cooking |
+| Taste | Senses | +0.05 Speed | Cooking |
+| Empathy | Senses | +0.05 Speed | Husbandry |
+| Stillness | Senses | +0.05 Speed; widens the bite window when fishing | Fishing |
+| Weather Sense | Senses | +0.05 Speed | Fishing |
+| Knife Work | Handcraft | +1 Attack | Cooking |
+| Mortar and Pestle | Handcraft | +1 Defense | Compounding |
+| Pen and Ink | Handcraft | +1 Defense | Writing |
+| Shepherd's Crook | Handcraft | +1 Attack | Husbandry |
+| Net and Line | Handcraft | +1 Attack | Fishing |
 
 | Member | Starts with | Specialties open |
 |---|---|---|
 | Rhys | Concord Tech 2, Mineralogy 1 | None: one rank of Hammer and Anvil opens Smithing, one of Tools and Wiring opens Engineering |
-| Ilka | Needle and Loom 1, Color Sense 1 | Weaving 1 |
+| Ilka | Needle and Loom 1, Color Sense 1, and rank 1 of Herb Lore, Mortar and Pestle, Healing Arts, Scripture, Pen and Ink, Languages, Animal Lore, Shepherd's Crook and Empathy | Weaving 1, Compounding 1, Writing 1, Husbandry 1 |
 | Tamsin | Mineralogy 1, Hammer and Anvil 1 | Smithing 1 |
 | Pell | Concord Tech 1, Tools and Wiring 2 | Engineering 1 |
 
 **Tip:** Rhys's 20 starting SP open Smithing at once (10 SP), which is what Ilka's flint and iron shot need. Iron Shot, Pilgrim Boots and the Bronze Helm need level 2: both skills of the specialty at rank 2 or more.
+
+**Cooking and Fishing** have no one to start them: each needs three skills at rank 1 (30 SP). Ilka's three Act I crafts reach level 2 when all three of a craft's skills reach rank 2 (20 SP each, 60 SP a craft). The skill sets in the table below are not sold yet; every skill can be raised on the Skills page.
 
 ## The full design 🗺️
 

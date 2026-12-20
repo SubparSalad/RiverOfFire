@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "cast_net"
+name = "Cast Net"
+desc = "A weighted net for the shallows. Kept in the pack, it brings up a second fish with each catch (Matt 4:18). [S] reference"
+order = 24
+source = "[G] after [S] Matt 4:18, \"casting a net into the sea\""

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## town, on the world map and in the field. It pauses the game.
 ##   Items        use consumables on a party member
 ##   Equip        weapon, the Armor of God slots, a charm, and ammunition
-##   Craft        arrows, sling shot, bombs and gear from materials
+##   Craft        ammunition, gear, food, medicines, scrolls and fishing tackle
 ##   Quests       the Main and Optional quest log
 ##   Status       stats, gifts, Arts and the Armor of God slots
 ##   Tactics      how each AI-driven member fights, and who leads
@@ -348,6 +348,15 @@ func _page_items_pack() -> void:
 
 
 func _choose_item_target(id: String) -> void:
+	# The party's food, salves and scrolls (the Act I crafts) need no target.
+	if GameState.item_for_party(id):
+		var msg := GameState.use_item(id, GameState.leader_id)
+		_toast_text(msg if msg != "" else "It would do nothing now.")
+		if msg != "":
+			Sfx.play("gift")
+		_refresh_party()
+		_show_page("Items", true)
+		return
 	_clear()
 	var it: Dictionary = GameState.ITEMS[id]
 	_content_title.text = "Use %s on..." % it["name"]
@@ -496,15 +505,25 @@ func _page_craft() -> void:
 		var best: Array = GameState.best_specialty(spec)
 		if int(best[0]) > 0:
 			open.append("%s %d (%s)" % [GameState.SPECIALTIES[spec]["name"], best[0], GameState.party[best[1]]["name"].split(" ")[0]])
-	_content.add_child(UiTheme.label("Bezalel's Craft at the campfire:  " + (",  ".join(open) if not open.is_empty() else "no specialty open yet. Raise skills first."),
-		24, UiTheme.DIM))
+	var head := UiTheme.label("Bezalel's Craft at the campfire:  " + (",  ".join(open) if not open.is_empty() else "no specialty open yet. Raise skills first."),
+		24, UiTheme.DIM)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(head)
+	var craft_shown := ""
 	for rid: String in Gear.RECIPES:
 		var r: Dictionary = Gear.RECIPES[rid]
+		# A heading where the list moves on to the next craft.
+		if String(r["craft"]) != craft_shown:
+			craft_shown = String(r["craft"])
+			var ch := UiTheme.label(craft_shown, 26, UiTheme.GOLD, "bold")
+			ch.name = "craft_" + craft_shown.to_lower()
+			_content.add_child(ch)
 		var needs: Array[String] = []
 		for k: String in r["needs"]:
 			needs.append("%s %d/%d" % [GameState.item_name(k), GameState.item_count(k), r["needs"][k]])
 		var makes := "%s x%d" % [GameState.item_name(r["makes"][0]), r["makes"][1]]
 		var b := UiTheme.button("%s %d  ·  %s     %s" % [r["craft"], int(r.get("level", 1)), makes, ",  ".join(needs)], 24)
+		b.name = "recipe_" + rid
 		var block: String = GameState.craft_block(rid)
 		if block != "":
 			b.modulate = Color(1, 1, 1, 0.5)

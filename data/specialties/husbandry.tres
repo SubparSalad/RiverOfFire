@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/specialty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "husbandry"
+name = "Husbandry"
+skills = PackedStringArray("animal_lore", "shepherds_crook", "empathy")
+desc = "Animal care and training: the sheepdog, the flock, the donkey."
+order = 7
+source = "[G] after [S] Prov 27:23, \"Be thou diligent to know the state of thy flocks\""

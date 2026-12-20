@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "eye_salve"
+name = "Eye Salve"
+desc = "That thou mayest see. Adds 60 to the Prayer meter."
+price = 0
+prayer = 60
+order = 19
+source = "[S] Rev 3:18, \"anoint thine eyes with eyesalve, that thou mayest see\"; filling Prayer is [G]"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "empathy"
+name = "Empathy"
+group = "senses"
+stat = "speed"
+per_rank = 0.05
+cost = 10
+desc = "Weeping with those who weep. A frightened beast calms for it. +0.05 Speed a rank."
+order = 14
+source = "[G] after [S] Rom 12:15, \"weep with them that weep\""

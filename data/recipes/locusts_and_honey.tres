@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "locusts_and_honey"
+craft = "Cooking"
+makes = "locusts_honey"
+count = 2
+needs = {"locusts": 2, "honey": 1}
+level = 1
+order = 23
+source = "[S] Matt 3:4 (content scope, \"Recipes by specialty\", Cooking)"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "net_and_line"
+name = "Net and Line"
+group = "handcraft"
+stat = "atk"
+per_rank = 1.0
+cost = 10
+desc = "Knotting, casting and hauling a net or a line. +1 Attack a rank."
+order = 21
+source = "[G] after [S] Luke 5:4, \"let down your nets for a draught\""

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scroll_psalm_23"
+craft = "Writing"
+makes = "scroll_psalm23"
+count = 1
+needs = {"parchment": 1, "ink": 1}
+level = 1
+order = 62
+source = "[S] Ps 23 (content scope, Writing)"

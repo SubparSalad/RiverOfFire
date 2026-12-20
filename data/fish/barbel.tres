@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fish_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "barbel"
+material = "barbel"
+waters = PackedStringArray("lake", "stream")
+weight = 18
+level = 1
+order = 4
+source = "[G] a barbel of the Jordan's waters"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "locusts_honey"
+name = "Locusts and Wild Honey"
+desc = "John's fare in the wilderness. Restores 100 HP and 30 Vigor or Battery."
+price = 0
+hp = 100
+vigor = 30
+order = 12
+source = "[S] Matt 3:4, \"his meat was locusts and wild honey\""

@@ -305,6 +305,8 @@ func new_game() -> void:
 	encounter_opening = "normal"
 	uniques = {}
 	waystones.clear()
+	fish_caught = 0
+	fish_log = {}
 	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
@@ -581,6 +583,133 @@ func craft(rid: String) -> bool:
 		add_item(k, -int(r["needs"][k]))
 	add_item(String(r["makes"][0]), int(r["makes"][1]))
 	return true
+
+
+# --- the Act I crafts: craft items, stall goods and fishing -----------------------------
+# Content scope, "Recipes by specialty": Cooking, Compounding, Writing,
+# Husbandry and Fishing (data/skills/, data/specialties/, data/recipes/).
+
+const Fishing := preload("res://scripts/data/fishing.gd")
+
+## Fish landed in this run, toward the hundred and fifty and three of John
+## 21:11 [S], and how many of each kind (fish id -> count). Kept in saves.
+var fish_caught := 0
+var fish_log := {}
+
+
+## The best rank anyone in the party has in a skill.
+func best_rank(sid: String) -> int:
+	var best := 0
+	for id: String in party_order:
+		best = maxi(best, skill_rank(id, sid))
+	return best
+
+
+## What a stall sells under an id: an item, or a material with a price
+## ({name, desc, price}), or {} for neither.
+func shop_entry(id: String) -> Dictionary:
+	if ITEMS.has(id):
+		return ITEMS[id]
+	var mat: Dictionary = Gear.MATERIALS.get(id, {})
+	if int(mat.get("price", 0)) > 0:
+		return mat
+	return {}
+
+
+## True for an item whose effect reaches the whole party, the Resolve or the
+## Prayer meter, so the camp menu uses it without asking on whom.
+func item_for_party(id: String) -> bool:
+	var it: Dictionary = ITEMS.get(id, {})
+	return bool(it.get("party", false)) or it.has("resolve") or it.has("prayer")
+
+
+## Items made by the Act I crafts that do more than one thing, or reach past
+## one member: the party's food and salves, favourite foods and the scrolls.
+func _is_craft_item(it: Dictionary) -> bool:
+	return it.has("party") or it.has("resolve") or it.has("prayer") or it.has("favorite") \
+		or (it.has("hp") and it.has("vigor"))
+
+
+## Uses one of those items. Returns what happened, or "" if it would do
+## nothing (the item is not spent).
+func _use_craft_item(id: String, member_id: String) -> String:
+	var it: Dictionary = ITEMS[id]
+	var who: Array[String] = []
+	if bool(it.get("party", false)):
+		who.assign(party_order)
+	else:
+		who.append(member_id)
+	var healed := 0
+	var renewed := false
+	var favourite := ""
+	for mid: String in who:
+		var m: Dictionary = party[mid]
+		if int(m["hp"]) <= 0:
+			continue
+		var cap: int = stats(mid)["max_hp"]
+		var amount := int(it.get("hp", 0))
+		if String(it.get("favorite", "")) == mid:
+			amount = cap
+		if amount > 0 and int(m["hp"]) < cap:
+			var before := int(m["hp"])
+			m["hp"] = mini(cap, before + amount)
+			healed += int(m["hp"]) - before
+			if amount == cap and String(it.get("favorite", "")) == mid:
+				favourite = String(m["name"])
+		var vig := int(it.get("vigor", 0))
+		if vig > 0 and int(m["vigor"]) < int(m["max_vigor"]):
+			m["vigor"] = mini(int(m["max_vigor"]), int(m["vigor"]) + vig)
+			renewed = true
+	var said: Array[String] = []
+	var one: String = String(party[member_id]["name"]) if who.size() == 1 else "The party"
+	if favourite != "":
+		said.append("%s's favourite: fully healed." % favourite)
+	elif healed > 0:
+		said.append("%s recovers %d HP." % [one, healed])
+	if renewed:
+		said.append("%s's Vigor is renewed." % one if who.size() == 1 else "The party's Vigor is renewed.")
+	if int(it.get("resolve", 0)) > 0 and resolve < 100:
+		change_resolve(int(it["resolve"]))
+		said.append("Resolve rises to %d." % resolve)
+	if int(it.get("prayer", 0)) > 0 and prayer < 300.0:
+		add_prayer(float(it["prayer"]))
+		said.append("Prayer rises to %d." % int(prayer))
+	if said.is_empty():
+		return ""
+	add_item(id, -1)
+	return " ".join(said)
+
+
+## The party's Fishing level (its best member's), 0 when no one has it open.
+func fishing_level() -> int:
+	return int(best_specialty("fishing")[0])
+
+
+## The bite window in seconds for the party now: Fishing level, the best
+## Stillness rank, a reed rod in the pack, and bait if there is any.
+func fishing_window(bait: bool) -> float:
+	return Fishing.window(fishing_level(), best_rank("stillness"), item_count(Fishing.ROD) > 0, bait)
+
+
+## A fish lands: its material goes in the pack (two with the cast net) and
+## the count toward 153 goes up. Returns how many came up.
+func land_fish(fid: String) -> int:
+	var mat := Fishing.material_of(fid)
+	if mat == "":
+		return 0
+	var n := 2 if item_count(Fishing.NET) > 0 else 1
+	add_item(mat, n)
+	fish_caught += n
+	fish_log[fid] = int(fish_log.get(fid, 0)) + n
+	return n
+
+
+func _load_fishing(d: Dictionary) -> void:
+	fish_caught = int(d.get("fish_caught", 0))
+	fish_log = {}
+	var log_in: Dictionary = d.get("fish_log", {})
+	for k: String in log_in:
+		fish_log[k] = int(log_in[k])
 
 
 # --- quests -------------------------------------------------------------------
@@ -973,6 +1102,8 @@ func use_item(id: String, member_id: String) -> String:
 	if item_count(id) <= 0 or not ITEMS.has(id) or not party.has(member_id):
 		return ""
 	var it: Dictionary = ITEMS[id]
+	if _is_craft_item(it):
+		return _use_craft_item(id, member_id)
 	var m: Dictionary = party[member_id]
 	var msg := ""
 	if it.has("revive"):
@@ -1257,6 +1388,8 @@ func save_game() -> bool:
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
 	d["waystones"] = waystones
+	d["fish_caught"] = fish_caught
+	d["fish_log"] = fish_log
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -1318,6 +1451,7 @@ func load_game() -> bool:
 		area_fights[k] = int(af[k])
 	uniques = d.get("uniques", {})
 	_load_waystones(d)
+	_load_fishing(d)
 	var order: Array = d.get("party_order", ["rhys", "ilka"])
 	party_order.clear()
 	for id: Variant in order:

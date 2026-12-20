@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "oil_and_wine"
+name = "Oil and Wine"
+desc = "The Samaritan's dressing. Raises a fallen ally with four fifths of their HP."
+price = 0
+revive = 0.8
+order = 18
+source = "[S] Luke 10:34, \"bound up his wounds, pouring in oil and wine\"; raising the fallen is [G]"

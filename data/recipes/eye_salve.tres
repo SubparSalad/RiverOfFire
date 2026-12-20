@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "eye_salve"
+craft = "Compounding"
+makes = "eye_salve"
+count = 1
+needs = {"hyssop": 1, "balm_resin": 1}
+level = 2
+order = 43
+source = "[S] Rev 3:18; the recipe is [G]"

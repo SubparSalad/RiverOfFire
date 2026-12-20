@@ -91,6 +91,9 @@ const SCRIPTS := [
 	"res://scripts/data/endings.gd",
 	"res://scripts/ui/ending_viewer.gd",
 	"res://scripts/ui/objective_marker.gd",
+	"res://scripts/data/res/fish_data.gd",
+	"res://scripts/data/fishing.gd",
+	"res://scripts/ui/fishing.gd",
 ]
 
 var failures: Array[String] = []
@@ -128,6 +131,7 @@ func _ready() -> void:
 	await _test_objective_marker()
 	_test_gear_and_crafting()
 	_test_skills()
+	await _test_act1_crafts()
 	await _test_quests_and_recruits()
 	await _test_random_encounters()
 	await _test_enemy_classes()
@@ -199,8 +203,13 @@ func _test_content() -> void:
 		"oil": {"name": "Lamp Oil", "desc": "Restores 40 Vigor or Battery.", "price": 25, "vigor": 40},
 		"myrrh": {"name": "Myrrh", "desc": "Raises a fallen ally with half their HP.", "price": 90, "revive": 0.5},
 	}
-	check(GameState.ITEMS == expected and GameState.ITEMS.keys() == expected.keys(),
-		"the item files give the same items, numbers and menu order as before (%s)" % [GameState.ITEMS.keys()])
+	# The four first items keep their numbers and lead the menu; the Act I
+	# crafts' items follow them (checked in _test_act1_crafts).
+	var first_items: Array = GameState.ITEMS.keys().slice(0, expected.size())
+	var same_items := first_items == expected.keys()
+	for k: String in expected:
+		same_items = same_items and GameState.ITEMS.get(k, {}) == expected[k]
+	check(same_items, "the item files give the same items, numbers and menu order as before (%s)" % [first_items])
 	var people := Content.npcs("bethabara")
 	check(people.keys() == ["miriam", "hosea", "lydia", "bram", "joss", "pell", "ezra"], "Bethabara's townsfolk load in spawn order (%s)" % [people.keys()])
 	var miriam: Array = people.get("miriam", [])
@@ -212,9 +221,9 @@ func _test_content() -> void:
 	var stock: PackedStringArray = shop.get("stock") if shop else PackedStringArray()
 	var stocked := true
 	for iid in stock:
-		stocked = stocked and GameState.ITEMS.has(iid)
-	check(shop != null and String(shop.get("title")) == "Lydia's Stall" and stock.size() == 4 and stocked,
-		"Lydia's stall stocks four known items from its file")
+		stocked = stocked and not GameState.shop_entry(iid).is_empty()
+	check(shop != null and String(shop.get("title")) == "Lydia's Stall" and Array(stock).slice(0, 4) == ["bread", "balm", "oil", "myrrh"] and stocked,
+		"Lydia's stall stocks its four items first, and every item or priced material in its file is known (%s)" % [stock])
 	check(Content.load_dir("res://data/nowhere").is_empty() and Content.shop("nowhere") == null, "missing content is empty, not an error")
 	# Gear, ammo, materials, recipes and quests: same ids, same order, same fields.
 	const Quests := preload("res://scripts/data/quests.gd")
@@ -226,8 +235,13 @@ func _test_content() -> void:
 		"quests": [Quests.QUESTS.keys(), ["expedition", "the_seal", "lost_ewe", "pells_junk_run", "tamsins_trail"]],
 		"uniques": [Quests.UNIQUE_QUESTS.keys(), ["u_waited", "u_tally", "u_again", "u_grinder"]],
 	}
+	# Gear, materials and recipes keep their old entries first; the Act I
+	# crafts add theirs after (checked in _test_act1_crafts).
 	for k: String in orders:
-		check(orders[k][0] == orders[k][1], "%s load from their files in the old order (%d)" % [k, (orders[k][0] as Array).size()])
+		var loaded: Array = orders[k][0]
+		if k in ["gear", "materials", "recipes"]:
+			loaded = loaded.slice(0, (orders[k][1] as Array).size())
+		check(loaded == orders[k][1], "%s load from their files in the old order (%d)" % [k, (orders[k][0] as Array).size()])
 	check(Gear.GEAR.get("olive_staff", {}) == {"name": "Olivewood Staff", "slot": "weapon", "user": "ilka", "tier": "fine", "atk": 5, "faith": 4,
 		"price": 240, "desc": "Hard, oily, grown on the slopes above Bethabara. [G]"}, "a gear file keeps every field and stat")
 	check(Gear.GEAR.get("phase_blade", {}).get("atk", -1) == 0 and not Gear.GEAR.get("rope_girdle", {}).has("user"),
@@ -259,7 +273,10 @@ func _test_content() -> void:
 		"specialties": [GameState.SPECIALTIES.keys(), ["smithing", "weaving", "engineering"]],
 	}
 	for k: String in orders2:
-		check(orders2[k][0] == orders2[k][1], "%s load from their files in the old order (%s)" % [k, orders2[k][0]])
+		var loaded2: Array = orders2[k][0]
+		if k in ["skills", "specialties"]:
+			loaded2 = loaded2.slice(0, (orders2[k][1] as Array).size())
+		check(loaded2 == orders2[k][1], "%s load from their files in the old order (%s)" % [k, orders2[k][0]])
 	check(EnemyFighter.KINDS.get("jackal", {}) == {"name": "Jackal", "family": "beast", "ai": "lunger", "hp": 110, "atk": 30, "def": 2,
 		"speed": 5.0, "exp": 22, "pips": 1, "hover": 0.0, "lunge_speed": 11.0, "windup": 28, "money": [2, 6],
 		"drops": [["jackal_hide", 0.45], ["reed_bundle", 0.2]]}, "an enemy file keeps every number, its money and drops")
@@ -481,6 +498,7 @@ func _test_content_links() -> void:
 	check(bad.is_empty(), "every town and dungeon stands in its region and names a known area, quest, shop, townsfolk and Fellowship place (bad: %s)" % [bad])
 	_check_objective_target_links()
 	_check_town_layout_links()
+	_check_craft_links()
 
 
 func _test_scripts_load() -> void:
@@ -2319,6 +2337,334 @@ func _test_skills() -> void:
 		and GameState.party["ilka"]["skills"]["color_sense"] is int and GameState.skill_rank("pell", "tools_and_wiring") == 4,
 		"skill ranks and SP come back from a save as whole numbers")
 	GameState.new_game()
+
+
+## The Act I crafts (content scope, "Skills, specialties and recipes"):
+## Cooking, Compounding, Writing, Husbandry and Fishing, with their skills,
+## recipes, materials and items, and fishing end to end: the spots at the
+## Lake and on the stream, the minigame, the catch, the count and saves.
+func _test_act1_crafts() -> void:
+	print("[act I crafts]")
+	const Fishing := preload("res://scripts/data/fishing.gd")
+	const FishingGame := preload("res://scripts/ui/fishing.gd")
+	const Lake := preload("res://scripts/world/regions/lake.gd")
+	# The files load, after the first slice's, in order.
+	var new_skills := ["herb_lore", "healing_arts", "scripture", "languages", "animal_lore", "agriculture", "taste", "empathy",
+		"stillness", "weather_sense", "knife_work", "mortar_and_pestle", "pen_and_ink", "shepherds_crook", "net_and_line"]
+	var sk: Array = GameState.SKILLS.keys()
+	check(sk.size() >= 21 and sk.slice(6, 21) == new_skills, "the fifteen craft skills load after the first six, in order (%s)" % [sk.slice(6)])
+	var specs: Array = GameState.SPECIALTIES.keys()
+	check(specs.slice(3, 8) == ["cooking", "compounding", "writing", "husbandry", "fishing"], "the five Act I specialties load in order (%s)" % [specs])
+	var needs_ok: bool = GameState.SPECIALTIES.get("cooking", {}).get("skills", []) == ["taste", "knife_work", "agriculture"] \
+		and GameState.SPECIALTIES.get("compounding", {}).get("skills", []) == ["herb_lore", "mortar_and_pestle", "healing_arts"] \
+		and GameState.SPECIALTIES.get("writing", {}).get("skills", []) == ["scripture", "pen_and_ink", "languages"] \
+		and GameState.SPECIALTIES.get("husbandry", {}).get("skills", []) == ["animal_lore", "shepherds_crook", "empathy"] \
+		and GameState.SPECIALTIES.get("fishing", {}).get("skills", []) == ["net_and_line", "stillness", "weather_sense"]
+	check(needs_ok, "each Act I specialty needs the content scope's three skills")
+	var stats_ok := true
+	for sid: String in new_skills:
+		var s: Dictionary = GameState.SKILLS[sid]
+		stats_ok = stats_ok and int(s["cost"]) == 10 and ["hp", "atk", "def", "faith", "speed"].has(String(s["stat"])) and float(s["per_rank"]) > 0.0
+	check(stats_ok, "every craft skill costs 10 SP a rank and raises a stat")
+	var per_craft := {}
+	for rid: String in Gear.RECIPES:
+		var c: String = Gear.RECIPES[rid]["craft"]
+		per_craft[c] = int(per_craft.get(c, 0)) + 1
+	check(int(per_craft.get("Cooking", 0)) == 9 and int(per_craft.get("Compounding", 0)) == 5 and int(per_craft.get("Writing", 0)) == 6
+		and int(per_craft.get("Husbandry", 0)) == 3 and int(per_craft.get("Fishing", 0)) == 4, "the first recipes of each craft load (%s)" % [per_craft])
+	check(GameState.ITEMS.get("fish_basket", {}) == {"name": "Fish and Loaves Basket", "desc": "Five loaves and two small fishes. Restores 300 HP to every living ally.",
+		"price": 0, "hp": 300, "party": true} and GameState.ITEMS.get("honey_cake", {}).get("favorite", "") == "pell"
+		and GameState.ITEMS.get("scroll_joshua", {}).get("resolve", 0) == 10 and GameState.ITEMS.get("scroll_psalm91", {}).get("prayer", 0) == 100,
+		"a craft item's file keeps its effects: the whole party, a favourite, Resolve, Prayer")
+	check(Gear.MATERIALS.get("lentils", {}) == {"name": "Red Lentils", "desc": "Dried lentils from the market, red as Esau's pottage (Gen 25:30). [S] reference", "price": 6}
+		and not Gear.MATERIALS.get("musht", {}).has("price") and not Gear.MATERIALS.get("iron_scrap", {}).has("price"),
+		"a material's file keeps its stall price, and the unsold ones have none")
+	check(Fishing.FISH.keys() == ["musht", "sardine", "catfish", "barbel"]
+		and Fishing.FISH.get("barbel", {}) == {"material": "barbel", "waters": ["lake", "stream"], "weight": 18, "level": 1},
+		"the fishing pool loads from its files (%s)" % [Fishing.FISH.keys()])
+	check(Gear.GEAR.get("shepherds_whistle", {}).get("slot", "") == "charm" and is_equal_approx(float(Gear.GEAR["shepherds_whistle"].get("encounter_rate", 1.0)), 0.85),
+		"Husbandry's whistle is a charm that keeps encounters off")
+
+	# Who starts with what, and a specialty opens when all its skills reach rank 1.
+	GameState.new_game()
+	check(GameState.specialty_level("ilka", "compounding") == 1 and GameState.specialty_level("ilka", "writing") == 1
+		and GameState.specialty_level("ilka", "husbandry") == 1 and GameState.specialty_level("ilka", "weaving") == 1
+		and GameState.best_specialty("cooking") == [0, ""] and GameState.best_specialty("fishing") == [0, ""],
+		"Ilka starts with Compounding, Writing and Husbandry; no one starts with Cooking or Fishing")
+	check(GameState.party["ilka"]["hp"] == GameState.stats("ilka")["max_hp"], "Ilka starts at full HP, counting her craft skills")
+	var opens := true
+	for spec: String in ["cooking", "compounding", "writing", "husbandry", "fishing"]:
+		var list: Array = GameState.SPECIALTIES[spec]["skills"]
+		for i in list.size():
+			opens = opens and GameState.specialty_level("rhys", spec) == 0
+			GameState.party["rhys"]["skills"][list[i]] = 1
+		opens = opens and GameState.specialty_level("rhys", spec) == 1
+	check(opens, "each Act I specialty opens for Rhys when the last of its skills reaches rank 1")
+	var spd0: float = GameState.stats("rhys")["speed"]
+	GameState.party["rhys"]["skills"]["stillness"] = 3
+	check(is_equal_approx(GameState.stats("rhys")["speed"], spd0 + 0.1) and GameState.best_rank("stillness") == 3, "a Stillness rank raises Speed")
+
+	# One recipe from each craft, and what it makes works.
+	GameState.new_game()
+	GameState.recruit("pell")
+	for sid: String in ["taste", "knife_work", "agriculture", "net_and_line", "stillness", "weather_sense"]:
+		GameState.party["rhys"]["skills"][sid] = 1
+	GameState.add_item("lentils", 2)
+	GameState.add_item("barley", 1)
+	check(GameState.craft("lentil_stew") and GameState.item_count("lentil_stew") == 2 and GameState.item_count("lentils") == 0
+		and GameState.item_count("barley") == 0, "Cooking: lentil stew from lentils and barley")
+	GameState.party["rhys"]["hp"] = 50
+	var msg := GameState.use_item("lentil_stew", "rhys")
+	check(GameState.party["rhys"]["hp"] == 300 and GameState.item_count("lentil_stew") == 1, "lentil stew restores 250 HP (%s)" % msg)
+	GameState.add_item("musht")
+	check(GameState.craft("broiled_fish") and GameState.item_count("broiled_fish") == 1 and GameState.item_count("musht") == 0, "Cooking uses the fish the party catches")
+	GameState.add_item("barley")
+	GameState.add_item("honey")
+	check(GameState.craft("honey_cakes") and GameState.item_count("honey_cake") == 3, "honey cakes from barley and honey")
+	GameState.party["pell"]["hp"] = 10
+	msg = GameState.use_item("honey_cake", "pell")
+	check(GameState.party["pell"]["hp"] == GameState.stats("pell")["max_hp"] and msg.contains("favourite"), "honey cakes fully heal Pell, whose favourite they are (%s)" % msg)
+	GameState.party["rhys"]["hp"] = 10
+	GameState.use_item("honey_cake", "rhys")
+	check(GameState.party["rhys"]["hp"] == 130, "and restore 120 HP to anyone else")
+	GameState.add_item("figs", 2)
+	check(GameState.craft_block("fig_cakes") == "Needs Cooking 2.", "fig cakes wait for Cooking 2")
+	GameState.add_item("hyssop", 2)
+	check(GameState.craft("hyssop_rinse") and GameState.item_count("hyssop_rinse") == 2, "Compounding: Ilka makes a hyssop rinse")
+	GameState.party["ilka"]["vigor"] = 0
+	msg = GameState.use_item("hyssop_rinse", "ilka")
+	check(int(GameState.party["ilka"]["vigor"]) == 60, "the rinse restores 60 Vigor (%s)" % msg)
+	GameState.add_item("wine")
+	check(GameState.craft_block("oil_and_wine") == "Needs Compounding 2.", "oil and wine waits for Compounding 2")
+	for sid: String in ["herb_lore", "mortar_and_pestle", "healing_arts"]:
+		GameState.party["ilka"]["skills"][sid] = 2
+	check(GameState.craft("oil_and_wine") and GameState.item_count("oil") == 1, "with Compounding 2 Ilka binds oil and wine")
+	GameState.party["pell"]["hp"] = 0
+	msg = GameState.use_item("oil_and_wine", "pell")
+	check(GameState.party["pell"]["hp"] == int(GameState.stats("pell")["max_hp"] * 0.8), "oil and wine raises a fallen ally (%s)" % msg)
+	GameState.add_item("jackal_hide")
+	check(GameState.craft("parchment") and GameState.craft("lampblack_ink") and GameState.item_count("parchment") == 2
+		and GameState.item_count("ink") == 4 and GameState.item_count("oil") == 0, "Writing: parchment from hide, ink from lamp oil")
+	check(GameState.craft("scroll_psalm_91") and GameState.item_count("scroll_psalm91") == 1, "a scroll of Psalm 91")
+	GameState.prayer = 50.0
+	check(GameState.item_for_party("scroll_psalm91") and GameState.use_item("scroll_psalm91", "rhys") != "" and is_equal_approx(GameState.prayer, 150.0),
+		"reading it fills a Petition of Prayer")
+	check(GameState.craft("scroll_psalm_23"), "a scroll of Psalm 23")
+	for mid: String in GameState.party_order:
+		GameState.party[mid]["hp"] = 20
+	msg = GameState.use_item("scroll_psalm23", "rhys")
+	var all_healed := true
+	for mid: String in GameState.party_order:
+		all_healed = all_healed and GameState.party[mid]["hp"] == 170
+	check(all_healed and GameState.item_count("scroll_psalm23") == 0, "Psalm 23 restores 150 HP to every living ally (%s)" % msg)
+	for sid: String in ["scripture", "pen_and_ink", "languages"]:
+		GameState.party["ilka"]["skills"][sid] = 2
+	GameState.add_item("parchment")
+	var r0: int = GameState.resolve
+	check(GameState.craft("scroll_joshua") and GameState.use_item("scroll_joshua", "ilka") != "" and GameState.resolve == mini(100, r0 + 10),
+		"with Writing 2, Joshua 1:9 raises Resolve")
+	GameState.resolve = 100
+	GameState.add_item("scroll_lamentations")
+	check(GameState.use_item("scroll_lamentations", "ilka") == "" and GameState.item_count("scroll_lamentations") == 1,
+		"a scroll that would do nothing is not spent")
+	GameState.add_item("reed_bundle", 2)
+	check(GameState.craft("shepherds_whistle") and GameState.equip("ilka", "charm", "shepherds_whistle")
+		and is_equal_approx(GameState.party_effect("encounter_rate"), 0.85), "Husbandry: the shepherd's whistle, worn as a charm, keeps encounters off")
+	var w0: float = GameState.fishing_window(false)
+	check(GameState.craft("bread_bait") and GameState.item_count("bait") == 6, "Fishing: bait from a loaf")
+	GameState.add_item("reed_bundle", 2)
+	check(GameState.craft("reed_rod") and GameState.fishing_window(false) > w0 + 0.1, "a reed rod in the pack widens the bite window")
+	var battle = BattleScene.instantiate()
+	var heals: Array[String] = battle._heal_items()
+	check(heals.size() >= 2 and heals[0] == "locusts_honey" and heals.has("bread") and heals.has("fig_cake") and not heals.has("fish_basket")
+		and not heals.has("scroll_psalm23"), "in battle AI allies may eat the party's cooking, smallest first (%s)" % [heals])
+	battle.free()
+
+	# The rules of a cast.
+	check(is_equal_approx(Fishing.window(0, 0, false, false), Fishing.BASE_WINDOW) and Fishing.window(2, 0, false, false) > Fishing.window(1, 0, false, false)
+		and Fishing.window(0, 3, false, false) > Fishing.window(0, 0, false, false) and Fishing.window(0, 0, false, true) > Fishing.window(0, 0, false, false)
+		and is_equal_approx(Fishing.window(10, 10, true, true), Fishing.MAX_WINDOW), "the bite window widens with Fishing, Stillness, a rod and bait, to a cap")
+	check(Fishing.judge(0.5, 1.0, 0.4) == "early" and Fishing.judge(1.2, 1.0, 0.4) == "catch" and Fishing.judge(1.5, 1.0, 0.4) == "late",
+		"a press before the bite is too soon, inside the window a catch, after it too late")
+	var lake0: Array = Fishing.pool("lake", 0).map(func(e: Array) -> String: return String(e[0]))
+	var stream0: Array = Fishing.pool("stream", 0).map(func(e: Array) -> String: return String(e[0]))
+	var lake1: Array = Fishing.pool("lake", 1).map(func(e: Array) -> String: return String(e[0]))
+	check(lake0 == ["musht", "sardine", "catfish"] and stream0 == ["musht", "catfish"] and lake1.has("barbel"),
+		"the pool is the water's fish that the party's level reaches (%s, %s)" % [lake0, stream0])
+	var shy0: float = float(Fishing.pool("lake", 1, 0)[-1][1])
+	var shy5: float = float(Fishing.pool("lake", 1, 5)[-1][1])
+	check(shy5 > shy0, "Stillness makes the shy fish bite more often")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var picked := {}
+	for i in 300:
+		picked[Fishing.pick("lake", 0, 0, rng)] = true
+	check(picked.has("musht") and picked.has("sardine") and picked.has("catfish") and not picked.has("barbel") and Fishing.pick("sea", 5, 0, rng) == "",
+		"a bite draws only from that pool (%s)" % [picked.keys()])
+
+	# The minigame: a press inside the bite window lands a fish.
+	GameState.new_game()
+	var game = FishingGame.new()
+	game.water = "lake"
+	game.spot_name = "The jetty"
+	game.rng_seed = 11
+	add_child(game)
+	game.set_process(false)
+	check(game.phase == "wait" and GameState.menu_open and not GameState.can_interact() and game.bite_at >= Fishing.WAIT_MIN
+		and game.bite_at <= Fishing.WAIT_MAX and is_equal_approx(game.window, Fishing.BASE_WINDOW) and not game.bait,
+		"a cast waits for a bite while the party holds still (bite at %.2f s, window %.2f s)" % [game.bite_at, game.window])
+	game.advance(game.bite_at + game.window * 0.5)
+	var cue: Label = game.find_child("Cue", true, false)
+	check(game.phase == "bite" and cue != null and cue.visible, "the float goes under with a cue when the fish bites")
+	game.hook()
+	var landed: String = game.fish
+	check(game.result == "catch" and lake0.has(landed) and GameState.item_count(Fishing.material_of(landed)) == 1
+		and GameState.fish_caught == 1 and int(GameState.fish_log.get(landed, 0)) == 1,
+		"a press inside the window lands a fish: its material goes in the pack and the count goes up (%s)" % landed)
+	var closed := [false]
+	game.finished.connect(func(_r: String, _f: String) -> void: closed[0] = true)
+	game.advance(FishingGame.RESULT_HOLD + 0.1)
+	check(closed[0] and not GameState.menu_open, "the result stays up a moment, then the panel closes and gives the party back")
+	await get_tree().process_frame
+	var early = FishingGame.new()
+	early.rng_seed = 12
+	add_child(early)
+	early.set_process(false)
+	early.advance(early.bite_at * 0.5)
+	early.hook()
+	check(early.result == "early" and early.fish == "" and GameState.fish_caught == 1, "a press before the bite frightens the fish off")
+	early.close()
+	var late = FishingGame.new()
+	late.rng_seed = 13
+	add_child(late)
+	late.set_process(false)
+	late.advance(late.bite_at + 0.01)
+	var bit: bool = late.phase == "bite"
+	late.advance(late.window + 0.05)
+	check(bit and late.result == "late" and GameState.fish_caught == 1, "no press inside the window and the fish slips the hook")
+	late.hook()
+	check(not GameState.menu_open, "a press closes the result at once")
+	GameState.add_item("bait", 1)
+	GameState.add_item("cast_net", 1)
+	var baited = FishingGame.new()
+	baited.rng_seed = 14
+	add_child(baited)
+	baited.set_process(false)
+	check(baited.bait and GameState.item_count("bait") == 0 and is_equal_approx(baited.window, Fishing.window(0, 0, false, true)),
+		"bait goes on the hook (one is spent) and widens the window")
+	baited.advance(baited.bite_at + 0.02)
+	baited.hook()
+	check(baited.result == "catch" and baited.count == 2 and GameState.fish_caught == 3, "the cast net brings up a second fish")
+	baited.close()
+	await get_tree().process_frame
+	var log_total := 0
+	for k: String in GameState.fish_log:
+		log_total += int(GameState.fish_log[k])
+	check(GameState.save_game(), "a save with fish landed writes")
+	GameState.new_game()
+	check(GameState.fish_caught == 0 and GameState.fish_log.is_empty(), "a new game has landed no fish")
+	var back := 0
+	var ints := true
+	check(GameState.load_game(), "and the save loads")
+	for k: String in GameState.fish_log:
+		back += int(GameState.fish_log[k])
+		ints = ints and GameState.fish_log[k] is int
+	check(GameState.fish_caught == 3 and back == log_total and ints, "the fish landed come back from a save, toward 153")
+
+	# On the world map: the stream's pool in the green valley, none once the river is dry.
+	GameState.new_game()
+	GameState.act = 3
+	var pool_at := Vector3(WorldTerrain.river_x(20.0) - 3.6, 0, 20.0)
+	GameState.world_pos = pool_at + Vector3(0, 0, 1.0)
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var valley = world.streamer.regions.get("dry_river")
+	var pool_node: Node3D = world.find_child("Fishing_stream_pool", true, false)
+	check(pool_node != null and pool_node.is_in_group("fishing_spot") and String(pool_node.get_meta("water", "")) == "stream"
+		and Vector2(pool_node.global_position.x - pool_at.x, pool_node.global_position.z - pool_at.z).length() < 0.01,
+		"the valley raises a fishing spot on the stream's bank")
+	check(valley != null and not valley.clear(pool_at) and valley.clear_of_fishing(pool_at + Vector3(-12, 0, 0)),
+		"the valley's scatter keeps clear of the fishing spot")
+	world.leader.position = world._y(pool_at)
+	await wait(0.3)
+	check(world._fishing_near() == pool_node and String(world._prompt.text).ends_with("Cast a line") and world._place_label.text == "A pool in the stream",
+		"beside the pool the prompt says to cast a line (%s)" % world._prompt.text)
+	var marks: Array = world._minimap_markers()
+	check(marks.any(func(m: Array) -> bool: return (m[0] as Vector3).distance_to(pool_node.global_position) < 0.01), "the minimap marks the fishing spot")
+	var cast = world.start_fishing(pool_node)
+	await get_tree().process_frame
+	check(cast != null and cast.water == "stream" and world._busy and String(world._prompt.text) == "", "casting there starts the minigame and the prompt goes")
+	cast.set_process(false)
+	cast.advance(cast.bite_at + 0.02)
+	cast.hook()
+	check(cast.result == "catch" and stream0.has(cast.fish), "the stream gives its own fish (%s)" % cast.fish)
+	cast.close()
+	await get_tree().process_frame
+	check(not world._busy and GameState.can_interact(), "the party is free once the panel closes")
+	# The Lake: the jetty and the east shore.
+	world.jump_to(Lake.FISH_JETTY + Vector3(0, 0, 0.5))
+	await wait(0.3)
+	var lake = world.streamer.regions.get("lake")
+	var jetty: Node3D = world.find_child("Fishing_lake_jetty", true, false)
+	var shore: Node3D = world.find_child("Fishing_lake_shore", true, false)
+	var shore_ok: bool = shore != null and lake != null and world.terrain.walkable(shore.global_position.x, shore.global_position.z) \
+		and world.height(shore.global_position.x, shore.global_position.z) >= float(lake.water_level())
+	check(jetty != null and String(jetty.get_meta("water", "")) == "lake" and world.terrain.walkable(Lake.FISH_JETTY.x, Lake.FISH_JETTY.z) and shore_ok,
+		"the Lake has spots on the jetty and on the east shore, on dry, walkable ground")
+	check(world._fishing_near() == jetty and String(world._prompt.text).ends_with("Cast a line"), "on the jetty the party can cast")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.act = 1
+	GameState.world_pos = pool_at + Vector3(0, 0, 1.0)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	valley = world.streamer.regions.get("dry_river")
+	check(world.find_child("Fishing_stream_pool", true, false) == null and valley != null and valley.fishing_spots().is_empty(),
+		"in Act I the river is dry and there is no fishing on it")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.act = 3
+	GameState.new_game()
+
+
+## [content links] for the Act I crafts: each fish names a known material
+## and water, each favourite food a party member, each recipe known
+## ingredients and a known product, and each stall goods it can sell.
+func _check_craft_links() -> void:
+	const Fishing := preload("res://scripts/data/fishing.gd")
+	const Content := preload("res://scripts/data/content.gd")
+	var bad: Array[String] = []
+	for fid: String in Fishing.FISH:
+		var f: Dictionary = Fishing.FISH[fid]
+		if not Gear.MATERIALS.has(String(f["material"])):
+			bad.append("fish %s: material %s" % [fid, f["material"]])
+		var waters: Array = f["waters"]
+		if waters.is_empty() or waters.any(func(w: String) -> bool: return not ["lake", "stream"].has(w)):
+			bad.append("fish %s: waters" % fid)
+		if int(f["weight"]) <= 0 or int(f["level"]) < 0 or int(f["level"]) > GameState.SKILL_MAX:
+			bad.append("fish %s: weight or level" % fid)
+	for iid: String in GameState.ITEMS:
+		var fav := String(GameState.ITEMS[iid].get("favorite", ""))
+		if fav != "" and not GameState.MEMBERS.has(fav):
+			bad.append("item %s: favourite of %s" % [iid, fav])
+	var known := {}
+	for table: Dictionary in [Gear.GEAR, Gear.AMMO, Gear.MATERIALS, GameState.ITEMS]:
+		for k: String in table:
+			known[k] = true
+	for rid: String in Gear.RECIPES:
+		var r: Dictionary = Gear.RECIPES[rid]
+		for k: String in r["needs"]:
+			if not known.has(k) or int(r["needs"][k]) <= 0:
+				bad.append("recipe %s: needs %s" % [rid, k])
+		if not known.has(String(r["makes"][0])) or int(r["makes"][1]) <= 0:
+			bad.append("recipe %s: makes %s" % [rid, r["makes"]])
+	for shop: Resource in Content.load_dir("res://data/shops"):
+		for sid: String in shop.get("stock"):
+			if GameState.shop_entry(sid).is_empty():
+				bad.append("shop %s: %s is not for sale" % [shop.get("id"), sid])
+	check(bad.is_empty(), "every fish names a known material and water, every favourite food a party member, every recipe known goods, every stall goods it sells (bad: %s)" % [bad])
 
 
 func _test_quests_and_recruits() -> void:

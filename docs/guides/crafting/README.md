@@ -1,10 +1,10 @@
 # Crafting: Bezalel's Craft
 
-> **A first slice of crafting is playable ✅** in the current main build (0.4.0 plus the Unreleased changes): the camp menu's **Skills** and **Craft** pages, six skills, three specialties (Smithing, Weaving, Engineering), nine recipes, and the materials enemies drop. The other skills and specialties, talents, tools and masterworks below are still **planned 🗺️**. This guide follows the [story bible](../../design/story-bible.md#skills-specialties-and-arts) and the [content scope](../../design/content-scope.md#skills-specialties-and-recipes), and will be updated with real numbers as each craft is built.
+> **Crafting is playable ✅** in the current main build (0.4.0 plus the Unreleased changes): the camp menu's **Skills** and **Craft** pages, 21 skills, eight specialties (Smithing, Weaving, Engineering, and the Act I crafts Cooking, Compounding, Writing, Husbandry and Fishing), 36 recipes, the materials enemies drop and Lydia sells, and **fishing** at the Lake and on the stream. The other skills and specialties, talents, tools and masterworks below are still **planned 🗺️**. This guide follows the [story bible](../../design/story-bible.md#skills-specialties-and-arts) and the [content scope](../../design/content-scope.md#skills-specialties-and-recipes), and will be updated with real numbers as each craft is built.
 
 ## What you can craft now ✅
 
-Open the camp menu (Start / Tab) and choose **Craft**. It works anywhere the camp menu opens: town, the world map and the Gates. Each line shows the specialty and level it needs, what it makes and what it needs; pick a recipe you can make and the materials are spent and the product goes to your pack. A greyed-out recipe says why when you highlight it: *Needs Smithing 2.* or *Missing materials.* The top line lists who in the party has each specialty open. There are no tools and no chance of failure yet.
+Open the camp menu (Start / Tab) and choose **Craft**. It works anywhere the camp menu opens: town, the world map and the Gates. The recipes are grouped by craft; each line shows the specialty and level it needs, what it makes and what it needs; pick a recipe you can make and the materials are spent and the product goes to your pack. A greyed-out recipe says why when you highlight it: *Needs Smithing 2.* or *Missing materials.* The top line lists who in the party has each specialty open. There are no tools and no chance of failure yet.
 
 **Opening a specialty.** Battles give every member SP (1 for every 10 EXP). On the **Skills** page, spend it on skill ranks (left and right change the member). A specialty opens for a member when every skill it needs is at rank 1, and its level is the average of those ranks, rounded down. A recipe needs one member at its level; who makes it doesn't matter. See [Skills](skills.md#in-the-build-).
 
@@ -19,10 +19,39 @@ Open the camp menu (Start / Tab) and choose **Craft**. It works anywhere the cam
 | Leather Girdle | [Weaving](weaving.md) | 1 | 1 Leather Girdle (Fine) | 3 Jackal Hide |
 | Pilgrim Boots | [Weaving](weaving.md) | 2 | 1 Pilgrim Boots (Fine) | 2 Jackal Hide, 1 Iron Scrap |
 | Powder Kegs | [Engineering](engineering.md) | 1 | 10 Powder Kegs (Pell) | 1 Iron Scrap, 1 Lamp Oil |
+| Barley Bread | [Cooking](cooking.md) | 1 | 2 Barley Loaves | 2 Barley |
+| Lentil Stew | [Cooking](cooking.md) | 1 | 2 Lentil Stew | 2 Red Lentils, 1 Barley |
+| Honey Cakes | [Cooking](cooking.md) | 1 | 3 Honey Cakes | 1 Barley, 1 Wild Honey |
+| Locusts and Wild Honey | [Cooking](cooking.md) | 1 | 2 Locusts and Wild Honey | 2 Dried Locusts, 1 Wild Honey |
+| Broiled Fish | [Cooking](cooking.md) | 1 | 1 Broiled Fish | 1 Musht |
+| Broiled Barbel | [Cooking](cooking.md) | 1 | 2 Broiled Fish | 1 Barbel |
+| Fig Cakes | [Cooking](cooking.md) | 2 | 2 Fig Cakes | 2 Dried Figs |
+| Curds and Honey | [Cooking](cooking.md) | 2 | 2 Curds and Honey | 2 Goats' Milk, 1 Wild Honey |
+| Fish and Loaves | [Cooking](cooking.md) | 2 | 1 Fish and Loaves Basket | 5 Barley Loaves, 2 Lake Sardines |
+| Balm of Gilead | [Compounding](compounding.md) | 1 | 2 Balm of Gilead | 3 Balm Resin |
+| Hyssop Rinse | [Compounding](compounding.md) | 1 | 2 Hyssop Rinses | 2 Hyssop |
+| Oil and Wine | [Compounding](compounding.md) | 2 | 1 Oil and Wine | 1 Lamp Oil, 1 Wine |
+| Eye Salve | [Compounding](compounding.md) | 2 | 1 Eye Salve | 1 Hyssop, 1 Balm Resin |
+| Myrrh Salve | [Compounding](compounding.md) | 3 | 2 Myrrh Salves | 1 Myrrh, 1 Lamp Oil |
+| Parchment | [Writing](writing.md) | 1 | 2 Parchment | 1 Jackal Hide |
+| Lampblack Ink | [Writing](writing.md) | 1 | 4 Lampblack Ink | 1 Lamp Oil |
+| Scroll of Psalm 23 | [Writing](writing.md) | 1 | 1 scroll | 1 Parchment, 1 Ink |
+| Scroll of Psalm 91 | [Writing](writing.md) | 1 | 1 scroll | 1 Parchment, 1 Ink |
+| Scroll of Joshua 1:9 | [Writing](writing.md) | 2 | 1 scroll | 1 Parchment, 2 Ink |
+| Scroll of Lamentations 3 | [Writing](writing.md) | 3 | 1 scroll | 2 Parchment, 2 Ink |
+| Shepherd's Whistle | [Husbandry](husbandry.md) | 1 | 1 Shepherd's Whistle (Fine charm) | 2 Reed Bundles |
+| Goats' Milk | [Husbandry](husbandry.md) | 1 | 2 Goats' Milk | 1 Barley |
+| Donkey Tack | [Husbandry](husbandry.md) | 2 | 1 Donkey Tack | 2 Jackal Hide, 1 Reed Bundle |
+| Bread Bait | [Fishing](fishing.md) | 1 | 6 Bait | 1 Barley Loaf |
+| Cut Bait | [Fishing](fishing.md) | 1 | 8 Bait | 1 Catfish |
+| Reed Rod | [Fishing](fishing.md) | 1 | 1 Reed Rod | 2 Reed Bundles |
+| Cast Net | [Fishing](fishing.md) | 2 | 1 Cast Net | 2 Reed Bundles, 2 Ashen Cloth |
 
-Materials (Iron Scrap, Jackal Hide, Reed Bundle, Flint, Locust Wing, Ashen Cloth) drop from enemies; see [Items and equipment](../items.md#loot-and-drops-) for which enemy drops what. Lamp Oil is bought at Lydia's stall. The finished gear and ammunition are described in [Items](../items.md#gear-).
+Materials (Iron Scrap, Jackal Hide, Reed Bundle, Flint, Locust Wing, Ashen Cloth) drop from enemies; see [Items and equipment](../items.md#loot-and-drops-) for which enemy drops what. Lamp Oil and the Act I ingredients (lentils, barley, honey, figs, locusts, balm resin, hyssop, wine) are bought at Lydia's stall; fish come from [fishing](fishing.md). The finished gear, ammunition, food, medicine and scrolls are described in [Items](../items.md).
 
-**Not yet:** cooking, compounding, writing, engraving, music, husbandry and fishing have no recipes in the build, and the Sabbath rule below is not enforced.
+**Who starts with what:** Ilka starts with Compounding 1, Writing 1 and Husbandry 1 as well as Weaving 1. No one starts with Cooking or Fishing: three ranks (30 SP) open either for anyone. See [Skills](skills.md#in-the-build-).
+
+**Not yet:** engraving and music have no recipes in the build, the skill sets are not sold yet (every skill can be raised on the Skills page), and the Sabbath rule below is not enforced.
 
 ## The planned system 🗺️
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sardine"
+name = "Lake Sardine"
+desc = "A finger-long fish that swims in shoals: the small fishes of the loaves (John 6:9). [S] reference"
+order = 26
+source = "[S] John 6:9, \"two small fishes\"; that they were lake sardines is [T]"

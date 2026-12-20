@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scroll_lamentations"
+name = "Scroll of Lamentations 3"
+desc = "They are new every morning. Resolve +20."
+price = 0
+resolve = 20
+order = 24
+source = "[S] Lam 3:22-23, \"his compassions fail not. They are new every morning\"; the scroll's effect is [G]"

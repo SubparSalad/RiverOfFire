@@ -36,6 +36,9 @@ const WAYSTONE_RADIUS := 3.2
 ## The world map's waystones (data/waystones/), id -> waystone.
 static var STONES: Dictionary = Waystones.in_location("world")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+const FishingGame := preload("res://scripts/ui/fishing.gd")
+## How close the party must stand to a fishing spot to cast there.
+const FISHING_RADIUS := 2.6
 
 const TOWN_POS := DryRiver.TOWN_POS
 const CRATER_POS := DryRiver.CRATER_POS
@@ -510,6 +513,7 @@ func _process(delta: float) -> void:
 	var near := _nearest_place()
 	var spot := _spot_near()
 	var stone := _waystone_near()
+	var fishing := _fishing_near()
 	var label := ""
 	var action := ""
 	if spot != "":
@@ -521,6 +525,9 @@ func _process(delta: float) -> void:
 	elif stone != "":
 		label = STONES[stone]["name"]
 		action = "Pray at the waystone"
+	elif fishing != null:
+		label = String(fishing.get_meta("label", ""))
+		action = "Cast a line"
 	_place_label.text = label
 	_prompt.text = "" if action == "" or _busy or not GameState.can_interact() \
 		else "%s  %s" % [GameState.btn("interact"), action]
@@ -569,6 +576,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if stone != "":
 			get_viewport().set_input_as_handled()
 			pray_at_waystone(stone)
+			return
+		var fishing := _fishing_near()
+		if fishing != null:
+			get_viewport().set_input_as_handled()
+			start_fishing(fishing)
 
 
 ## Walk into a town or a dungeon: its file says where the party appears
@@ -654,6 +666,38 @@ func jump_to(at: Vector3) -> void:
 	GameState.world_pos = Vector3(leader.position.x, 0, leader.position.z)
 
 
+# --- fishing -----------------------------------------------------------------------------
+
+## The fishing spot the party stands beside (a Fishing_<id> marker that a
+## region builder raised, scripts/world/region.gd), or null.
+func _fishing_near() -> Node3D:
+	if leader == null:
+		return null
+	for n: Node in get_tree().get_nodes_in_group("fishing_spot"):
+		var s := n as Node3D
+		if s != null and is_ancestor_of(s) and Vector2(s.global_position.x - leader.position.x,
+				s.global_position.z - leader.position.z).length() < FISHING_RADIUS:
+			return s
+	return null
+
+
+## Cast a line at a spot [G] (content scope, Fishing): the minigame runs over
+## the map (scripts/ui/fishing.gd), and the party stays put until it closes.
+func start_fishing(spot: Node3D) -> FishingGame:
+	_busy = true
+	var game: FishingGame = FishingGame.new()
+	game.name = "Fishing"
+	game.water = String(spot.get_meta("water", "lake"))
+	game.spot_name = String(spot.get_meta("label", ""))
+	game.finished.connect(_on_fishing_done)
+	add_child(game)
+	return game
+
+
+func _on_fishing_done(_result: String, _fish: String) -> void:
+	_busy = false
+
+
 # --- HUD ----------------------------------------------------------------------------
 
 ## Minimap markers: Bethabara and the crater, the passes out of the
@@ -675,6 +719,10 @@ func _minimap_markers() -> Array:
 	for id: String in STONES:
 		if terrain.is_open(STONES[id]["region"]):
 			out.append([STONES[id]["position"], Color(0.65, 0.8, 1.0) if GameState.waystone_attuned(id) else Color(0.5, 0.52, 0.56), "dot"])
+	# Fishing spots in the regions built around the party.
+	for n: Node in get_tree().get_nodes_in_group("fishing_spot"):
+		if is_ancestor_of(n):
+			out.append([(n as Node3D).global_position, PixelArt.ramp_color("sky", 3), "dot"])
 	var goal: Variant = objective_target()
 	if goal is Vector3:
 		out.append([goal, UiTheme.GOLD, "objective"])

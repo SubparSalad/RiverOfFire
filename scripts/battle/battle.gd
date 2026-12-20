@@ -369,7 +369,7 @@ func ai_use_item(user, ally) -> bool:
 		return false
 	var missing: int = ally.max_hp - ally.hp
 	var pick := ""
-	for id: String in ["bread", "balm"]:
+	for id: String in _heal_items():
 		if GameState.item_count(id) > 0:
 			pick = id
 			if int(GameState.ITEMS[id]["hp"]) >= missing * 0.6:
@@ -382,6 +382,20 @@ func ai_use_item(user, ally) -> bool:
 	show_skill_name(user, GameState.ITEMS[pick]["name"])
 	Sfx.play("gift", 1.3)
 	return true
+
+
+## The single-ally healing items an AI ally may eat, smallest heal first:
+## the stall's bread and balm, and the food and salves the party cooks (the
+## Act I crafts). Whole-party, Resolve and Prayer items are kept for camp.
+func _heal_items() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in GameState.ITEMS:
+		var it: Dictionary = GameState.ITEMS[id]
+		if it.has("hp") and not it.has("party") and not it.has("resolve") and not it.has("prayer"):
+			out.append(id)
+	out.sort_custom(func(a: String, b: String) -> bool:
+		return int(GameState.ITEMS[a]["hp"]) < int(GameState.ITEMS[b]["hp"]))
+	return out
 
 
 func party_hp_ratio() -> float:
