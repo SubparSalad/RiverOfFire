@@ -28,6 +28,8 @@ const KEYS := {
 	# skip a scene. Neither key is used anywhere else.
 	"fast_forward": [KEY_CTRL],
 	"skip_scene": [KEY_BACKSPACE],
+	# Co-op [G]: Start (or F6) on a device no player holds joins the battle.
+	"coop_join": [KEY_F6],
 }
 
 const PADS := {
@@ -49,6 +51,9 @@ const PADS := {
 	# and the minimap ignores Back while a conversation is up.
 	"fast_forward": [JOY_BUTTON_RIGHT_SHOULDER],
 	"skip_scene": [JOY_BUTTON_BACK],
+	# Start is pause outside battle; in a fight (and the co-op lobby) a Start
+	# from a pad nobody holds is a join, read by the Coop autoload.
+	"coop_join": [JOY_BUTTON_START],
 }
 
 ## [axis, direction]. RT is the switch modifier: hold it and press LB / RB.
@@ -99,23 +104,27 @@ func _enter_tree() -> void:
 	for action: String in PADS:
 		for button: int in PADS[action]:
 			var ev := InputEventJoypadButton.new()
+			ev.device = -1  # every pad (Godot's default, 0, is the first pad only)
 			ev.button_index = button
 			InputMap.action_add_event(action, ev)
 	for action: String in AXES:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.5)
 		var ev := InputEventJoypadMotion.new()
+		ev.device = -1
 		ev.axis = AXES[action][0]
 		ev.axis_value = AXES[action][1]
 		InputMap.action_add_event(action, ev)
 	for action: String in UI_PADS:
 		for button: int in UI_PADS[action]:
 			var ev := InputEventJoypadButton.new()
+			ev.device = -1  # every pad (Godot's default, 0, is the first pad only)
 			ev.button_index = button
 			if not InputMap.action_has_event(action, ev):
 				InputMap.action_add_event(action, ev)
 	for action: String in UI_AXES:
 		var ev := InputEventJoypadMotion.new()
+		ev.device = -1
 		ev.axis = UI_AXES[action][0]
 		ev.axis_value = UI_AXES[action][1]
 		if not InputMap.action_has_event(action, ev):

@@ -7,6 +7,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- **Local co-op battles.** Up to four players can fight together: during a fight, press Start on a free controller (F6 on the keyboard) to join and take the next free party member. Each player has their own ring colour, target and member switching (which skips members another player holds); Prayer is shared and any player can open the ring; the camera frames everyone. Outside battle player 1 walks the party. See the [co-op guide](docs/guides/coop.md).
 - **Endings in the debug room.** The debug room names the ending your run would reach, sets the rescue count (+50, up to 412) and the flags and Marks the endings read, and opens a parchment card for each of the ten named endings: what happens, its scripture card, the rescue tier, a companion card for each party member and the last image. No ending plays yet.
 - **Waystone fast travel.** Each world map region now has a pilgrim's waystone: on the road out of Bethabara, by the Lake's landing and on the tombs track. Press A beside one to pray and attune it; from any attuned waystone, **Travel** takes the party to another attuned one in an open region, Bethabara's and the Gates' camp included. Attuned waystones show pale blue on the minimap and are kept in saves.
 - **An objective marker.** A gold diamond shows where the objective line sends you: it floats over the spot with the distance in metres, or sits at the screen edge pointing the way when the spot is out of view, and the minimap marks it too. In town it points at the person you need or the way out; in the Gates at the waystone, the door and the gates; on the world map at the place, or the pass into the next region.
@@ -29,6 +30,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - **The game script, part 1** in [`script/`](script/README.md): the Prelude, both Openings and Act I (chapters 3 to 10), with continuity notes and a script lint check in CI.
 
 ### Fixed
+- Controller bindings now answer every connected controller, not only the first one.
 - Quest notices no longer print over the camp menu's party panel: one that comes while a menu is open waits and shows once the menu closes, and two at once stack instead of overlapping.
 - A press while a dialogue line is still appearing now shows the whole line. Before, the line went on typing and the press seemed lost.
 - Buttons in menus, the battle HUD and dialogue choices now use the iron frames, gold-leaf selection and EB Garamond. They had fallen back to the engine's plain look, because the game's theme did not reach menus drawn on their own layer.

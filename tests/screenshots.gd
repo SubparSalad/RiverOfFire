@@ -80,6 +80,16 @@ func _ready() -> void:
 	town.menu._show_page("Craft", false)
 	await _settle(0.3)
 	await _shot("camp_craft")
+	# The Co-op page with three players on their pads.
+	Coop.reset()
+	Coop.last_device = -2
+	Coop.join(0)
+	Coop.join(1)
+	Coop.set_member(1, "ilka")
+	town.menu._show_page("Co-op", false)
+	await _settle(0.3)
+	await _shot("camp_coop")
+	Coop.reset()
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
@@ -244,6 +254,24 @@ func _ready() -> void:
 	await _settle(0.2)
 	await _shot("battle_numbers")
 	rb.queue_free()
+	await get_tree().process_frame
+
+	# Local co-op: four players, each member on a ring in their colour.
+	Coop.reset()
+	for pad in 3:
+		Coop.join(pad)
+	GameState.new_game()
+	GameState.recruit("pell")
+	GameState.recruit("tamsin")
+	GameState.current_formation = ["warder@leader", "jackal", "locust"]
+	var cb = BattleScene.instantiate()
+	cb.encounter = "random"
+	cb.auto_return = false
+	add_child(cb)
+	await _settle(3.0)
+	await _shot("battle_coop")
+	cb.queue_free()
+	Coop.reset()
 	await get_tree().process_frame
 
 	GameState.new_game()

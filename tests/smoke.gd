@@ -136,6 +136,9 @@ func _ready() -> void:
 	await _test_core_combat()
 	await _test_party_ai()
 	await _test_boss_battle()
+	await _test_local_coop()
+	await _test_online()
+	await _test_coop_lobby()
 	await _test_auto_battle()
 	await _test_pixel_font()
 	await _test_boss_balance()
@@ -2959,4 +2962,189 @@ func _test_boss_balance() -> void:
 	print("  BALANCE: stats=", battle.stats, " exposed=", not boss.disguised if is_instance_valid(boss) else false)
 	check(true, "boss balance probe ran")
 	battle.queue_free()
+	await get_tree().process_frame
+
+
+# --- co-op and online -------------------------------------------------------------
+
+func _pad_button(device: int, button: int) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.device = device
+		ev.button_index = button
+		ev.pressed = pressed
+		get_viewport().push_input(ev)
+
+
+func _key(code: int, pressed: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = pressed
+	get_viewport().push_input(ev)
+
+
+## Local co-op [G]: up to four players, each on their own device, each
+## driving one party member in battle.
+func _test_local_coop() -> void:
+	print("[local co-op]")
+	const PI_ := preload("res://scripts/coop/pilot_input.gd")
+	Coop.reset()
+	check(Coop.count() == 1 and Coop.device_of(0) == PI_.ANY, "alone, player 1 reads every device")
+	Coop.last_device = PI_.KEYBOARD
+	check(Coop.join(0) == 1, "a pad joins as player 2")
+	check(Coop.device_of(0) == PI_.KEYBOARD, "player 1 keeps the keyboard when a pad joins")
+	check(Coop.join(0) == -1, "a pad already in cannot join twice")
+	check(Coop.join(1) == 2 and Coop.join(2) == 3, "players 3 and 4 join on their pads")
+	check(Coop.join(3) == -1, "a fifth player cannot join")
+	Coop.leave(3)
+	Coop.leave(2)
+	check(Coop.count() == 2, "players leave")
+	Coop.set_member(1, "ilka")
+
+	GameState.new_game()
+	GameState.recruit("tamsin")
+	var battle = BattleScene.instantiate()
+	battle.encounter = "drones_a"
+	battle.auto_return = false
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	for f in battle.party:
+		f.max_hp = 100000
+		f.hp = 100000
+	var p1 = battle.pilot_of(0)
+	var p2 = battle.pilot_of(1)
+	check(p1 != null and p2 != null and p1 != p2, "each player drives a different member")
+	check(p2 != null and p2.member_id == "ilka" and p2.pilot == 1 and p2.controlled, "player 2 takes the member picked in the lobby")
+	var tamsin = battle.party_member("tamsin")
+	check(tamsin != null and not tamsin.controlled, "the third member stays on the AI")
+	await get_tree().process_frame
+	check(Coop.join_open, "players may join during the fight")
+
+	# Each player's device drives only their own member.
+	for f in battle.party:
+		f.set_state("idle")
+	_key(KEY_D, true)
+	await get_tree().process_frame
+	check(battle.move_vector_for(p1).x > 0.5, "player 1's keys move player 1")
+	check(battle.move_vector_for(p2).length() < 0.01, "player 1's keys do not move player 2")
+	_key(KEY_D, false)
+	await get_tree().process_frame
+	_pad_button(0, JOY_BUTTON_A)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(p2.state in ["attack", "run", "shoot"], "player 2's pad makes player 2 attack (%s)" % p2.state)
+	check(not (p1.state in ["attack", "run", "shoot"]), "player 2's pad leaves player 1 alone")
+
+	# Switching skips members another player holds.
+	battle.switch_member(1, 1)
+	check(battle.pilot_of(1) == tamsin, "player 2 switches to the free member, not player 1's")
+	battle.switch_member(1, 1)
+	check(battle.pilot_of(1) == p2 and battle.pilot_of(0) == p1, "switching cycles back without taking player 1's member")
+
+	# A late join by pressing Start on a free pad.
+	_pad_button(5, JOY_BUTTON_START)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(Coop.count() == 3 and Coop.device_of(2) == 5, "Start on a free pad joins mid-battle")
+	check(battle.pilot_of(2) == tamsin and tamsin.controlled, "the new player takes the free member")
+
+	# A downed member's player moves to a free one, or waits.
+	p2.hp = 0
+	p2._die()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var now2 = battle.pilot_of(1)
+	check(now2 == null or (now2.is_alive() and now2 != battle.pilot_of(0) and now2 != battle.pilot_of(2)), "a downed player's slot never doubles up")
+	check(battle.controlled == battle.pilot_of(0), "player 1 stays the camera's lead")
+	battle.queue_free()
+	await get_tree().process_frame
+	check(not Coop.join_open, "joining closes when the battle ends")
+	Coop.reset()
+	check(Coop.count() == 1 and Coop.device_of(0) == PI_.ANY, "reset returns to one player on every device")
+
+
+## Online play [G]: filled in by the networking work.
+func _test_online() -> void:
+	print("[online]")
+
+
+## Co-op page and HUD [G]: who plays on which device, member picks, leaving,
+## and the P-tags in a co-op battle.
+func _test_coop_lobby() -> void:
+	print("[co-op lobby]")
+	Coop.reset()
+	GameState.new_game()
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	menu._show_page("Tactics", false)
+	var coop_btn: Button = menu._content.find_child("CoopButton", true, false)
+	check(coop_btn != null, "the Tactics page has a Co-op players button")
+	if coop_btn != null:
+		coop_btn.pressed.emit()
+	else:
+		menu._show_page("Co-op", true)
+	await get_tree().process_frame
+	check(menu._page == "Co-op", "the button opens the Co-op page")
+	await get_tree().process_frame
+	check(Coop.join_open, "the Co-op page opens joining")
+	check(menu._content.find_child("CoopPlayer1", true, false) != null, "player 1 has a row")
+	_pad_button(2, JOY_BUTTON_START)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(Coop.count() == 2 and menu.is_open(), "Start on a free pad joins from the page and keeps the menu open")
+	var row2: Node = menu._content.find_child("CoopPlayer2", true, false)
+	check(row2 != null, "the new player gets a row")
+	if row2 != null:
+		var pick: Button = row2.find_child("Member", true, false)
+		pick.pressed.emit()
+		await get_tree().process_frame
+		check(Coop.players[1]["member"] == GameState.party_order[0], "the member button picks who player 2 fights as")
+		row2 = menu._content.find_child("CoopPlayer2", true, false)
+		var leave: Button = row2.find_child("Leave", true, false)
+		leave.pressed.emit()
+		await get_tree().process_frame
+	check(Coop.count() == 1 and menu._content.find_child("CoopPlayer2", true, false) == null, "Leave removes player 2")
+	menu._show_page("Items", false)
+	check(not Coop.join_open, "leaving the page closes joining")
+	menu._show_page("Co-op", false)
+	menu.close()
+	check(not Coop.join_open, "closing the menu closes joining")
+	menu.queue_free()
+	var title: Node = load("res://scenes/main.tscn").instantiate()
+	add_child(title)
+	await get_tree().process_frame
+	var has_coop := false
+	for b in title.find_children("*", "Button", true, false):
+		if (b as Button).text == "Co-op":
+			has_coop = true
+	check(has_coop, "the title screen has a Co-op button")
+	title.queue_free()
+	await get_tree().process_frame
+
+	# HUD: P-tags in the players' colours.
+	Coop.last_device = -2
+	Coop.join(0)
+	GameState.new_game()
+	var battle = BattleScene.instantiate()
+	battle.encounter = "drones_a"
+	battle.auto_return = false
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	await get_tree().process_frame
+	check(battle.hud._main_name.text.begins_with("P1 · "), "the main panel names player 1 (%s)" % battle.hud._main_name.text)
+	var tagged := false
+	for row: Dictionary in battle.hud._ally_rows:
+		if row["label"].text.begins_with("P2 · ") and row["label"].get_theme_color("font_color") == Coop.color(1):
+			tagged = true
+	check(tagged, "player 2's card carries P2 in their colour")
+	Coop.join(1)
+	Coop.join(3)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(battle.hud._coop_line.visible and "P4 waiting" in battle.hud._coop_line.text, "a player with no free member shows as waiting")
+	battle.queue_free()
+	Coop.reset()
 	await get_tree().process_frame

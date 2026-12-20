@@ -190,7 +190,9 @@ in `script/continuity.md`.
 ```
 scenes/              main (title), town, world_map, field (the Gates), battle
 scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
-                     Graphics (presets), Sfx, AIDialogue (optional Claude lines)
+                     Coop (co-op players and their devices), Graphics (presets),
+                     Sfx, AIDialogue (optional Claude lines)
+scripts/coop/        pilot_input (one player's device: presses, held, stick)
 scripts/town/        Bethabara (built from its data/town_layouts/ file) and its NPCs
 scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
@@ -219,6 +221,18 @@ script/              the full game script, one file per chapter
 tools/               lint_script.py (script checks)
 tests/               smoke test, screenshot renderer
 ```
+
+## Co-op
+
+Up to four players fight together (local co-op, `Coop` autoload). Never read
+battle input from the global `Input` singleton: each player has a
+`PilotInput` (`Coop.input(i)`), and fighters read theirs through
+`battle.consume_for(fighter, action)` and `battle.move_vector_for(fighter)`.
+`battle.pilots[i]` is player i's member, `battle.controlled` player 1's (the
+camera lead and HUD main panel). Alone, player 1's device is `ANY` (every
+device, as before). Pad bindings in `input_setup.gd` use device -1 so every
+pad answers. Online play (host-authoritative, Godot's ENet multiplayer) is
+the next step and will feed remote players through `PilotInput.apply_remote`.
 
 ## Known gaps against the docs
 
