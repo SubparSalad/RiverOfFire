@@ -2574,6 +2574,32 @@ func _test_random_encounters() -> void:
 	check(battle.phase == "fled", "the party flees")
 	battle.queue_free()
 	await get_tree().process_frame
+	# Start / Esc pauses a fight (combat spec: Menu, full pause with status,
+	# settings, retry), and a pad drives the menu.
+	battle = BattleScene.instantiate()
+	battle.encounter = "random"
+	battle.auto_return = false
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	Input.action_press("pause")
+	await get_tree().process_frame
+	Input.action_release("pause")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var pm = battle.pause_menu
+	check(pm.is_open() and get_tree().paused and GameState.menu_open, "the pause button stops the fight and opens the pause menu")
+	check(pm._status.get_child_count() >= battle.party.size(), "the pause menu shows each member's status")
+	var pf := get_viewport().gui_get_focus_owner()
+	check(pf != null and pf.name == "Resume", "Resume has focus, so a pad can act at once")
+	var names: Array = []
+	for b in pm._buttons.get_children():
+		names.append(String(b.name))
+	check(names == ["Resume", "Retry", "Options", "QuittoTitle"], "pause offers Resume, Retry, Options and Quit to Title")
+	_push_action("ui_cancel")
+	await get_tree().process_frame
+	check(not pm.is_open() and not get_tree().paused and not GameState.menu_open, "cancel resumes the fight")
+	battle.queue_free()
+	await get_tree().process_frame
 	GameState.denarii = 200
 	check(GameState.pay_flee_cost() == 10 and GameState.denarii == 190, "fleeing drops 5%% of the money (%d)" % GameState.denarii)
 

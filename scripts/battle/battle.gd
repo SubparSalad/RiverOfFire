@@ -13,6 +13,7 @@ const Fx := preload("res://scripts/visual/fx.gd")
 const BossGall := preload("res://scripts/battle/boss_gall.gd")
 const BattleHud := preload("res://scripts/ui/battle_hud.gd")
 const PrayerRing := preload("res://scripts/ui/prayer_ring.gd")
+const BattlePause := preload("res://scripts/ui/battle_pause.gd")
 const PixelFont := preload("res://scripts/ui/pixel_font.gd")
 
 signal battle_finished(result: String)
@@ -44,6 +45,8 @@ var gate_hits_needed := 7
 var phase := "intro"
 var hud
 var ring
+## The pause menu (Start / Esc during a fight).
+var pause_menu
 var camera: Camera3D
 
 var _buffer := {}
@@ -92,6 +95,9 @@ func _ready() -> void:
 	ring = PrayerRing.new()
 	add_child(ring)
 	ring.setup(self)
+	pause_menu = BattlePause.new()
+	add_child(pause_menu)
+	pause_menu.setup(self)
 	_build_markers()
 	_update_camera(true)
 	_intro()
@@ -570,6 +576,9 @@ func _read_input() -> void:
 		controlled.target = nearest_opponent(controlled)
 	if Input.is_action_just_pressed("prayer_ring") and phase == "fight":
 		ring.open()
+	if Input.is_action_just_pressed("pause") and phase == "fight" and not pause_menu.is_open():
+		pause_menu.open()
+		return
 	# Flee: hold Back (pad) or L. Only from ordinary random encounters.
 	if can_flee() and Input.is_action_pressed("flee"):
 		_flee_t += get_process_delta_time() / maxf(Engine.time_scale, 0.001)

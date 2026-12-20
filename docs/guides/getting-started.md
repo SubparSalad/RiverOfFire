@@ -54,6 +54,7 @@ The bottom left of the dialogue box shows both buttons while a line waits; **Ski
 | Change target | Right stick flick | F | |
 | Nearest target | R3 | R | |
 | Flee (random fights only) | Hold Back / View | Hold L | Hold for 1 second; costs a little money. See [Random encounters](bestiary.md#random-encounters-) |
+| Pause | Menu [Options] | Esc / Tab | Stops the fight: HP and Vigor, Resume, Retry, Options, Quit to Title |
 
 ### Display keys (keyboard)
 
