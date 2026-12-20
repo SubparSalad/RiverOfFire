@@ -8,7 +8,7 @@ Act I · Both routes · About 90 minutes (with side quests)
 
 ## 5(a) ASHGATE · FIRST VISIT · THE CAMP
 
-*(A Concord supply depot on a bluff above the shaft, eight kilometres from the
+*(A Concord supply depot on a bluff above the Dry River, eight kilometres from the
 scar: prefab sheds, a fuel tank, a fence. Now it is a refugee camp of five tents
 and a cookfire. Rig workers in Concord overalls sit on one side of the fire.
 Farm families from round Harrowmere sit on the other. Nobody is talking. Smoke
@@ -171,9 +171,13 @@ of about ten stands at the edge of the crowd with a basket.)*
 
 **YS:** Twelve baskets of fragments. I counted the loaves as they went out. I lost count at three hundred. I do not lose count.
 
+**ARI:** *(staring into the nearest basket)* ...That's more than I *had.*
+
 **RHYS:** What happened?
 
 **ILKA:** *(watching the crowd eat; for the first time since Harrowmere, almost smiling)* I don't know. *(beat)* Yes I do.
+
+[ITEM] **Twelve Baskets** (a stack of twelve meals, one-time).
 {End}
 
 ---

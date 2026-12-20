@@ -2,7 +2,7 @@
 
 Act III · Both routes · About 2 hours · Story dungeon 10 (I. The Gates of Hades) · Boss: Taddeus Gall, the Porter
 
-> **Sources.** [S] Matt 16:18 ("the gates of hell shall not prevail against it"; WEB "the gates of Hades") · [S] Isa 38:10 (the gates of the grave) · [S] Job 38:17 (the gates of the shadow of death) · [S] Matt 12:43 (unclean spirits in dry places) · [S] Ps 23:1, 23:4 (the waystone) · [S] Rev 22:9 (the angel refuses worship, quoted by Elder Miriam and Ilka) · [S] John 1:28 (Bethabara, a place beyond Jordan where John baptised; the town's name only) · [G] Bethabara, Elder Miriam, Hosea, Bram, the crater rig, the companion left behind, the Porter's rig, the waystone, the Resolve doors
+> **Sources.** [S] Matt 16:18 ("the gates of hell shall not prevail against it"; WEB "the gates of Hades") · [S] Isa 38:10 (the gates of the grave) · [S] Job 38:17 (the doors of the shadow of death) · [S] Rev 9:4 (neither any green thing) · [S] Matt 12:43 (unclean spirits in dry places) · [S] Ps 23:1, 23:4 (the waystone) · [S] Rev 22:9 (the angel refuses worship, quoted by Elder Miriam and Ilka) · [S] John 1:28 (Bethabara, a place beyond Jordan where John baptised; the town's name only) · [G] Bethabara, Elder Miriam, Hosea, Bram, the crater rig, the companion left behind, the Porter's rig, the waystone, the Resolve doors
 
 This chapter is the build's vertical slice, set in its place in the full game.
 Lines that are already in the build are kept word for word, except where the

@@ -9,6 +9,12 @@ the dragon. They break the Image so the captives can get away. Then the Rider
 ends the war, and the party is not in that fight. They kneel, or they stand
 guard over the rescued.
 
+**If the lead sat on the throne in Chapter 27** ("You Will Be Like God"), the
+lead is not in this chapter. The CO-LEAD leads the party; the offer in 29(c) is
+made to the co-lead alone, the LEAD lines and the refusal are cut, and 29(e) ends
+on the temple steps as [Endings](../endings/30-endings.md#you-will-be-like-god)
+describes. Every other scene plays as written.
+
 ---
 
 ## 29(a) THE GATHERING FIELD · FROM THE RIDGE
@@ -145,8 +151,12 @@ it is Ilka.)*
 **ILSABET:** One more time, Rhys. Last time. The Concord. The mark. Me. *(she holds out her hand)* Please.
 {End}
 
-{Ilka route}
+{Ilka route, if Tobin was not found on the Shore}
 **ILSABET:** *(to Ilka)* And you, little shepherd. *(beat)* You lost a brother. *(beat)* I know where every unmarked child on this field is. *(beat)* Take the mark, and I'll have him brought to you within the hour. *(beat)* Whatever your God won't do, I will.
+{End}
+
+{Ilka route, if Tobin was found on the Shore}
+**ILSABET:** *(to Ilka)* And you, little shepherd. *(beat)* You got your brother back. Good. *(beat)* Your mother, though. *(beat)* Take the mark, and I'll give you the one thing that pit wouldn't. *(beat)* Whatever your God won't do, I will.
 {End}
 
 {If the lead's Resolve is 0}
@@ -197,7 +207,7 @@ fight for one action each.
 *(Concord legions, the seven kings' armies and the Marked come at them. The fight
 across the plain is long. Juno or Hesper, if Marked, are fought here.)*
 
-{If Tobin was not found on the Shore}
+{If Tobin was not found on the Shore, and the party breaks the children's pen before its conveyor reaches the temple}
 *(The children's pen, at the very foot of the Image. Ilka reaches it. Inside: a
 boy of ten, filthy, with a wooden sheep round his neck.)*
 
@@ -208,6 +218,14 @@ and runs for the ridge with him on her shoulders.)*
 
 [SYSTEM] **Tobin Venn** is rescued. (He counts toward the rescued total, but not
 toward "300 before the last realm.")
+{End}
+
+{If Tobin was not found on the Shore, and the conveyor reached the temple first}
+*(The children's pen, at the very foot of the Image. Ilka reaches it. The door
+hangs open. The pen is empty. Scratched into the bottom bar, fresh: TOBIN V.)*
+
+*(Ilka stands there for one breath. Then she turns and goes on, toward the Image.
+She doesn't speak.)*
 {End}
 
 ---
@@ -361,7 +379,7 @@ chain over his shoulder.)*
 *(He walks past the party, close. He looks at them. He nods, once, the way a
 soldier nods to other soldiers.)*
 
-**THE ANGEL WITH THE KEY:** Well done.
+**THE ANGEL WITH THE KEY:** Do not be afraid. *(beat)* Well done.
 
 *(He walks on, toward the south, toward the Dry River, toward the shaft.)*
 

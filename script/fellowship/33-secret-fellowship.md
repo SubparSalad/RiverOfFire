@@ -32,15 +32,15 @@ years.*
 *(The Kade apartment, top floor, as in 14(e), but on fire two floors down.
 Smoke along the ceiling. The Starball panel is still on; the crown beside RHYS
 glows. At the end of the hall, a door with a Concord memorial seal across it:
-FLEET MARSHAL ILSABET KADE. LOST WITH ALL HANDS. Rhys has walked past it every
-day of his life.)*
+FLEET MARSHAL ILSABET KADE. LOST WITH ALL HANDS. Rhys has has not stood in this hall since
+the week it was sealed.)*
 
 {Ilka route}
 *(The party follows Rhys up. At the sealed door he turns and says, "Wait here.
 Please." The player waits; the camera goes in with him.)*
 {End}
 
-**RHYS:** *(his hand on the seal)* I used to put my ear to this. When I was eight. *(beat)* I thought if I was quiet enough I'd hear her moving about.
+**RHYS:** *(his hand on the seal)* I used to put my ear to this. When I was seven. The week they sealed it. *(beat)* I thought if I was quiet enough I'd hear her moving about.
 
 *(He breaks the seal with the heel of his hand. It comes away easily. It was
 only ever paper.)*
@@ -120,7 +120,7 @@ belly she made when she was six)* I made this. *(beat)* For a lady. On the river
 
 *(Rhys looks at the sheep. Then at the coat on the hook. Then at Ilka.)*
 
-**RHYS:** *(very slowly)* ...She told me about that. When she came back from the survey. Before the last one. *(beat)* She said a little girl told her she was holding a crook wrong.
+**RHYS:** *(very slowly)* ...A lady who couldn't herd. *(beat)* Was she holding the crook wrong?
 
 **ILKA:** *(a sound that is half a laugh and half something else)* She *was.*
 
@@ -184,7 +184,7 @@ scene in Act III where that happens. Each one gets a moment.)*
 
 **JOSS:** Nobody dances, Captain. That's not *dancing.*
 
-*(Juno laughs. It's the first time anyone has heard her laugh.)*
+*(Juno laughs. Nobody has heard her laugh like that.)*
 
 **GRAEL:** *(if present, by the fire, with a child asleep against him; he's
 whistling, very badly)*
@@ -192,7 +192,7 @@ whistling, very badly)*
 **CALDER:** *(if present, playing; he sings the whole song, loud)*
 
 **ILKA:** *(to the LEAD, both of them sitting on a crate at the edge of the
-light, watching)* Ninety-nine coins in a jar won't fill you up. One does. *(beat)* Isn't that stupid?
+light, watching)* Forty-nine coins in a jar won't fill you up. One does. *(beat)* Isn't that stupid?
 
 **LEAD:** No.
 
@@ -424,7 +424,7 @@ anyone)* Ys? You've been quiet since the Psalm.
 **YS:** I know what happens to you. I have read it. *(beat)* "God shall wipe away all tears from their eyes." I have no eyes. I have optics. They do not produce tears. *(beat)* I am a fragment of a ship. I do not think I have a soul to save. I do not think I am the kind of thing that has one. *(beat)* I am not afraid. I want to be clear. I am not afraid. *(beat)* I would like to know whether I was any use. [S] Rev 21:4
 
 {Ilka as COMPANION}
-**ILKA:** *(the full name, the way it always uses hers)* Ys of the *Daystar.* *(beat)* You carried me up out of Sheol when my legs went. You kept every name. You told every theft out loud, every time, even mine.
+**ILKA:** *(the full name, the way it always uses hers)* Ys of the *Daystar.* *(beat)* You read out every name in Sheol. You kept every name. You told every theft out loud, every time, even mine.
 {End}
 
 {Rhys as COMPANION}
@@ -488,7 +488,13 @@ the ones who joined after Naioth.)*
 
 **YS:** *(if present)* ...Thank you, Teacher Selah.
 
-**TEACHER SELAH:** *(standing, picking up her pot)* Hold your cup right, Amos. *(beat)* I'll see you at the festival.
+{If Amos is present}
+**AMOS:** You said I'd see. About my mother.
+
+**TEACHER SELAH:** She beat me with a walking stick, in the grass, on my own hill. Then she brought me her boy to teach his letters. *(beat)* That's all. That's what you were meant to see. *(beat)* You're what she left me.
+{End}
+
+**TEACHER SELAH:** *(standing, picking up her pot)* Hold your cup right, Amos. *(if he isn't there)* Tell him I said so. *(beat)* I'll see you at the festival.
 
 *(She walks out of the light. If the LEAD follows, there's no one there.)*
 

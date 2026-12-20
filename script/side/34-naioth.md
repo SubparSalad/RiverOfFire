@@ -2,7 +2,7 @@
 
 The optional school-village · Every lesson, both teachers, the party's banter, and the Trial
 
-> **Sources.** [S] 1 Sam 19:18-20 (Samuel and the company of prophets at Naioth in Ramah) · [S] Lam 3:22-23 (his compassions fail not; they are new every morning) · [S] Ps 23:1-4 (the LORD is my shepherd) · [S] Eph 6:13-17 (the whole armour of God) · [S] 1 John 4:1 (try the spirits whether they are of God) · [S] Exod 31:1-5 and 35:2-3 (Bezalel; no fire kindled on the sabbath day) · [S] Matt 13:24-30 (the wheat and the tares) · [S] Luke 19:8 (I restore him fourfold) · [S] Ruth 2:2-3 (gleaning after the reapers) · [S] Luke 15:8 (lighting a candle and sweeping the house) · [S] Acts 2:42 (fellowship, and breaking of bread) · [S] Heb 12:11 (no chastening for the present seemeth to be joyous) · [S] Prov 27:17 (iron sharpeneth iron) · [T] "the armour of God" as gear slots is a picture of a metaphor, as the bible says, not a claim that any item is holy · [G] Naioth's school, Teacher Selah, the Simulator, every lesson and line
+> **Sources.** [S] 1 Sam 19:18-20 (Samuel and the company of prophets at Naioth in Ramah) · [S] Lam 3:22-23 (his compassions fail not; they are new every morning) · [S] Ps 23:1-4 (the LORD is my shepherd) · [S] Eph 6:11-17 (the whole armour of God) · [S] 1 John 4:1 (try the spirits whether they are of God) · [S] Exod 31:1-5 and 35:2-3 (Bezalel; no fire kindled on the sabbath day) · [S] Matt 13:24-30 (the wheat and the tares) · [S] Luke 19:8 (I restore him fourfold) · [S] Ruth 2:2-3 (gleaning after the reapers) · [S] Luke 15:8 (lighting a candle and sweeping the house) · [S] Acts 2:42 (fellowship, and breaking of bread) · [S] Heb 12:11 (no chastening for the present seemeth to be joyous) · [S] Prov 27:17 (iron sharpeneth iron) · [S] Rev 22:9 (See thou do it not) · [T] "the armour of God" as gear slots is a picture of a metaphor, as the bible says, not a claim that any item is holy · [G] Naioth's school, Teacher Selah, the Simulator, every lesson and line
 
 **What Naioth is** (story bible). An optional school-village outside the story,
 named for the place in Ramah where Samuel's prophets lived and learned together.
@@ -29,13 +29,19 @@ TEACHER SELAH.)*
 
 **TEACHER SELAH:** *(not looking up)* You're late.
 
-**AMOS:** *(in game, the first visit)* We didn't know we were expected.
+{If Amos is in the party on the first visit}
+**AMOS:** We didn't know we were expected.
 
 **TEACHER SELAH:** Everyone's expected. Not everyone comes. *(beat; she looks up)* Amos Orrick. You still hold your cup like it owes you money.
 
 **AMOS:** *(stopped dead)* ...Selah? *(beat)* You taught me my letters. I was *seven.* You were old *then.*
 
 **TEACHER SELAH:** I was forty. That's not old. *(beat)* That's *seasoned.*
+{End}
+
+{If Amos is not in the party on the first visit}
+**TEACHER SELAH:** Everyone's expected. Not everyone comes. *(beat; she looks up, past them, at the road)* One of you is missing. *(beat)* Well. He'll come. They always do, the late ones.
+{End}
 
 *(title menu)* **TEACHER SELAH:** *(to the PRACTICE SHEPHERD)* You're late. *(beat)* Everyone's expected. Not everyone comes.
 
@@ -167,7 +173,7 @@ trigger a joint prayer.)*
 
 *The six equipment slots, set bonuses from Fellowship · Reward: Belt of Truth*
 
-**TEACHER SELAH:** *(in a small, dark armory with six pegs on the wall, each labelled in old paint)* Belt. Breastplate. Shoes. Shield. Helmet. Sword. *(beat)* "Put on the whole armour of God." Paul's picture. [S] Eph 6:13
+**TEACHER SELAH:** *(in a small, dark armory with six pegs on the wall, each labelled in old paint)* Belt. Breastplate. Shoes. Shield. Helmet. Sword. *(beat)* "Put on the whole armour of God." Paul's picture. [S] Eph 6:11
 
 **HESPER:** *(if present)* It's a *metaphor.* You've made a metaphor into an inventory screen.
 
@@ -260,7 +266,7 @@ fire with his head in his hands. The scripted "hard night.")*
 *(The player chooses what to do. Talking at him lowers his Resolve. Sitting
 with him, eating with him, praying with him raises it.)*
 
-**TEACHER SELAH:** *(at the end, quietly)* "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning." *(beat)* Jeremiah wrote that sitting in the ashes of a city. *(beat)* It's not a verse for good days. [S] Lam 3:22-23
+**TEACHER SELAH:** *(at the end, quietly)* "It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning." *(beat)* The man who wrote that was sitting in the ashes of a city. *(beat)* It's not a verse for good days. [S] Lam 3:22-23
 
 **Pass:** **TEACHER SELAH:** He'll do tomorrow. *(beat)* That's all anyone does.
 
@@ -331,7 +337,7 @@ Then a booth: "Receive the practice Mark. It doesn't count here.")*
 
 *Every town mini-game except the secret one · Reward: three Ledger cards*
 
-**TEACHER SELAH:** *(at the door of a noisy hall)* Starball, the Exchange, the Sling Gallery, Shepherd's Count, the Scriptorium, Ledger. *(beat)* Play each one once. Don't bet. *(beat)* Well. Don't bet much.
+**TEACHER SELAH:** *(at the door of a noisy hall)* Starball, the Exchange, the Sling Gallery, Shepherd's Count, the Scriptorium, Ledger. *(beat)* Play each one once. Don't bet. *(beat)* Well. Don't bet much. *(beat)* The arena, the chariots, the cart run, the hunt and the cooking you'll find in other towns, when you get there. This hall only has room for the quiet ones.
 
 **ILKA:** *(if present, at Shepherd's Count)* I'm *very* good at this one.
 
@@ -389,7 +395,7 @@ shelling beans, as on the first day.)*
 
 **TEACHER SELAH:** *(smiling, not looking up)* You'll see.
 
-[SYSTEM] *(Nothing.)* *(It unlocks Teacher Selah's Fire, a secret campfire
+*(No message appears. This unlocks Teacher Selah's Fire, a secret campfire
 scene in Act III. See [Chapter 33](../fellowship/33-secret-fellowship.md).)*
 
 ---

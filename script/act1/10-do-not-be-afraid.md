@@ -157,7 +157,7 @@ worshipped. [S] Rev 22:8-9 · [S] Heb 13:2
 
 **ILKA:** He said "the city."
 
-**RHYS:** That's the only city there is. *(beat)* Uncle Oren is one of the ten. My mother's code is on new orders. And something told you to go to Aurelion. *(beat)* All right. All right. I know the way.
+**RHYS:** That's the only city there is. *(beat)* Uncle Oren is one of the ten. "Even she did." And something told you to go to Aurelion. *(beat)* All right. All right. I know the way.
 
 > **CHOICE** Before they sleep, the lead says:
 > 1. "We go up. Then we go down. Not one lost." → Party Resolve +5 · Ilka Affection +2 · Amos Affection +2

@@ -2,7 +2,7 @@
 
 Opening · Ilka route only · About 1 hour
 
-> **Sources.** [S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-2 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk
+> **Sources.** [S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk
 
 ---
 
@@ -161,7 +161,7 @@ it on the Sabbath. *Pell:* "Technically you could throw *gently.*"
 
 ## 2(d) HARROWMERE CHAPEL · THE READING
 
-*(Plain stone, benches, a single window. The whole town, eighty-odd people,
+*(Plain stone, benches, a single window. The town's congregation, eighty-odd people from the houses round the square (the farm families come in on market days),
 fills it. A copied Bible lies open on a lectern. Amos stands beside it. Tobin
 sits on the front bench swinging his feet. Calder sits at the back with his
 harp across his knees.)*

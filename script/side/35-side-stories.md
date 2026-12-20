@@ -17,7 +17,7 @@ lines are written in full; repeated barks are not.
 
 ## Ebenhold's Scriptorium
 
-*Acts I to II · Ebenhold, the scriptorium tower · Opens in Chapter 11 · Reward: Scribe set discount, the Scriptorium codex entry*
+*Act II · Ebenhold, the scriptorium tower · Opens in Chapter 11 · Reward: Scribe set discount, the Scriptorium codex entry*
 
 ### Stage 1 · The empty shelves
 
@@ -134,7 +134,7 @@ stained hands. LYDIA, from Thyatira Row.)*
 
 > **CHOICE**
 > 1. "Don't take it. We'll find you other buyers." → Stage 2
-> 2. "Take it. Your women need to eat." → Lydia takes the Mark. Harvest −5. The quest ends. In Act III, her stall in Bethabara is gone; her women run it without her.
+> 2. "Take it. Your women need to eat." → Lydia takes the Mark. Harvest −5. The quest ends. In Act III, Lydia is not at her stall in Bethabara; her women run it without her, and 21(d) plays their lines instead.
 > 3. "What do you think you should do?" → **LYDIA:** *(a long pause)* "...I think I already know. I wanted somebody to say it out loud." · Stage 2
 
 ### Stage 2 · Buyers for the unmarked
@@ -186,7 +186,7 @@ a person: a refugee at Ashgate, a farmer in Mirrowfield, a family in the Hill
 Country, several of the swallowed. Sable pays each one four times what they
 paid him. His money runs out at about the hundred-and-sixtieth name.)*
 
-**SABLE:** *(at name one hundred and sixty-one, turning out his pockets)* ...I'm out. *(beat)* I've never been out. *(beat)* There are forty-five more.
+**SABLE:** *(at name one hundred and sixty-one, turning out his pockets)* ...I'm out. *(beat)* I've never been out. *(beat)* There are forty-six more.
 
 > **CHOICE**
 > 1. Give him the party's money. → Harvest +5 · Sable affection +6 · the ledger can be finished
@@ -263,7 +263,7 @@ stand on the steps with her. The judge holds out for nine visits.)*
 
 ## The Good Samaritan
 
-*Act II · The road to the Coast · Reward: Oil and wine recipe; Juno or Sable affection*
+*Act II · The road to the Coast · Opens after Chapter 14 · Reward: Oil and wine recipe; Juno or Sable affection*
 
 *(A Concord courier, beaten and robbed, lying in a ditch by the coast road.
 Concord uniform. A Concord seal on his bag. A Concord patrol rides past him.
@@ -347,7 +347,7 @@ return route is cut. Each visit restores it.
 
 {If Pell}
 - **Visit 1:** **PELL:** I've made it go faster. And slower. Both. At once. *(beat)* Don't ask.
-- **Visit 3:** **PELL:** I talk to it. The generator. It doesn't talk back. *(beat)* Calder said machines like singing. *(beat)* They don't.
+- **Visit 3:** **PELL:** I talk to it. The generator. It doesn't talk back. *(beat)* Calder used to say machines like singing. *(beat)* They don't.
 - **Visit 5:** **PELL:** *(quiet)* How many? *(beat)* Say it again. *(beat)* That's a lot. That's *a lot.* I'm putting it on the wall.
 - **If neglected:** **PELL:** *(sitting against the generator, not looking up)* You didn't come. *(beat)* I kept it running anyway. *(beat)* Nobody gets left behind. Even me.
 {End}
@@ -392,7 +392,7 @@ all the way down.)*
 
 | Realm | Mark | Where | Ilka's line |
 | --- | --- | --- | --- |
-| The Gates | 1 | The crane-line housing, fresh: TOBIN V. | "He was here. He was *here.*" |
+| The Gates | 1 | The pilgrim's waystone in the Hall (21(j)): TOBIN V. | "He was here. He was alive when he wrote that." |
 | The Gates | 2 | Inside the porter's arch, low down, at a nine-year-old's height | "He had to crouch. He was scared. He still wrote it." |
 | Sheol | 3 | On a grey stone in the circle Joel walks | "He walked with Joel. Joel counts. Joel would have counted him." |
 | Sheol | 4 | Under a sheep scratched next to the name | "That's our sheep. That's how he draws sheep." |
@@ -438,7 +438,7 @@ be delivered. Ys keeps it.)*
 
 *Act III · Gehenna, the Topheth Works · Opens in Chapter 24 · Reward: fire-resistant gear*
 
-*(Continues 24(d). The three foundry workers who walked out of the furnace
+*(Continues 24(d), if the three were thrown in. The three foundry workers who walked out of the furnace
 unburned are Concord labourers, not of the 412. They don't know what they
 saw.)*
 
@@ -457,7 +457,7 @@ the party's fire-resistant gear. In Act IV they're on the Gathering Field ridge.
 
 > **CHOICE**
 > 1. Tell her. → *(The LEAD says it. She repeats it.)* · Harvest +3
-> 2. "Nebuchadnezzar said he looked like the Son of God." → **FIRST FOUNDRY WORKER:** "Who's Nebuchadnezzar?" *(beat)* "...Tell me the whole story. From the start." · Harvest +3 [S] Dan 3:25
+> 2. "Nebuchadnezzar said he looked like the Son of God." → **FIRST FOUNDRY WORKER:** "I know the story. I never thought I'd be in it." *(beat)* "...Tell it again. From the start." · Harvest +3 [S] Dan 3:25
 
 [ITEM] **Furnace-Walker's Sandals.** Immune to burn.
 
@@ -507,6 +507,9 @@ now sharing it.)*
 *(If the party kept their oil, the travellers don't come. The party's lamps
 don't go out. The dark is just dark, and they walk through it.)*
 
+*(If the party traded for oil, the travellers make their own way; the party's
+lamps hold, and there is no Endless Lamp.)*
+
 [ITEM] *(If shared)* **The Endless Lamp.** It doesn't run out. No one can say
 why. [S] Matt 25:1-13
 
@@ -517,7 +520,7 @@ why. [S] Matt 25:1-13
 *Act III · Varies · Opens in Chapter 24 (if Tamsin joined) · Reward: Tamsin's ending card*
 
 *(Tamsin and Veyla in the same party. Peter asked how many times. Jesus said
-seventy times seven, or seventy-seven; the old copies differ. Tamsin chose the
+seventy times seven, or seventy-seven; the translations differ. Tamsin chose the
 smaller number, because she likes a number she can count to.)* [S] Matt 18:21-22
 
 [SYSTEM] **Tamsin's Seventy-Seven.** Each time Tamsin is asked to forgive Veyla,
@@ -549,7 +552,7 @@ can bring out of it.)* [S] John 10:3
 
 | Realm | Count | Named in the script |
 | --- | --- | --- |
-| The Gates of Hades | 12 | Hannah (red shawl), Widow Ada (the bucket rope), and ten others who each have one line in 21(g) |
+| The Gates of Hades | 12 | Hannah (red shawl), Widow Ada (the bucket rope), and ten others who each have one line in 21(l) |
 | Sheol | 96 | Farmer Joel (counting), Pell or Calder (whoever wasn't saved), the woman Bethan (S-03), the twenty letter-writers |
 | The Great Chasm | 54 | The worker on the winch's family; the Venns' neighbours |
 | Gehenna | 71 | The twenty-six children of Harrowmere (Pip, the baker's twins, Eli, Hester and the rest), their minders |
@@ -558,7 +561,7 @@ can bring out of it.)* [S] John 10:3
 | The Shore | 73 | Tobin Venn, Maren's mother, Farmer Joel's wife, the last pens |
 | **Total** | **412** | |
 
-**Running totals before each realm:** Gates 12 · Sheol 108 · Chasm 162 ·
+**Running totals after each realm:** Gates 12 · Sheol 108 · Chasm 162 ·
 Gehenna 233 · Abyss 281 · Tartarus 339 · Shore 412.
 
 *(Tobin is alive on the Shore only if 300 or more were rescued before it: that
@@ -586,4 +589,7 @@ needs at least 300 of the 339 from the first six realms.)*
 | The Hundredth Sheep | I to IV | S-04 in [Chapter 33](../fellowship/33-secret-fellowship.md) |
 | Rejoice With Me | III | S-03 in [Chapter 33](../fellowship/33-secret-fellowship.md) |
 | The One You Didn't Choose | III | S-06 in [Chapter 33](../fellowship/33-secret-fellowship.md) |
-| Five Loaves, Gleaner's Kindness, The Siege of Ebenhold, Nehemiah's Wall, Salt That Lost Its Saltiness, Arena Ranks, The Thirty-Seven, Grav-Chariot Races, The Bones Live, Adullam's Outlaws | II to IV | [Chapter 36](36-more-side-stories.md) |
+| Five Loaves | I | [Chapter 5](../act1/05-ashgate-and-the-lake.md), 5(f) |
+| Ys's Psalm | III | S-07 in [Chapter 33](../fellowship/33-secret-fellowship.md) |
+| The Eleventh Hour | III to IV | [Chapter 31](../branches/31-the-babylon-path.md), the Babylon path |
+| Gleaner's Kindness, The Siege of Ebenhold, Nehemiah's Wall, Salt That Lost Its Saltiness, Arena Ranks, The Thirty-Seven, Grav-Chariot Races, The Bones Live, Adullam's Outlaws, The Wedding at Megiddo's Edge, The Last Ledger Match | II to IV | [Chapter 36](36-more-side-stories.md) |

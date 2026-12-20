@@ -2,7 +2,7 @@
 
 Act II · Both routes · About 2 hours · Story dungeon 9 (Aurelion's undercity, burning) · End of Act II
 
-> **Sources.** [S] Rev 12:7-12 (war in heaven; Michael and his angels; the dragon cast out into the earth; "woe to the inhabiters of the earth") · [S] Rev 7:2-3 (the angel with the seal of the living God; "Hurt not the earth... till we have sealed the servants of our God in their foreheads") · [S] Rev 18:4 ("Come out of her, my people") · [S] Rev 17:16 (the ten horns hate the whore and burn her with fire) · [S] Rev 18:10, 18:17-19 (in one hour; the merchants and shipmasters weep) · [G] the orbit-docks, the burner engine, the one-hour clock, Hesper's choice, Juno's rescue, the companion Mark scenes, the Gates at the end
+> **Sources.** [S] Rev 12:7-12 (war in heaven; Michael and his angels; the dragon cast out into the earth; "woe to the inhabiters of the earth") · [S] Rev 7:2-3 (the angel with the seal of the living God; "Hurt not the earth... till we have sealed the servants of our God in their foreheads") · [S] Rev 18:4 ("Come out of her, my people") · [S] Matt 16:18 (the gates of hell) · [S] Rev 17:16 (the ten horns hate the whore and burn her with fire) · [S] Rev 18:10, 18:17-19 (in one hour; the merchants and shipmasters weep) · [G] the orbit-docks, the burner engine, the one-hour clock, Hesper's choice, Juno's rescue, the companion Mark scenes, the Gates at the end
 
 ---
 
@@ -207,7 +207,7 @@ order to kill. [G]
 
 ### Juno
 
-{If Juno is in the party}
+{If Juno is in the party, and her Resolve is above 0}
 *(The marine barracks, burning. Marines run past them. Juno stops in the
 barracks yard and looks up at the seven seraphs pouring fire on the city she
 swore to protect.)*
@@ -223,6 +223,12 @@ swore to protect.)*
 **JUNO:** Fine. *(beat)* Fine. Down. *(she says it like an order she's chosen to follow)*
 
 *(Juno Resolve +10. Her Counsel now pulls toward Not One Lost.)*
+{End}
+
+{If Juno is in the party, and her Resolve is 0}
+*(The marine barracks, burning. Juno doesn't stop. She doesn't look up at the
+seraphs. She walks through the yard toward the docks as if she's already been
+given an order.)*
 {End}
 
 {If Juno is a rival (the party chose Sable)}
@@ -248,6 +254,8 @@ Choose" will find her later.)*
 
 ### Doran (third fight)
 
+{If `doran_spared_2`}
+
 *(A burning plaza on the way to the docks. Doran Vask stands in the middle of it,
 alone, his warders gone, his coat scorched. He watches the seraphs pour fire on
 the city. When he sees the party, he raises his spear out of habit, and then
@@ -264,8 +272,9 @@ seems not to know why.)*
 > **CHOICE** Doran, beaten a third time, in the burning plaza.
 > 1. **Spare him.** → sets `doran_spared_3` · Harvest +3 · **DORAN:** *(kneeling in the ash, not looking up)* "Three times." *(beat)* "Get out of my city." *(He stays kneeling as they go.)*
 > 2. **Kill him.** → Harvest −5 · Doran's hidden recruitment is lost
+{End}
 
-[SYSTEM] *(Nothing.)* *(If all three are spared and the party has prayed for him
+*(If all three are spared and the party has prayed for him
 at a campfire, Fellowship F-21 "Pray for the hunter," Doran's road is open in
 Gehenna. The game never says so.)*
 
@@ -339,9 +348,9 @@ Somewhere very far down, heat. The sound of a great gate, groaning.)*
 
 **ILKA:** *(at the edge, looking down)* The gates. Joss said there's a gate.
 
-**RHYS:** "The gates of Hades."
+**RHYS:** "The gates of hell."
 
-**ILKA:** *(she looks at him, surprised he knows it)* "...shall not prevail."
+**ILKA:** *(she looks at him, surprised he knows it)* "...shall not prevail against it." [S] Matt 16:18
 
 {If Pell}
 **PELL:** *(with a lamp she's built from a Concord power cell)* We're going down, right? Tell me we're going down. *(beat)* Calder's down there. He'll have finished the tune by now.

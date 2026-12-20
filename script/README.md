@@ -29,6 +29,8 @@ them, and a repeatable one-liner after each conversation.
 | `[CARD]` | A full-screen caption card |
 | `[BATTLE]` | A fight starts. The line names the fight. |
 | `[CODEX]` | A codex entry unlocks |
+| `[ITEM]` | An item, recipe or key item is gained |
+| `[PARTY]` | A character joins or leaves the party |
 | `[SYSTEM]` | A tutorial or system message |
 
 ### Tags: scripture, tradition, invention

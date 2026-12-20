@@ -41,7 +41,7 @@ floor of gold, laughing.)*
 
 **HANNA:** *(not seeing the lead; she never sees them)* Rejoice with me! Rejoice with me! *(she sweeps)* They brought me every coin. Every one.
 
-**THE WARM VOICE:** You did that. Fifty coins, one at a time, on your knees in the ash. *(beat)* Look how happy she is. That's a heaven. A small one. You built it.
+**THE WARM VOICE:** You did that. Every coin you found, one at a time, on your knees in the ash. *(beat)* Look how happy she is. That's a heaven. A small one. You built it.
 
 *(If the lead pickpocketed anyone: a street of locked doors in the rain. A man
 in each doorway, patting his empty pockets, over and over.)*
@@ -55,6 +55,7 @@ field.)*
 
 **THE WARM VOICE:** One sentence. That's all it took. One sentence in a queue in Port Cassia.
 
+{Rhys route}
 *(A bunkroom in a starship, burning. DACE TOLLIVER, holding a lever.)*
 
 {If Rhys stayed with Dace in Chapter 01}
@@ -63,6 +64,7 @@ field.)*
 
 {If Rhys ran}
 **DACE:** *(alone, holding the lever)* He'll come back. *(beat)* He won't. *(beat)* That's all right. I told him to go.
+{End}
 {End}
 
 *(Bram's goat pen, and Hannah in her red shawl. The marking officer from the
@@ -163,7 +165,7 @@ into the real world above.)*
 them. He stops. He looks at the lead for a long moment. Then he nods, once, and
 walks on, out of his street of locked doors.)*
 
-{If Rhys stayed with Dace}
+{If Rhys route and Rhys stayed with Dace}
 *(Dace walks past, out of the burning bunkroom. He stops. He grins at the lead.
 He salutes, badly. He goes.)*
 {End}
@@ -175,9 +177,9 @@ way you touch a grandchild's.)*
 
 *(The lead is alone in the empty, breaking realm. Then they're in the dark of
 Tartarus again, by the party's fire, as if they had only walked away for a
-minute. Ilka looks up.)*
+minute. The CO-LEAD looks up.)*
 
-**ILKA:** Where did you go?
+**CO-LEAD:** Where did you go?
 
 **LEAD:** *(sitting down)* Somewhere I didn't belong.
 

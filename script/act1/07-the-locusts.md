@@ -64,7 +64,7 @@ Maren, unstung because she was under a cart, bringing water to everyone.)*
 
 **RHYS:** What does it look like?
 
-**ILKA:** I don't know. Nobody does. It hasn't happened yet. *(beat)* And their power is to hurt men five months.
+**ILKA:** I don't know. Nobody does. It hasn't happened yet. *(beat)* "And their power was to hurt men five months."
 
 **RHYS:** Five *months?*
 

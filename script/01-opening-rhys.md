@@ -30,7 +30,7 @@ his head on the bunk above.)*
 {End}
 
 {If Prelude flag `gift_story`}
-**RHYS:** *(to himself, pulling on his boots)* "A river nobody built."
+**RHYS:** *(to himself, pulling on his boots)* "A river older than the Concord."
 
 **DACE:** What?
 
