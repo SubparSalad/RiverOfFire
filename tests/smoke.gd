@@ -765,12 +765,14 @@ func _test_camp_menu() -> void:
 	await get_tree().process_frame
 	var hb_skill: Button = menu._content.find_child("skill_hammer_and_anvil", true, false)
 	var sp0 := int(GameState.party["rhys"]["sp"])
+	# The press rebuilds the page and frees this button, so note it was found first.
+	var found_skill := hb_skill != null
 	if hb_skill:
 		hb_skill.pressed.emit()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var focused := menu.get_viewport().gui_get_focus_owner()
-	check(hb_skill != null and GameState.skill_rank("rhys", "hammer_and_anvil") == 1 and int(GameState.party["rhys"]["sp"]) == sp0 - 10,
+	check(found_skill and GameState.skill_rank("rhys", "hammer_and_anvil") == 1 and int(GameState.party["rhys"]["sp"]) == sp0 - 10,
 		"the Skills page raises a rank for SP (rank %d, SP %d -> %d)" % [GameState.skill_rank("rhys", "hammer_and_anvil"), sp0, int(GameState.party["rhys"]["sp"])])
 	check(focused != null and String(focused.name) == "skill_hammer_and_anvil" and focused.is_inside_tree(),
 		"the Skills page keeps focus on the skill just raised (%s)" % (String(focused.get_path()) if focused else "nothing focused"))
