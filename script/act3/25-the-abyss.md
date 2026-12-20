@@ -177,11 +177,11 @@ die.)*
 
 **ILKA:** *(very quietly, not unkindly)* "And in those days shall men seek death, and shall not find it; and shall desire to die, and death shall flee from them."
 
-**RUSK:** *(reaching toward the lead)* Do it. You've got a sword. *Do it.*
+**RUSK:** *(reaching toward the lead)* Do it. You've got a weapon. *Do it.*
 
 > **CHOICE** Rusk begs to be killed.
 > 1. "No." Give him water. → Harvest +3 · **RUSK:** *(drinking, sobbing)* "Why. Why would you." · Calder/Grael Affection +2
-> 2. Try to kill him. → The blow lands and does nothing. He doesn't die. Rev 9:6. · Harvest −2 · Tamsin Affection +1 · Ys: "It did not work, Ensign. It is not permitted to work."
+> 2. Try to kill him. → The blow lands and does nothing. He doesn't die. Rev 9:6. · Harvest −2 · Tamsin Affection +1 · Ys: "It did not work. It is not permitted to work."
 > 3. Walk away. → no change
 
 *(Rusk's frame fires its thrusters. He goes up, through the smoke, through the
@@ -205,7 +205,7 @@ crowned figure on its spur, still watching the shaft.)*
 
 **YS:** I have dropped a sensor. It is still falling. *(beat)* It has been falling for four hours.
 
-**AMOS:** "The deep." The spirits in Luke eight begged not to be sent there. *(beat)* Whatever's below the Abyss, the demons are afraid of it.
+**AMOS:** "The deep." The spirits in Luke eight begged not to be sent there. *(beat)* That's here. This is the deep they were afraid of. *(beat)* And Peter names a place below it.
 
 **ILKA:** *(staring into the smoke)* Then that's where we're going.
 

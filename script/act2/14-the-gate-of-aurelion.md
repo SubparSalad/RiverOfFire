@@ -228,7 +228,7 @@ secret scene "A Message Never Sent.")*
 {Rhys route}
 *(The refugee quarter: a cramped Concord lodging block for the unmarked, by the
 city's waste plants. The party sleeps. Rhys can't. A knock at the door, very
-late. A woman in a hooded coat, fifties, grey hair escaping, hands stained with
+late. A woman in a hooded coat, forties, grey hair escaping, hands stained with
 solder. HESPER LYLE. She looks behind her before she comes in.)*
 
 **HESPER:** Don't say my name out loud. They've wired half the quarter.
@@ -249,7 +249,7 @@ solder. HESPER LYLE. She looks behind her before she comes in.)*
 
 **HESPER:** Why do they pray. You've been with them, what, six months? You're the cleverest pupil I ever had. What have you found among them? *(beat)* I'm asking as an engineer. Give me data.
 
-**RHYS:** *(slowly)* A man cast a thing out of a girl. A thing that threw me through a wall when I tried. A boy's lunch fed two hundred people and Ys couldn't count it. An old soldier told a weeping woman he didn't know why her baby was stung, and it helped more than anything I've ever heard a Concord doctor say. *(beat)* And a man on a wall told Ilka to get up off her knees, and the whole hill lit up like day, and Ys says the light had no source.
+**RHYS:** *(slowly)* A girl cast a thing out of a man. A thing that threw me through a wall when I tried. A boy's lunch fed two hundred people and Ys couldn't count it. An old soldier told a weeping woman he didn't know why her baby was stung, and it helped more than anything I've ever heard a Concord doctor say. *(beat)* And a man on a wall told Ilka to get up off her knees, and the whole hill lit up like day, and Ys says the light had no source.
 
 **HESPER:** *(very still)* No source.
 
@@ -265,6 +265,7 @@ solder. HESPER LYLE. She looks behind her before she comes in.)*
 > 1. "Come and meet them. In daylight." → **HESPER:** "Not yet. *(beat)* Not yet. But I'll come back." · Hesper Affection +3 · sets `hesper_trust_1`
 > 2. "Break it. From inside." → **HESPER:** "If I'm caught, they'll mark me and use me. If I'm not, it'll only slow it down." **RHYS:** "Then slow it down." · Hesper Affection +2 · sets `hesper_sabotage`
 > 3. "I don't know. I'm still asking the same question." → **HESPER:** *(beat; she smiles)* "That's the first honest answer anyone's given me in eight years." · Hesper Affection +4 · sets `hesper_trust_1`
+> 4. "I can't trust anyone in a Concord coat. Not any more." → **HESPER:** *(beat; she pulls the hood back up)* "No. I suppose you can't." *(She turns for the door.)* · Hesper Affection −2 · sets no flag: Hesper's trust is not earned, and in Chapter 20 Rhys finds her too late
 
 **HESPER:** *(at the door)* The Ten are the Decarchy. You've worked that out. The seraphs are projections from orbital platforms. I helped design the optics. *(beat)* Corve's hospital-ship docks at the spire next week. She's going to offer a cure. Go and watch. Watch what she asks for in return.
 

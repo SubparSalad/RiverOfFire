@@ -32,7 +32,7 @@ Nothing is in it. It is waiting.)*
 the false prophet. His mother.)*
 
 {If Doran is in the party}
-**DORAN:** *(very still)* I've sent people to Concord prisons for twenty years. *(beat)* I never once thought about where the Concord would end up.
+**DORAN:** *(very still)* I've sent people to Concord prisons for twelve years. *(beat)* I never once thought about where the Concord would end up.
 {End}
 
 [SYSTEM] **The Shore's rule.** Sulfur ground: standing on a cracked patch burns.
@@ -69,7 +69,7 @@ of the lake.)*
 
 **MAREN'S MOTHER:** *(at the bars)* My little girl. Maren. She was in the market. Did she...
 
-**ILKA:** Calder pulled her out. *(or, if Pell was chosen:)* She came out. She's at Ashgate. She's been bringing water to everyone for a year.
+**ILKA:** Calder pulled her out. She's at Ashgate. She's been bringing water to everyone for a year.
 
 ---
 

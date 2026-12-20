@@ -185,22 +185,22 @@ Veyla tears one down and folds it into her sleeve.)*
 **VEYLA:** "House property." *(beat)* I'm going to keep this. I want to remember what I used to cost.
 {End}
 
+{If `doran_spared_1`}
 *(A junction under the shuttle tower. Doran Vask is waiting there with his
 warders, as if he'd known the route all along.)*
 
 **DORAN:** Orrick. Venn. Kade. *(beat)* You spared me at the Lake. I've wondered why every night since. *(he unslings the spear)* It changes nothing.
 
-{If `doran_spared_1`}
 **ILKA:** Then why did you wonder?
 
 **DORAN:** *(beat)* Fight me.
-{End}
 
 [BATTLE] **Doran Vask, Inquisitor** (second of three fights).
 
 > **CHOICE** Doran is beaten again.
 > 1. **Spare him.** → sets `doran_spared_2` · Harvest +3 · **DORAN:** *(not getting up)* "Why? Why do you keep doing this?" **AMOS:** "Because somebody once spared me." *(on Act II's timeline this is before Amos's denial; after Chapter 17 the line becomes "Because I've needed it more than you have.")*
-> 2. **Kill him.** → Harvest −5 · Doran's hidden recruitment is lost
+> 2. **Kill him.** → Harvest −5 · Doran's hidden recruitment is lost · he does not appear again
+{End}
 
 *(The Warden's stamp office. The CHECKPOINT WARDEN, a heavy Concord officer in a
 scanner-plated suit, guards it.)*

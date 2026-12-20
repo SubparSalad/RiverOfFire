@@ -160,7 +160,7 @@ path stay still.)*
 *(Deeper in the hills, a tomb cut far too big. Bones of cattle, a fire pit the
 size of a house. Footprints in the dust, each as long as Amos is tall.)*
 
-**AMOS:** Anakim. There are giants on the Cradle. *(he sounds almost pleased)* There were always giants in the hill country. "And there we saw the giants, the sons of Anak, which come of the giants: and we were in our own sights as grasshoppers."
+**AMOS:** Anakim. There are giants on the Cradle. *(he sounds almost pleased)* There were always giants in the hill country. "And there we saw the giants, the sons of Anak, which come of the giants: and we were in our own sight as grasshoppers."
 
 **RHYS:** Grasshoppers.
 
@@ -214,7 +214,7 @@ eight if Rhys left the crewman in Chapter 01. Each one is a short scene.)*
 
 **SURVIVOR (COOK):** I've been keeping the cold store shut. There's food for a month. I didn't know if anyone was coming. I just kept it shut.
 
-**SURVIVOR (LT. FERRO):** *(pinned in the tactical bay, leg broken, gun raised)* Name. Rank. *(she sees him)* ...Kade. You're four minutes late. *(she lowers the gun and starts laughing, and then she is crying)* Sallow's dead. He stayed on the bridge. He steered us off the town.
+**SURVIVOR (LT. FERRO):** *(pinned in the tactical bay, leg broken, gun raised)* Name. Rank. *(she sees him)* ...Kade. You're four minutes late. *(she lowers the gun and starts laughing, and then she is crying)* Sallow's dead. He stayed on the bridge. He held the bridge to the end.
 
 {If Rhys saved the crewman in Chapter 01}
 **SURVIVOR (CREWMAN PELLAM):** Kade. You came back for me in the corridor. You stopped. Nobody stops. *(beat)* I'd follow you into a hole in the ground, mate.
@@ -295,8 +295,8 @@ She says to come at night. [S] John 3:2 (only foreshadowed) · [G] Hesper
 
 # 6C · ASHGATE · THE ROUTES MEET
 
-*(Back in Ashgate. It has grown: twelve tents now, a new well, the Daystar's
-survivors on one side, farm folk on the other, and, for the first time, they are
+*(Back in Ashgate. It has grown: twelve tents now, a new well, rig workers (and, on Rhys's route, the *Daystar*'s
+survivors) on one side, farm folk on the other, and, for the first time, they are
 sitting at the same fire.)*
 
 {Ilka route}

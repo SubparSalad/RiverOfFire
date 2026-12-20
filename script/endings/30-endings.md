@@ -39,7 +39,7 @@ Harvest Festival, the lead going from door to door.)*
 
 **BRAM AND HANNAH:** *(at the goat pen, together)* We fed the goats!
 
-**MAREN:** *(older; nine now)* I bring water to the new houses. Everyone's still thirsty from down there. *(beat)* I don't think they'll ever stop being thirsty.
+**MAREN:** *(older; eight now)* I bring water to the new houses. Everyone's still thirsty from down there. *(beat)* I don't think they'll ever stop being thirsty.
 
 **JOSS:** *(at the forge)* I don't dream about the gates anymore. *(beat)* I dream about hinges now. Good ones. Gates that open.
 
@@ -164,18 +164,18 @@ same shall drink of the wine of the wrath of God." · Revelation 14:9-10 (KJV) [
 the Shore. See [Chapter 31](../branches/31-the-babylon-path.md).)*
 
 *(Harrowmere is rebuilt, by the companions the lead betrayed. The lead arrives
-at the edge of town on foot, alone, unmarked, a year after the Gathering Field.
+at the edge of town last, behind the others, unmarked, a year after the Gathering Field.
 The epilogue is quiet and grateful. The lead is received fully: the chapel door
 is open, and Amos, if alive, walks out to meet them on the road.)*
 
-**AMOS:** *(if alive)* "Friend, I do thee no wrong." *(beat)* Same wages as the rest of us, it says. Even the ones hired at the last hour. *(beat)* Come in. There's soup.
+**AMOS:** *(if alive)* I said it once already, at Megiddo's Edge. *(beat)* It's still true. *(beat)* Come in. There's soup.
 
 *(The cost stays real. Companions killed on the Babylon path are gone; their
 houses stand empty. The companions the lead betrayed each decide whether to
 forgive. Affection 50 or more: they come to the door. Below: they don't. Each
 gets one line.)*
 
-**ILKA OR RHYS (whoever the lead betrayed, if affection 50+):** *(at the door, a long silence)* ...You came back. *(beat)* I'm still angry. *(beat)* Come in anyway.
+**ILKA OR RHYS (whoever the lead betrayed, if alive and affection 50+):** *(at the door, a long silence)* ...You came back. *(beat)* I'm still angry. *(beat)* Come in anyway.
 
 **[CARD]** "Verily I say unto thee, To day shalt thou be with me in paradise." ·
 Luke 23:43 (KJV) [S] Luke 23:43
@@ -193,12 +193,17 @@ seven at the front of the armies. Then heaven opens.)*
 *(The epilogue is told by the companions the lead fought, rebuilding Harrowmere
 without them. The lead's name is not said in it.)*
 
+{If the co-lead survived the Abyss. Otherwise Ys narrates the same lines.}
 **ILKA OR RHYS (the co-lead, narrating):** We rebuilt the town. All of it. *(beat)* There's one house nobody lives in. We keep it swept. We don't know why. *(beat)* Hanna says it's for whoever comes home. *(beat)* Nobody's coming.
+{End}
 
 **[CARD]** "These have one mind, and shall give their power and strength unto the
 beast... and the Lamb shall overcome them." · Revelation 17:13-14 (KJV) [S] Rev 17:13-14
 
-*(Silent credits. No Layer 4.)*
+*(Silent credits. Then Layer 4: the city still comes down, over the field the
+lead was crowned on.)*
+
+→ Layer 4.
 
 ## You Will Be Like God
 
@@ -215,6 +220,8 @@ on the throne goes out.)*
 throne, cracked, in the ruined temple, with the sun coming out over it.)*
 
 **[CARD]** "...shewing himself that he is God." · 2 Thessalonians 2:4 (KJV) [S] 2 Thess 2:4
+
+→ Layer 4.
 
 ## In His Image
 
@@ -261,6 +268,17 @@ is the highest in the party and above 70.
 *(A still image of the companion, alone, somewhere grey. No music. No text but
 their name. Then the next card.)*
 
+### The Babylon path's changes
+
+*(After The Eleventh Hour, Layer 3 plays with these changes. One Hour of Kings
+has no Layer 3: its epilogue is the whole of it.)*
+
+- **Companions killed on the Babylon path:** no card. Their houses in Harrowmere stand empty, swept.
+- **Juno and Hesper:** they took the Mark at the lead's side, so each gets a silent card. Under the name, one more word than usual: "Unknown."
+- **Doran:** "Unknown," unless he followed the lead up from the Shore (31(h)). Then a full card: Doran on the Harrowmere road at dawn, sightless, a stick in his hand, walking toward the town and not yet arrived.
+- **Tamsin, the rival:** if she knelt in the sulfur in 31(e), her card shows her at the Bethabara waystone, scratching a tally. The count has reached seventy-seven. [T] continuity C12
+- **The companions the lead betrayed:** their usual epilogues, with one change. Each one leaves a chair at the table for the lead. Those with affection under 50 leave it empty and don't explain.
+
 ### Rhys and Ilka · The wedding
 
 *(Rebuilt Harrowmere, the chapel, spring. Amos officiates; under Through Fire, he
@@ -278,6 +296,14 @@ hand very tight.)*
 **ILKA:** *(at the altar, before the vows, with her mother's book)* I'm going to read two psalms. *(beat)* The first one's eighty-eight. It ends in the dark. *(she reads the last verse)* "Lover and friend hast thou put far from me, and mine acquaintance into darkness." *(beat)* And the second one's thirty. *(she reads)* "Weeping may endure for a night, but joy cometh in the morning." *(beat)* "Thou hast turned for me my mourning into dancing." *(beat; to Rhys, smiling)* You can't dance. I've seen you try.
 
 **RHYS:** I'll learn.
+{End}
+
+{If S-04 "The Hundredth Sheep" was seen}
+**ILKA:** *(either route; afterwards, at the chapel door, looking up at the hill
+where the graves are)* My mother's going to like you. *(beat; she hears herself)* Going to. *(beat)* Yes.
+
+*(In Ilka's other epilogues the same rule holds: once, she speaks of her mother
+in the future tense.)*
 {End}
 
 ### Rhys and Veyla
@@ -389,7 +415,7 @@ beside it and counts its legs. Four.)*
 | --- | --- |
 | Pell (Calder chosen) | Pell leads the rescued of Sheol up the crane line, shouting names. In the epilogue, her walking machine stands in Harrowmere's square, retired, with flowers in its horn. |
 | Calder (Pell chosen) | Calder sings at the head of the rescued of Sheol as they climb. In the epilogue, he sings in the chapel, all the way to the end of every tune. |
-| Juno or Sable (not chosen) | "Unknown," unless "The One You Didn't Choose" was seen; then a full scene: Juno running the refugee docks at Port Cassia, or Sable running a bread line, "for no reason at all." |
+| Juno or Sable (not chosen) | "Unknown," unless "The One You Didn't Choose" was seen; then a full scene: Juno running the water queue at Aurelion's Ring Gate ruins, or Sable running his free stall there, "for no reason at all." |
 | Veyla (Tamsin chosen) | Veyla stays in Gehenna's ruins and gets people out of the foundries until there are none left. |
 | Tamsin (Veyla chosen) | Tamsin hunts Captain Varo across the Cradle. If Veyla's affection with the lead reached 70, Tamsin's card ends with her lowering her bow at the last moment. If not, it ends before we see. |
 
@@ -403,8 +429,9 @@ GRAVITY. Fresh flowers on it.)*
 
 # Layer 4 · The last image
 
-*(Every ending except The Second Death, One Hour of Kings and You Will Be Like
-God closes on the same shot.)*
+*(Every ending except The Second Death closes on the same shot, as the story
+bible says. After One Hour of Kings and You Will Be Like God it comes without
+the lead: the city comes down on a world they are not in.)*
 
 *(The sky over the Cradle. Sun. Then something coming down out of the sky that is
 not a ship, not a star, not a seraph: a city. Light like jasper, clear as

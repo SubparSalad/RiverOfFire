@@ -1,57 +1,21 @@
 # 36 · More Side Stories
 
-The rest of the content scope's hand-written quests: the harvest towns, Ebenhold's walls, Vesper's games, the Valley of Dry Bones and the Cave of Adullam
+The rest of the content scope's hand-written quests: the harvest towns, Ebenhold's walls, Vesper's games, the Valley of Dry Bones, the Cave of Adullam, and Megiddo's Edge
 
-> **Sources.** [S] John 6:5-13 (a lad with five barley loaves and two small fishes; "what are they among so many?"; twelve baskets) · [S] Ruth 2:2-17 (Ruth gleans in Boaz's field; "let fall also some of the handfuls of purpose for her") · [S] Neh 4:7-23 (the builders with a weapon in one hand; the trumpet; "our God shall fight for us") · [S] Neh 3 (the wall built section by section, each family before its own house) · [S] Matt 5:13 (if the salt have lost his savour) · [S] 1 Cor 9:24-27 (so run, that ye may obtain) · [S] 2 Sam 23:8-39 (David's mighty men; Uriah the Hittite, thirty and seven in all) · [S] 2 Sam 23:15-17 (the water of the well of Bethlehem, poured out) · [S] Ezek 37:1-14 (the valley of dry bones; "Prophesy upon these bones") · [S] Job 41 and Isa 27:1 (leviathan, the crooked serpent) · [S] 1 Sam 22:1-2 (everyone in distress, in debt, discontented, gathered to David at Adullam) · [S] 1 Sam 24:4-7 (David cuts Saul's robe and spares him) · [S] 1 Sam 25 (Nabal and Abigail) · [S] 1 Sam 30:24 (as his part is that goeth down to the battle, so shall his part be that tarrieth by the stuff) · [S] 1 Sam 17:40-50 (five smooth stones; the champion of Gath) · [T] the reading of the five loaves as a miracle of multiplication is the church's oldest; the game shows the baskets and leaves the how unspoken · [G] every quest, character and line below
+> **Sources.** [S] Ruth 2:2-17 (Ruth gleans in Boaz's field; "let fall also some of the handfuls of purpose for her") · [S] Neh 4:7-23 (the builders with a weapon in one hand; the trumpet; "our God shall fight for us") · [S] Neh 3 (the wall built section by section, each family before its own house) · [S] Matt 5:13 (if the salt have lost his savour) · [S] 1 Cor 9:24-27 (so run, that ye may obtain) · [S] 2 Sam 23:8-39 (David's mighty men; Uriah the Hittite, thirty and seven in all) · [S] 2 Sam 23:15-17 (the water of the well of Bethlehem, poured out) · [S] Ezek 37:1-14 (the valley of dry bones; "Prophesy upon these bones") · [S] Job 41 and Isa 27:1 (leviathan, the crooked serpent) · [S] 1 Sam 22:1-2 (everyone in distress, in debt, discontented, gathered to David at Adullam) · [S] 1 Sam 24:4-7 (David cuts Saul's robe and spares him) · [S] 1 Sam 25 (Nabal and Abigail) · [S] 1 Sam 30:24 (as his part is that goeth down to the battle, so shall his part be that tarrieth by the stuff) · [S] 1 Sam 17:4-50 (six cubits and a span; five smooth stones; the champion of Gath) · [S] John 2:1-10 (the wedding at Cana; "thou hast kept the good wine until now") · [S] Matt 18:24-27 (ten thousand talents) · [G] every quest, character and line below
 
 These complete the content scope's list of hand-written quests. Proposed
-content (the Thirty-Seven, the Mines of Ophir) is marked **Proposed**, as the
+content (the Thirty-Seven) is marked **Proposed**, as the
 content scope marks it.
 
 ---
 
 ## Five Loaves
 
-*Act I · Kinneret Landing · After Chapter 5 · Reward: Fish and loaves recipe*
-
-*(The lake shore at evening. Refugees from the Dry River, two hundred of them,
-sitting on the shingle. Nobody has eaten since morning. The fisher families have
-nothing left to sell.)*
-
-**OLD ZEBEDEE:** Two hundred mouths. *(beat)* I've got a net with a hole in it and a boat full of nothing.
-
-*(A boy, about eight, pulls at the LEAD's sleeve. He has a cloth bundle.)*
-
-**THE BOY WITH THE BUNDLE:** My mam packed it. *(he opens it: five small barley loaves, two dried fish)* You can have it. *(beat)* It's not very much.
-
-**AMOS:** *(very quietly)* "There is a lad here, which hath five barley loaves, and two small fishes: but what are they among so many?" [S] John 6:9
-
-> **CHOICE** The boy's lunch.
-> 1. "Thank you. Let's give thanks for it and share it out." → Stage 2
-> 2. "Keep it. You'll need it." → **THE BOY WITH THE BUNDLE:** *(disappointed)* "Oh." · the quest ends; the refugees go hungry tonight
-> 3. "It won't go round. We'll find something else." → the party searches the shore for an hour and finds very little · the quest ends
-
-### Stage 2 · The baskets
-
-*(Amos takes the bread and gives thanks over it, the old way. The party starts
-handing it out. The camera stays on the faces, not the hands. There is always
-another piece. Nobody remarks on it while it's happening.)*
-
-*(When everyone has eaten, the boy goes round with the fishers' empty baskets,
-picking up what's left. There are twelve baskets. They're full.)*
-
-**THE BOY WITH THE BUNDLE:** *(staring)* ...That's more than I *had.*
-
-**RHYS:** *(if present, very carefully)* That's not... *(beat)* That's not how food works.
-
-**ILKA:** *(if present)* No. *(beat)* It's how *He* works.
-
-*(The game never shows how. The baskets are just full.)* [T]
-
-[ITEM] **Fish and loaves** recipe (Cooking). **Twelve Baskets** (a stack of
-twelve meals, one-time).
-
-[SYSTEM] Harvest +3.
+*(Scripted once, in [Chapter 5](../act1/05-ashgate-and-the-lake.md), 5(f), where
+Ari brings the five loaves to Kinneret Landing. The earlier draft that stood here
+was folded into that scene: the boy's "That's more than I *had*" and the
+**Twelve Baskets** item now play there.)*
 
 ---
 
@@ -222,9 +186,12 @@ weapon prize.
 **ARENA HERALD SIMME:** *(off-mic)* It counts for the *betting.*
 
 *(If Juno is in the party, the rank-1 champion is a stand-in, Lieutenant Varga,
-and Juno's title is defended against the LEAD in an exhibition. If not, Juno is
-the rank-1 champion herself, in Act II, and the fight is the first time the
-LEAD meets her again after the gate.)*
+and Juno's title is defended against the LEAD in an exhibition.)*
+{End}
+
+{If Juno is not in the party}
+*(Juno is the rank-1 champion herself, in Act II, and the fight is the first
+time the LEAD meets her again after the gate.)*
 {End}
 
 **Rank barks:**
@@ -261,7 +228,7 @@ thirty-seven names on the wall.)*
 [BATTLE] **The Thirty-Seven.** A survival gauntlet of 37 fights, each named after
 one of David's mighty men. Fight 3 is "The Water of Bethlehem": three fighters
 carry water through the party's line, and if the party lets it through, the
-fighter pours it out on the ground, unwanted, as David did. Fight 37 is
+fighter pours it out on the ground, as David did, because men risked their lives for it. Fight 37 is
 "Uriah": he fights alone, honourably, and does not try to win. [S] 2 Sam 23:16
 
 **JOAB'S-SON:** *(at the end)* That's the lot. *(beat)* Here. *(a worn leather purse)* It belonged to the best fighter I ever trained. *(beat)* He was a Hittite, too. Funny, that.
@@ -365,12 +332,112 @@ sample is written here.)*
 - **Floor 1, The Distressed · CHIEF MOLL:** "We're not outlaws. We're just *tired.*"
 - **Floor 2, The Indebted · CHIEF BARRAK:** "Everything costs. Even this conversation. *(beat)* That one's free. Don't tell anyone."
 - **Floor 8, Saul's Robe:** *(the chief is a sleeping giant of a man. The party can strike him or cut a corner off his coat and leave him. If they spare him, he wakes, sees the cut, and follows them out.)* [S] 1 Sam 24:4 · **CHIEF SAUL-OF-THE-CAVE:** "You could have. *(beat)* Why didn't you?"
-- **Floor 9, Nabal's Feast · CHIEF NABAL'S WIFE:** *(she comes after the party with bread and wine and an apology for her husband's insults)* "Don't do anything you'll be sorry for later. *(beat)* He's a fool. His name means fool. I married him anyway." [S] 1 Sam 25:25
+- **Floor 10, Abigail's Gift · CHIEF NABAL'S WIFE:** *(she comes after the party with bread and wine and an apology for her husband's insults)* "Don't do anything you'll be sorry for later. *(beat)* He's a fool. His name means fool. I married him anyway." [S] 1 Sam 25:25
 - **Floor 12, The Brook Besor:** *(half the party stays behind. When the others come back with the spoil, the floor asks who gets a share.)* **AMOS:** *(if present)* "As his part is that goeth down to the battle, so shall his part be that tarrieth by the stuff." *(beat)* Same share. Always the same share. [S] 1 Sam 30:24
 - **Floor 14, Bethlehem's Well:** *(three fighters bring the water through the guarded line. The LEAD can drink it, or pour it out.)* **CHIEF ELEAZAR:** "Men risked their lives for that." *(if poured out)* "...Aye. That's why you can't drink it." [S] 2 Sam 23:15-17
-- **Floor 20, The Champion of Gath:** *(a giant cloned by the Concord from bones found at Gath. Six cubits and a span. The counter is the Five Smooth Stones.)* [S] 1 Sam 17:40
+- **Floor 20, The Champion of Gath:** *(a giant cloned by the Concord from bones found at Gath. Six cubits and a span. The counter is the Five Smooth Stones.)* [S] 1 Sam 17:4, 17:40
 
 **ILKA:** *(if present, at the Champion, loading the sling)* He's not even *real.* *(beat)* They grew him in a vat to prove they could. *(beat)* That's the saddest thing I've ever had to fight.
 
 [SYSTEM] Every recruited chief opens a trainer or a stall at Ashgate's training
 yard. All twenty open the yard's final teacher: every character's last art.
+
+---
+
+## The Wedding at Megiddo's Edge
+
+*Act IV · Megiddo's Edge, the night before the Gathering Field · Reward: Feast Maker's wedding feast (the whole party's Resolve and affection rise)*
+
+*(The square of Megiddo's Edge after dark. Refugee tents up against the walls.
+Under the inn's lamp, a young couple from Ashgate, NOA and BENNET, stand holding
+hands in front of nobody.)*
+
+**NOA:** We were going to wait. *(beat)* For after. *(she looks at the plain, at the fires to the horizon)* We're not waiting.
+
+**BENNET:** There's no bread. There's no wine. There's no one to say the words. *(beat)* We'd still like to do it properly.
+
+> **CHOICE** The wedding.
+> 1. "Then let's do it properly." → Stage 2
+> 2. "After the battle. I promise." → **NOA:** *(nodding, not believing it)* "After." · the quest ends · no change
+
+### Stage 2 · Bread, wine, words
+
+*(Three tasks, in any order, all inside the walls.)*
+
+- **Bread.** Cook a wedding feast at the inn's fire (Feast Maker, any recipe of rank 3 or better). Refugees bring what they have: a sack of barley, a jar of honey, Joss's last tin of fish.
+- **Wine.** The inn has six empty stone jars by the door and no wine. The innkeeper, ODA, has a cask hidden for "the day after", and gives it up only if the LEAD asks for it for someone else. *(Nobody turns water into anything. The game leaves that to Cana.)*
+- **Words.** Someone to marry them.
+
+{If Amos is in the party}
+**AMOS:** *(when asked)* Me? *(beat)* I've buried more people than I've married. *(beat)* ...Yes. Of course yes.
+{End}
+
+{Otherwise}
+**HANNA:** *(when asked, leaning on her broom)* I was married forty-one years. I know the words. *(beat)* I know which ones matter, anyway.
+{End}
+
+### Stage 3 · The feast
+
+*(The square, full. Lamps on strings. The jars filled from Oda's cask. Everyone
+from Ashgate who came up the road is here.)*
+
+**THE ONE WHO MARRIES THEM:** *(Amos or Hanna)* Do you take her? *(beat)* Do you take him? *(beat)* Then that's done, and nothing on that plain can undo it.
+
+*(Bennet kisses Noa. Joss bangs a welding torch on a pan. Hanna cries and
+pretends she isn't.)*
+
+**ODA:** *(tasting from the last jar, puzzled)* That's not my cask. *(beat)* My cask was vinegar. *(beat)* Who keeps the good wine till last?
+
+*(Nobody answers. The game doesn't either.)* [S] John 2:10
+
+{If Rhys and Ilka are both in the party, and their affection is 70 or more}
+*(Across the square, Rhys and Ilka watch the couple dance. Neither says
+anything. Ilka puts her head on his shoulder. He doesn't move for the rest of the
+song.)*
+{End}
+
+[SYSTEM] **Wedding feast.** The whole party's Resolve is restored and every
+companion's affection with the LEAD rises by 3.
+
+---
+
+## The Last Ledger Match
+
+*Act IV · Megiddo's Edge, the inn's back room · Reward: the last rare Ledger card*
+
+*(The back room of the inn. One table. One lamp. At the table, alone, a thin man
+in a Concord merchant's coat, Marked, shuffling a Ledger deck: AUDITOR VESS. He
+came up the ridge road three days ago with a Concord pass, and no one has made
+him leave.)*
+
+**AUDITOR VESS:** The last Ledger master in the Concord. *(beat)* The others are on the plain. Or under it. *(he deals two hands)* One game. You win, you get my rare. I win, you get nothing, and I get to say I won the last game ever played.
+
+{If Sable is in the party}
+**SABLE:** *(sitting down beside the LEAD, unasked)* Vess. *(beat)* You taught me to count cards.
+
+**AUDITOR VESS:** And you cheated me with it. *(beat)* Sit. You can watch.
+{End}
+
+[BATTLE] Mini-game: Ledger vs Auditor Vess (one game). His deck is all ten
+merchant houses' best cards.
+
+{If the LEAD wins}
+**AUDITOR VESS:** *(turning over his last card: a debtor on his knees, ten
+thousand talents in a column of zeroes)* The only card in the deck that can't be
+paid. *(he pushes it across)* Take it. It's no use to me.
+
+[ITEM] **Ten Thousand Talents** (rare Ledger card). Cancels every debt on the
+table. [S] Matt 18:24-27
+{End}
+
+{If the LEAD loses}
+**AUDITOR VESS:** *(raking in the cards)* The last game. *(beat)* I thought it would feel like more. *(The match can be replayed.)*
+{End}
+
+> **CHOICE** After the match.
+> 1. "Come out with us tomorrow. Stay behind the lines." → **AUDITOR VESS:** *(touching his forehead, where the Mark is)* "I made my choice in a queue in Port Cassia. *(beat)* You don't get a second hand." *(He stays at the table.)*
+> 2. Leave him to his cards. → *(He deals himself a hand of patience.)*
+
+{If Sable is in the party}
+**SABLE:** *(outside, quietly)* I'd have been him. *(beat)* One queue. One afternoon. *(beat)* I'd have been him.
+{End}

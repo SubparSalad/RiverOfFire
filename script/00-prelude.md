@@ -78,7 +78,7 @@ screen is seen again in Act II, ruined.)*
 
 > **CHOICE** What does Ilsabet give Rhys before she goes?
 > 1. Her fleet pin. "Look after it. I'll want it back." → sets Prelude flag `gift_pin` (Rhys wears it in the Opening)
-> 2. A story about the Cradle. "There's a river down there that's older than the Concord." → sets `gift_story` (Rhys quotes it at the crash)
+> 2. A story about the Cradle. "There's a river down there that's older than the Concord." → sets `gift_story` (Rhys quotes it in the Opening)
 > 3. Nothing. A long hug. → sets `gift_hug` (Rhys remembers "she smelled like engine oil")
 
 *(A chime. A message panel opens on the wall: COUNCIL SUMMONS · MARSHAL KADE ·
@@ -230,7 +230,7 @@ then green.)*
 
 **TEO:** First time on the Cradle, Marshal?
 
-**ILSABET:** First time anyone's been allowed in thirty years, Teo.
+**ILSABET:** First time anyone but Corr's engineers has been allowed in thirty years, Teo.
 
 **TEO:** My gran says they burn people down there. For reading the wrong book.
 

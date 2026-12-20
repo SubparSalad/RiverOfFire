@@ -64,7 +64,7 @@ stop.)*
 > **CHOICE** The lead draws on Morrow, in front of the whole Concord.
 > 1. "In the name of the people you've sold, stand down." → Party Resolve +3
 > 2. Say nothing. Draw. → no change
-> 3. *(If the lead's Harvest is −40 or lower)* Hesitate. → **MORROW:** *(interested)* "Ah. Not all of you are sure." · Harvest −2 · plants the Babylon offer in 19(f)
+> 3. *(If the lead's Harvest is −40 or lower)* Hesitate. → **MORROW:** *(interested)* "Ah. Not all of you are sure." · Harvest −2 · plants the Babylon offer in 19(g)
 
 **MORROW:** *(sighing)* Very well. *(the shadow gathers around him)* Let everyone see.
 
@@ -136,7 +136,7 @@ it, the way a man sits on a desk to chat.)*
 people gasping at once. Then they start to fall to their knees. Row by row.
 Then the whole Forum is kneeling. On every world.)*
 
-**PERSON IN THE CROWD:** *(on their knees, weeping)* Who is like unto him? Who can make war with him?
+**PERSON IN THE CROWD:** *(on their knees, weeping, echoing Rev 13:4 without knowing it)* Who is like unto him? Who can make war with him?
 
 **ILKA:** *(white; not kneeling; very quietly)* "And I saw one of his heads as it were wounded to death; and his deadly wound was healed: and all the world wondered after the beast."
 
@@ -263,6 +263,16 @@ Mark, waiting.)*
 
 *(Rhys looks at the light in her hand for a long time.)*
 
+{Ilka route}
+*(Ilsabet's eyes go past Rhys to the girl at his shoulder with the shepherd's
+staff. Something in her face flickers, and is put away.)*
+
+**ILSABET:** And you. *(beat)* You've lost someone too. A little one. I can see it on you. *(beat)* The ones the ground took are not lost to me, girl. I know where every one of them is. *(she holds out her other hand)* Take my hand, and I'll bring your brother home. I promise. I don't break promises.
+
+*(Ilka looks at the hand. On this route the offer is hers: if she takes it, Rhys
+does not.)*
+{End}
+
 {If the lead's Harvest is −60 or lower}
 > **CHOICE** Ilsabet's first offer.
 > 1. **Accept.** → **The Babylon path opens.** Go to [Chapter 31](../branches/31-the-babylon-path.md). The lead is not marked yet: Ilsabet promises the mark and a crown "when your kingdom is ready."
@@ -272,6 +282,10 @@ Mark, waiting.)*
 {Otherwise}
 > **CHOICE** Ilsabet's first offer.
 > 1. **Refuse.** → continue below.
+{End}
+
+{Ilka route}
+**ILKA:** *(her hand half lifted; then down)* ...No.
 {End}
 
 **RHYS:** *(stepping back from the barrier)* No.

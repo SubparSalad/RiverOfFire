@@ -31,7 +31,7 @@ here a long time. People throw things at them. Nothing touches them.)*
 
 **YS:** Aurelion's records say they arrived seven months ago, by no recorded shuttle. Before that, reports of them come from the Cradle's roads, going back years. By the oldest report, they have been preaching for twelve hundred and fifty-nine days. *(beat)* There are forty-one reports of people trying to harm them. Every report ends with the attacker burned. No one can say by what.
 
-**STREET VENDOR:** *(to the lead)* Those two? They've ruined the tourist trade for years. Rain hasn't fallen on the garden ring since they came. *(beat)* They say they did it. That they shut the sky.
+**STREET VENDOR:** *(to the lead)* Those two? They've ruined the tourist trade for months. Rain hasn't fallen on the garden ring since they came. *(beat)* They say they did it. That they shut the sky.
 
 *(The Witnesses speak. The avenue goes quiet against its will.)*
 
@@ -274,7 +274,7 @@ hasn't moved since they stood up.)*
 ## 18(f) THE REFUGEE QUARTER · NIGHT
 
 *(Rhys sits outside the lodging block under the open sky. It's raining on
-Aurelion for the first time in seven months. He has his face turned
+Aurelion, still: the first rain in seven months, and it hasn't stopped since they died. He has his face turned
 up to it.)*
 
 **YS:** *(beside him)* Ensign. I have been thinking. *(beat)* That is not unusual. I am always thinking. *(beat)* I have no soul. I am fairly certain of that. I cannot do what you did today.

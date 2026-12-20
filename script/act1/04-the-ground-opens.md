@@ -2,7 +2,7 @@
 
 Act I · Both routes · About 60 minutes · Story dungeon 2 (Harrowmere, swallowed)
 
-> **Sources.** [S] Num 16:31-33 (the earth opens its mouth and swallows people alive; the game borrows the image, not the reason: [G]) · [S] Ps 88:6 (Ilka at the closed ground) · [S] John 11:35 (the shortest verse, Amos's answer) · [G] Harrowmere's swallowing, the 412, the Pell or Calder choice, the market day
+> **Sources.** [S] Num 16:31-33 (the earth opens its mouth and swallows people alive; the game borrows the image, not the reason: [G]) · [S] John 11:35 (the shortest verse, Amos's answer) · [G] Harrowmere's swallowing, the 412, the Pell or Calder choice, the market day
 
 The swallowing is the game's inciting wound. Keep it fast, loud, and then very
 quiet. No music after the ground closes until the next chapter.
@@ -234,7 +234,7 @@ might miss it, a sound that could be voices.)*
 
 **ILKA:** *(she sits back on her heels)* Alive.
 
-**AMOS:** *(coming down the slope, slow)* "And the earth opened its mouth and swallowed them up, with their households." *(beat)* They went down alive. That's how it's written. *(beat)* Alive.
+**AMOS:** *(coming down the slope, slow)* "And the earth opened her mouth, and swallowed them up, and their houses." *(beat)* They went down alive. That's how it's written. *(beat)* Alive.
 
 **RHYS:** That's from your book?
 
@@ -280,7 +280,7 @@ Rescued: **0 / 412**. [S] Num 16:31-33 for the image · [G] the event
 
 **AMOS:** It's dark, girl.
 
-**ILKA:** It's been dark since yesterday. *(she walks)* Count your people. *(beat)* That's what the man in sackcloth said. Count your people.
+**ILKA:** It's been dark for two days. *(she walks)* Count your people. *(beat)* That's what the man in sackcloth said. Count your people.
 
 → **Chapter 05, Ashgate and the Lake.**
 

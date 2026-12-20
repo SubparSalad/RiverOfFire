@@ -28,7 +28,7 @@ Ilsabet's palm.)*
 
 **LEAD:** What kingdom?
 
-**ILSABET:** *(smiling)* Ten chairs. One of them has been empty a long while. *(beat)* Oren's chair is free now, too.
+**ILSABET:** *(smiling)* Ten chairs. Three of them were torn up today. *(beat)* Oren's was one.
 
 {Rhys route}
 **RHYS:** *(very quietly)* You'd give me his chair.
@@ -56,7 +56,7 @@ companion of the Way who is still with the LEAD leaves, one at a time, on the
 steps of the Forum, with the Image above them and marines waiting politely at
 the bottom. No one is arrested. Ilsabet has told the marines to let them go.)*
 
-*(Amos is already gone: he left the party when Harvest fell below −40, in
+*(Amos is already gone: he left after his denial in Chapter 17 and, with Harvest below −40, did not come back, in
 Act II. His absence is the first thing the scene notices.)*
 
 **CO-LEAD:** *(at the barrier, not crossing it)* Amos said this would happen. *(beat)* I told him he was wrong about you.
@@ -79,9 +79,9 @@ bottom, she does.)*
 {End}
 
 {Ilka route}
-**RHYS:** *(formal, a junior officer reporting to a superior he no longer trusts)* I know that woman. I know her voice. *(beat)* She told me she'd be home before my birthday.
+**RHYS:** *(formal, a junior officer reporting to a superior he no longer trusts)* I know that woman. *(beat)* She told me she'd be home before my birthday.
 
-**ILKA:** What?
+**ILKA:** She's your *mother,* Rhys.
 
 **RHYS:** *(he takes off the Concord pin he has worn since the Daystar and puts it on the barrier between them)* I was raised to trust people in white. You taught me not to. *(beat)* I'm sorry you couldn't teach yourself.
 
@@ -145,7 +145,7 @@ in the LEAD's hand, says "for when you're scared", and runs again.)*
 
 **LEAD:** You're the one who taught me how this city works.
 
-**SABLE:** I taught you how to *cheat* it. Not how to *join* it. *(beat)* Before my ledger scene, this is the bit where I'd say "good for you, partner." *(beat)* I paid them all back, four times over. I've got nothing left. *(beat)* You want to know what that feels like? It feels like coming out of her. You should try it.
+**SABLE:** I taught you how to *cheat* it. Not how to *join* it. *(beat)* A month ago, this is the bit where I'd say "good for you, partner." *(beat)* I don't know what I am now. But I'm not buying in. *(beat)* There's a word for walking away from all this. Coming out of her. You should try it.
 
 *(He walks down the steps. At the bottom, unseen by the LEAD, he hands his last
 forged pass to an unmarked woman with a baby.)*
@@ -178,18 +178,12 @@ LEAD. See 31(e).)*
 *(If Veyla joined, Tamsin is already a rival from the oracle-house. On this path
 she comes down to fight the LEAD all the same.)*
 
-### Hesper (Rhys route, if recruited) / Grael (Ilka route)
-
-{Rhys route, if Hesper has already joined}
-*(Hesper doesn't move. She looks at the Image, the thing she helped build, and
-then at Rhys. For a moment she looks as if she will say something about
-sabotage notes. She doesn't. See 31(c).)*
-{End}
+### Grael (Ilka route)
 
 {Ilka route}
 *(Grael has not joined yet: on the Way path he comes down into Act III after
-his people. On the Babylon path he never joins the LEAD. He meets the LEAD in
-Sheol, on the other side.)*
+his people. On the Babylon path he never joins the LEAD. The LEAD never sees
+him again.)*
 {End}
 
 *(The steps empty. The marines at the bottom part to let the last companion
@@ -232,13 +226,13 @@ Marked.)*
 [PARTY] **Doran Vask** joins, as inquisitor. Unconverted.
 
 *(Doran enters in his inquisitor's grey, the long coat, the hands behind the
-back. He has hunted the LEAD three times. He bows exactly as far as the rank
+back. He has hunted the LEAD twice. He bows exactly as far as the rank
 requires and no further.)*
 
-**DORAN:** The Marshal has assigned me to your protection. *(beat)* I tracked you from the Lake to Port Cassia to the docks. *(beat)* I expected to bring you in in chains. I did not expect to be handed you as a superior officer. *(beat)* I find I don't object. You were always the most dangerous of them.
+**DORAN:** The Marshal has assigned me to your protection. *(beat)* I tracked you from the Lake to Port Cassia. *(beat)* I expected to bring you in in chains. I did not expect to be handed you as a superior officer. *(beat)* I find I don't object. You were always the most dangerous of them.
 
-{If doran_spared_1, doran_spared_2 and doran_spared_3 are all set}
-**DORAN:** *(lower)* You spared me. Three times. *(beat)* I've been trying to understand why. *(beat)* I'd hoped it was weakness. It wasn't, was it. *(beat)* Then what is *this?*
+{If doran_spared_1 and doran_spared_2 are both set}
+**DORAN:** *(lower)* You spared me. Twice. *(beat)* I've been trying to understand why. *(beat)* I'd hoped it was weakness. It wasn't, was it. *(beat)* Then what is *this?*
 {End}
 
 *(Doran is never Marked on this path. He is too useful to the Prince to be
@@ -253,13 +247,11 @@ beast." · Revelation 17:12 (KJV) [S] Rev 17:12
 
 ## 31(d) AURELION · THE UPROOTING, SEEN FROM THE DAIS
 
-*(The rest of 19 replays from the other side. The LEAD stands on the dais with
-Ilsabet's household. Morrow's uprooting of the three kings happens in front of
-the LEAD at close range. The killing wound to Morrow's head is struck by a
-companion of the Way from the crowd, as on the Way path, and the LEAD watches
-the Prince fall.)*
+*(The Forum empties. The LEAD stays on the dais with Ilsabet's household, beside
+the three uprooted chairs; Halvard's lies on its side. The rest of this section
+plays from the other side.)*
 
-**MORROW:** *(three days later, walking out healed, passing the LEAD on the stair; he stops)* You're Ilsabet's. *(beat)* Good. I like people who are hungry. *(beat)* You'll have a realm of your own soon. Learn to herd.
+**MORROW:** *(as the Forum empties, the new scar pale from hairline to jaw, passing the LEAD on the stair; he stops)* You're Ilsabet's. *(beat)* Good. I like people who are hungry. *(beat)* You'll have a realm of your own soon. Learn to herd.
 
 > **CHOICE** Morrow, healed, on the stair.
 > 1. Kneel. → Harvest −5 · Juno approves · Doran approves
@@ -332,7 +324,7 @@ CO-LEAD is across the gulf, on the far ledge, with Ys, guiding the swallowed
 along a rope bridge Pell built. The LEAD can see them. They can see the LEAD.
 Neither side can cross.)*
 
-**CO-LEAD:** *(calling across the gulf)* There's still a bridge! *(beat)* There's a great gulf fixed between *them and us,* it says. Not between *you and us.* Not yet! [S] Luke 16:26
+**CO-LEAD:** *(calling across the gulf; paraphrasing on purpose)* There's still a bridge! *(beat)* There's a great gulf fixed between *them and us,* it says. Not between *you and us.* Not yet! [S] Luke 16:26
 
 **DORAN:** *(watching the CO-LEAD)* ...They're shouting *at you.* Not at the dead. *(beat)* Why do they still think you can hear?
 
@@ -382,9 +374,10 @@ wait. "A chair, love. Not that one. That one's taken.")*
 
 *(The bottom of the scaffold, as far down as the Concord got. The command
 platform where, on the Way path, Lucan Rusk stands with his swarm. Rusk is
-dead already: the swarm took him the week before, as it would have. The LEAD
-now holds his harness-frequencies. The locusts hang in the air above the LEAD
-and do nothing at all.)*
+gone already: the swarm turned on him the week before, as it would have, and
+could not kill him. He fled up the shaft. The LEAD now holds his
+harness-frequencies. The locusts hang in the air above the LEAD; the harness
+holds them, for now.)*
 
 *(On the platform, alone except for a lamp, the CO-LEAD.)*
 
@@ -414,11 +407,15 @@ gifts they would have earned with the LEAD. They pray Discernment on the LEAD's
 party every turn.
 
 *(Phase two. The swarm. The LEAD can command the locusts; the locusts do not
-attack the CO-LEAD. "Hurt not... only those men which have not the seal of God
-in their foreheads." The CO-LEAD has the seal. The swarm hovers, and turns
-toward Juno and Hesper instead, the way it turned on Rusk.)* [S] Rev 9:4
+attack the CO-LEAD. "...they should not hurt... but only those men which have not
+the seal of God in their foreheads." The CO-LEAD has the seal: they were sealed
+off-screen at the orbit-docks the night Aurelion burned (20(c), which the LEAD
+never saw). The swarm slips the harness, hovers, and turns on the unsealed:
+Juno and Hesper first, the way it turned on Rusk; then Doran; then the LEAD.
+Every unsealed member of the LEAD's party takes torment damage for the rest of
+the fight.)* [S] Rev 9:4
 
-**HESPER:** *(swatting, then very still)* ...Oh. *(beat)* Oh, that's not a malfunction. They know which of us is Marked.
+**HESPER:** *(swatting, then very still)* ...Oh. *(beat)* Oh, that's not a malfunction. They know which of us isn't sealed.
 
 **JUNO:** *(not moving; holding the line)* Hold your positions. *(beat)* Hold.
 
@@ -430,7 +427,7 @@ burning on its side.)*
 > **CHOICE** The CO-LEAD, beaten, on the platform.
 > 1. Let them go. → the CO-LEAD survives · takes the 48 captives up the scaffold · affection +10
 > 2. Strike. → **the CO-LEAD dies.** They stay dead on every later path. Harvest −30. Ys, from the top of the scaffold, very far away: "...Logged." · The co-lead's epilogue and every scene they would have had are removed.
-> 3. *(Doran only, if doran_spared_1, 2 and 3 are all set)* Order Doran to take them in. → **DORAN:** *(he kneels by the CO-LEAD; he doesn't bind them)* "...I can't." *(beat)* "Someone did this for me. Three times. Someone you used to be." · the CO-LEAD survives and goes · Doran's affection +20
+> 3. *(Doran only, if doran_spared_1 and 2 are both set)* Order Doran to take them in. → **DORAN:** *(he kneels by the CO-LEAD; he doesn't bind them)* "...I can't." *(beat)* "Someone did this for me. Twice. Someone you used to be." · the CO-LEAD survives and goes · Doran's affection +20
 
 {If the CO-LEAD survives}
 **CO-LEAD:** *(standing, picking up the lamp)* I'll be on the Shore. *(beat)* I'll keep it lit.
@@ -457,7 +454,7 @@ escort. He shows the LEAD around the pens like a host.)*
 
 *(Tamsin's third fight is here, among the pens. She is half-beaten, again.)*
 
-**TAMSIN:** *(on one knee in the sulfur)* Seventy-seven times. *(beat)* That's how many times you forgive. The old man in Ebenhold told me. *(beat)* I'm on about seventy-five with *you.* [S] Matt 18:21-22
+**TAMSIN:** *(on one knee in the sulfur)* Seventy-seven times. *(beat)* That's how many times you forgive. The old man in Ebenhold told me. *(beat)* I'm on about seventy-five with *you.* [S] Matt 18:21-22 · [T] the count of seventy-seven (continuity C12)
 
 > **CHOICE** Tamsin, beaten on the Shore.
 > 1. Let her go. → she goes up the road with whichever captives she freed · her rival card changes
@@ -478,7 +475,7 @@ it is a gift.)*
 
 **THE LAST CAPTIVE:** Nobody. *(beat)* I'm just the last one. *(beat)* Let me go.
 
-{If a betrayed companion has affection 70 or more (the CO-LEAD, if alive, comes first; then Pell or Calder; then Sable; then Ys)}
+{If a betrayed companion has affection 70 or more (the CO-LEAD, if alive, comes first; then Sable; then Pell or Calder, if not locked in the pens; then Veyla; then Ys)}
 *(At the far end of the jetty, where the road comes down onto the sulfur, a
 lamp. Someone is standing there, holding it up. They don't come closer. They're
 not allowed: Crane's legion is between them and the LEAD. They just hold the
@@ -547,7 +544,7 @@ The game does not make them villains in this moment.)*
 
 ### Doran
 
-{If Doran's affection is 70 or more, or doran_spared_1, 2 and 3 are all set}
+{If Doran's affection is 70 or more, or doran_spared_1 and 2 are both set}
 *(Doran follows. Not with the LEAD; ten paces behind, the way he once hunted
 them. Halfway up the road from the Shore, at the place where the light of the
 lake falls behind and the light of the surface hasn't come yet, a light comes
@@ -577,14 +574,16 @@ LEAD go all the way up the road. His Babylon-path card in Layer 3 is "Unknown.")
 route, in order. The herding-lamps the LEAD's party left on the walls are
 still burning. The LEAD puts them out, one by one, on the way up.)*
 
+{If the lamp was on the Shore}
 *(At the top, at the rig, the lamp the betrayed companion was holding is
 hanging on the crane hook. No one is with it.)*
+{End}
 
 *(Then, at Megiddo's Edge, the camp of the Way. The companions the LEAD betrayed
 are there. The bible's rule: each decides whether to forgive, by affection.)*
 
 {The CO-LEAD, if alive}
-*(They come out of their tent. They don't run. They walk. "And when he was yet a
+*(They come out of their tent. They don't run. They walk. "But when he was yet a
 great way off, his father saw him, and had compassion." They don't run. But they
 don't stop walking.)* [S] Luke 15:20
 
@@ -613,7 +612,7 @@ until the Rider comes. → Ending: **The Eleventh Hour** (Chapter 30).
 ## 31(i) ONE HOUR OF KINGS
 
 *(The LEAD closes the pen. The captive sits down again on the floor of the pen
-without a word. The lamp at the end of the jetty goes out.)*
+without a word. If a lamp was held up at the end of the jetty, it is lowered and carried away up the road.)*
 
 **CRANE:** *(warmly)* There. *(beat)* That wasn't so hard.
 
@@ -671,11 +670,17 @@ them matter.)*
 fought. They are not even met. The scene ends exactly where the Way path's
 29(g) ends, with the beast and the false prophet taken.)* [S] Rev 19:19-21
 
-*(The LEAD is not shown falling. The camera is on the plain, empty. Then on the
-lamp that the betrayed companion was holding, hanging on a crane hook at the
-top of the Gates, still lit.)*
+*(The LEAD is not shown falling. The camera is on the plain, empty.)*
 
-→ Ending: **One Hour of Kings** (Chapter 30). No Layer 4.
+{If the lamp was on the Shore}
+*(Then on the lamp that the betrayed companion carried up from the Shore,
+hanging on a crane hook at the top of the Gates, still lit.)*
+{End}
+{Otherwise}
+*(Then on the rig at the top of the Gates, the crane hook empty, swinging.)*
+{End}
+
+→ Ending: **One Hour of Kings** (Chapter 30), then Layer 4.
 
 ---
 

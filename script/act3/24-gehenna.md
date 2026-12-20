@@ -33,7 +33,7 @@ Keep moving. Shield each other. Carry the children out.
 
 ## 24(b) THE ROAD · DORAN (hidden)
 
-{If `doran_spared_1`, `doran_spared_2`, `doran_spared_3`, and Fellowship F-21 "Pray for the hunter" was seen}
+{If `doran_spared_1`, `doran_spared_2`, `doran_spared_3`, and `prayed_for_doran` is set (Fellowship F-21, choice 1)}
 *(On the road down, ahead of the party: a column of Concord inquisitors,
 marching into Gehenna. At their head, on foot, in his black coat: DORAN VASK.
 He has come down to hunt the party one last time.)*
@@ -77,7 +77,7 @@ third night:)*
 **DORAN:** Somebody has to put their hands on me. *(beat)* I don't know how I know that. I know it.
 
 > **CHOICE** Who goes to lay hands on Doran, like Ananias? (Any party member present. The chosen character's affection with Doran starts high, and their ending changes.)
-> 1. **Amos** → **AMOS:** *(kneeling)* "Brother Doran." *(beat)* "That's the first time I've said that to a man who arrested me. It won't be the last, I expect." · Amos becomes Doran's Ananias
+> 1. **Amos** → **AMOS:** *(kneeling)* "Brother Doran." *(beat)* "That's the first time I've said that to a man who hunted me. It won't be the last, I expect." · Amos becomes Doran's Ananias
 > 2. **Ilka** → **ILKA:** *(she hasn't prayed since the Chasm; she kneels, hands on his head, and after a long silence)* "...I'm not talking to him right now. *(beat)* But I'll do this." · Ilka becomes Doran's Ananias · Ilka Resolve +5
 > 3. **Rhys** → **RHYS:** "I tried the words once without meaning them. *(beat)* I mean them now." · Rhys becomes Doran's Ananias
 > 4. **Juno** (if present) → **JUNO:** "Officer to officer. *(beat)* Brother." · Juno becomes Doran's Ananias · Juno and Doran's pair epilogue becomes possible
@@ -103,7 +103,7 @@ been scales: and he received sight forthwith." (KJV) [S] Acts 9:18
 
 ## 24(c) THE ROAD · VEYLA AND TAMSIN
 
-{If Tamsin is in the party (Veyla was not chosen)}
+{If Tamsin joined in Chapter 12 (Veyla was not chosen). If she is the one holding the rig, she comes down the crane for this realm alone: the rig-holder heard Veyla's name on the radio.}
 *(A refugee camp in a cave by the road: escapees from the foundries, both the
 swallowed and Concord labourers. Among them, tending a fire, a young woman with
 cropped hair and plain clothes. VEYLA MOURNE. Free.)*
@@ -131,7 +131,7 @@ cropped hair and plain clothes. VEYLA MOURNE. Free.)*
 again and again. Her ending depends on whether she does.
 {End}
 
-{If Veyla is in the party (Tamsin was not chosen)}
+{If Veyla joined in Chapter 12 (Tamsin was not chosen). If she is the one holding the rig, she comes down the crane for this realm alone: the rig-holder heard Tamsin's name on the radio.}
 *(A burning foundry yard. Concord guards lie dead or fleeing. In the middle of
 it, a huntress with a longbow, alone, cutting a captive's chains. TAMSIN REED.
 She looks up at the party. At Veyla.)*
@@ -146,7 +146,7 @@ She looks up at the party. At Veyla.)*
 
 **TAMSIN:** No. *(beat)* I don't walk with her. *(she goes)*
 
-*(Tamsin is a rival. She appears again in the Abyss and on the Shore, always
+*(Tamsin is a rival. She is glimpsed again further down, always
 ahead of the party, always alone, always freeing captives. On the Babylon path,
 she is one of the companions who comes down to fight the lead.)*
 {End}

@@ -193,7 +193,7 @@ clerk's coat sits by it with his back to the party. He doesn't turn round.)*
 
 *(He doesn't turn.)*
 
-**AMOS:** I came down after you. On the crane. *(nodding back at the rig, far above)* I didn't tell the one you left up there who I was. *(beat)* I've been feeding the ones I find. Fish. There are fish in this lake, if you can believe it. Grey ones. Taste of nothing.
+**AMOS:** I came down after you. On the crane. *(nodding back at the rig, far above)* I went down while the one you left up there was asleep. *(beat)* I've been feeding the ones I find. Fish. There are fish in this lake, if you can believe it. Grey ones. Taste of nothing.
 
 *(The party sits around the fire. Amos gives each of them fish and bread. He
 still won't look at anyone. It's the lead who speaks. The player controls the
@@ -269,7 +269,7 @@ and one art from the hotbar for the rest of the realm, until a campfire.
 
 ## 22(i) SHEOL · THE QUIET SAINT
 
-*(A hall of grey glass at the bottom of Sheol. Hundreds of the swallowed sit in
+*(A hall of grey glass at the bottom of Sheol. Dozens of the swallowed sit in
 rows, calm, smiling a little, eyes half shut. Each has a small silver disc behind
 one ear: a Stillwater implant. At the end of the hall, a seraph of soft white
 light, wings folded around itself like a cloak, with a face of perfect peace.

@@ -19,7 +19,7 @@ of the hole comes smoke, thick and black and endless.)*
 beside it, not moving. The maintenance frame with YS in it sits on his chest,
 lens glowing, nudging his chin with one leg.)*
 
-**YS:** Ensign. Ensign. You have been unconscious for six hours. The sun has not risen. I do not know whether that is related.
+**YS:** Ensign. Ensign. You have been unconscious for eleven hours. The sun should have risen. I do not know whether that is related.
 
 **RHYS:** *(coughing)* Ys?
 

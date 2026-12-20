@@ -2,7 +2,7 @@
 
 Two-person scenes at campfires and in towns · Every scene the chapters point to
 
-> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:9-10 (the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] Matt 5:13 (ye are the salt of the earth) · [S] John 19:39 (Nicodemus brought spices) · [S] John 1:28 (Bethabara beyond Jordan) · [S] Rev 16:16 (Armageddon) · [S] Ps 30:5 (weeping may endure for a night) · [S] Gal 6:2 (bear ye one another's burdens) · [S] Mic 7:19 (cast all their sins into the depths of the sea) · [S] Mark 5:4 (no man could tame him) · [S] 1 Sam 16:23 (David's harp; the evil spirit departed) · [S] Exod 35:3 and Ps 92:1 (the sabbath) · [S] Josh 4:6 (what mean ye by these stones?) · [S] 2 Kgs 4:3 (borrow not a few) · [S] John 21:6, 21:11 (the right side of the ship; an hundred and fifty and three) · [S] Gal 6:7 (whatsoever a man soweth) · [S] Matt 18:20 (where two or three are gathered) · [S] 2 Cor 11:14 (an angel of light) · [S] Num 13:30-33 and Josh 14:10-12 (Caleb and the giants) · [S] Ps 23:1 (the LORD is my shepherd) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
+> **Sources.** [S] Acts 2:42 (they continued stedfastly in fellowship, and in breaking of bread) · [S] Luke 15:4-7 (the ninety and nine) · [S] Rev 9:5-6 (five months; men shall seek death, and shall not find it) · [S] 1 Thess 4:16-17 (caught up together) · [S] Ps 139:8-10 (if I make my bed in hell; the wings of the morning; even there shall thy hand lead me) · [S] Matt 6:28-29 (consider the lilies; Solomon in all his glory) · [S] Matt 5:44 (pray for them which despitefully use you) · [S] Mark 5:19 (go home to thy friends) · [S] Luke 3:11 (he that hath two coats) · [S] Luke 22:61-62 (the Lord turned, and looked upon Peter) · [S] Acts 16:25 (at midnight Paul and Silas sang) · [S] Acts 19:19 (the books burned) · [S] Acts 19:13-16 (the sons of Sceva) · [S] Rev 22:8-9 (see thou do it not) · [S] Rev 18:13 (slaves, and souls of men) · [S] John 3:4 (how can a man be born when he is old?) · [S] Matt 26:75 (Peter wept bitterly) · [S] Josh 2:4-6 and Heb 11:31 (Rahab) · [S] Matt 3:4 (locusts and wild honey) · [S] Gen 25:34 (Esau's pottage of lentiles) · [S] Rev 9:7 (crowns like gold) · [S] Phil 2:5-7 (thought it not robbery to be equal with God) · [S] Matt 25:41 (everlasting fire, prepared for the devil and his angels) · [S] Matt 5:13 (ye are the salt of the earth) · [S] John 19:39 (Nicodemus brought spices) · [S] John 1:28 (Bethabara beyond Jordan) · [S] Rev 16:16 (Armageddon) · [S] Ps 30:5 (weeping may endure for a night) · [S] Gal 6:2 (bear ye one another's burdens) · [S] Mic 7:19 (cast all their sins into the depths of the sea) · [S] Mark 5:4 (no man could tame him) · [S] 1 Sam 16:23 (David's harp; the evil spirit departed) · [S] Exod 35:3 and Ps 92:1 (the sabbath) · [S] Exod 31:3 (Bezalel) · [S] Josh 4:6 (what mean ye by these stones?) · [S] 2 Kgs 4:3 (borrow not a few) · [S] John 21:6, 21:11 (the right side of the ship; an hundred and fifty and three) · [S] Gal 6:7 (whatsoever a man soweth) · [S] Matt 18:20 (where two or three are gathered) · [S] 2 Cor 11:14 (an angel of light) · [S] Num 13:30-33 and Josh 14:10-12 (Caleb and the giants) · [S] Ps 23:1 (the LORD is my shepherd) · [S] John 21:15-17 (lovest thou me? feed my sheep) · [S] Ruth 1:16 (whither thou goest) · [S] Luke 19:8 (I restore him fourfold) · [S] Matt 18:21-22 (seventy times seven) · [S] John 3:8 (the wind bloweth where it listeth) · [S] Phil 3:13-14 (forgetting those things which are behind) · [T] whether believers are gathered before or after the tribulation is disputed; F-10 lets Amos hold one view and lose it without the game choosing for the player · [G] every scene
 
 **How Fellowship works** (story bible). In towns and at campfires, the player
 splits the party and walks around to find two-person scenes. Each scene offers
@@ -172,7 +172,7 @@ scratching. Amos has his foot in a bucket of lake water.)*
 > **CHOICE**
 > 1. "Two more months. We can do two more months." → everyone's Resolve +2
 > 2. "Let's count it down. Every night." → *(For the rest of Act I, the campfire shows a tally Ilka scratches on the LEAD's pack.)* · everyone's affection with the LEAD +1
-> 3. "Why would God allow this?" → **AMOS:** *(not offended; tired)* "Book says it's a warning, son. So people would turn. *(beat)* Did you see anybody turn?" · *(silence)* · Harvest +1 (honesty)
+> 3. "Why would God allow this?" → **AMOS:** *(not offended; tired)* "Book says it's a warning. So people would turn. *(beat)* Did you see anybody turn?" · *(silence)* · Harvest +1 (honesty)
 
 ## F-07 "Not a password"
 
@@ -205,7 +205,7 @@ towns on the road are kneeling. Ys is looking up, optics whirring.)*
 
 **ILKA:** What?
 
-**YS:** The seraphs. Every one of them emits at four hundred and eighty cycles. *(beat)* That is a Concord projector frequency. *(beat)* I hummed at that frequency for eleven years.
+**YS:** The seraphs. Every one of them emits at sixty cycles. *(beat)* That is a Concord projector frequency. *(beat)* I hummed at that frequency for eleven years.
 
 **ILKA:** *(slowly)* So they're not angels.
 
@@ -391,7 +391,7 @@ does not belong to him. He has another one folded over his arm.)*
 **SABLE:** It's what it *says.*
 
 > **CHOICE** *(Ilka)*
-> 1. "Give it back to him." → **SABLE:** "He's on another shuttle." **ILKA:** "Then give it to someone who's cold." *(He does, at Aurelion, to a refugee girl, and pretends it was his idea.)* · Sable Affection +2 · Harvest +2
+> 1. "Give it back to him." → **SABLE:** "He's on another shuttle." **ILKA:** "Then give it to someone who's cold." *(If Sable joins, he does, at Aurelion, to a refugee girl, and pretends it was his idea.)* · Sable Affection +2 · Harvest +2
 > 2. Take it. → **SABLE:** *(delighted)* "There she is." · Sable Affection +4 · Harvest −3 · Ys: "Theft. A coat."
 > 3. "Saints don't have nice coats, Sable." → **SABLE:** "Then I'm safe." *(beat; quieter)* "...Do they not?" **ILKA:** "Not the ones I know." · Sable Affection +3 · plants Sable's Zacchaeus scene
 
@@ -434,7 +434,12 @@ sitting on the parapet. He hasn't eaten.)*
 
 **ILKA:** *(carefully)* What do you remember about her? Not the statue. *Her.*
 
+{If Ilsabet won in the Prelude}
 **RHYS:** *(after a while)* She never let me win at Starball. *(beat)* She said I'd know it was real when I beat her.
+{End}
+{If Rhys won in the Prelude}
+**RHYS:** *(after a while)* I beat her at Starball once. *(beat)* She said she never let anyone win. *(beat)* I believed her.
+{End}
 
 > **CHOICE** *(the LEAD; on Ilka's route Ilka speaks, on Rhys's route Ilka answers by Counsel)*
 > 1. "If she's alive, we'll find her. Whatever she is." → **RHYS:** "Whatever she is." *(beat)* "...Yes." · Rhys Affection +3 · Rhys Resolve +2
@@ -478,7 +483,7 @@ their memories. Ilka is washing bandages in the cistern.)*
 
 ## F-19 "By night"
 
-*Rhys and Hesper · Rhys route only · Aurelion, a stairwell in the Kade apartment tower · After Chapter 14, before Chapter 19 · Values: Knowledge, Courage, Curiosity*
+*Rhys and Hesper · Rhys route only · Aurelion, a stairwell in the refugee quarter · After Chapter 14, before Chapter 19 · Values: Knowledge, Courage, Curiosity*
 
 *(Late. A knock on the service door. Hesper Lyle, in a hooded coat, looking up
 and down the hall before she comes in. She hasn't joined; she won't until the
@@ -669,7 +674,7 @@ He will not rejoin; this is the only fire the two of them share in Act III.)*
 
 **CALDER:** *(very grey, holding the clockwork bird Pell gives him)* I sang. Down here. Every night. *(beat)* I don't know who to. Nobody sings back in Sheol.
 
-**PELL:** *(furious, crying)* I *told* them you'd build something stupid and brave. *(beat)* I mean, *I* said *I* would. *(beat)* You were supposed to wait!
+**PELL:** *(furious, crying)* I *told* myself you'd be singing. Every night I told myself. *(beat)* I didn't believe it. *(beat)* You were supposed to wait!
 
 **CALDER:** I did wait. *(beat)* I just sang while I did it.
 {End}
@@ -962,7 +967,7 @@ foundries. Tamsin has been waiting a year for this.)*
 **CALDER:** And I walked past it. *(beat)* I'm not telling you what to do. I'm telling you you're not going alone.
 
 > **CHOICE** *(the LEAD)*
-> 1. "We all go." → *(At the foundries, Tamsin finds Varo chained among the workers he once commanded, half-dead. She cuts his chains. She doesn't look at him.)* · Tamsin Resolve +6 · Calder Affection +4 · the count in "Tamsin's Seventy-Seven" starts
+> 1. "We all go." → *(At the foundries, Tamsin finds Varo chained among the workers he once commanded, half-dead. She cuts his chains. She doesn't look at him.)* · Tamsin Resolve +6 · Calder Affection +4
 > 2. "Let her go alone." → **CALDER:** *(he goes anyway, ten paces behind)* · Tamsin Affection +2
 > 3. "Varo deserves it." → **CALDER:** "Probably. *(beat)* So do I, some days." · Tamsin Affection +3 · Calder Affection −3
 
@@ -1001,7 +1006,7 @@ Ys reads them, one by one. Pell repeats every name.)*
 
 **LEAD:** And the people who end up in it?
 
-**AMOS:** *(very quietly)* Went where it wasn't meant for them. *(beat)* That's the saddest sentence I know. *(beat)* I've got a son out there somewhere.
+**AMOS:** *(very quietly)* Went where it wasn't meant for them. *(beat)* That's the saddest sentence I know. *(if S-05 "The Empty Place" was seen)* *(beat)* I've got a son out there somewhere.
 
 > **CHOICE**
 > 1. "Then we keep pulling people out. As long as there's a door." → **AMOS:** "Aye. As long as there's a door." · Amos Affection +5 · Amos Resolve +4
@@ -1096,14 +1101,21 @@ plain.)*
 
 ## F-43 "Something stupid and brave" / "A song at midnight"
 
-*Pell or Calder (whoever is with the party; both, if both were rescued) · Values: Wonder, Mercy*
+*Pell or Calder (whoever is with the party; both, if Calder was saved at Harrowmere and Pell was found in Sheol) · Values: Wonder, Mercy*
 
 {If Pell}
 **PELL:** I built a thing. For tomorrow. *(beat)* It's stupid.
 
+{If Calder was saved at Harrowmere}
 **LEAD:** Calder said you'd build something stupid and brave.
 
 **PELL:** *(a pause)* ...He *said* that? About me?
+{End}
+{Otherwise}
+**LEAD:** Stupid and brave. That's the best kind.
+
+**PELL:** *(a pause)* ...Yeah. *(beat)* It is.
+{End}
 
 *(She shows it: the clockwork bird, its spoon wings, a Concord drone motor, and
 now, on its back, a tiny lamp.)*
@@ -1183,7 +1195,7 @@ asked to judge.)*
 *Veyla or Tamsin (whoever joined); both, if "Tamsin's Seventy-Seven" reached its end · Values: Forgiveness, Memory*
 
 {If Veyla}
-**VEYLA:** The voice in the Eighth Realm. *(beat)* It sounded like my stone. Exactly. *(beat)* I thought, if I hear it again tomorrow, I'll go back. Just like that. *(beat)* I didn't. In Tartarus. I didn't go back.
+**VEYLA:** The voice in Tartarus. *(beat)* It sounded like my stone. Exactly. *(beat)* I thought, if I hear it again tomorrow, I'll go back. Just like that. *(beat)* I didn't. Down there. I didn't go back.
 
 **LEAD:** You won't tomorrow either.
 
@@ -1223,7 +1235,7 @@ asked to judge.)*
 {End}
 
 {Ilka route, Grael}
-**GRAEL:** *(sitting very close to the fire; he is always cold)* Go home, she said. To your friends. Tell them. *(beat)* I did. *(beat)* Then home went into the ground.
+**GRAEL:** *(sitting very close to the fire; he is always cold)* Go home, she said. To your friends. Tell them. *(beat)* Home was in the ground. *(beat)* So I told Ashgate.
 
 **LEAD:** And you came down after it.
 
@@ -1299,10 +1311,10 @@ counts them.)*
 
 *Rhys and Ys · The* Daystar *wreck · Act I · Rhys route · Values: Grief, Duty*
 
-*(The wreck's bunkroom, where Dace Tolliver held the lever. The bunk is still
+*(The wreck's bunkroom, Dace Tolliver's bunk. It is still
 there. His boots are under it.)*
 
-**YS:** Petty Officer Tolliver. He made me tell him the time in three time zones every morning. *(beat)* He did not need to know it. He liked the sound.
+**YS:** Ensign Tolliver. He made me tell him the time in three time zones every morning. *(beat)* He did not need to know it. He liked the sound.
 
 **RHYS:** He stayed. At the lever. So the pod would go.
 
@@ -1348,7 +1360,7 @@ there. His boots are under it.)*
 *Rhys and Juno · Aurelion, the Avenue of Founders · Act II · only if Juno is in the party · Values: Order, Honesty*
 
 *(The Avenue's statues. One of them is Fleet Marshal Ilsabet Kade, in bronze,
-looking up. Fresh lilies at its foot. Rhys's.)*
+looking up. Dried lilies at its foot, a year old. Rhys's.)*
 
 **JUNO:** I stood guard on this avenue for a year. *(beat)* I saluted her every morning.
 
@@ -1364,14 +1376,23 @@ looking up. Fresh lilies at its foot. Rhys's.)*
 
 *Rhys alone, or Rhys and the LEAD · The Kade apartment · Act II · Values: Memory*
 
-*(The Starball panel. The crown beside RHYS. His mother's score, one point
-higher, beside his.)*
+*(The Starball panel. The crown beside RHYS. His mother's score beside his.)*
 
+{If Ilsabet won in the Prelude}
 **RHYS:** I was seven. I lost by one. *(beat)* She never let me win.
 
 > **CHOICE**
 > 1. Play. → *(Starball. Beat her score by any margin, and the crown moves. Rhys looks at it for a long time.)* **RHYS:** "...Doesn't feel like I thought it would." · Rhys Resolve +3
 > 2. Leave the score as it is. → **RHYS:** "Let her have it. For now." · Rhys Resolve +2
+{End}
+
+{If Rhys won in the Prelude}
+**RHYS:** I was seven. I beat her. *(beat)* She said she never let anyone win. *(beat)* I still don't know.
+
+> **CHOICE**
+> 1. "She didn't let you." → **RHYS:** *(a long look at the crown)* "...No. She wouldn't have." · Rhys Resolve +3
+> 2. Say nothing. → **RHYS:** "I'll ask her. When we find her." · Rhys Resolve +2
+{End}
 
 ## F-55 "Vesper"
 
@@ -1458,7 +1479,7 @@ found in the ruins.)*
 
 **ILKA:** Maybe she was going to.
 
-**RHYS:** *(folding the notes very carefully)* She came to my door, once. At night. I was too scared to let her in. *(beat)* I told her to come back in daylight.
+**RHYS:** *(folding the notes very carefully)* She came to my door, once. At night. She wouldn't come in. *(beat)* I let her go. I should have gone after her.
 
 > **CHOICE** *(Ilka)*
 > 1. "Then we finish what she started." → *(Ys takes the notes. In Act IV they weaken the Image.)* · Rhys Resolve +4
@@ -1707,7 +1728,7 @@ value tags rub against each other. Each opens once both are in the party.)*
 
 **GRAEL:** I know whose they are. *(beat)* I know what it is like inside them.
 
-**AMOS:** Aye. *(beat)* "He brake the bands... and no man could tame him." *(beat)* And then One could. *(beat)* Not with chains. [S] Mark 5:4
+**AMOS:** Aye. *(beat)* "The chains had been plucked asunder by him... neither could any man tame him." *(beat)* And then One could. *(beat)* Not with chains. [S] Mark 5:4
 
 > **CHOICE** *(the LEAD)*
 > 1. "Walk past them with us. We'll be on either side." → Grael Resolve +5 · Amos Affection +2
@@ -1898,7 +1919,7 @@ salutes back.)*
 
 **VEYLA:** When you play, the voices stop. *(beat)* The old ones. In my head. The stone's.
 
-**CALDER:** Saul said that too. About David. "The evil spirit departed from him." [S] 1 Sam 16:23
+**CALDER:** The book says that about Saul. When David played. "The evil spirit departed from him." [S] 1 Sam 16:23
 
 **VEYLA:** *(a breath)* So I'm Saul, in this story. *(beat)* He didn't end well.
 
@@ -2322,7 +2343,7 @@ him.)*
 
 *Rhys and Doran · Rhys route · Act III · Only if Doran joined · Values: Repair, Duty*
 
-**DORAN:** I searched the wreck of the *Daystar* after it came down. *(beat)* I logged the survivors' bunks. *(beat)* Petty Officer Tolliver's boots were still under his.
+**DORAN:** I searched the wreck of the *Daystar* after it came down. *(beat)* I logged the survivors' bunks. *(beat)* Ensign Tolliver's boots were still under his.
 
 **RHYS:** *(very quiet)* I know. I took them.
 
@@ -2443,11 +2464,11 @@ did. They scatter.)*
 
 **ILKA:** I know. *(beat)* I'm sorry. Then home went into the ground.
 
-**GRAEL:** *(shaking his head)* You were right. *(beat)* I went home. I told them. My father wept. *(beat)* I had one week of home. *(beat)* It was the best week.
+**GRAEL:** *(shaking his head)* You were right. *(beat)* There was no home to go to. So I went to Ashgate, and I told them. *(beat)* My father kept bees. I would like to tell him too.
 
 > **CHOICE** *(Ilka)*
 > 1. "We'll get them back. Your father too." → Grael Affection +5 · Grael Resolve +3
-> 2. "Tell me about the week." → *(He does, slowly. Honey. His father's bees. A bed.)* · Grael Affection +6
+> 2. "Tell me about your father." → *(He does, slowly. Honey. The bees on the north slope.)* · Grael Affection +6
 
 ## F-115 "Shiny things"
 
@@ -2625,9 +2646,9 @@ its system comes up with the named companion present.)*
 
 **CO-LEAD:** Do you think anyone's heard us? *(beat)* Down here?
 
-**LEAD:** Ilka says He's here too.
+**LEAD:** The book says He's here too.
 
-**CO-LEAD:** I know what she says. *(beat)* I'm asking what *you* think.
+**CO-LEAD:** I know what it says. *(beat)* I'm asking what *you* think.
 
 > **CHOICE**
 > 1. "I think so." → Resolve +3 · Affection +2
@@ -2808,6 +2829,10 @@ own bread.)*
 - **SABLE:** "The thing that costs you. *(beat)* That's how you know it's not a con."
 - **JUNO:** "Follow orders. *(beat)* The right ones."
 - **GRAEL:** "Help the person in front of you."
+- **VEYLA:** "Whatever doesn't need a charm to work."
+- **TAMSIN:** "Finish it."
+- **HESPER:** "Find out first. Then decide."
+- **DORAN:** "Whatever undoes the most harm."
 
 > **CHOICE**
 > 1. "Thank you." → Affection +3
@@ -2922,13 +2947,13 @@ Rhys laughs, really laughs, for the first time in Aurelion.)*
 
 *Amos and the LEAD · the first Anakim beaten · Values: Courage, Faith*
 
-*(The first giant falls. Ahiman, in the Tombs.)*
+*(The first of the Anakim falls, on a bounty hunt.)*
 
 **AMOS:** *(on his knees, breathing hard)* "We were in our own sight as grasshoppers, and so we were in their sight." *(beat)* The spies said that. About these. [S] Num 13:33
 
 **LEAD:** We beat one.
 
-**AMOS:** Aye. *(beat)* Caleb said "let us go up at once." Forty years later he asked for the giants' mountain. At eighty-five. [S] Num 13:30 · [S] Josh 14:10-12
+**AMOS:** Aye. *(beat)* Caleb said "let us go up at once." Forty-five years later he asked for the giants' mountain. At eighty-five. [S] Num 13:30 · [S] Josh 14:10-12
 
 **LEAD:** Is that a hint?
 

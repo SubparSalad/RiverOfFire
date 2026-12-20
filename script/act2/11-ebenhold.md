@@ -54,7 +54,7 @@ to her. Some don't.)*
 
 **FARM GIRL:** Ilka! Ilka Venn! *(she hugs her)* We thought you went down with the town!
 
-**ILKA:** I was at the crash. *(beat)* Tobin didn't.
+**ILKA:** I got out. *(beat)* Tobin didn't.
 
 **FARM GIRL:** *(holding on)* I know. I'm sorry. I'm so sorry.
 

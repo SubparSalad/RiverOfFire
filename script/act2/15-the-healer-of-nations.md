@@ -99,7 +99,7 @@ soft human voice.)*
 **ILKA:** That's forgetting with a nice bedside manner.
 
 [BATTLE] **Boss: Aelis Corve, the Healer of Nations.** While any patient cable
-is connected, she heals. The party must cut cables (Ys, Pell or Hesper are
+is connected, she heals. The party must cut cables (Ys, Pell or Sable are
 fastest) while fighting. Her seraph disguise absorbs damage.
 
 ---
@@ -160,7 +160,7 @@ the inner city.)*
 
 **ILKA:** Rhys...
 
-**RHYS:** They keep saying it. The thing in the chapel. Halvard. Hesper's message. Now her. *(beat)* Everyone keeps saying it but me.
+**RHYS:** They keep saying it. The thing in the chapel. Halvard. Now her. *(beat)* Everyone keeps saying it but me.
 
 > **CHOICE** What does the lead say to Rhys? (On Rhys's route, Ilka speaks; the player chooses Rhys's answer instead.)
 > 1. *(Ilka route)* "Then say it. Out loud. Once." → **RHYS:** *(beat)* "...I think my mother's alive. And I think she's one of them." · Rhys Affection +4 · Rhys Resolve +3 (honesty)
@@ -203,7 +203,7 @@ Tamsin) in [Fellowship Scenes](../fellowship/32-fellowship.md).)*
 
 **AMOS:** *(at the window, looking at the seraph ring over the city)* One down. Fled. Nine to go. *(beat)* That's still nine.
 
-**YS:** Eight in the sky, and one somewhere in the city, sparking.
+**YS:** Nine in the sky, and one somewhere in the city, sparking.
 
 **AMOS:** Ys.
 
