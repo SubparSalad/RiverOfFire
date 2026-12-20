@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings)
+data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -168,7 +168,8 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/bosses/` | `scripts/data/res/boss_data.gd` | the king's script (`BossGall.NUM`: HP, Ward, phase timings, move power; see `docs/design/tuning.md`) |
 | `data/regions/` | `scripts/data/res/region_data.gd` | `WorldTerrain.REGIONS` (the world map's grid tile, encounter area, opening act, passes, dressing per act, builder) |
 | `data/dressings/` | `scripts/data/res/dressing_data.gd` | `WorldTerrain.DRESSINGS` (a region's look for an act: sky, sun, fog, ground, grass, water, locusts, party lamp) |
-| `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place; the layout stays in the scene's builder) |
+| `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place, and a town's `layout`; a dungeon's layout stays in `field.gd`) |
+| `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's, walls, gates, lamps, trees, grass, exits; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
@@ -176,7 +177,7 @@ reads them as before. Files point at each other by id; the smoke test's
 `[content links]` checks every link (formation enemies, drops, starting gear,
 gifts, chatter speakers, Fellowship pairs, specialty skills, recipe
 specialties, region areas, dressings and passes, and each place's region,
-area, quest, shop, townsfolk and Fellowship place), so a broken id fails CI
+area, quest, shop, townsfolk, Fellowship place and layout, and each town layout's place, keepers, kinds and exits), so a broken id fails CI
 instead of a fight. Dialogue that depends on story flags (town talk, barks, the
 Swallowed) stays in code for now; a line moved into `data/` keeps its place
 in `script/continuity.md`.
@@ -187,7 +188,7 @@ in `script/continuity.md`.
 scenes/              main (title), town, world_map, field (the Gates), battle
 scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
                      Graphics (presets), Sfx, AIDialogue (optional Claude lines)
-scripts/town/        Bethabara and its NPCs
+scripts/town/        Bethabara (built from its data/town_layouts/ file) and its NPCs
 scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
                      (world_streamer.gd), the region base (region.gd) and one
@@ -201,7 +202,8 @@ scripts/data/        content loader, resource scripts (res/), gear, quests, enco
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
-                     and their dressings, towns and dungeons as .tres files
+                     and their dressings, towns and dungeons, town layouts
+                     as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
@@ -241,5 +243,8 @@ tests/               smoke test, screenshot renderer
   itself back in `more` until done. The streamer's `stats` keep the slowest
   step's name. Towns and dungeons are `data/places/` files: the world map
   enters the ones in open regions, and `town.gd` and `field.gd` read their
-  townsfolk, shop, inn, Fellowship, area and chatter from them. Their layouts
-  are still built in those scripts.
+  townsfolk, shop, inn, Fellowship, area and chatter from them. Bethabara's
+  layout now comes from `data/town_layouts/` (`town.gd`'s `_build_world()`
+  builds any town from its file; `EXIT_Z` and `WAYSTONE` stay constants that
+  the smoke test checks against it); the Gates' field is still built in
+  `field.gd`.

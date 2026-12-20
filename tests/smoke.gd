@@ -83,6 +83,7 @@ const SCRIPTS := [
 	"res://scripts/data/res/region_data.gd",
 	"res://scripts/data/res/dressing_data.gd",
 	"res://scripts/data/res/place_data.gd",
+	"res://scripts/data/res/town_layout_data.gd",
 	"res://scripts/data/places.gd",
 	"res://scripts/ui/flame_cursor.gd",
 ]
@@ -111,6 +112,7 @@ func _ready() -> void:
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_town()
+	await _test_town_layout()
 	await _test_recruit_fellowship()
 	await _test_world_map()
 	await _test_world_streaming()
@@ -239,6 +241,7 @@ func _test_content() -> void:
 		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
 		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
 		"places": [Places.PLACES.keys(), ["bethabara", "gates"]],
+		"town layouts": [Content.town_layouts().keys(), ["bethabara"]],
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
 		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
 		"chatter places": [ChatterData.PARTY.keys(), ["town", "world", "gates"]],
@@ -466,6 +469,7 @@ func _test_content_links() -> void:
 		if pl["fellowship"] != "" and Content.fellowship(pl["fellowship"]).is_empty():
 			bad.append("%s: Fellowship place %s" % [id, pl["fellowship"]])
 	check(bad.is_empty(), "every town and dungeon stands in its region and names a known area, quest, shop, townsfolk and Fellowship place (bad: %s)" % [bad])
+	_check_town_layout_links()
 
 
 func _test_scripts_load() -> void:
@@ -949,6 +953,118 @@ func _test_town() -> void:
 	check(toasts.size() >= 1 and (toasts[-1] as Control).anchor_right == 1.0, "the quest toast is centred on screen")
 	town.queue_free()
 	await get_tree().process_frame
+
+
+## Bethabara is built from its layout file (data/town_layouts/bethabara.tres)
+## and stands exactly as the old hand-placed town did: the same pieces,
+## lights and collision, with the inn door, Lydia's counter, the north gate
+## and the waystone where they always stood.
+func _test_town_layout() -> void:
+	print("[town layout]")
+	const Content := preload("res://scripts/data/content.gd")
+	const LayoutData := preload("res://scripts/data/res/town_layout_data.gd")
+	var lay: Dictionary = TownScript.LAYOUT
+	check(Places.PLACES.get("bethabara", {}).get("layout", "") == "bethabara" and not lay.is_empty() and lay == Content.town_layout("bethabara"),
+		"Bethabara's place file names its layout file, and the town reads it")
+	var counts := {}
+	for k: String in ["sky", "grounds", "buildings", "props", "walls", "gates", "lamps", "trees", "grass", "clearings", "exits"]:
+		counts[k] = (lay.get(k, []) as Array).size()
+	check(counts == {"sky": 2, "grounds": 3, "buildings": 8, "props": 3, "walls": 5, "gates": 1, "lamps": 6, "trees": 34, "grass": 2, "clearings": 2, "exits": 1},
+		"Bethabara's layout lists the old town's pieces (%s)" % [counts])
+	var inn: Array = LayoutData.with_role(lay, "inn")
+	var shop: Array = LayoutData.with_role(lay, "shop")
+	check(inn.size() == 1 and String(inn[0].get("keeper", "")) == "hosea" and shop.size() == 1 and String(shop[0].get("keeper", "")) == "lydia",
+		"the layout names Hosea's inn and Lydia's stall")
+	var exits: Array = lay.get("exits", [])
+	var exit_pos := Vector3.INF
+	if exits.size() == 1:
+		exit_pos = exits[0]["pos"]
+	check(is_equal_approx(exit_pos.z, TownScript.EXIT_Z) and LayoutData.waystone(lay) == TownScript.WAYSTONE,
+		"the layout's north gate exit and waystone match the town's EXIT_Z and WAYSTONE")
+
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.2)
+	var missing: Array[String] = []
+	for n: String in ["House0", "House1", "House2", "House3", "House4", "House5", "Inn", "Chapel", "Well", "Stall", "Waystone", "NorthGate", "Tree0", "Tree33"]:
+		if town.get_node_or_null(n) == null:
+			missing.append(n)
+	check(missing.is_empty(), "every building, prop, gate and tree of the layout stands in the town under its name (missing: %s)" % [missing])
+	# Where the old code put them: the inn's door faces the square (east),
+	# Lydia's counter, the north gate's arch and the waystone.
+	var spots := {"Inn/Door": Vector3(-11.42, 1.5, -2.0), "Stall/Counter": Vector3(-2.0, 0.5, -16.3),
+		"NorthGate": Vector3(0, 0, -26), "Waystone": TownScript.WAYSTONE, "Chapel": Vector3(16, 0, -5), "Well": Vector3(0, 0, -2)}
+	var off: Array[String] = []
+	for path: String in spots:
+		var node := town.get_node_or_null(path) as Node3D
+		var want: Vector3 = spots[path]
+		if node == null or node.global_position.distance_to(want) > 0.01:
+			off.append(path)
+	check(off.is_empty(), "the inn door, shop counter, north gate, waystone, chapel and well stand where they stood (off: %s)" % [off])
+	var inn_node := town.get_node_or_null("Inn") as Node3D
+	var chapel := town.get_node_or_null("Chapel") as Node3D
+	check(inn_node != null and chapel != null and is_equal_approx(inn_node.rotation.y, PI * 0.5) and is_equal_approx(chapel.rotation.y, -PI * 0.5),
+		"the inn and the chapel turn their doors toward the square")
+	check(town.lights.size() == 14, "the town keeps its 14 flickering lamplights (%d)" % town.lights.size())
+	# Every solid piece (Npcs are scripted bodies and left out): 7 houses with
+	# the inn (footing and walls), the chapel (5 with its doorway), the well,
+	# the stall's counter, the waystone, 5 wall runs, 2 gate towers, the
+	# gate's arch (2), the block on the road outside and 8 yard trees.
+	var bodies := 0
+	var sum := Vector3.ZERO
+	for b: Node in town.find_children("*", "StaticBody3D", true, false):
+		if b.get_script() == null:
+			bodies += 1
+			sum += (b as Node3D).global_position
+	check(bodies == 40 and sum.distance_to(Vector3(26.8, 74.1986, -183.3)) < 0.05,
+		"the town collides exactly as before: %d solid pieces, positions summing to %s" % [bodies, sum])
+	town.queue_free()
+	await get_tree().process_frame
+
+
+## Each town layout lays out a place that names it back; the keepers it names
+## live in that town, each exit passes a gate of the layout and opens a known
+## scene, and every piece is a kind the town builder knows.
+func _check_town_layout_links() -> void:
+	const Content := preload("res://scripts/data/content.gd")
+	var bad: Array[String] = []
+	for id: String in Places.PLACES:
+		var named := String(Places.PLACES[id].get("layout", ""))
+		if named != "" and Content.town_layout(named).is_empty():
+			bad.append("%s: layout %s" % [id, named])
+	var layouts := Content.town_layouts()
+	var kinds := {"buildings": ["house", "inn", "chapel"], "props": ["well", "stall", "waystone"], "lamps": ["lamp_post"],
+		"trees": ["olive", "oak", "cypress"], "sky": ["city", "beam"]}
+	for id: String in layouts:
+		var lay: Dictionary = layouts[id]
+		var place := String(lay.get("place", ""))
+		var pl: Dictionary = Places.PLACES.get(place, {})
+		if pl.is_empty() or String(pl.get("layout", "")) != id:
+			bad.append("%s: place %s" % [id, place])
+			continue
+		var folks := Content.npcs(String(pl.get("npcs", "")))
+		for list: String in kinds:
+			for e: Dictionary in lay.get(list, []):
+				var kind := String(e.get("style" if list == "buildings" else "kind", ""))
+				if not (kinds[list] as Array).has(kind):
+					bad.append("%s: %s kind %s" % [id, list, kind])
+				var keeper := String(e.get("keeper", ""))
+				if keeper != "" and not folks.has(keeper):
+					bad.append("%s: keeper %s" % [id, keeper])
+		for e: Dictionary in lay.get("grounds", []) + lay.get("walls", []) + lay.get("gates", []):
+			var mat := String(e.get("mat", ""))
+			if mat != "" and not EnvBuilder.SURFACES.has(mat):
+				bad.append("%s: material %s" % [id, mat])
+		var gate_ids: Array[String] = []
+		for g: Dictionary in lay.get("gates", []):
+			gate_ids.append(String(g.get("id", "")))
+		for ex: Dictionary in lay.get("exits", []):
+			var to := String(ex.get("to", ""))
+			if not gate_ids.has(String(ex.get("gate", ""))) or not (to == "world" or to == "town" or not Places.for_location(to).is_empty()):
+				bad.append("%s: exit %s" % [id, ex.get("id", "")])
+	check(bad.is_empty(), "every town layout lays out a place that names it, with known keepers, kinds, materials, gates and exits (bad: %s)" % [bad])
 
 
 ## The slice's recruits each get one Fellowship scene at the inn (script/side/37-slice-recruits.md).

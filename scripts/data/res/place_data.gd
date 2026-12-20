@@ -4,8 +4,9 @@ extends Resource
 ## Places.PLACES from them. The file says where the place stands on the
 ## world map and what walking into it does, and what the place offers once
 ## inside: its townsfolk, shop, inn and Fellowship scenes, or a dungeon's
-## encounter area. The layout itself is still built by the place's scene
-## script (town.gd, field.gd).
+## encounter area. A town's layout is its own file (data/town_layouts/,
+## named in `layout`); a dungeon's is still built by its scene script
+## (field.gd).
 
 ## Place id ("bethabara"). Must match the file name.
 @export var id := ""
@@ -40,6 +41,9 @@ extends Resource
 @export var shop := ""
 @export var inn_cost := 0
 @export var fellowship := ""
+## A town's layout (data/town_layouts/): its buildings, props, walls and
+## gates, lamps, trees, exits and waystone. "" for a dungeon.
+@export var layout := ""
 ## File order (lower first).
 @export var order := 0
 ## Story source tag (CLAUDE.md rule 1).
