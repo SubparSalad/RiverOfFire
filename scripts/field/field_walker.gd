@@ -24,6 +24,10 @@ var trail: PackedVector3Array = PackedVector3Array()
 var scripted_dir := Vector3.ZERO
 ## Optional ground height (x, z) -> y, for uneven ground like the world map.
 var height_fn := Callable()
+## Set by a Cutscene: the walker stops reading input and following the
+## trail, and only animates the way the cutscene moves it (stage_move()).
+var staged := false
+var _stage_dir := Vector3.ZERO
 
 var _facing := "front"
 ## The last direction moved on the ground plane (the minimap arrow).
@@ -70,6 +74,9 @@ func refresh_look() -> void:
 	sprite.set_albedo(PixelArt.sheet_for_act(member_id, GameState.party_look()))
 
 func _physics_process(delta: float) -> void:
+	if staged:
+		_animate(_stage_dir)
+		return
 	var move := Vector3.ZERO
 	if is_leader:
 		move = _leader_move()
@@ -139,6 +146,24 @@ func _animate(move: Vector3) -> void:
 		_:
 			sprite.play(PixelArt.FRONT_WALK, 8.0)
 	sprite.set_flip(_flip and _facing == "side")
+
+
+## Cutscene.walk() calls this every frame with the way it moves the walker,
+## ZERO to stand.
+func stage_move(dir: Vector3) -> void:
+	_stage_dir = dir
+
+
+## Turns to look along a direction while standing (cutscenes).
+func face_dir(dir: Vector3) -> void:
+	if dir.length() < 0.01:
+		return
+	heading = Vector3(dir.x, 0.0, dir.z).normalized()
+	_facing = SpriteRig.facing_for(dir)
+	_flip = dir.x < 0.0
+	sprite.set_flip(_flip and _facing == "side")
+	_stage_dir = Vector3.ZERO
+	_animate(Vector3.ZERO)
 
 
 ## Snap the trail so followers start lined up behind the leader.

@@ -11,6 +11,7 @@ const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const TownScript := preload("res://scripts/town/town.gd")
+const CutsceneScript := preload("res://scripts/cutscene/cutscene.gd")
 
 var out_dir := "user://screenshots"
 var prefix := "shot"
@@ -105,6 +106,19 @@ func _ready() -> void:
 	await _shot("town_dialogue_ilka")
 	GameState._dlg_waiting = false
 	GameState.dialogue_finished.emit()
+	await get_tree().process_frame
+	# A staged scene: letterbox, the camera close on Ilka, a balloon over
+	# Ilka's head and the same emote on her portrait.
+	var cs = CutsceneScript.begin(town)
+	await cs.focus("Ilka", 0.0, 0.0, 0.8)
+	cs.emote("Ilka", "...", 4.0)
+	GameState.say([["Ilka", "You have my mother's name.", "..."]])
+	await _settle(0.8)
+	await _shot("cutscene")
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await get_tree().process_frame
+	await cs.end(0.0)
 	await get_tree().process_frame
 	# A scene long enough to skip (the arrival in Bethabara): the fast-forward
 	# and Skip hints sit under the line, the continue button at the right.
