@@ -114,6 +114,7 @@ Everything a player needs, from the first battle to the last secret. Each guide 
 | [Party tactics](docs/guides/tactics.md) | The AI tactics, when to use each, formations and orders |
 | [Characters](docs/guides/characters.md) | The two leads, eleven companions, and the recruit choices |
 | [Arts and gifts](docs/guides/arts-and-gifts.md) | Every Art and gift, costs, cooldowns and uses |
+| [Co-op](docs/guides/coop.md) | Up to four players in battle, joining, who drives whom |
 | [Items and equipment](docs/guides/items.md) | Consumables, the Armor of God, key items, prices |
 | [Bestiary](docs/guides/bestiary.md) | Every enemy and boss, stats and weaknesses |
 | [Crafting (Bezalel's Craft)](docs/guides/crafting/README.md) | Skills, specialties, super specialties, and a guide per craft |
