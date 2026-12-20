@@ -31,6 +31,7 @@ const DryRiver := preload("res://scripts/world/regions/dry_river.gd")
 
 const Places := preload("res://scripts/data/places.gd")
 const Waystones := preload("res://scripts/data/waystones.gd")
+const Fellowship := preload("res://scripts/data/fellowship.gd")
 ## How close the party must stand to a waystone to pray at it.
 const WAYSTONE_RADIUS := 3.2
 ## The world map's waystones (data/waystones/), id -> waystone.
@@ -598,21 +599,73 @@ func _waystone_near() -> String:
 	return ""
 
 
-## Pray at a pilgrim's waystone [G]: the first prayer attunes it, and from
-## it the party can travel to any other attuned waystone open in this act.
-## The narration is the Gates' own later-visit line (script 21(j)).
+## Pray at a pilgrim's waystone [G]: the first prayer attunes it. Then the
+## party can make camp there (Rest here), or travel to any other attuned
+## waystone open in this act. "Not now" comes first, the safe default on a
+## pad. The narration is the Gates' own later-visit line (script 21(j)).
 func pray_at_waystone(id: String) -> void:
 	_busy = true
 	var first := GameState.attune_waystone(id)
 	await GameState.say([["", "The waystone is warm under their hands."]])
 	if first:
 		GameState.area_banner("Waystone attuned")
-	var dest := await GameState.waystone_menu(id)
-	if dest != "":
-		var stays := await travel_to_waystone(dest)
-		if not stays:
-			return
+	var options := waystone_options(id)
+	var question := "Make camp here, or travel on?" if options.has("Travel") else "Make camp here?"
+	var pick := await GameState.choose(question, options)
+	if pick == 1:
+		await rest_at_waystone(id)
+	elif pick == 2:
+		var dest := await GameState.waystone_menu(id)
+		if dest != "":
+			var stays := await travel_to_waystone(dest)
+			if not stays:
+				return
 	_busy = false
+
+
+## What the party can do at an attuned waystone: stay, rest, and Travel
+## when another attuned waystone is open in this act.
+func waystone_options(id: String) -> Array:
+	var options: Array = ["Not now", "Rest here"]
+	if not GameState.waystone_destinations(id).is_empty():
+		options.append("Travel")
+	return options
+
+
+## Make camp at an attuned waystone [G]: a night's rest by a small fire,
+## free, like Hosea's inn without the price (full HP and Vigor, Prayer +30).
+## The first camp Fellowship scene that can play here plays then
+## (data/fellowship/, place "camp": its pair in the party, its act, route
+## and story flags holding, and its region this one or any).
+func rest_at_waystone(id: String) -> void:
+	if not STONES.has(id) or not GameState.waystone_attuned(id):
+		return
+	var was_busy := _busy
+	_busy = true
+	var at: Vector3 = STONES[id]["position"]
+	await GameState.fade_out(0.6)
+	GameState.restore_party()
+	GameState.add_prayer(30)
+	var fire := _pitch_camp(at)
+	await GameState.fade_in(0.6)
+	var scene := GameState.fellowship_scene(Fellowship.CAMP, String(STONES[id]["region"]))
+	if scene != "":
+		await GameState.play_fellowship(scene)
+	else:
+		await GameState.say([["", "The party rests. HP and Vigor restored."]])
+	fire.queue_free()
+	_busy = was_busy
+
+
+## The camp's fire beside the party at a waystone, put out when they move on.
+func _pitch_camp(stone_at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "CampRest"
+	root.position = _y(stone_at + Vector3(2.2, 0, 2.0))
+	add_child(root)
+	EnvBuilder.flame(root, Vector3(0, 0.05, 0), 0.7, 0.6)
+	EnvBuilder.fire_light(root, Vector3(0, 0.9, 0), 2.2, 8.0, false)
+	return root
 
 
 ## Travel to a waystone. On the world map the party just moves there (the

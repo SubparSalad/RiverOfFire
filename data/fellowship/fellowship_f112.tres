@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f112"
+place = "camp"
+member = "ilka"
+partner = "ys"
+affection = 0
+resolve = 0
+situation = "Ilka and Ys; Ilka route, Act I."
+lines = [["Ilka", "Why do you always say my whole name?"], ["Ys", "You introduced yourself that way. At the pod. \"I'm Ilka Venn.\" It is the only data I was given."], ["Ilka", "You can just say Ilka."], ["Ys", "I could. But Ilka Venn is the person who pulled me out of the reeds. I would like to keep all of her."]]
+order = 212
+source = "[G] F-112 \"Ilka Venn\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "ilka"
+needs = []
+requires = []
+region = ""
+chooser = "ilka"
+choices = [{"text": "Then keep it.", "say": true, "speaker": "ilka", "reply": [], "affection": [["ys", "@chooser", 4]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Say 'Ilka' once. For me.", "say": true, "speaker": "ilka", "reply": [["Ys", "Ilka. That was very short."]], "affection": [["ys", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

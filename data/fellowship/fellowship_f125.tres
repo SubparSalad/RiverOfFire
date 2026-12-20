@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f125"
+place = "camp"
+member = "pell"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Pell and the LEAD; the first Lost Coin found with Pell present, Values: Rescue, Wonder."
+lines = [["Pell", "COIN! How many is that?"], ["@lead", "One."], ["Pell", "How many are there?"], ["@lead", "Hanna says fifty."], ["Pell", "Then we're finding all fifty. Nobody gets left behind. Even coins."]]
+order = 225
+source = "[G] F-125 \"First coin\" (script/fellowship/32-fellowship.md)"
+acts = []
+route = ""
+needs = []
+requires = ["lost_coin_found"]
+region = ""
+chooser = "@lead"
+choices = [{"text": "Deal.", "say": true, "speaker": "@lead", "reply": [], "affection": [["pell", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": ["pell_coin_nag"]}, {"text": "We'll see.", "say": true, "speaker": "@lead", "reply": [["Pell", "We will see. Because we'll find them."]], "affection": [["pell", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": []}]

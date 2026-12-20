@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f104"
+place = "camp"
+member = "rhys"
+partner = "calder"
+affection = 0
+resolve = 0
+situation = "Rhys and Calder; Rhys route, Act I."
+lines = [["Calder", "You say \"thank you\" to the goats."], ["Rhys", "I do not."], ["Calder", "You said \"excuse me\" to one this morning. It was in your way. Concord manners. I like them. Nobody's ever excused themselves to a goat in Harrowmere."]]
+order = 204
+source = "[G] F-104 \"Manners\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "rhys"
+needs = []
+requires = []
+region = ""
+chooser = "rhys"
+choices = [{"text": "It seemed rude not to.", "say": true, "speaker": "rhys", "reply": [], "affection": [["calder", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Thank the next goat out loud, on purpose.", "say": false, "speaker": "rhys", "reply": [], "affection": [["calder", "@chooser", 4], ["pell", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": []}]

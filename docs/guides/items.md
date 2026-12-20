@@ -32,6 +32,7 @@ Items used from the menu are only spent if they do something: a heal on a full-H
 |---|---|---|---|
 | Rest | Hosea's inn | 10 d (free if you're short) | Full HP and Vigor; the first night plays a Fellowship scene (Resolve +5) |
 | Pray | The waystone in the Gates of Hades | Free | Full HP and Vigor, Resolve +10, Prayer +40 |
+| Camp | **Rest here** at an attuned world map waystone | Free | Full HP and Vigor, Prayer +30; a camp Fellowship scene if one is waiting |
 | Save | Camp menu, anywhere outside battle | Free | One save slot |
 
 ## Currency

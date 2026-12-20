@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f06"
+place = "camp"
+member = "@lead"
+partner = "@co_lead"
+affection = 0
+resolve = 0
+situation = "The whole party; A campfire on the world map near the Lake, Chapter 7. The third month of the locusts. Everyone stung. Ys is the only one not scratching. Amos has his foot in a bucket of lake water."
+lines = [["", "The third month of the locusts. Everyone stung. Ys is the only one not scratching. Amos has his foot in a bucket of lake water."], ["Amos", "\"And to them it was given that they should not kill them, but that they should be tormented five months.\""], ["Rhys", "Five. Three down. That's... we're more than halfway."], ["Amos", "Aye."], ["Rhys", "Doesn't feel like more than halfway."], ["Pell", "I've got forty-one stings. I counted. Ys helped. Ys has got none, it's not fair.", "party:pell"], ["Ys", "I have been stung two hundred and six times. It did not take.", "party:pell"], ["Calder", "\"And in those days shall men seek death, and shall not find it.\" I used to read that and think it was the worst verse in the book.", "party:calder"], ["Amos", "And now?", "party:calder"], ["Calder", "Now I think it's a promise. They won't find it. Not from this. It ends.", "party:calder"], ["Ilka", "My dad used to say every bad winter has a count. You don't know the count, it feels like forever. You know the count, it's just a number."]]
+order = 106
+source = "[G] F-06 \"Five months\" (script/fellowship/32-fellowship.md); quotes [S] Rev 9:5, Rev 9:6"
+acts = [1]
+route = ""
+needs = ["amos", "ys"]
+requires = ["locusts"]
+region = "lake"
+chooser = "@lead"
+choices = [{"text": "Two more months. We can do two more months.", "say": true, "speaker": "@lead", "reply": [], "affection": [], "resolve": 2, "harvest": 0, "flags": []}, {"text": "Let's count it down. Every night.", "say": true, "speaker": "@lead", "reply": [], "affection": [["@all", "@lead", 1]], "resolve": 0, "harvest": 0, "flags": ["locust_tally"]}, {"text": "Why would God allow this?", "say": true, "speaker": "@lead", "reply": [["Amos", "Book says it's a warning. So people would turn. Did you see anybody turn?"]], "affection": [], "resolve": 0, "harvest": 1, "flags": []}]

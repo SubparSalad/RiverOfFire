@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f113"
+place = "camp"
+member = "ilka"
+partner = "amos"
+affection = 0
+resolve = 0
+situation = "Ilka and Amos; Ilka route, Act I."
+lines = [["Amos", "You'll be an elder one day."], ["Ilka", "I'm eighteen."], ["Amos", "I was nineteen. Selah said I was too young. She was right. I did it anyway. There's not many of us left, girl. Somebody'll have to read on the Sabbath."], ["Ilka", "Dad was going to be an elder."], ["Amos", "I know. He'd have hated it. He'd have been good at it."]]
+order = 213
+source = "[G] F-113 \"Elders\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "ilka"
+needs = []
+requires = []
+region = ""
+chooser = "ilka"
+choices = [{"text": "Then I'll read. When it's time.", "say": true, "speaker": "ilka", "reply": [], "affection": [["amos", "@chooser", 4]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "Not yet, Amos.", "say": true, "speaker": "ilka", "reply": [["Amos", "No. Not yet."]], "affection": [["amos", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

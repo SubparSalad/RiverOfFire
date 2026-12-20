@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f63"
+place = "camp"
+member = "amos"
+partner = "calder"
+affection = 0
+resolve = 0
+situation = "Amos and Calder; Act I, Only if Calder was saved."
+lines = [["Amos", "You played at Liora's burying. I remember. You stopped in the middle."], ["Calder", "Psalm thirty. \"Weeping may endure for a night, but joy cometh in the morning.\" I got to \"weeping\" and couldn't do \"joy.\""], ["Amos", "It's still in there. The rest of the verse. It's not going anywhere. It'll wait for you."]]
+order = 163
+source = "[G] F-63 \"The psalm he can't sing\" (script/fellowship/32-fellowship.md); quotes [S] Ps 30:5"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "@lead"
+choices = [{"text": "Play it to the end. We'll sing the second half.", "say": true, "speaker": "@lead", "reply": [["", "They do. Badly. Calder gets through it."]], "affection": [["calder", "@chooser", 5]], "resolve": 5, "harvest": 0, "flags": []}, {"text": "There's no hurry.", "say": true, "speaker": "@lead", "reply": [], "affection": [["calder", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

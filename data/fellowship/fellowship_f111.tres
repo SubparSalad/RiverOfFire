@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f111"
+place = "camp"
+member = "rhys"
+partner = "ilka"
+affection = 0
+resolve = 0
+situation = "Rhys and Ilka; Rhys route, Act I. Ilka teaching Rhys to herd. He walks straight at the sheep, as his mother did. They scatter."
+lines = [["", "Ilka teaching Rhys to herd. He walks straight at the sheep, as his mother did. They scatter."], ["Ilka", "No, no. You walk at them. Don't walk at them."], ["Rhys", "Then how do I..."], ["Ilka", "Walk beside them. Where they can see you. They don't follow the one who chases. They follow the one they know."], ["Rhys", "There was a woman who did that. On a river. When you were little. You told me."], ["Ilka", "...Yes."]]
+order = 211
+source = "[G] F-111 \"Wrong way round\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "rhys"
+needs = []
+requires = []
+region = ""
+chooser = "rhys"
+choices = [{"text": "Try again, beside them.", "say": false, "speaker": "rhys", "reply": [["", "It works, a bit."]], "affection": [["ilka", "@chooser", 4]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "She sounds like my mother.", "say": true, "speaker": "rhys", "reply": [["Ilka", "Lots of people can't herd."]], "affection": [["ilka", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": ["s02_planted"]}]

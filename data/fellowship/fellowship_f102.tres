@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f102"
+place = "camp"
+member = "rhys"
+partner = "ys"
+affection = 0
+resolve = 0
+situation = "Rhys and Ys; Rhys route, Act I."
+lines = [["Ys", "Ensign."], ["Rhys", "Ys, there's no fleet. You can call me Rhys."], ["Ys", "I can. I would prefer not to. \"Ensign\" is the last thing in my memory that is still true. You are still the officer I was assigned to."], ["Rhys", "...All right. Ensign."]]
+order = 202
+source = "[G] F-102 \"Ensign\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "rhys"
+needs = []
+requires = []
+region = ""
+chooser = "rhys"
+choices = [{"text": "Then I'll try to deserve it.", "say": true, "speaker": "rhys", "reply": [], "affection": [["ys", "@chooser", 4]], "resolve": 2, "harvest": 0, "flags": []}, {"text": "Just Rhys, when we're alone.", "say": true, "speaker": "rhys", "reply": [["Ys", "Just Rhys. That felt strange. I will practise."]], "affection": [["ys", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

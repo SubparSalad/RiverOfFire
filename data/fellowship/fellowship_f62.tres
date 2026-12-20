@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f62"
+place = "camp"
+member = "pell"
+partner = "ys"
+affection = 0
+resolve = 0
+situation = "Pell and Ys; Act I, any campfire, Only if Pell was saved."
+lines = [["Pell", "Ys. How many stars are there?"], ["Ys", "Visible from here, tonight: two thousand and eleven."], ["Pell", "How many am I?"], ["Ys", "You are one."], ["Pell", "Good. Count me every night. So I don't get lost."], ["Ys", "I will. I already do."]]
+order = 162
+source = "[G] F-62 \"Count me\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "@lead"
+choices = [{"text": "Count me too.", "say": true, "speaker": "@lead", "reply": [["Ys", "You are one."]], "affection": [["ys", "@chooser", 3], ["pell", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Let them be.", "say": false, "speaker": "@lead", "reply": [], "affection": [["pell", "@chooser", 2], ["ys", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": []}]

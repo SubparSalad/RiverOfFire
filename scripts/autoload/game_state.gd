@@ -923,6 +923,138 @@ func restore_party() -> void:
 		party[id]["vigor"] = party[id]["max_vigor"]
 
 
+# --- Fellowship ------------------------------------------------------------------------
+## Fellowship scenes [G] (story bible, "Fellowship"): two-person scenes at a
+## rest, at a town's inn or at a camp by a world map waystone.
+## scripts/data/fellowship.gd decides which scene plays; these play it.
+
+const Fellowship := preload("res://scripts/data/fellowship.gd")
+
+
+## The run as the Fellowship rules read it. The lead is the endings' lead
+## (the walking leader until the lead choice is built); region is the world
+## map region of a camp rest ("" at an inn).
+func fellowship_state(region: String = "") -> Dictionary:
+	var lead := String(ending_state()["lead"])
+	return {"party": party.keys(), "flags": flags, "act": act, "lead": lead, "region": region}
+
+
+## The first Fellowship scene that can play at a place now ("bethabara_inn",
+## "camp"), or "".
+func fellowship_scene(place: String, region: String = "") -> String:
+	return Fellowship.pick(place, fellowship_state(region))
+
+
+## Plays one Fellowship scene, once: it is marked seen, gives its Affection
+## and Resolve, and plays its lines (AI-written when that option is on and
+## the scene has no choice). A scene with choices then asks for a response,
+## plays it, and gives what it gives (affection only with members in the
+## party, as the script's "if present").
+func play_fellowship(id: String) -> void:
+	var sc: Dictionary = Fellowship.SCENES.get(id, {})
+	if sc.is_empty():
+		return
+	var st := fellowship_state()
+	var p: Array[String] = Fellowship.pair(id, st)
+	flags[id] = true
+	if int(sc["resolve"]) != 0:
+		change_resolve(int(sc["resolve"]))
+	if p[1] != "" and int(sc["affection"]) != 0:
+		change_affection(p[0], p[1], int(sc["affection"]))
+	var lines: Array = Fellowship.lines(id, st)
+	var picks: Array = Fellowship.responses(id, st)
+	if picks.is_empty():
+		await say_banter(id, String(sc["situation"]), lines)
+		return
+	await say(lines)
+	var labels: Array = []
+	for c: Dictionary in picks:
+		labels.append(c["label"])
+	var pick := await choose_response("Choose a response.", labels)
+	var chosen: Dictionary = picks[clampi(pick, 0, picks.size() - 1)]
+	var shown: Array = []
+	shown.append_array(chosen["said"])
+	shown.append_array(chosen["reply"])
+	var applied := fellowship_effects(chosen)
+	var close := Fellowship.closing_line(applied, int(chosen["resolve"]))
+	if close != "":
+		shown.append(["", close])
+	if not shown.is_empty():
+		await say(shown)
+
+
+## Gives what a Fellowship response gives: affection (a pair counts only
+## when both are in the party; "@all" is every member), Resolve, Harvest
+## and its story flags. Returns the affection given, [a, b, amount] each.
+func fellowship_effects(chosen: Dictionary) -> Array:
+	var applied: Array = []
+	var triples: Array = chosen.get("affection", [])
+	for t: Array in triples:
+		var b := String(t[1])
+		var n := int(t[2])
+		var givers: Array = [String(t[0])]
+		if String(t[0]) == "@all":
+			givers = Array(party_order)
+		for a: String in givers:
+			if a != b and party.has(a) and party.has(b) and n != 0:
+				change_affection(a, b, n)
+				applied.append([a, b, n])
+	if int(chosen.get("resolve", 0)) != 0:
+		change_resolve(int(chosen["resolve"]))
+	if int(chosen.get("harvest", 0)) != 0:
+		change_harvest(int(chosen["harvest"]))
+	var set_flags: Array = chosen.get("flags", [])
+	for f: String in set_flags:
+		flags[f] = true
+	return applied
+
+
+## Asks for one of several responses, each a line long, listed one under
+## another above the dialogue box (a Fellowship scene's choice); returns the
+## chosen index. Like choose(), the first is picked at once under auto_advance.
+func choose_response(question: String, options: Array, speaker: String = "") -> int:
+	if auto_advance or options.is_empty():
+		return 0
+	dialogue_active = true
+	_dlg_panel.visible = true
+	_dlg_plate.visible = speaker != ""
+	_dlg_speaker.text = speaker
+	_show_portrait(speaker)
+	_dlg_text.text = question
+	_dlg_text.visible_ratio = 1.0
+	_dlg_hint.visible = false
+	var list := PanelContainer.new()
+	list.name = "Responses"
+	list.add_theme_stylebox_override("panel", UiTheme.frame("panel"))
+	list.anchor_left = 0.18
+	list.anchor_right = 0.82
+	list.anchor_top = 0.73
+	list.anchor_bottom = 0.73
+	list.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_ui.add_child(list)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	list.add_child(vb)
+	var first: Button = null
+	for i in options.size():
+		var b := UiTheme.button(String(options[i]), 28)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void: choice_made.emit(i))
+		b.focus_entered.connect(func() -> void: Sfx.play("tick", 1.0, -10.0))
+		vb.add_child(b)
+		if first == null:
+			first = b
+	first.grab_focus.call_deferred()
+	var picked: int = await choice_made
+	list.queue_free()
+	_dlg_hint.visible = true
+	_dlg_panel.visible = false
+	dialogue_active = false
+	_dlg_closed_ms = Time.get_ticks_msec()
+	return picked
+
+
 func _level_up(m: Dictionary) -> void:
 	m["level"] += 1
 	m["max_hp"] = int(m["max_hp"] * 1.06)

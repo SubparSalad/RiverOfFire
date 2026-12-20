@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f103"
+place = "camp"
+member = "rhys"
+partner = "amos"
+affection = 0
+resolve = 0
+situation = "Rhys and Amos; Rhys route, Act I."
+lines = [["Rhys", "You call me \"son.\""], ["Amos", "I call every lad under forty \"son.\""], ["Rhys", "I know. Nobody's called me that since I was seven."], ["Amos", "Well. Get used to it."]]
+order = 203
+source = "[G] F-103 \"Son\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "rhys"
+needs = []
+requires = []
+region = ""
+chooser = "rhys"
+choices = [{"text": "Thank you, Amos.", "say": true, "speaker": "rhys", "reply": [], "affection": [["amos", "@chooser", 4]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "Say nothing; sit closer to the fire.", "say": false, "speaker": "rhys", "reply": [], "affection": [["amos", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

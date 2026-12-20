@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f48"
+place = "ashgate_inn"
+member = "rhys"
+partner = "calder"
+affection = 0
+resolve = 0
+situation = "Rhys and Calder; Ashgate or Kinneret Landing, Act I."
+lines = [["Rhys", "..."], ["Calder", "What's that? That tune."], ["Rhys", "Fleet anthem. \"Bright the Star That Guides Us Home.\" We sang it at every launch. It's terrible."], ["Calder", "It's not terrible. It's just played too fast. Everything the Concord does is played too fast."]]
+order = 148
+source = "[G] F-48 \"The fleet song\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "rhys"
+needs = []
+requires = []
+region = ""
+chooser = "rhys"
+choices = [{"text": "Sing it slow, with him.", "say": false, "speaker": "rhys", "reply": [], "affection": [["calder", "@chooser", 4]], "resolve": 2, "harvest": 0, "flags": []}, {"text": "Play something of yours instead.", "say": true, "speaker": "rhys", "reply": [], "affection": [["calder", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

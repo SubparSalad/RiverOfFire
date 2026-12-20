@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f121"
+place = "camp"
+member = "ilka"
+partner = ""
+affection = 0
+resolve = 0
+situation = "Ilka alone; Ilka route, Act I, Harrowmere's ruins. The edge of the swallowed town. The Venn house is gone. Ilka has found a single thing on the surface: Tobin's blanket, caught on a fence."
+lines = [["", "The edge of the swallowed town. The Venn house is gone. Ilka has found a single thing on the surface: Tobin's blanket, caught on a fence."], ["Ilka", "You always kicked this off. I'd come in and put it back. Every night. You never knew."], ["", "She puts it in her pack."], ["Ilka", "I'll bring it down. You'll be cold. You always get cold."]]
+order = 221
+source = "[G] F-121 \"Tobin's bed\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = "ilka"
+needs = []
+requires = ["harrowmere_swallowed"]
+region = "dry_river"
+chooser = "ilka"
+choices = [{"text": "Keep it.", "say": false, "speaker": "ilka", "reply": [], "affection": [], "resolve": 4, "harvest": 0, "flags": ["item_tobins_blanket"]}]

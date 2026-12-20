@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f05"
+place = "ashgate_inn"
+member = "calder"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Calder and the LEAD; Ashgate, outside on the lake wall, Chapter 5. Calder sits on the lake wall with his harp unopened on his knees. He's been outside for an hour, the way he said he would be, listening."
+lines = [["", "Calder sits on the lake wall with his harp unopened on his knees. He's been outside for an hour, the way he said he would be, listening."], ["Calder", "I opened my mouth twice. Nothing. Not since Liora died. A year next month."], ["@lead", "Pell's bird. You talked about her. At the edge. You found your voice for that."], ["Calder", "Talking's easy. Talking's just air going out. Singing is air going up."]]
+order = 105
+source = "[G] F-05 \"Can you still sing?\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "@lead"
+choices = [{"text": "Then don't sing. Just play.", "say": true, "speaker": "@lead", "reply": [["", "He opens the case. Three notes. He stops. Then three more."]], "affection": [["@member", "@partner", 3]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "Sing badly. Nobody's listening.", "say": true, "speaker": "@lead", "reply": [["Calder", "Liora used to say that."], ["", "He hums one line, cracked, flat, and stops."], ["Calder", "...That's a start."]], "affection": [["@member", "@partner", 4]], "resolve": 4, "harvest": 0, "flags": []}, {"text": "There's no hurry.", "say": true, "speaker": "@lead", "reply": [["Calder", "No. There isn't, is there."]], "affection": [["@member", "@partner", 2]], "resolve": 0, "harvest": 0, "flags": []}]

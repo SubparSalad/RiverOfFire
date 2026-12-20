@@ -802,22 +802,15 @@ func _inn_talk() -> void:
 static var FELLOWSHIP: Dictionary = Content.fellowship(PLACE.get("fellowship", "bethabara_inn"))
 
 
-## The first Fellowship scene not yet seen whose pair is in the party, or "".
+## The first Fellowship scene not yet seen whose pair is in the party (and
+## whose conditions hold; the inn's scenes set none), or "". The rules are
+## shared with camp rests on the world map (scripts/data/fellowship.gd).
 func _fellowship_scene() -> String:
-	for flag: String in FELLOWSHIP:
-		var sc: Dictionary = FELLOWSHIP[flag]
-		if GameState.party.has(sc["member"]) and GameState.party.has(sc["with"]) and not GameState.flags.get(flag, false):
-			return flag
-	return ""
+	return GameState.fellowship_scene(String(PLACE.get("fellowship", "bethabara_inn")))
 
 
 func _play_fellowship(flag: String) -> void:
-	var sc: Dictionary = FELLOWSHIP[flag]
-	GameState.flags[flag] = true
-	if int(sc["resolve"]) != 0:
-		GameState.change_resolve(int(sc["resolve"]))
-	GameState.change_affection(sc["member"], sc["with"], int(sc["affection"]))
-	await GameState.say_banter(flag, sc["situation"], sc["lines"])
+	await GameState.play_fellowship(flag)
 
 
 func _reunion() -> void:

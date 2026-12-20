@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f51"
+place = "ashgate_inn"
+member = "@lead"
+partner = ""
+affection = 0
+resolve = 0
+situation = "The LEAD and Widow Hanna; Ashgate, Acts I to III."
+lines = [["Hanna", "Lamp lit. Walk slow. Look under things. That's all there is to it. That's the whole of it."], ["@lead", "That's how you find coins?"], ["Hanna", "That's how you find anything. Husbands. Children. Yourself, on a bad day. Lamp lit, walk slow, look under things."]]
+order = 151
+source = "[G] F-51 \"Hanna's rules\" (script/fellowship/32-fellowship.md)"
+acts = [1, 2, 3]
+route = ""
+needs = []
+requires = ["hanna_reward_1"]
+region = ""
+chooser = "@lead"
+choices = [{"text": "What did you lose?", "say": true, "speaker": "@lead", "reply": [["Hanna", "Everything, once. Found most of it again. Not all."]], "affection": [], "resolve": 0, "harvest": 1, "flags": []}, {"text": "Help her sweep.", "say": false, "speaker": "@lead", "reply": [], "affection": [], "resolve": 0, "harvest": 0, "flags": ["item_hannas_broom", "hanna_rewards_early"]}]

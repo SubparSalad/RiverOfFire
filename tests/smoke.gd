@@ -124,6 +124,7 @@ func _ready() -> void:
 	await _test_world_map()
 	await _test_world_streaming()
 	await _test_waystones()
+	await _test_fellowship_act1()
 	await _test_field()
 	await _test_objective_marker()
 	_test_gear_and_crafting()
@@ -1821,6 +1822,224 @@ func _test_waystones() -> void:
 	await get_tree().process_frame
 	GameState.new_game()
 
+
+## Act I Fellowship scenes (content scope Phase 2; script/fellowship/32-fellowship.md,
+## the Act I section and the town, pair, lead and camp scenes marked Act I or
+## open in any act) and camp rests at world map waystones.
+## Fellowship places with no town or dungeon file yet: Phase 2 builds
+## Ashgate, Kinneret Landing and the Daystar's wreck, and each one's place file
+## names its Fellowship place then. Only these may stand without one.
+const FELLOWSHIP_PENDING_PLACES := ["ashgate_inn", "kinneret_inn", "daystar_wreck"]
+## Act I companions with no member file yet (story bible, "The recruitable
+## cast"): their scenes wait until they join.
+const FELLOWSHIP_PENDING_CAST := ["amos", "ys", "calder"]
+const ACT1_FELLOWSHIP := ["fellowship_f01", "fellowship_f02", "fellowship_f03", "fellowship_f04", "fellowship_f05",
+	"fellowship_f06", "fellowship_f07", "fellowship_f08", "fellowship_f09", "fellowship_f48", "fellowship_f49",
+	"fellowship_f50", "fellowship_f51", "fellowship_f62", "fellowship_f63", "fellowship_f64", "fellowship_f65",
+	"fellowship_f102", "fellowship_f103", "fellowship_f104", "fellowship_f111", "fellowship_f112", "fellowship_f113",
+	"fellowship_f116", "fellowship_f117", "fellowship_f121", "fellowship_f122", "fellowship_f123", "fellowship_f125",
+	"fellowship_f127", "fellowship_f128"]
+
+
+func _test_fellowship_act1() -> void:
+	print("[fellowship act I]")
+	const Fellowship := preload("res://scripts/data/fellowship.gd")
+	const Waystones := preload("res://scripts/data/waystones.gd")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	const Content := preload("res://scripts/data/content.gd")
+	var fs: Script = load("res://scripts/data/fellowship.gd")
+	check(fs != null and fs.can_instantiate(), "loads res://scripts/data/fellowship.gd")
+	var all: Dictionary = Fellowship.SCENES
+	var missing: Array[String] = []
+	for id: String in ACT1_FELLOWSHIP:
+		var r: Resource = load("res://data/fellowship/%s.tres" % id)
+		if r == null or String(r.get("id")) != id or not all.has(id):
+			missing.append(id)
+	check(missing.is_empty() and ACT1_FELLOWSHIP.size() == 31 and all.size() >= 34,
+		"the 31 Act I Fellowship scenes load from their files beside the inn's three (%d in all; missing: %s)" % [all.size(), missing])
+	var act1: Array[String] = []
+	var any_act: Array[String] = []
+	for id: String in ACT1_FELLOWSHIP:
+		var acts: Array = all.get(id, {}).get("acts", [])
+		if acts.has(1):
+			act1.append(id)
+		elif acts.is_empty():
+			any_act.append(id)
+	check(act1.size() == 27 and Array(any_act) == ["fellowship_f122", "fellowship_f123", "fellowship_f125", "fellowship_f127"],
+		"27 scenes are marked Act I in the script, and the Sabbath, Lost Coin and Empty Jar camp scenes open in any act (%d, %s)" % [act1.size(), any_act])
+	check(Array(Fellowship.at("bethabara_inn")) == ["fellowship_inn", "fellowship_pell_1", "fellowship_tamsin_1"]
+		and Content.fellowship("bethabara_inn").keys() == ["fellowship_inn", "fellowship_pell_1", "fellowship_tamsin_1"],
+		"the inn keeps its three scenes, in order, and none of Act I's")
+
+	# Links: places, pairs, lines, conditions and responses.
+	var places: Array = [Fellowship.CAMP]
+	for pid: String in Places.PLACES:
+		if String(Places.PLACES[pid]["fellowship"]) != "":
+			places.append(String(Places.PLACES[pid]["fellowship"]))
+	var body: Font = UiT.font("regular")
+	var bad: Array[String] = []
+	for id: String in all:
+		var sc: Dictionary = all[id]
+		var place := String(sc["place"])
+		if not places.has(place) and not FELLOWSHIP_PENDING_PLACES.has(place):
+			bad.append("%s: place %s" % [id, place])
+		var cast: Array = [String(sc["member"]), String(sc["with"])]
+		cast.append_array(sc["needs"])
+		for i in cast.size():
+			var m := String(cast[i])
+			if i == 1 and m == "":
+				continue
+			if not (GameState.MEMBERS.has(m) or FELLOWSHIP_PENDING_CAST.has(m) or m == "@lead" or m == "@co_lead"):
+				bad.append("%s: who is %s" % [id, m])
+		if sc["member"] == sc["with"]:
+			bad.append("%s: a pair of one" % id)
+		var route := String(sc["route"])
+		var region := String(sc["region"])
+		if not ["", "rhys", "ilka"].has(route) or (region != "" and not WorldTerrain.REGIONS.has(region)):
+			bad.append("%s: route %s, region %s" % [id, route, region])
+		var text: Array[String] = []
+		var lines: Array = sc["lines"]
+		if lines.is_empty():
+			bad.append("%s: no lines" % id)
+		for line: Array in lines:
+			if line.size() < 2 or line.size() > 3 or String(line[1]).strip_edges() == "":
+				bad.append("%s: line %s" % [id, line])
+				continue
+			text.append(String(line[1]))
+			if line.size() == 3:
+				var cond := String(line[2]).split(":")
+				if cond.size() != 2 or not ((cond[0] == "route" and (cond[1] == "rhys" or cond[1] == "ilka"))
+						or (cond[0] == "party" and (GameState.MEMBERS.has(cond[1]) or FELLOWSHIP_PENDING_CAST.has(cond[1])))):
+					bad.append("%s: condition %s" % [id, line[2]])
+		var choices: Array = sc["choices"]
+		for c: Dictionary in choices:
+			if String(c.get("text", "")).strip_edges() == "":
+				bad.append("%s: an empty response" % id)
+			text.append(String(c.get("text", "")))
+			var reply: Array = c.get("reply", [])
+			for line: Array in reply:
+				if line.size() != 2 or String(line[1]).strip_edges() == "":
+					bad.append("%s: reply %s" % [id, line])
+				else:
+					text.append(String(line[1]))
+			var triples: Array = c.get("affection", [])
+			for t: Array in triples:
+				for k in 2:
+					var w := String(t[k])
+					if not (w.begins_with("@") or GameState.MEMBERS.has(w) or FELLOWSHIP_PENDING_CAST.has(w)):
+						bad.append("%s: affection with %s" % [id, w])
+		for s: String in text:
+			for k in s.length():
+				if not body.has_char(s.unicode_at(k)):
+					bad.append("%s: no glyph for %s" % [id, s[k]])
+	check(bad.is_empty(), "every Fellowship scene plays at a known or pending place, about known or pending members, with lines, conditions and responses that hold (bad: %s)" % [bad])
+
+	# Which scene plays where.
+	var st := {"party": ["rhys", "ilka"], "flags": {}, "act": 1, "lead": "rhys", "region": "dry_river"}
+	check(Fellowship.pick("camp", st) == "fellowship_f111", "an Act I camp on Rhys's route plays Wrong way round (%s)" % Fellowship.pick("camp", st))
+	st["lead"] = "ilka"
+	check(Fellowship.pick("camp", st) == "fellowship_f117", "on Ilka's route it plays Lost (%s)" % Fellowship.pick("camp", st))
+	st["act"] = 3
+	check(Fellowship.pick("camp", st) == "", "Act I's camp scenes wait outside Act I")
+	st["act"] = 1
+	(st["party"] as Array).append("pell")
+	check(Fellowship.pick("camp", st) == "fellowship_f64", "with Pell along, Big sister comes first (%s)" % Fellowship.pick("camp", st))
+	(st["flags"] as Dictionary)["fellowship_f64"] = true
+	check(Fellowship.pick("camp", st) == "fellowship_f65", "then Toy soldier (%s)" % Fellowship.pick("camp", st))
+	(st["flags"] as Dictionary).merge({"fellowship_f65": true, "fellowship_f117": true, "harrowmere_swallowed": true})
+	check(Fellowship.pick("camp", st) == "fellowship_f121", "Tobin's bed waits for Harrowmere's fall (%s)" % Fellowship.pick("camp", st))
+	st["region"] = "lake"
+	check(Fellowship.pick("camp", st) == "", "and plays only at a camp in the Dry River basin")
+	check(Fellowship.pick("ashgate_inn", st) == "fellowship_f01" and Fellowship.pick("nowhere", st) == "",
+		"a scene plays only at its own place: Elbows out at Ashgate's inn, once Ashgate is built")
+	var rhys_st := {"party": ["rhys", "ilka"], "flags": {}, "act": 1, "lead": "rhys"}
+	var ilka_st := {"party": ["rhys", "ilka"], "flags": {}, "act": 1, "lead": "ilka"}
+	var f02: Array = Fellowship.lines("fellowship_f02", ilka_st)
+	check(f02.size() == 6 and f02[2] == ["Ilka", "The Daystar floated."] and Fellowship.lines("fellowship_f02", rhys_st)[2][0] == "Rhys",
+		"the LEAD's lines go to the lead the player chose")
+	check(Fellowship.lines("fellowship_f03", rhys_st).size() == 6 and Fellowship.lines("fellowship_f03", ilka_st).size() == 8
+		and Fellowship.lines("fellowship_f03", ilka_st)[6] == ["Ilka", "You're counting so you don't count the other thing."],
+		"a {Ilka route} block plays only on Ilka's route")
+	var f06_pell := {"party": ["rhys", "ilka", "pell"], "flags": {}, "act": 1, "lead": "rhys"}
+	check(Fellowship.lines("fellowship_f06", f06_pell).size() == 8 and Fellowship.lines("fellowship_f06", rhys_st).size() == 6,
+		"an {If Pell} block plays only with Pell in the party")
+	check(Array(Fellowship.pair("fellowship_f128", ilka_st)) == ["ilka", "rhys"] and Array(Fellowship.pair("fellowship_f128", rhys_st)) == ["ilka", "rhys"],
+		"\"Ilka and the LEAD\" on Ilka's route is Ilka and Rhys")
+	var f01: Array = Fellowship.responses("fellowship_f01", rhys_st)
+	check(f01.size() == 3 and f01[0]["label"] == "Rhys:  \"It's a hard habit to put down.\"" and f01[2]["speaker"] == "ilka"
+		and f01[2]["reply"] == [["Rhys", "That's not how food works."]] and f01[0]["affection"] == [["rhys", "ilka", 3]],
+		"responses keep who says them, the reply and the affection they give")
+	var f08: Array = Fellowship.responses("fellowship_f08", ilka_st)
+	check(f08[0]["speaker"] == "rhys" and f08[0]["affection"] == [["ys", "rhys", 2], ["ilka", "rhys", 2]],
+		"the listening LEAD in Ilka and Ys's scene is Rhys on Ilka's route")
+
+	# The inn's scenes still play in order, in any act.
+	GameState.new_game()
+	GameState.act = 1
+	check(GameState.fellowship_scene("bethabara_inn") == "fellowship_inn", "the inn's first night comes first")
+	GameState.flags["fellowship_inn"] = true
+	GameState.recruit("pell")
+	GameState.recruit("tamsin")
+	check(GameState.fellowship_scene("bethabara_inn") == "fellowship_pell_1", "then Pell's")
+	GameState.flags["fellowship_pell_1"] = true
+	check(GameState.fellowship_scene("bethabara_inn") == "fellowship_tamsin_1", "then Tamsin's")
+
+	# Playing a scene with a choice: the first response under auto_advance.
+	GameState.new_game()
+	GameState.act = 1
+	var aff := GameState.affection_of("rhys", "ilka")
+	var res := GameState.resolve
+	await GameState.play_fellowship("fellowship_f117")
+	var tail: Array = GameState.dialogue_log.slice(-2)
+	check(GameState.flags.get("fellowship_f117", false) and GameState.affection_of("rhys", "ilka") == aff + 5 and GameState.resolve == res + 3,
+		"Lost gives its first response: Rhys and Ilka +5, Resolve +3")
+	check(tail == [["Ilka", "And you're our friend."], ["", "Fellowship  ·  Rhys and Ilka grow closer. Resolve +3."]],
+		"the chosen line plays, then what it gave (%s)" % [tail])
+	GameState.dialogue_log.clear()
+	await GameState.play_fellowship("fellowship_f121")
+	check(GameState.flags.get("item_tobins_blanket", false) and GameState.dialogue_log.back() == ["", "Fellowship  ·  Resolve +4."],
+		"Ilka alone keeps Tobin's blanket (a flag until it is an item)")
+	GameState.harvest = 0
+	var f03_last: Dictionary = Fellowship.responses("fellowship_f03", rhys_st)[2]
+	GameState.fellowship_effects(f03_last)
+	check(GameState.harvest == -1, "a response can cost Harvest")
+
+	# A camp rest at an attuned world map waystone.
+	GameState.new_game()
+	GameState.act = 1
+	GameState.world_pos = Waystones.arrival("dry_river")
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	GameState.party["rhys"]["hp"] = 1
+	await world.rest_at_waystone("dry_river")
+	check(GameState.party["rhys"]["hp"] == 1 and not GameState.flags.has("fellowship_f111") and not world._busy,
+		"an unattuned waystone offers no rest")
+	GameState.attune_waystone("dry_river")
+	check(world.waystone_options("dry_river") == ["Not now", "Rest here"], "an attuned waystone offers Rest here (%s)" % [world.waystone_options("dry_river")])
+	aff = GameState.affection_of("rhys", "ilka")
+	var prayer: float = GameState.prayer
+	await world.rest_at_waystone("dry_river")
+	check(GameState.party["rhys"]["hp"] == GameState.stats("rhys")["max_hp"] and GameState.party["ilka"]["vigor"] == GameState.party["ilka"]["max_vigor"]
+		and GameState.prayer > prayer, "resting at the waystone restores HP and Vigor for free, like the inn")
+	check(GameState.flags.get("fellowship_f111", false) and GameState.affection_of("rhys", "ilka") == aff + 4,
+		"the camp plays Rhys's route scene once, with its affection (+4)")
+	await get_tree().process_frame
+	check(not world._busy and GameState.location == "world" and world.find_child("CampRest", true, false) == null,
+		"after the rest the camp fire is out and the party can walk on")
+	aff = GameState.affection_of("rhys", "ilka")
+	var seen := GameState.flags.size()
+	await world.rest_at_waystone("dry_river")
+	check(GameState.affection_of("rhys", "ilka") == aff and GameState.flags.size() == seen
+		and GameState.dialogue_log.back() == ["", "The party rests. HP and Vigor restored."],
+		"a second rest plays no scene twice")
+	GameState.attune_waystone("lake")
+	check(world.waystone_options("dry_river") == ["Not now", "Rest here", "Travel"], "with another waystone attuned, Travel joins the list")
+	await world.pray_at_waystone("dry_river")
+	check(not world._busy and world.region == "dry_river", "praying at the waystone and choosing Not now keeps the party there")
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
 
 ## Grass, trees and a cloud sky in an open-air prologue scene.
 func _check_open_world_dressing(scene: Node, where: String, min_grass_chunks: int, min_trees: int) -> void:
