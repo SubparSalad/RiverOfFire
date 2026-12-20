@@ -265,7 +265,7 @@ func _process(_delta: float) -> void:
 				if not art.is_empty():
 					lines.append("%s  %s  (%d)" % [GameState.btn("art_%d" % slot), art["name"], art["cost"]])
 		lines.append("%s attack   %s backstep / Stand Firm" % [GameState.btn("attack"), GameState.btn("backstep")])
-		lines.append("%s Prayer ring   %s switch" % [GameState.btn("prayer_ring"), GameState.btn("switch")])
+		lines.append("%s Prayer ring   %s switch   %s pause" % [GameState.btn("prayer_ring"), GameState.btn("switch"), GameState.btn("menu")])
 		if battle.can_flee():
 			lines.append("%s flee" % GameState.btn("flee"))
 		_help.text = "\n".join(lines)

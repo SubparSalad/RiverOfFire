@@ -40,6 +40,8 @@ func setup(b) -> void:
 	v.add_child(_list)
 	_hint = GameState.label("", 26, Color(0.78, 0.69, 0.56))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameState.live_hint(_hint, func() -> String:
+		return "%s pray    %s close" % [GameState.btn("confirm"), GameState.btn("cancel")])
 	v.add_child(_hint)
 
 
@@ -80,7 +82,6 @@ func open() -> void:
 		battle.get_tree().paused = true
 	else:
 		Engine.time_scale = battle.base_time_scale() * 0.1
-	_hint.text = "%s pray    %s close" % [GameState.btn("confirm"), GameState.btn("cancel")]
 	_panel.visible = true
 	_refresh()
 

@@ -124,7 +124,8 @@ func show_ending(id: String, state: Dictionary) -> void:
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	foot.add_child(hint)
-	_close = UiTheme.button("Close   %s" % GameState.btn("cancel"), 26)
+	_close = UiTheme.button("", 26)
+	GameState.live_hint(_close, func() -> String: return "Close   %s" % GameState.btn("cancel"))
 	_close.name = "Close"
 	_close.pressed.connect(close)
 	# The card is the only thing to look at: focus stays on Close.

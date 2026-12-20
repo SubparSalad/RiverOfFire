@@ -198,7 +198,11 @@ scripts/world/       world map host (world_map.gd), the shared height field and
                      builder per region in regions/
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
-scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
+scripts/ui/          theme, pixel font, flame cursor, button prompts (pad
+                     family labels read from the InputMap: GameState.btn() and
+                     live_hint()), pad nav (held D-pad repeat, focus
+                     recovery, right-stick scroll, pause on unplug), camp
+                     menu, battle HUD,
                      Prayer ring, minimap, chatter bubbles, ending card viewer
                      (debug room), objective marker (each scene's
                      objective_target() turns the stage target into a point)

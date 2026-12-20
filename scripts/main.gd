@@ -57,7 +57,10 @@ func _ready() -> void:
 	_add_button("Options", _open_options)
 	_add_button("Quit", func() -> void: get_tree().quit())
 
-	var foot := UiTheme.label("Vertical slice  ·  I. The Gates of Hades        %s / %s to choose" % ["(A)", "Enter"], 24, UiTheme.DIM)
+	var foot := UiTheme.label("", 24, UiTheme.DIM)
+	foot.name = "Foot"
+	GameState.live_hint(foot, func() -> String:
+		return "Vertical slice  ·  I. The Gates of Hades        %s  Choose     %s  Back" % [GameState.btn("confirm"), GameState.btn("cancel")])
 	foot.anchor_left = 0.0
 	foot.anchor_right = 0.98
 	foot.anchor_top = 0.94

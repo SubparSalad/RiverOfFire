@@ -118,6 +118,8 @@ func _ready() -> void:
 	await _test_camp_menu()
 	await _test_endings()
 	await _test_dialogue_flow()
+	await _test_button_prompts()
+	await _test_pad_nav()
 	await _test_town()
 	await _test_town_layout()
 	await _test_recruit_fellowship()
@@ -1084,6 +1086,124 @@ func _test_endings() -> void:
 	GameState.debug_mode = false
 	GameState.new_game()
 	await get_tree().process_frame
+
+
+## Rule 4: a held D-pad repeats in menus, a lost focus comes back on the
+## next press, and unplugging the pad in use pauses play.
+func _test_pad_nav() -> void:
+	print("[pad nav]")
+	var nav: Node = GameState.pad_nav
+	var was_pad: bool = GameState.using_pad
+	var was_family: String = GameState.pad_family
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var box := VBoxContainer.new()
+	layer.add_child(box)
+	var btns: Array[Button] = []
+	for i in 6:
+		var b := Button.new()
+		b.text = "Row %d" % i
+		b.custom_minimum_size = Vector2(200, 30)
+		box.add_child(b)
+		btns.append(b)
+	await get_tree().process_frame
+	btns[0].grab_focus()
+	var down := InputEventJoypadButton.new()
+	down.button_index = JOY_BUTTON_DPAD_DOWN
+	down.pressed = true
+	var before: int = nav.repeats
+	Input.parse_input_event(down)
+	await get_tree().create_timer(0.75, true, false, true).timeout
+	var moved := btns.find(get_viewport().gui_get_focus_owner() as Button)
+	var up_ev := InputEventJoypadButton.new()
+	up_ev.button_index = JOY_BUTTON_DPAD_DOWN
+	up_ev.pressed = false
+	Input.parse_input_event(up_ev)
+	await get_tree().process_frame
+	check(nav.repeats > before and moved >= 2, "a held D-pad repeats down a menu (reached row %d, %d repeats)" % [moved, nav.repeats - before])
+	check(nav.held == "", "letting go stops the repeat")
+
+	btns[1].grab_focus()
+	await get_tree().process_frame
+	get_viewport().gui_release_focus()
+	_push_pad_button(JOY_BUTTON_DPAD_DOWN)
+	await get_tree().process_frame
+	check(get_viewport().gui_get_focus_owner() == btns[1], "a press with nothing focused gives focus back to the last control")
+
+	GameState.menu_open = false
+	nav._pad_in_use = 3
+	nav.send_pause = false
+	var sent: int = nav.pauses_sent
+	nav._on_joy_connection_changed(5, false)
+	check(nav.pauses_sent == sent, "unplugging a pad nobody is using does not pause")
+	nav._on_joy_connection_changed(3, false)
+	check(nav.pauses_sent == sent + 1, "unplugging the pad in use pauses")
+	nav.send_pause = true
+	await get_tree().process_frame
+	layer.queue_free()
+	GameState._set_device(was_pad, was_family)
+	await get_tree().process_frame
+
+
+func _push_pad_button(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+
+
+## Rule 4: prompts name the device last used, in that pad's own labels, read
+## from the InputMap (so a rebinding shows), and on-screen hints follow a
+## device change.
+func _test_button_prompts() -> void:
+	print("[button prompts]")
+	var BP := preload("res://scripts/ui/button_prompts.gd")
+	check(BP.family_from("Xbox Series Controller", 0x045e) == "xbox", "an Xbox pad reads as xbox")
+	check(BP.family_from("PS5 Controller", 0) == "playstation" and BP.family_from("Wireless Controller", 0x054c) == "playstation", "a DualSense or a Sony vendor id reads as playstation")
+	check(BP.family_from("Nintendo Switch Pro Controller", 0) == "nintendo", "a Switch Pro pad reads as nintendo")
+	check(BP.family_from("Steam Deck", 0x28de) == "deck", "the Steam Deck reads as deck")
+	check(BP.family_from("USB Gamepad", 0x0079) == "xbox", "an unknown pad falls back to Xbox labels")
+	var was_pad: bool = GameState.using_pad
+	var was_family: String = GameState.pad_family
+	var hint := Label.new()
+	add_child(hint)
+	GameState.live_hint(hint, func() -> String: return GameState.btn("attack"))
+	GameState._set_device(true, "xbox")
+	check(GameState.btn("attack") == "(A)" and GameState.btn("menu") == "(Menu)" and GameState.btn("art_1") == "(LB)", "Xbox labels: (A), (Menu), (LB)")
+	check(GameState.btn("flee") == "Hold (View)", "a hold prompt keeps Hold outside the button")
+	check(GameState.btn("switch") == "(RT + LB / RB)", "the switch hint names the trigger and both shoulders")
+	check(hint.text == "(A)", "a live hint shows the pad label")
+	GameState._set_device(true, "playstation")
+	check(GameState.btn("attack") == "(Cross)" and GameState.btn("backstep") == "(Circle)" and GameState.btn("art_2") == "(R1)" and GameState.btn("menu") == "(Options)", "PlayStation labels: Cross, Circle, R1, Options")
+	check(hint.text == "(Cross)", "a live hint follows a change of pad family")
+	GameState._set_device(true, "nintendo")
+	check(GameState.btn("attack") == "(B)" and GameState.btn("backstep") == "(A)", "Nintendo labels name the bottom button B")
+	GameState._set_device(false, "nintendo")
+	check(GameState.btn("attack") == "J" and GameState.btn("interact") == "E / Enter", "keyboard labels: J, E / Enter")
+	check(hint.text == "J", "a live hint follows a change back to the keyboard")
+	# Every hint name resolves on every device.
+	for hn: String in GameState.BUTTONS:
+		var names: Array = [GameState.btn(hn)]
+		for fam: String in BP.FAMILIES:
+			GameState._set_device(true, fam)
+			names.append(GameState.btn(hn))
+		GameState._set_device(false, "xbox")
+		var joined: String = " | ".join(PackedStringArray(names))
+		check(not joined.contains("?"), "hint %s resolves on keyboard and every pad: %s" % [hn, joined])
+	# A rebinding shows at once.
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_H
+	var old: Array = InputMap.action_get_events("attack")
+	InputMap.action_erase_events("attack")
+	InputMap.action_add_event("attack", ev)
+	check(GameState.btn("attack") == "H", "a rebound key shows in the prompt")
+	InputMap.action_erase_events("attack")
+	for e: InputEvent in old:
+		InputMap.action_add_event("attack", e)
+	hint.queue_free()
+	await get_tree().process_frame
+	GameState._set_device(was_pad, was_family)
 
 
 ## Content scope, quality of life: hold to fast-forward, press to skip a
@@ -2517,6 +2637,32 @@ func _test_random_encounters() -> void:
 	check(battle.phase == "fled", "the party flees")
 	battle.queue_free()
 	await get_tree().process_frame
+	# Start / Esc pauses a fight (combat spec: Menu, full pause with status,
+	# settings, retry), and a pad drives the menu.
+	battle = BattleScene.instantiate()
+	battle.encounter = "random"
+	battle.auto_return = false
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	Input.action_press("pause")
+	await get_tree().process_frame
+	Input.action_release("pause")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var pm = battle.pause_menu
+	check(pm.is_open() and get_tree().paused and GameState.menu_open, "the pause button stops the fight and opens the pause menu")
+	check(pm._status.get_child_count() >= battle.party.size(), "the pause menu shows each member's status")
+	var pf := get_viewport().gui_get_focus_owner()
+	check(pf != null and pf.name == "Resume", "Resume has focus, so a pad can act at once")
+	var names: Array = []
+	for b in pm._buttons.get_children():
+		names.append(String(b.name))
+	check(names == ["Resume", "Retry", "Options", "QuittoTitle"], "pause offers Resume, Retry, Options and Quit to Title")
+	_push_action("ui_cancel")
+	await get_tree().process_frame
+	check(not pm.is_open() and not get_tree().paused and not GameState.menu_open, "cancel resumes the fight")
+	battle.queue_free()
+	await get_tree().process_frame
 	GameState.denarii = 200
 	check(GameState.pay_flee_cost() == 10 and GameState.denarii == 190, "fleeing drops 5%% of the money (%d)" % GameState.denarii)
 
@@ -2628,6 +2774,9 @@ func _test_recruits_in_battle() -> void:
 	battle.phase = "test"
 	tamsin.target = battle.enemies[0]
 	tamsin.set_state("idle")
+	# The AI may have loosed an arrow before the test took over: a shot on
+	# cooldown is refused, which is right, but not what this check is about.
+	tamsin._cooldowns.erase("sling")
 	tamsin.start_attack()
 	check(tamsin.state == "shoot", "Tamsin draws her bow")
 	for i in 12:
