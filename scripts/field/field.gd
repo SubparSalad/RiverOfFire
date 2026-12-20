@@ -15,6 +15,7 @@ const SpriteRig := preload("res://scripts/visual/sprite_rig.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const SeraphVeil := preload("res://scripts/visual/seraph_veil.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
+const TownScript := preload("res://scripts/town/town.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
@@ -346,6 +347,7 @@ func _pray() -> void:
 	await GameState.say(lines)
 	GameState.restore_party()
 	GameState.change_resolve(10)
+	await _offer_return_route()
 	GameState.add_prayer(40)
 	_busy = false
 
@@ -529,6 +531,17 @@ func _show_end_card() -> void:
 	while not (Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact")):
 		await get_tree().process_frame
 	GameState.go_to("town")
+
+
+## Once the Porter has fallen, the waystone's return route opens (script
+## 21(m)): the party can walk it back up to Bethabara's waystone.
+func _offer_return_route() -> void:
+	if not GameState.boss_defeated:
+		return
+	var pick := await GameState.choose("The return route is open. Go up to Bethabara?", ["Stay", "Return to Bethabara"])
+	if pick == 1:
+		GameState.town_pos = TownScript.WAYSTONE + Vector3(0, 0, 2.5)
+		GameState.go_to("town")
 
 
 ## Who is walking for which party member, for chatter bubbles.

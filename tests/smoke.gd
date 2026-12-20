@@ -175,12 +175,23 @@ func _test_items_and_saves() -> void:
 	GameState.flags["prologue"] = true
 	GameState.location = "world"
 	GameState.world_pos = Vector3(3, 0, -4)
+	check(GameState.harvest == 0 and GameState.affection_of("rhys", "ilka") == 20, "a new game starts at Harvest 0, Rhys and Ilka at 20")
+	GameState.change_harvest(-35)
+	GameState.change_affection("ilka", "rhys", 7)
+	GameState.change_harvest(-500)
+	check(GameState.harvest == -100, "Harvest stops at -100")
+	GameState.harvest = -35
 	check(GameState.save_game(), "save game writes")
 	GameState.new_game()
 	check(GameState.has_save() and GameState.load_game(), "save game loads")
 	check(GameState.denarii == 77 and GameState.location == "world" and GameState.world_pos.is_equal_approx(Vector3(3, 0, -4)),
 		"save restores money, place and map position")
 	check(GameState.flags.get("prologue", false), "save restores story flags")
+	check(GameState.harvest == -35 and GameState.affection_of("rhys", "ilka") == 27, "save restores Harvest and affection")
+	GameState.recruit("tamsin")
+	check(GameState.affection_of("tamsin", "rhys") == 10 and GameState.closest_to("rhys") == "ilka", "a recruit starts at 10; Ilka is closest to Rhys")
+	check(GameState.dismiss("tamsin") and not GameState.party_order.has("tamsin"), "a recruit can leave the party")
+	check(not GameState.dismiss("ilka"), "a lead cannot be dismissed")
 
 
 func _test_camp_menu() -> void:
@@ -206,6 +217,28 @@ func _test_camp_menu() -> void:
 	await get_tree().process_frame
 	check(not menu.is_open() and not get_tree().paused, "camp menu closes and resumes")
 	menu.queue_free()
+	# The debug room only with --debug.
+	GameState.debug_mode = true
+	var dbg := CampMenu.new()
+	add_child(dbg)
+	dbg.open()
+	await get_tree().process_frame
+	var names: Array = dbg._commands.get_children().map(func(b: Node) -> String: return (b as Button).text)
+	check(names.has("Debug"), "the debug room is in the menu with --debug")
+	dbg._show_page("Debug", false)
+	await get_tree().process_frame
+	var hb: Button = null
+	for b in dbg.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Harvest"):
+			hb = b
+	var h0 := GameState.harvest
+	if hb:
+		hb.pressed.emit()
+	check(hb != null and GameState.harvest == h0 + 20, "the debug room edits Harvest")
+	dbg.close()
+	dbg.queue_free()
+	GameState.debug_mode = false
+	await get_tree().process_frame
 
 
 func _test_town() -> void:
@@ -228,6 +261,12 @@ func _test_town() -> void:
 	check(GameState.flags.get("fellowship_inn", false), "first night at the inn plays the Fellowship scene")
 	_check_open_world_dressing(town, "Bethabara", 8, 20)
 	_check_minimap(town, 6)
+	check(get_tree().get_nodes_in_group("waystone").filter(func(n: Node) -> bool: return town.is_ancestor_of(n)).size() == 1, "Bethabara has a waystone")
+	GameState.flags.erase("waystone_seen")
+	town.leader.position = TownScript.WAYSTONE + Vector3(0, 0, 1.5)
+	check(town._near_waystone(), "the party can stand at the town waystone")
+	await town.waystone_travel()
+	check(not town._busy and GameState.location == "town", "the town waystone only reads until the Gates' waystone is found")
 	GameState.quest_start("expedition")
 	check(GameState.current_objective() != "", "there is a current objective")
 	var objs := get_tree().get_nodes_in_group("objective").filter(func(n: Node) -> bool: return town.is_ancestor_of(n))
@@ -422,6 +461,10 @@ func _test_field() -> void:
 	await field._pray()
 	check(GameState.party["rhys"]["hp"] == GameState.party["rhys"]["max_hp"], "waystone restores HP")
 	check(GameState.resolve == resolve_before + 10, "waystone raises Resolve")
+	GameState.boss_defeated = true
+	await field._pray()
+	check(GameState.location == "gates", "the return route is offered and the party can stay")
+	GameState.boss_defeated = false
 
 	GameState.resolve = 20
 	await field._try_door()

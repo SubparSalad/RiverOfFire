@@ -115,6 +115,13 @@ var party := {}
 var party_order: Array[String] = ["rhys", "ilka"]
 var prayer := 20.0
 var resolve := 60
+## Harvest [G], after Gal 6:7 [S]: the hidden good-and-evil score, -100
+## (Babylon) to +100 (the Way). Never shown to the player outside the debug room.
+var harvest := 0
+## Affection per pair of party members, "a|b" with the ids sorted, 0 to 100.
+var affection := {}
+## The debug room (camp menu) is on with the "--debug" command-line argument.
+var debug_mode := false
 var swallowed_rescued := 0
 var defeated := {}
 var door_open := false
@@ -201,6 +208,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	using_pad = Input.get_connected_joypads().size() > 0
 	load_settings()
+	debug_mode = OS.get_cmdline_user_args().has("--debug") or OS.get_cmdline_args().has("--debug")
 	get_tree().root.theme = UiTheme.theme()
 	_build_ui()
 	new_game()
@@ -219,6 +227,8 @@ func new_game() -> void:
 	}
 	prayer = 60.0
 	resolve = 60
+	harvest = 0
+	affection = {"ilka|rhys": 20}
 	swallowed_rescued = 0
 	defeated = {}
 	door_open = false
@@ -286,6 +296,21 @@ func recruit(id: String) -> bool:
 	party[id]["hp"] = party[id]["max_hp"]
 	_equip_starting(id)
 	party_order.append(id)
+	# A new friend starts warm with everyone who brought them in.
+	for mid: String in party_order:
+		if mid != id and not affection.has(pair_key(mid, id)):
+			affection[pair_key(mid, id)] = 10
+	return true
+
+
+## Takes a recruit out of the party (debug room; later, the rig keeper).
+func dismiss(id: String) -> bool:
+	if not party.has(id) or not RECRUITS.has(id):
+		return false
+	party.erase(id)
+	party_order.erase(id)
+	if leader_id == id:
+		leader_id = party_order[0]
 	return true
 
 
@@ -607,6 +632,35 @@ func add_prayer(amount: float) -> void:
 	prayer = clampf(prayer + amount, 0.0, 300.0)
 
 
+func change_harvest(amount: int) -> void:
+	harvest = clampi(harvest + amount, -100, 100)
+
+
+static func pair_key(a: String, b: String) -> String:
+	return "%s|%s" % [a, b] if a < b else "%s|%s" % [b, a]
+
+
+func affection_of(a: String, b: String) -> int:
+	return int(affection.get(pair_key(a, b), 0))
+
+
+func change_affection(a: String, b: String, amount: int) -> void:
+	if a == b:
+		return
+	affection[pair_key(a, b)] = clampi(affection_of(a, b) + amount, 0, 100)
+
+
+## The member closest to the lead (Counsel speaks first at big choices).
+func closest_to(lead: String) -> String:
+	var best := ""
+	var best_v := -1
+	for id: String in party_order:
+		if id != lead and affection_of(id, lead) > best_v:
+			best = id
+			best_v = affection_of(id, lead)
+	return best
+
+
 func change_resolve(amount: int) -> void:
 	resolve = clampi(resolve + amount, 0, 100)
 
@@ -826,6 +880,7 @@ func save_game() -> bool:
 	var d := {
 		"version": 2,
 		"party": party, "party_order": party_order, "prayer": prayer, "resolve": resolve,
+		"harvest": harvest, "affection": affection,
 		"swallowed_rescued": swallowed_rescued, "defeated": defeated, "door_open": door_open,
 		"boss_defeated": boss_defeated, "leader_pos": _v3(leader_pos), "leader_id": leader_id,
 		"denarii": denarii, "inventory": inventory, "location": location,
@@ -855,6 +910,10 @@ func load_game() -> bool:
 				party[id][k] = int(v) if v is float and party[id].get(k) is int else v
 	prayer = float(d.get("prayer", prayer))
 	resolve = int(d.get("resolve", resolve))
+	harvest = int(d.get("harvest", 0))
+	var aff: Dictionary = d.get("affection", {})
+	for k: String in aff:
+		affection[k] = int(aff[k])
 	swallowed_rescued = int(d.get("swallowed_rescued", 0))
 	defeated = d.get("defeated", {})
 	door_open = bool(d.get("door_open", false))
