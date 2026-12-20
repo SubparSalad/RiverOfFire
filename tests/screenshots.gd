@@ -282,7 +282,7 @@ func _ready() -> void:
 	await _shot("prayer_ring")
 	battle.ring.close()
 	# The battle pause menu, in pad prompts.
-	GameState.using_pad = true
+	GameState._set_device(true, "xbox")
 	battle.pause_menu.open()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
