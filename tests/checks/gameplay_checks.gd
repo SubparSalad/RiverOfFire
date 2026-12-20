@@ -281,6 +281,11 @@ static func _field_hud(t: Node) -> void:
 	ch._process(1.0)
 	t.check(is_equal_approx(ch._wait, 0.5) and not ch._playing, "party chatter off: no banter starts")
 	Settings.set_value("gameplay/party_chatter", true)
+	# Banter waits while a menu or a conversation is up: let those settle.
+	for i in 120:
+		if not ch._quiet():
+			break
+		await t.get_tree().process_frame
 	ch._wait = 5.0
 	ch._process(1.0)
 	t.check(ch._wait < 5.0, "party chatter on: the banter clock runs")

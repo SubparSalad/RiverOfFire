@@ -13,6 +13,8 @@ const PRESETS := ["ultra", "high", "deck", "low"]
 
 var preset := "ultra"
 var retro_filter := false
+## The vertex-snap grid PS1 mode gives the world shaders (0 = off).
+var ps1_jitter := 0.0
 
 var _retro_layer: CanvasLayer
 var _retro_rect: ColorRect
@@ -121,7 +123,7 @@ func apply() -> void:
 	var shadow: int = SHADOW_SIZES.get(String(effect("shadows")), 4096)
 	vp.positional_shadow_atlas_size = maxi(shadow, 256)
 	RenderingServer.directional_shadow_atlas_set_size(maxi(shadow, 256), true)
-	var soft := {"off": RenderingServer.SHADOW_QUALITY_HARD, "low": RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
+	var soft: int = {"off": RenderingServer.SHADOW_QUALITY_HARD, "low": RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW,
 		"medium": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "high": RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
 		"ultra": RenderingServer.SHADOW_QUALITY_SOFT_HIGH}.get(String(effect("shadows")), RenderingServer.SHADOW_QUALITY_SOFT_LOW)
 	RenderingServer.directional_soft_shadow_filter_set_quality(soft)
@@ -206,8 +208,8 @@ func _apply_post() -> void:
 	mat.set_shader_parameter("cb_mode", ["off", "protanopia", "deuteranopia", "tritanopia"].find(cb))
 	mat.set_shader_parameter("cb_strength", float(Settings.get_value("access/colorblind_strength")))
 	_retro_layer.visible = ps1 or cb != "off" or not is_equal_approx(bright, 1.0) or not is_equal_approx(contrast, 1.0)
-	var jitter := float(Settings.get_value("video/ps1_lines")) if ps1 and bool(Settings.get_value("video/ps1_jitter")) else 0.0
-	RenderingServer.global_shader_parameter_set("ps1_jitter", jitter)
+	ps1_jitter = float(Settings.get_value("video/ps1_lines")) if ps1 and bool(Settings.get_value("video/ps1_jitter")) else 0.0
+	RenderingServer.global_shader_parameter_set("ps1_jitter", ps1_jitter)
 
 
 func post_visible() -> bool:

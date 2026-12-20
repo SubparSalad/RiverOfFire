@@ -14,8 +14,11 @@ extends Node
 const RATE := 22050
 
 var streams := {}
-## Linear master volume for effects (camp menu Options).
-var volume := 0.8
+## Extra linear gain on every effect. The player's volumes are the SFX and UI
+## buses (Settings, Options > Audio).
+var volume := 1.0
+## Menu cues go to the UI bus, the rest to SFX.
+const UI_SOUNDS := ["tick", "open", "coin"]
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 
@@ -24,7 +27,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in 10:
 		var p := AudioStreamPlayer.new()
-		p.bus = "Master"
+		p.bus = "SFX"
 		add_child(p)
 		_players.append(p)
 	streams["ring"] = _tone([1760.0, 2637.0, 3520.0, 4186.0], 1.1, 9.0, 0.0, 0.5)
@@ -44,6 +47,7 @@ func play(id: String, pitch: float = 1.0, volume_db: float = 0.0) -> void:
 		return
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
+	p.bus = "UI" if id in UI_SOUNDS else "SFX"
 	p.stream = streams[id]
 	p.pitch_scale = pitch * randf_range(0.97, 1.03)
 	p.volume_db = volume_db + linear_to_db(maxf(volume, 0.0001))

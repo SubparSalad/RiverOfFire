@@ -180,9 +180,6 @@ var _rng := RandomNumberGenerator.new()
 var settings := {
 	"ai_dialogue": false,
 	"api_key": "",
-	"sfx_volume": 0.8,
-	"preset": "",
-	"retro": false,
 }
 
 ## True after the last input came from a gamepad; button hints follow it.
@@ -1361,15 +1358,14 @@ func load_settings() -> void:
 	if settings["api_key"] == "" and OS.has_environment("ANTHROPIC_API_KEY"):
 		settings["api_key"] = OS.get_environment("ANTHROPIC_API_KEY")
 		settings["_key_from_env"] = true
-	if settings["preset"] != "" and not "--preset=" in " ".join(OS.get_cmdline_user_args() + OS.get_cmdline_args()):
-		Graphics.preset = settings["preset"]
-	if settings["retro"]:
-		Graphics.retro_filter = true
-	Sfx.volume = settings["sfx_volume"]
+	# Graphics, PS1 mode and volumes moved to the Settings autoload, which
+	# carries the old preset, retro and sfx_volume keys over once.
 
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
+	# The file also holds the Settings autoload's sections: keep them.
+	cfg.load(SETTINGS_PATH)
 	for k: String in settings:
 		if k.begins_with("_"):
 			continue

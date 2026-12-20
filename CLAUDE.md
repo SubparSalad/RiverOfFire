@@ -189,8 +189,10 @@ in `script/continuity.md`.
 
 ```
 scenes/              main (title), town, world_map, field (the Gates), battle
-scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
-                     Graphics (presets), Sfx, AIDialogue (optional Claude lines)
+scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup
+                     (bindings, rebinds), Graphics (presets, effect overrides,
+                     PS1 and colour post pass), Sfx, Settings (every option,
+                     user://settings.cfg, audio buses), AIDialogue
 scripts/town/        Bethabara (built from its data/town_layouts/ file) and its NPCs
 scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
@@ -219,6 +221,17 @@ script/              the full game script, one file per chapter
 tools/               lint_script.py (script checks)
 tests/               smoke test, screenshot renderer
 ```
+
+## Settings
+
+Every player option is a key in `scripts/autoload/settings.gd` (`DEFAULTS`,
+"section/key"). Read numbers through its helpers (`damage_taken_mult()`,
+`text_cps()`, `shake_scale()` and so on), not the raw key, and route sound to
+a bus in `Settings.BUSES` (Music, SFX, Ambience, Voice, UI) so its volume row
+works. New GPU effects go in `Graphics.PRESET_VALUES` and are read with
+`Graphics.want()` / `Graphics.effect()`; new environments pass through
+`Graphics.apply_environment()`. `tests/checks/` holds the option checks the
+smoke test runs.
 
 ## Known gaps against the docs
 

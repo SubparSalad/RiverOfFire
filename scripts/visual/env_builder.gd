@@ -82,10 +82,10 @@ static func make_environment(kind: String = "gates") -> WorldEnvironment:
 	env.ssao_enabled = Graphics.want("ssao")
 	env.ssao_intensity = 1.8
 	env.ssao_radius = 1.2
-	env.ssil_enabled = Graphics.want("ssil")
-	env.volumetric_fog_enabled = Graphics.want("volumetric_fog")
-	if not env.volumetric_fog_enabled:
-		env.fog_density *= 1.6
+	# The player's effects (Options > Graphics): SSAO, SSIL, reflections,
+	# bloom, fog and volumetric fog, with plain fog thickened when volumetric
+	# fog is off.
+	Graphics.apply_environment(env)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	return we

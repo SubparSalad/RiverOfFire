@@ -106,10 +106,10 @@ func _enter_tree() -> void:
 		values["video/window_mode"] = "fullscreen"
 		values["video/resolution"] = "1280x800"
 	load_file()
+	_ensure_buses()
 
 
 func _ready() -> void:
-	_ensure_buses()
 	apply_all.call_deferred()
 
 

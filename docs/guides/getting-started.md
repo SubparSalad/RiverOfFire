@@ -10,7 +10,7 @@ From the **title screen**:
 |---|---|
 | New Game | Starts in Bethabara on the evening before the descent |
 | Continue | Loads your save (one slot) |
-| Options | Graphics preset, retro filter, volume, AI dialogue |
+| Options | Video, graphics, audio, controls, gameplay, accessibility and AI dialogue ([Options](#options)) |
 | Quit | Exits to the desktop |
 
 ## Controls ✅
@@ -55,7 +55,7 @@ The bottom left of the dialogue box shows both buttons while a line waits; **Ski
 
 | Key | What it does |
 |---|---|
-| F2 | Toggle the PS1 retro filter (240 lines, dither, 15-bit colour) |
+| F2 | Toggle PS1 mode (line grid, dither, colour depth, vertex jitter; set it up in Options > Video) |
 | F3 | Cycle graphics presets |
 
 Button hints follow the last device you touched: pick up the pad and every prompt on screen shows pad buttons, touch a key and they switch back to keys. Text is sized for the Steam Deck's 1280×800 screen.
@@ -108,7 +108,7 @@ Open it with Start / Tab anywhere outside battle. The panel beside the party nam
 | Status | See stats and the six Armor of God slots |
 | Tactics | Set how each AI ally fights (see [Party tactics](tactics.md)) |
 | Gifts and Arts | See each member's gifts, costs and Art loadout |
-| Options | Graphics preset, retro filter, volume, AI dialogue and API key |
+| Options | Seven tabs of settings: see [Options](#options) below |
 | Save | Save to the single slot. The slot names where you saved: the town, the dungeon or the world map region |
 
 ## Your first battle ✅
@@ -131,3 +131,18 @@ Then read the [strategy guide](strategy.md).
 - **Check your gear** in the Equip page after every fight: Leaders always drop a piece of Fine gear.
 - **Pray at the waystone** before the bulkhead. It raises Resolve by 10, which you need to open the door.
 - **Leave Ilka on "Stay back and support"** for the boss. She carries Discernment and the heals.
+
+
+## Options
+
+Open Options from the title screen or the camp menu. LB / RB (U / I on a keyboard) change tabs; on a row, left and right change the value and A steps it forward. Every change applies at once and is saved when you close the menu.
+
+| Tab | What is in it |
+|---|---|
+| Video | Window mode, resolution, V-Sync, frame rate limit, render scale and upscaler (FSR 1.0, FSR 2.2), sharpness, brightness, contrast, PS1 mode (line grid, dithering, colour depth, vertex jitter) |
+| Graphics | A preset (Ultra, High, Deck, Low), then each effect on its own: MSAA, FXAA or SMAA, TAA, shadows, ambient occlusion, indirect light, reflections, bloom, fog, volumetric fog, grass density, model detail. Changing an effect marks the preset custom |
+| Audio | Master, Music, Sound effects, Ambience, Voices and Menu volumes; mute when the window is in the background; mono |
+| Controls | Button prompts (follow the device, Xbox, PlayStation, Steam Deck, keyboard), vibration, stick deadzone, hold or toggle for held actions, and a keyboard and a controller binding for every action. Choose a binding and press the new key or button; Esc or five seconds cancels |
+| Gameplay | Difficulty (Story halves the damage you take, Hard raises it), the Stand Firm timing window (Strict to Very generous), random encounters (fewer, normal, more), text speed, auto-advance dialogue, damage numbers, objective marker, minimap, party chatter |
+| Accessibility | Dialogue text size, box opacity, high-contrast dialogue, screen shake, screen flashes, the sound cue before a counterable attack, colour-vision filters (protanopia, deuteranopia, tritanopia) and their strength |
+| AI Dialogue | The optional AI-written lines and the API key ([FAQ](faq.md)) |

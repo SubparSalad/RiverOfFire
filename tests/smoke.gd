@@ -116,6 +116,9 @@ func _ready() -> void:
 	_test_fonts()
 	_test_items_and_saves()
 	await _test_camp_menu()
+	await _test_options()
+	await preload("res://tests/checks/controls_checks.gd").run(self)
+	await preload("res://tests/checks/gameplay_checks.gd").run(self)
 	await _test_endings()
 	await _test_dialogue_flow()
 	await _test_town()
@@ -922,6 +925,90 @@ func _test_camp_menu() -> void:
 ## Endings as data (story bible, "Branching and endings"): the ten named lead
 ## endings and the rescue tiers load from data/, pick() follows the matrix,
 ## and the debug room opens each ending's card and closes it on cancel.
+## The Options page: every tab builds, rows change and apply their setting,
+## and the settings file keeps them.
+func _test_options() -> void:
+	var keep := Settings.values.duplicate(true)
+	var keep_preset: String = Graphics.preset
+	# Start from the defaults, whatever this machine's settings file holds.
+	Settings.reset()
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open_options_only()
+	await get_tree().process_frame
+	var page: Node = menu._content.find_child("OptionsPage", true, false)
+	check(page != null, "the Options page opens")
+	if page == null:
+		menu.queue_free()
+		return
+	for t: String in page.TABS:
+		page.show_tab(t, false)
+		await get_tree().process_frame
+		check(page._body.get_child_count() >= 1 and page._body.get_child(0).get_child_count() + page._body.get_child_count() > 1, "Options tab %s has rows" % t)
+	# Video: PS1 mode turns on the screen pass and the vertex jitter global.
+	page.show_tab("Video", false)
+	(page.rows["video/ps1_mode"] as Button).pressed.emit()
+	check(bool(Settings.get_value("video/ps1_mode")) and Graphics.retro_filter and Graphics.post_visible(), "PS1 mode row turns the PS1 pass on")
+	check(Graphics.ps1_jitter > 0.0, "PS1 mode sets the vertex jitter global")
+	(page.rows["video/ps1_mode"] as Button).pressed.emit()
+	check(not Graphics.post_visible() and Graphics.ps1_jitter == 0.0, "PS1 mode off clears the pass")
+	(page.rows["video/fps_cap"] as Button).pressed.emit()
+	check(Engine.max_fps == int(Settings.get_value("video/fps_cap")) and Engine.max_fps == 30, "frame rate limit applies (%d)" % Engine.max_fps)
+	(page.rows["video/render_scale"] as Button).pressed.emit()
+	check(is_equal_approx(get_viewport().scaling_3d_scale, float(Settings.get_value("video/render_scale"))), "render scale applies")
+	# Graphics: an effect row overrides the preset and applies to live environments.
+	page.show_tab("Graphics", false)
+	var we := EnvBuilder.make_environment("town")
+	add_child(we)
+	var ssao_was: bool = Graphics.want("ssao")
+	(page.rows["graphics/ssao"] as Button).pressed.emit()
+	check(Graphics.want("ssao") != ssao_was and we.environment.ssao_enabled == Graphics.want("ssao") and Graphics.is_custom(),
+		"an effect row overrides the preset and reaches live environments")
+	(page.rows["graphics/bloom"] as Button).pressed.emit()
+	check(not we.environment.glow_enabled, "bloom off turns glow off")
+	(page.rows["graphics/preset"] as Button).pressed.emit()
+	check(not Graphics.is_custom() and we.environment.glow_enabled, "a preset clears the overrides (now %s)" % Graphics.preset)
+	we.queue_free()
+	# Audio: each bus exists and follows its volume.
+	for b: String in Settings.BUSES:
+		check(AudioServer.get_bus_index(b) >= 0, "audio bus " + b)
+	page.show_tab("Audio", false)
+	(page.rows["audio/music"] as Button).gui_input.emit(_action_event("ui_left"))
+	var mi := AudioServer.get_bus_index("Music")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(mi), linear_to_db(float(Settings.get_value("audio/music")))) and float(Settings.get_value("audio/music")) < 0.8,
+		"the Music volume row steps left and sets its bus (%.2f)" % float(Settings.get_value("audio/music")))
+	# Gameplay and accessibility rows reach the helpers.
+	page.show_tab("Gameplay", false)
+	(page.rows["gameplay/difficulty"] as Button).pressed.emit()
+	check(Settings.get_value("gameplay/difficulty") == "hard" and Settings.damage_taken_mult() > 1.0, "difficulty row steps to Hard")
+	page.show_tab("Accessibility", false)
+	(page.rows["access/colorblind"] as Button).pressed.emit()
+	check(Settings.get_value("access/colorblind") == "protanopia" and Graphics.post_visible(), "colour-vision filter turns the screen pass on")
+	# The file keeps every section, GameState's [settings] included.
+	Settings.save()
+	GameState.save_settings()
+	var cfg := ConfigFile.new()
+	check(cfg.load(Settings.PATH) == OK and cfg.get_value("gameplay", "difficulty", "") == "hard"
+		and cfg.get_value("access", "colorblind", "") == "protanopia" and cfg.has_section_key("settings", "ai_dialogue"),
+		"the settings file keeps every section")
+	Settings.values["gameplay/difficulty"] = "normal"
+	Settings.load_file()
+	check(Settings.get_value("gameplay/difficulty") == "hard", "settings load back from the file")
+	menu.close()
+	menu.queue_free()
+	Settings.values = keep
+	Graphics.preset = keep_preset
+	Settings.apply_all()
+	Settings.save()
+
+
+func _action_event(action: String) -> InputEventAction:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = true
+	return e
+
+
 func _test_endings() -> void:
 	print("[endings]")
 	const Endings := preload("res://scripts/data/endings.gd")
