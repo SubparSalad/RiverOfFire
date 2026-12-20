@@ -93,6 +93,7 @@ blocks.
 | 34 | [Naioth](side/34-naioth.md) | Optional | The tutorial school |
 | 35 | [Side Stories](side/35-side-stories.md) | All | Hand-written side quests |
 | 36 | [More Side Stories](side/36-more-side-stories.md) | All | The harvest towns, Ebenhold's walls, Vesper, the Valley of Dry Bones, Adullam |
+| 36 | [Slice Recruits](side/36-slice-recruits.md) | Slice only (Act III debug-start) | Pell's Junk Run and Tamsin's Trail, the build's way in for Pell (Chapter 04 in the full game) and Tamsin (Chapter 12), and their inn Fellowship scenes |
 
 ## Checking the script
 

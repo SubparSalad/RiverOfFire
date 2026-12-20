@@ -73,6 +73,7 @@ func _ready() -> void:
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_town()
+	await _test_recruit_fellowship()
 	await _test_world_map()
 	await _test_field()
 	_test_gear_and_crafting()
@@ -284,6 +285,40 @@ func _test_town() -> void:
 	var toasts := get_tree().get_nodes_in_group("quest_toast")
 	check(toasts.size() >= 1 and (toasts[-1] as Control).anchor_right == 1.0, "the quest toast is centred on screen")
 	town.queue_free()
+	await get_tree().process_frame
+
+
+## The slice's recruits each get one Fellowship scene at the inn (script/side/36-slice-recruits.md).
+func _test_recruit_fellowship() -> void:
+	print("[recruit fellowship]")
+	for member: String in ["pell", "tamsin"]:
+		GameState.new_game()
+		GameState.flags["prologue"] = true
+		GameState.flags["fellowship_inn"] = true
+		GameState.denarii = 100
+		GameState.recruit(member)
+		var flag := "fellowship_%s_1" % member
+		var town = TownScene.instantiate()
+		add_child(town)
+		await wait(0.3)
+		var before := GameState.affection_of(member, "rhys")
+		await town.talk("hosea")
+		check(not town._busy, "rested at the inn with %s" % member)
+		check(GameState.flags.get(flag, false), "%s's inn scene plays on a later rest" % member)
+		check(GameState.affection_of(member, "rhys") == before + 3, "%s's inn scene raises affection by 3 (%d -> %d)" % [member, before, GameState.affection_of(member, "rhys")])
+		await town.talk("hosea")
+		check(GameState.affection_of(member, "rhys") == before + 3, "%s's inn scene does not replay" % member)
+		town.queue_free()
+		await get_tree().process_frame
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	GameState.flags["fellowship_inn"] = true
+	check(TownScript.RECRUIT_SCENES.size() == 2, "there are two recruit inn scenes")
+	var town2 = TownScene.instantiate()
+	add_child(town2)
+	await wait(0.3)
+	check(town2._recruit_scene() == "", "no recruit scene without a recruit in the party")
+	town2.queue_free()
 	await get_tree().process_frame
 
 
