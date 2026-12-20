@@ -70,6 +70,7 @@ func _ready() -> void:
 	_test_input_map()
 	_test_pixel_art()
 	_test_act_palette_swap()
+	_test_party_look()
 	_test_portraits()
 	_test_ui_frames()
 	_test_items_and_saves()
@@ -218,6 +219,31 @@ func _test_act_palette_swap() -> void:
 			check(is_same(PixelArt.sheet_for_act(id, act), s), "%s act %d swap is cached" % [id, act])
 
 
+## Style guide, "Characters wear the journey": the party's sprites take their
+## act's palette swap. The slice opens Act III on the surface in the road's
+## Act II dust, and turns scorched once the party has been down the Gates.
+func _test_party_look() -> void:
+	print("[party look per act]")
+	const FieldWalker := preload("res://scripts/field/field_walker.gd")
+	GameState.new_game()
+	check(GameState.act == 3 and GameState.party_look() == 2, "the slice opens in Act III with the party in Act II dust")
+	var w := FieldWalker.new()
+	add_child(w)
+	w.setup("ilka", false)
+	check(w.is_in_group("party_walker"), "a party walker joins the party_walker group")
+	var tex: Variant = w.sprite.material.get_shader_parameter("albedo_tex")
+	check(tex == PixelArt.sheet_for_act("ilka", 2)["albedo"], "on the surface a walker wears the Act II sheet")
+	GameState.flags["descended"] = true
+	check(GameState.party_look() == 3, "after the descent the party wears Act III")
+	w.refresh_look()
+	tex = w.sprite.material.get_shader_parameter("albedo_tex")
+	check(tex == PixelArt.sheet_for_act("ilka", 3)["albedo"], "refresh_look swaps the walker to the scorched Act III sheet")
+	GameState.act = 0
+	check(GameState.party_look() == 0, "the Opening wears the base colours")
+	w.queue_free()
+	GameState.new_game()
+
+
 func _test_ui_frames() -> void:
 	print("[ui frames]")
 	const UiT := preload("res://scripts/ui/ui_theme.gd")
@@ -314,6 +340,7 @@ func _test_items_and_saves() -> void:
 	GameState.change_harvest(-500)
 	check(GameState.harvest == -100, "Harvest stops at -100")
 	GameState.harvest = -35
+	GameState.act = 4
 	check(GameState.save_game(), "save game writes")
 	GameState.new_game()
 	check(GameState.has_save() and GameState.load_game(), "save game loads")
@@ -321,6 +348,8 @@ func _test_items_and_saves() -> void:
 		"save restores money, place and map position")
 	check(GameState.flags.get("prologue", false), "save restores story flags")
 	check(GameState.harvest == -35 and GameState.affection_of("rhys", "ilka") == 27, "save restores Harvest and affection")
+	check(GameState.act == 4, "save restores the act")
+	GameState.act = 3
 	GameState.recruit("tamsin")
 	check(GameState.affection_of("tamsin", "rhys") == 10 and GameState.closest_to("rhys") == "ilka", "a recruit starts at 10; Ilka is closest to Rhys")
 	check(GameState.dismiss("tamsin") and not GameState.party_order.has("tamsin"), "a recruit can leave the party")
@@ -368,6 +397,16 @@ func _test_camp_menu() -> void:
 	if hb:
 		hb.pressed.emit()
 	check(hb != null and GameState.harvest == h0 + 20, "the debug room edits Harvest")
+	var ab: Button = null
+	for b in dbg.find_children("*", "Button", true, false):
+		if (b as Button).text.begins_with("Act:"):
+			ab = b
+	var act0 := GameState.act
+	if ab:
+		ab.pressed.emit()
+	check(ab != null and GameState.act == (act0 + 1) % 5 and ab.text.contains(CampMenu.ACT_NAMES[GameState.act]),
+		"the debug room steps through the acts (%s)" % (ab.text if ab else "no button"))
+	GameState.act = act0
 	dbg.close()
 	dbg.queue_free()
 	GameState.debug_mode = false

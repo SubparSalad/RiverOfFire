@@ -91,7 +91,7 @@ func setup_member(id: String, data: Dictionary) -> void:
 	reach = 2.2 if id == "rhys" else (2.6 if id == "ilka" else 2.0)
 	ward_per_hit = 20.0 if id == "rhys" else 15.0
 	_ai_offset = randi() % 15
-	make_sprite(id)
+	make_sprite(id, 0.045, 0.45, GameState.party_look())
 	# Characters carry a small lamp so they never vanish in the dark.
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(1.0, 0.78, 0.5)

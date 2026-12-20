@@ -21,6 +21,8 @@ const Portraits := preload("res://scripts/visual/portraits.gd")
 signal closed
 
 const PAGES := ["Items", "Equip", "Craft", "Quests", "Log", "Status", "Tactics", "Gifts & Arts", "Options", "Save", "Quit to Title"]
+## Names for GameState.act in the debug room (style guide, "The descent").
+const ACT_NAMES := ["Opening", "Act I", "Act II", "Act III", "Act IV"]
 
 var _root: Control
 var _commands: VBoxContainer
@@ -610,15 +612,22 @@ func _page_debug() -> void:
 				GameState.change_affection(a, c, -v if v >= 100 else 10)
 				b.text = "%s:   %d" % [label, GameState.affection_of(a, c)])
 	list.add_child(UiTheme.label("Story flags", 26, UiTheme.GOLD, "bold"))
+	var act_text := func() -> String:
+		return "Act:   %s   (party wears %s)" % [ACT_NAMES[GameState.act], ACT_NAMES[GameState.party_look()]]
+	add.call(act_text.call(), func(b: Button) -> void:
+		GameState.act = (GameState.act + 1) % ACT_NAMES.size()
+		get_tree().call_group("party_walker", "refresh_look")
+		b.text = act_text.call())
 	add.call("The Porter defeated:   %s" % GameState.boss_defeated, func(b: Button) -> void:
 		GameState.boss_defeated = not GameState.boss_defeated
 		b.text = "The Porter defeated:   %s" % GameState.boss_defeated)
 	add.call("Bulkhead open:   %s" % GameState.door_open, func(b: Button) -> void:
 		GameState.door_open = not GameState.door_open
 		b.text = "Bulkhead open:   %s" % GameState.door_open)
-	for f: String in ["prologue", "intro", "waystone_seen", "epilogue", "reunion"]:
+	for f: String in ["prologue", "intro", "waystone_seen", "descended", "epilogue", "reunion"]:
 		add.call("%s:   %s" % [f, GameState.flags.get(f, false)], func(b: Button) -> void:
 			GameState.flags[f] = not GameState.flags.get(f, false)
+			get_tree().call_group("party_walker", "refresh_look")
 			b.text = "%s:   %s" % [f, GameState.flags[f]])
 	add.call("Resolve:   %d   (press: +10, wraps)" % GameState.resolve, func(b: Button) -> void:
 		GameState.resolve = 0 if GameState.resolve >= 100 else mini(100, GameState.resolve + 10)

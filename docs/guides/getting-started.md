@@ -70,6 +70,8 @@ Button hints follow the last device you touched: pick up the pad and every promp
 
 Menus and dialogue sit in dark ash-grey panels with wrought-iron frames. **Gold appears only on the item you have selected or pressed**, so the gold line is always where your cursor is. Reading surfaces use a parchment frame. Everything, sprites and interface alike, is drawn from one **50-colour palette** (ten ramps of five). The green, sunlit colours of the prologue never appear below the Gates of Hades.
 
+The party's clothes wear the journey. In the slice they start in the dust and soot of the road; after the first trip down through the Gates they turn scorched and grey, and stay that way, even back in Bethabara. The portraits in menus and dialogue keep their clean colours for now.
+
 ## Screens in towns and the field ✅
 
 | Element | Where | What it tells you |

@@ -170,6 +170,8 @@ tests/               smoke test, screenshot renderer
   INK text for reading surfaces. Still missing: the small flame cursor on the
   selection, and the Garamond body and Uncial display fonts (Liberation Serif
   stands in).
-- The per-act party palette swap exists (`PixelArt.sheet_for_act(id, act)`,
-  data in `PixelArt.ACT_SWAPS`), but no scene uses it yet; party sprites
-  still show their base colours in every act.
+- The per-act party palette swap (`PixelArt.sheet_for_act(id, act)`, data in
+  `PixelArt.ACT_SWAPS`) is worn by party walkers and party fighters through
+  `GameState.party_look()`: the slice is Act III (`GameState.act`), in Act II
+  dust until `flags.descended` is set on first entering the Gates. Portraits
+  and HUD faces (`scripts/visual/portraits.gd`) still use base colours.

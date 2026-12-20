@@ -81,7 +81,7 @@ Launch the game with `godot --path . -- --debug` (or add `--debug` after the `--
 
 - add or remove Pell and Tamsin (a button for each), and raise the whole party's level by 5;
 - step the hidden **Harvest** up by 20 (it wraps from the top to −100), and each pair's affection up by 10 (it wraps to 0 at 100);
-- toggle story flags: the Porter defeated, the Concord bulkhead open, and the prologue, intro, waystone seen, epilogue and reunion flags;
+- step the story **act** (Opening, Act I to Act IV) to preview how the party's clothes look in each, and toggle story flags: the Porter defeated, the Concord bulkhead open, and the prologue, intro, waystone seen, descended, epilogue and reunion flags;
 - raise **Resolve** by 10 (it wraps);
 - add 500 denarii or 5 of every crafting material, jump to Bethabara, the valley or the Gates, and start the Porter fight.
 
