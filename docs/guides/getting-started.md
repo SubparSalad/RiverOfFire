@@ -8,10 +8,21 @@ From the **title screen**:
 
 | Option | What it does |
 |---|---|
-| New Game | Starts in Bethabara on the evening before the descent |
+| New Game | Asks whose story you follow, then starts in Bethabara on the evening before the descent |
 | Continue | Loads your save (one slot) |
 | Options | Graphics preset, retro filter, volume, AI dialogue |
 | Quit | Exits to the desktop |
+
+### Choosing your lead ✅
+
+New Game first asks **Whose story do you follow?** Pick with left and right and confirm with A [Cross] (Enter); B [Circle] (Esc) goes back to the title.
+
+| Lead | Who they are |
+|---|---|
+| **Rhys Kade** | Ensign, Concord flagship *Daystar*. Nineteen. |
+| **Ilka Venn** | Shepherd's daughter, Harrowmere. Eighteen. |
+
+The game is written for both: in the script your lead is the **lead** and the other one the **co-lead**, and some scenes play differently on each route. Your lead walks at the front, stands first in the party, and is the one the endings follow. The choice is kept in your save. Both still travel together in the slice.
 
 ## Controls ✅
 
@@ -23,6 +34,8 @@ The game is built for a controller. Labels are Xbox / Steam Deck, with PlayStati
 |---|---|---|
 | Move | Left stick / D-pad | WASD / arrows |
 | Talk, examine, enter a place | A [Cross] | E |
+| Walk / run (toggle; the party runs by default) | L3 (press the left stick) | Shift |
+| Sweep rubble or ash for a buried Lost Coin | Hold B [Circle] | Hold K |
 | Camp menu | Start / Menu | Tab / Esc |
 | Minimap on / off | Back / View | M |
 | Confirm / cancel in menus | A / B | J or Enter / K or Esc |

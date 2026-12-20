@@ -93,6 +93,17 @@ Gall tears out of the harness and flees up the crane line. **Twelve of the swall
 
 That is the end of the slice. The end card counts your rescued and your time.
 
+### The *Daystar*, falling ✅
+
+Rhys's Opening, story dungeon 1, playable on its own. In this build you reach it from the debug room (**Go to: the Daystar**) until the choice of lead opens it at the start of the game. Rhys walks it alone; **Ensign Dace** walks with him but does not fight. Up the screen is aft, toward engineering.
+
+1. **The bridge.** Two [SYSTEM] notes: attack with the phase-blade, dodge through fire, Stand Firm just before a hit; Rhys's Tech Arts run on the Battery.
+2. **The main corridor.** Fire vents flare and gutter in turn: wait until they sink to pilot flames, then cross (they rise again just before they burst). Standing in fire costs every member a slice of HP each half second, but **fire never drops anyone below 1 HP**. Two Concord **warders** patrol here and two **ship sentries** hover beyond them; touch a group to fight it.
+3. **The junction and the frame thirty bulkhead.** Ys holds the bulkhead for **20 seconds**; the count shows at the top of the screen and stops while anyone talks or the menu is open. Run aft. Halfway, a **crewman is trapped under a beam**: lifting it saves him (**Resolve +3**) but costs **9 seconds** of the timer; running on costs Resolve 3. Once the bulkhead shuts it stays shut. The long way round is the **crawlway** off the junction's right side: duct fires, a pulsing band of flame, a fire that slowly spreads across the duct, and a sentry with a warder.
+4. **Engineering.** Use the **emergency medical station** just inside on the left (full HP and Battery) before you go on: the fire-control drone attacks as soon as you step further in.
+5. **Boss: the Fire-Control Drone.** See the [bestiary](bestiary.md#the-fire-control-drone). Stand Firm its foam and its stamp, keep out of its burning puddles, and Break it three times to rupture its tanks.
+6. **Afterwards.** Rhys pulls the lever and Dace stays to hold it. Choose: promise to come back (Resolve −2), stay with him until Ys orders you out (Resolve +2), or salute him. The lift to the pod deck opens on the left. At the escape pod Ys asks to come along in a maintenance frame; launch, and the *Daystar* falls (Revelation 9:1). The party is whole again on the world map: Chapter 03, where the leads meet at the crash, is not in the build yet.
+
 ---
 
 ## Part 2: The full game route 🗺️ ⚠️
@@ -111,6 +122,8 @@ You play **Fleet Marshal Ilsabet Kade** on Concord Day in Aurelion: Starball wit
 |---|---|---|
 | **Rhys** | The *Daystar* falling: burning corridors, timed bulkheads, a fire-control drone | Hesper Lyle |
 | **Ilka** | A Sabbath in Harrowmere as the Two Witnesses preach and a star falls | Grael |
+
+✅ **Harrowmere** can already be walked in the current build: set the debug room's **Act** to the Opening or Act I and walk up the valley to where the crater would be. The town stands there, and its people say their Opening lines: the widow at the well, Farmer Joel and his wife (whoever you talk to first tells the news), Pell on the junk heap behind the smithy, Calder on the chapel steps, and Amos at the sheepfold. See the [atlas](atlas.md#in-the-current-build-).
 
 ### Act I: The Star That Fell (about 10 h)
 

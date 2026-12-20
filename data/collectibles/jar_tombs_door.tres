@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "jar_tombs_door"
+kind = "jar"
+location = "world"
+region = "tombs"
+place = ""
+position = Vector3(129.9, 0, 1)
+hidden_under = ""
+scope = "tombs"
+hint = "Set down by the track before a tomb door."
+order = 17
+source = "[S] the widow's empty vessels, 2 Kgs 4:1-7; the stone rolled away, Mark 16:3-4 [S]; the jar left at a tomb door by the track, its stone rolled aside is [G]"

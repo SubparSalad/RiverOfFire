@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06b_a"
+chapter = "06"
+heading = "6B(a)"
+title = "THE DAYSTAR WRECK · OUTER HULL"
+place = "The Daystar Wreck"
+route = "rhys"
+steps = [{"direction": "The ship broken across the riverbed. The party climbs in through a split in the hull. Inside: dark, tilted corridors, emergency lights, smoke still curling along the ceilings. Bodies are suggested, never shown: covered shapes, a hand, a boot."},
+{"line": ["Rhys", "This was the mess hall. I sat there. Dace sat there."], "emote": "", "notes": ["quietly"]},
+{"line": ["Ys", "I can route power along these lines. If I restore power to a section, its doors and lifts will open. It will be slow. I am not what I was."], "emote": ""},
+{"system": "Ys's power lines. Plug Ys into junction panels to route power. Only one section can be powered at a time.", "name": "Ys's power lines"},
+{"line": ["Ilka", "You don't have to do this one."], "emote": "", "notes": ["to Rhys, low"]},
+{"line": ["Rhys", "If anyone's alive in here, they're alive because nobody's come yet. I'm coming."], "emote": "", "notes": ["beat"]}]
+post = []
+next = ""
+order = 606
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

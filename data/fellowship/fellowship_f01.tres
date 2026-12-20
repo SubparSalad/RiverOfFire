@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f01"
+place = "ashgate_inn"
+member = "rhys"
+partner = "ilka"
+affection = 0
+resolve = 0
+situation = "Rhys and Ilka; Ashgate, the boatwright's shed, Chapter 5. Night. Fish stew in a shared pot. Rhys eats hunched over his bowl, both elbows out on the bench, his arm curled around it."
+lines = [["", "Night. Fish stew in a shared pot. Rhys eats hunched over his bowl, both elbows out on the bench, his arm curled around it."], ["Ilka", "Are you expecting someone to rob you?"], ["Rhys", "Fleet mess. Eight hundred people and one serving hatch. You learn."], ["", "Ilka reaches over and takes the crust off the edge of his bowl. Rhys's hand snaps out and stops, a finger's width from her wrist, purely by reflex."], ["Ilka", "...Huh."], ["Rhys", "Sorry. Sorry. Keep it."], ["Ilka", "I don't want it. I wanted to see what you'd do. You'd have stopped me."], ["Rhys", "I'd have let you. Eventually. After a court-martial."]]
+order = 101
+source = "[G] F-01 \"Elbows out\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "@lead"
+choices = [{"text": "It's a hard habit to put down.", "say": true, "speaker": "rhys", "reply": [["Ilka", "Then don't. Just know you don't have to here."]], "affection": [["@member", "@partner", 3]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "You'd have done the same, out there.", "say": true, "speaker": "rhys", "reply": [["Ilka", "I'd have shared it, out there. That's sort of the point of us."]], "affection": [["@member", "@partner", 1]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "We'll fatten you up. Then you'll have to share.", "say": true, "speaker": "ilka", "reply": [["Rhys", "That's not how food works."]], "affection": [["@member", "@partner", 3]], "resolve": 0, "harvest": 0, "flags": []}]

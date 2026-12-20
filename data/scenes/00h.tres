@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00h"
+chapter = "00"
+heading = "0(h)"
+title = "HARROWMERE · THE SHEEPFOLD · SHEPHERD'S COUNT"
+place = "Harrowmere"
+route = ""
+steps = [{"direction": "Side quest \"The Lost Ewe\" begins. First, the fold. Thirty sheep and a gate."},
+{"line": ["Ilka (age 6)", "You have to bring them in before we look. Or they'll all be lost, not just one."], "emote": ""},
+{"line": ["Ilsabet", "How hard can it be?"], "emote": ""},
+{"system": "Shepherd's Count. Whistle to turn the flock. Walk behind them, not in front. Get them all through the gate before the sun touches the hill.", "name": "Shepherd's Count"},
+{"battle": "Mini-game: Shepherd's Count, tier 1. The tutorial is tuned so Ilsabet does badly no matter what. Sheep scatter. One sits down. One walks into the river and has to be pulled out.", "name": "Mini-game: Shepherd's Count, tier 1"},
+{"line": ["Ilka (age 6)", "You're walking at them! You don't walk at them!"], "emote": "", "notes": ["laughing so hard she has to sit down"]},
+{"line": ["Ilsabet", "I commanded a fleet of four hundred ships."], "emote": ""},
+{"line": ["Ilka (age 6)", "Ships don't have legs. Like this. Behind. Slow. Whistle low. They want to go home, you just remind them where it is."], "emote": "", "notes": ["she takes Ilsabet's hand"]},
+{"direction": "Ilka leads. The flock pours through the gate in a single neat line."},
+{"line": ["Ilsabet", "You just remind them where it is."], "emote": "", "notes": ["quietly"]}]
+post = []
+next = ""
+order = 8
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

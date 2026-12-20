@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f09"
+place = "camp"
+member = "rhys"
+partner = "ilka"
+affection = 0
+resolve = 0
+situation = "Rhys and Ilka; The sheepfold above Harrowmere, Chapter 10, after the angel. Night after the angel. Neither of them can sleep. They sit with their backs to the fold wall, looking at the dark where Harrowmere was."
+lines = [["", "Night after the angel. Neither of them can sleep. They sit with their backs to the fold wall, looking at the dark where Harrowmere was."], ["Rhys", "I've seen the seraphs up close. At the rig. They were beautiful. That was... it wasn't beautiful. It was terrible. I thought I'd die looking at it."], ["Ilka", "It said \"do not be afraid.\""], ["Rhys", "It said it because I was. The seraphs never said it. Because they wanted us afraid."], ["Ilka", "That's the difference. That's the whole difference."]]
+order = 109
+source = "[G] F-09 \"What it said\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = ["angel_seen"]
+region = "dry_river"
+chooser = "rhys"
+choices = [{"text": "Were you afraid?", "say": true, "speaker": "rhys", "reply": [["Ilka", "I'm always afraid. I just didn't feel alone, for a minute."]], "affection": [["@member", "@partner", 4]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "I'm not sure what I believe.", "say": true, "speaker": "rhys", "reply": [["Ilka", "That's all right. You saw what you saw."]], "affection": [["@member", "@partner", 3]], "resolve": 2, "harvest": 0, "flags": []}, {"text": "Sit in silence until the sun comes up.", "say": false, "speaker": "rhys", "reply": [], "affection": [["@member", "@partner", 3]], "resolve": 3, "harvest": 0, "flags": []}]

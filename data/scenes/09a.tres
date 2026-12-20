@@ -1,0 +1,21 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "09a"
+chapter = "09"
+heading = "9(a)"
+title = "THE SERAPHS' SERMON · OVER THE CRADLE"
+place = "The Seraphs' Sermon"
+route = ""
+steps = [{"direction": "Morning, by the clock. Ten seraphs hang in the sky in a ring over the Dry River basin, each one kilometres apart, each blazing. When they speak, they speak together, and everyone on the Cradle hears it, in every town, at the same volume, beautifully."},
+{"line": ["The Ten", "Children of the Cradle. You have suffered. We have seen it. Five months of torment, and no one came. Your prophets in sackcloth only told you to repent. Your God sent the swarm and left you to it."], "emote": ""},
+{"line": ["The Ten", "We have come down. We are the Ten. We are sent to heal your land."], "emote": ""},
+{"direction": "Light pours down from the ring. Across the world map, the remaining locust swarms lift off and go back toward the smoke of the shaft. On the scar, a thin trickle of water runs in the dry riverbed for the first time in years."},
+{"line": ["The Ten", "Look. The plague is lifted. The river stirs. This is only the beginning. We ask only one thing. Kneel. Kneel to us, and we will heal everything."], "emote": "", "notes": ["warmly"]}]
+post = []
+next = ""
+order = 901
+source = "[S] 2 Cor 11:14 (Satan masquerades as an angel of light) · [S] Isa 6:2 (true seraphs cover their faces with two wings) · [S] 2 Thess 2:9 (signs and lying wonders) · [S] Rev 9:5 (the five months end on their own) · [S] Gen 3:24 (the flaming sword at Eden, stolen by Halvard's projection) · [S] 1 John 4:1 (try the spirits) · [G] the seraph projections, the Sword of Dawn, the Rig Overseer, the unwinnable fight, Ezra's neighbour"

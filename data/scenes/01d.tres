@@ -1,0 +1,37 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "01d"
+chapter = "01"
+heading = "1(d)"
+title = "THE DAYSTAR · BURNING CORRIDORS (DUNGEON 1)"
+place = "The Daystar"
+route = "rhys"
+steps = [{"direction": "The tutorial dungeon. Fire, smoke, sparking conduits, sealed bulkheads on timers. Rhys and Dace fight together. Dace is AI-controlled and leaves the party at the end."},
+{"system": "Combat. Attack with the phase-blade. Dodge through fire. Hold Stand Firm just before a hit.", "name": "Combat"},
+{"system": "Tech Arts. Rhys's Concord combat arts run on the Battery. Pick an art in the camp menu and fire it with its shortcut.", "name": "Tech Arts"},
+{"direction": "First fight: two warders in grey armour, with stun batons."},
+{"line": ["Warder", "Kade? The Marshal's boy? Nobody said the Marshal's boy was aboard."], "emote": "", "notes": ["to his partner"]},
+{"line": ["Warder 2", "Nobody said anything. Just make sure it lands."], "emote": ""},
+{"line": ["Rhys", "Make sure what lands?"], "emote": ""},
+{"battle": "Warder ×2", "name": "Warder ×2"},
+{"line": ["Dace", "Rhys. Rhys, they're ours. They're Concord."], "emote": ""},
+{"line": ["Rhys", "I know."], "emote": ""},
+{"line": ["Dace", "Why would Concord drop a Concord ship?"], "emote": ""},
+{"line": ["Rhys", "..."], "emote": "", "notes": ["no answer; he keeps moving"]},
+{"direction": "A timed bulkhead. Ys's voice crackles from a damaged panel."},
+{"line": ["Ys", "Ensign. I can hold this door for twenty seconds. After that, the fire suppression in frame thirty will vent the corridor of air. I recommend running."], "emote": ""},
+{"line": ["Rhys", "Recommendation noted."], "emote": ""},
+{"line": ["Ys", "It was not a joke, Ensign. I do not have the capacity for jokes at this moment."], "emote": ""},
+{"direction": "Midway, a crewman pinned under a fallen beam. Optional rescue."},
+{"choice": {"prompt": "A crewman is trapped under a beam. The bulkhead timer is running.", "options": [{"text": "Stop and lift the beam.", "effects": [{"resolve": 3, "who": "rhys"}], "steps": [], "result": "the crewman is saved (one of the nine survivors in \"The Ensign's Crew\") · Rhys Resolve +3", "raw": "Stop and lift the beam. → the crewman is saved (one of the nine survivors in \"The Ensign's Crew\") · Rhys Resolve +3", "number": 1}, {"text": "Keep running. \"We'll come back.\"", "effects": [{"resolve": -3, "who": "rhys"}], "steps": [{"line": ["Dace", "...We're not coming back, are we."], "emote": ""}], "result": "the crewman does not survive · Rhys Resolve −3", "raw": "Keep running. \"We'll come back.\" → the crewman does not survive · Rhys Resolve −3. **DACE:** \"...We're not coming back, are we.\"", "number": 2}]}},
+{"direction": "Engineering. The drive core is cracked and the room is burning. A FIRE-CONTROL DRONE, a heavy spider-frame meant to fight fires, has been reprogrammed. It sprays burning foam."},
+{"line": ["Ys", "That unit is not under my control, Ensign. Someone has written over it. The writing is very good."], "emote": ""},
+{"battle": "Boss: Fire-Control Drone (story dungeon 1). Its tanks rupture after three Breaks.", "name": "Boss: Fire-Control Drone"}]
+post = []
+next = ""
+order = 104
+source = "[S] Rev 9:1 (a star falls from heaven and is given the key to the Abyss) · [S] Isa 14:12 (the name *Daystar*; reading that verse as Satan is [T]) · [G] the *Daystar*, the Keystone, Captain Sallow, Dace, Lt. Ferro, Ys as the ship intelligence, the warder saboteurs"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "shepherds_whistle"
+name = "Shepherd's Whistle"
+slot = "charm"
+user = ""
+tier = "fine"
+price = 0
+stats = {"encounter_rate": 0.85}
+desc = "Sheepdog commands: fetch, guard, find. The dog keeps watch, and random encounters come less often. [G]"
+order = 25
+source = "[G] sheepdog commands (content scope, Husbandry), after [S] Job 30:1, \"the dogs of my flock\""

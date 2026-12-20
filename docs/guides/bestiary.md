@@ -14,6 +14,7 @@ Every enemy has a **family** (Concord machine or soldier, fallen spirit, the Mar
 | **Pit Locust** | Spirit | 70 | 26 | 1 | 1 | 16 | 1–4 | Locust Wing (35%) | Crater edge, Gates |
 | **Jackal** | Beast | 110 | 30 | 2 | 1 | 22 | 2–6 | Jackal Hide (45%), Reed Bundle (20%) | Valley |
 | **Marked Inquisitor** | The Marked | 200 | 36 | 6 | 2 | 50 | 14–30 | Ashen Cloth (50%), Lamp Oil (20%) | Crater edge, Gates |
+| **Ship Sentry** | Concord | 140 | 30 | 5 | 2 | 34 | 4–10 | Iron Scrap (30%) | The *Daystar* |
 
 ### Rig Drone ✅
 A Concord drilling drone, armed for the rig's defence.
@@ -48,11 +49,17 @@ One of the **Marked** **[G]**. Sorcery belongs to the enemy (Deut 18:10–12) **
 - **Mercy:** the first time its HP falls below a quarter, there is a 60% chance it **yields** and leaves the fight, **spared**. Sparing raises Resolve by 1 and **Harvest by 2** (Matt 5:7 **[S]**). A Unique of the Marked never yields.
 - **Strategy:** chase it down with Arts; it will not stand and fight.
 
+### Ship Sentry ✅
+A Concord ship's security drone aboard the *Daystar*, its orders written over **[G]**.
+- **Behaviour:** like the Rig Drone, it kites at range and leads its shots, with a **red flash** before each bolt. Frailer than the rig's drones and a little quicker, pale against the ship's blue.
+- **Where:** in sight on patrol in the *Daystar*'s main corridor, and in the crawlway beside a warder. It does not turn up at random.
+- **Strategy:** two pips; Stand Firm a bolt and Break it.
+
 ### Families ✅
 
 | Family | Members in the slice | Identity |
 |---|---|---|
-| **Concord** | Rig Drone, Concord Warder | Machines and soldiers; they drop Iron Scrap and Flint |
+| **Concord** | Rig Drone, Concord Warder, Ship Sentry | Machines and soldiers; they drop Iron Scrap and Flint |
 | **Spirit** | Unclean Spirit, Pit Locust | Fast lungers that drop Ashen Cloth and Locust Wings |
 | **The Marked** | Marked Inquisitor | Casters that can yield |
 | **Beast** | Jackal | Fast, drop hide and reeds |
@@ -143,6 +150,20 @@ Three of the four appear on the world map as a visible foe beside your leader (l
 - **Hook Swing** (red), **Chain Hook** (red), **Shut the Gates** (land 6 / 7 / 8 hits during the 4.5 s haul, or the gates slam on the party).
 - **Adds:** rig drones in phase 2, an unclean spirit in phase 3.
 - Full plan: [strategy guide](strategy.md#beating-the-porter).
+
+## Story bosses in the current build ✅
+
+### The Fire-Control Drone
+*A heavy spider-frame built to fight fires, reprogrammed to spray burning foam.* Story dungeon 1, the *Daystar*, falling (Rhys's Opening). **[G]**
+
+| HP | ATK | DEF | Ward | EXP | Money | Drops |
+|---|---|---|---|---|---|---|
+| 1100 | 32 | 6 | 3 pips | 320 | 60 | Iron Scrap (100%) |
+
+- **Foam** (red): it plods into range, aims, shows the cone on the ground and sprays burning foam. Whoever stands in the cone is hit, and the foam leaves a **burning puddle** for 4 seconds that scorches anyone in it every half second.
+- **Stamp** (red): get under it and it shows a ring, then stamps all round and throws you back.
+- **Its tanks rupture after three Breaks:** it loses 30% of its full HP at once and has no foam left, only the stamp.
+- **Strategy:** Stand Firm both moves; foam from mid range, the stamp up close. Step out of the puddles. Break it three times as fast as you can: after the rupture, stay just out of stamping reach and strike after each stamp.
 
 ---
 

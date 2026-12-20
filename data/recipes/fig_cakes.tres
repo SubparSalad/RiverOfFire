@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fig_cakes"
+craft = "Cooking"
+makes = "fig_cake"
+count = 2
+needs = {"figs": 2}
+level = 2
+order = 26
+source = "[S] 1 Sam 25:18 (content scope, \"Recipes by specialty\", Cooking)"

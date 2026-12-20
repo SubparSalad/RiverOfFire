@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06b_d"
+chapter = "06"
+heading = "6B(d)"
+title = "THE WRECK · THE CIPHER"
+place = "The Wreck"
+route = "rhys"
+steps = [{"direction": "After the fight. In the comms room, a light blinks on a dead console. Ys plugs in."},
+{"line": ["Ys", "A message, received by the Daystar one hour before the sabotage. It was addressed to you, Ensign. It was quarantined by the ship's security. I did not know it existed until now."], "emote": ""},
+{"line": ["Rhys", "To me?"], "emote": ""},
+{"line": ["Ys", "It is encrypted in an old teaching cipher. The one used for children's homework puzzles in Aurelion's schools twenty years ago."], "emote": ""},
+{"line": ["Rhys", "Aunt Hesper's cipher. She made me do those. Every Sabbathday... every Restday. Play it."], "emote": "", "notes": ["slowly"]},
+{"direction": "A woman's voice, fast, clipped, frightened, recorded in a hurry."},
+{"line": ["Hesper (Recording)", "Rhys. If you get this, you're on the Daystar and you shouldn't be. Get off the ship. Do not deliver that cargo. I can't say more. I'm being watched. One more thing. I saw new orders yesterday. Fleet orders. Countersigned with your mother's command code. Dated last week. I don't know what that means. I don't want to know. Don't trust the Decarchy. Don't trust Oren. Come to me at night if you ever get back to Aurelion. And your grammar was always fine. I only said that to keep you working."], "emote": "", "notes": ["beat", "beat", "beat"]},
+{"direction": "The message ends."},
+{"line": ["Rhys", "Her command code. Last week."], "emote": "", "notes": ["very still"]},
+{"line": ["Ilka", "Rhys..."], "emote": ""},
+{"line": ["Rhys", "It's a forgery. They're using her code. They've been using her name for twelve years, why not her code. It's a forgery."], "emote": "", "notes": ["beat"]},
+{"line": ["Ys", "That is possible, Ensign."], "emote": ""},
+{"line": ["Rhys", "Say it's likely."], "emote": ""},
+{"line": ["Ys", "I cannot say that. I do not know that."], "emote": "", "notes": ["beat"]},
+{"choice": {"prompt": "Rhys:", "options": [{"text": "Then we'll find out.", "effects": [{"resolve": 3, "who": "rhys"}, {"affection": ["ys", "lead", 2]}], "steps": [], "result": "Rhys Resolve +3 · Ys Affection +2 (Truth)", "raw": "\"Then we'll find out.\" → Rhys Resolve +3 · Ys Affection +2 (Truth)", "number": 1}, {"text": "It's a forgery.", "effects": [{"resolve": -2, "who": "rhys"}], "steps": [{"line": ["Ilka", "Okay."], "emote": "", "notes": ["she doesn't push"]}], "result": "Rhys Resolve −2", "raw": "\"It's a forgery.\" → Rhys Resolve −2 · **ILKA:** \"Okay.\" *(she doesn't push)*", "number": 2}, {"text": "Hit the console.", "effects": [{"resolve": -1, "who": "rhys"}, {"affection": ["ilka", "lead", 1]}], "steps": [{"line": ["Ilka", "Better?"], "emote": ""}, {"line": ["Rhys", "No."], "emote": ""}], "result": "Rhys Resolve −1 · Ilka Affection +1", "raw": "Hit the console. → Rhys Resolve −1 · Ilka Affection +1 · **ILKA:** \"Better?\" **RHYS:** \"No.\"", "number": 3}]}},
+{"codex": "Hesper Lyle. Rhys's tutor when he was a boy, a Concord engineer. She says to come at night.", "name": "Hesper Lyle", "tags": "[S] John 3:2 (only foreshadowed) · [G] Hesper"}]
+post = []
+next = "06c"
+order = 609
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

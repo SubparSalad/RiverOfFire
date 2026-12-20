@@ -22,3 +22,20 @@ static func in_region(region: String) -> Dictionary:
 		if PLACES[id]["region"] == region:
 			out[id] = PLACES[id]
 	return out
+
+
+## Whether a place can be entered in an act with these story flags: within
+## its acts, or opened early by its `opened_by` flag, and never once its
+## `closed_by` flag is set. False for an unknown place.
+static func is_open(id: String, act: int, flags: Dictionary) -> bool:
+	if not PLACES.has(id):
+		return false
+	var p: Dictionary = PLACES[id]
+	var closer := String(p.get("closed_by", ""))
+	if closer != "" and bool(flags.get(closer, false)):
+		return false
+	var acts: Vector2i = p.get("acts", Vector2i(0, 4))
+	if act >= acts.x and act <= acts.y:
+		return true
+	var opener := String(p.get("opened_by", ""))
+	return opener != "" and bool(flags.get(opener, false))

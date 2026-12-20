@@ -9,6 +9,7 @@ const BattleScene := preload("res://scenes/battle.tscn")
 const TitleScene := preload("res://scenes/main.tscn")
 const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
+const DungeonScene := preload("res://scenes/dungeon.tscn")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const TownScript := preload("res://scripts/town/town.gd")
 
@@ -32,6 +33,10 @@ func _ready() -> void:
 	add_child(title)
 	await _settle(2.5)
 	await _shot("title")
+	# New Game's lead choice: Rhys and Ilka side by side.
+	title.show_lead_choice()
+	await _settle(0.5)
+	await _shot("title_lead")
 	title.queue_free()
 	await get_tree().process_frame
 
@@ -70,6 +75,18 @@ func _ready() -> void:
 	town.menu._show_page("Quests", false)
 	await _settle(0.3)
 	await _shot("camp_quests")
+	# The Book of Deeds under the quest log, with a few finds counted and its
+	# Lost Coins row focused (the page scrolls to it).
+	for id: String in ["coin_valley_road", "coin_valley_ash", "coin_bethabara_yard", "jar_lake_nets"]:
+		GameState.collected[id] = "found"
+	town.menu._show_page("Quests", false)
+	await _settle(0.2)
+	var deeds := town.menu._content.find_child("DeedsCoins", true, false) as Button
+	if deeds != null:
+		deeds.grab_focus()
+	await _settle(0.4)
+	await _shot("camp_deeds")
+	GameState.collected.clear()
 	# Rhys trains Hammer and Anvil, which opens Smithing beside Ilka's
 	# Weaving and Pell's Engineering.
 	GameState.raise_skill("rhys", "hammer_and_anvil")
@@ -80,9 +97,29 @@ func _ready() -> void:
 	town.menu._show_page("Craft", false)
 	await _settle(0.3)
 	await _shot("camp_craft")
+	# The Act I crafts: Rhys opens Cooking beside Ilka's Compounding, Writing
+	# and Husbandry, with a market basket and a fish in the pack; the list
+	# scrolls to the Cooking recipes.
+	for sid: String in ["taste", "knife_work", "agriculture"]:
+		GameState.party["rhys"]["skills"][sid] = 1
+	for got: Array in [["lentils", 2], ["barley", 3], ["honey", 1], ["hyssop", 2], ["musht", 1], ["jackal_hide", 1]]:
+		GameState.add_item(String(got[0]), int(got[1]))
+	town.menu._show_page("Craft", false)
+	await _settle(0.2)
+	var stew: Button = town.menu._content.find_child("recipe_lentil_stew", true, false)
+	if stew:
+		stew.grab_focus()
+	await _settle(0.4)
+	await _shot("camp_craft_act1")
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
+	# The debug room's script preview: the Lead button and the Play scene list.
+	var scene_btn: Button = town.menu.find_child("Scene_00a", true, false)
+	if scene_btn:
+		scene_btn.grab_focus()
+	await _settle(0.5)
+	await _shot("debug_scene")
 	# The debug room's ending viewer: The Gathered's card, past Tobin's 300.
 	GameState.swallowed_rescued = 312
 	GameState.change_affection("rhys", "ilka", 60)
@@ -105,6 +142,12 @@ func _ready() -> void:
 	await _shot("town_dialogue_ilka")
 	GameState._dlg_waiting = false
 	GameState.dialogue_finished.emit()
+	await get_tree().process_frame
+	# A choice from the game script (scene 03b): long options wrap and share the row.
+	GameState.choose("Rhys looks into the shaft.", ["It's a natural formation. There's an explanation.", "I don't know what that is.", "Say nothing. Step back from the edge."])
+	await _settle(0.6)
+	await _shot("scene_choice")
+	GameState.choice_made.emit(0)
 	await get_tree().process_frame
 	# A scene long enough to skip (the arrival in Bethabara): the fast-forward
 	# and Skip hints sit under the line, the continue button at the right.
@@ -213,6 +256,68 @@ func _ready() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 
+	# Fishing at the Lake: the party on the jetty, the float gone under and
+	# the bite cue up.
+	const Lake := preload("res://scripts/world/regions/lake.gd")
+	GameState.world_pos = Lake.FISH_JETTY + Vector3(0, 0, 0.4)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	var jetty: Node3D = world.find_child("Fishing_lake_jetty", true, false)
+	if jetty:
+		var cast = world.start_fishing(jetty)
+		await get_tree().process_frame
+		cast.set_process(false)
+		cast.advance(cast.bite_at + 0.1)
+	await _settle(0.4)
+	await _shot("world_fishing")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# A Lost Coin by lamplight: the leader standing beside the coin on the
+	# pilgrim road, its glint showing and the prompt offering it. The build
+	# has no night yet, so the shot dims the valley's sky and sun to one.
+	const Collectibles := preload("res://scripts/data/collectibles.gd")
+	var coin_at: Vector3 = Collectibles.ALL["coin_valley_road"]["position"]
+	GameState.world_pos = coin_at + Vector3(1.3, 0, 0.5)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.0)
+	world._set_look({"sky_top": PixelArt.ramp_color("ash", 0), "sky_horizon": PixelArt.ramp_color("concord", 0),
+		"cloud_lit": PixelArt.ramp_color("ash", 1), "cloud_shade": PixelArt.ramp_color("ash", 0),
+		"sun_color": PixelArt.ramp_color("sky", 2), "sun_energy": 0.06, "ambient_energy": 0.1,
+		"fog_color": PixelArt.ramp_color("ash", 0)})
+	await _settle(1.0)
+	await _shot("world_coin_glint")
+	world.queue_free()
+	await get_tree().process_frame
+
+	# A camp rest at the valley's waystone in Act I, Pell along: the camp
+	# fire beside the party and a Fellowship scene (F-64, Big sister) in the
+	# dialogue box, on its first spoken line.
+	GameState.new_game()
+	GameState.act = 1
+	GameState.recruit("pell")
+	GameState.attune_waystone("dry_river")
+	GameState.world_pos = Waystones.arrival("dry_river")
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	GameState.auto_advance = false
+	world.rest_at_waystone("dry_river")
+	await _settle(2.0)
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.8)
+	await _shot("world_camp_rest")
+	GameState.auto_advance = true
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.6)
+	world.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
 	# A random encounter with the new enemy classes and all four members.
 	GameState.new_game()
 	GameState.recruit("pell")
@@ -265,6 +370,34 @@ func _ready() -> void:
 	await _shot("field_gates")
 	field.queue_free()
 	await get_tree().process_frame
+	await _dungeon_shots()
+
+	# Harrowmere on a Sabbath in the Opening (script 02, 2(c)), green and
+	# whole: the square with its well, the stalls and the chapel; then the
+	# sheepfold with its flock and Amos at the wall; and on the world map,
+	# the town standing where the crater opens later.
+	GameState.new_game()
+	GameState.act = 0
+	GameState.town_id = "harrowmere"
+	GameState.town_pos = Vector3(-1.5, 0, -7.0)
+	var harrowmere = TownScene.instantiate()
+	add_child(harrowmere)
+	await _settle(2.5)
+	await _shot("town_harrowmere")
+	harrowmere.leader.position = Vector3(12.5, 0, 3.0)
+	harrowmere.leader.seed_trail(Vector3(0, 0, 1))
+	harrowmere._place_camera(true)
+	await _settle(1.0)
+	await _shot("town_harrowmere_fold")
+	harrowmere.queue_free()
+	await get_tree().process_frame
+	GameState.world_pos = Vector3(24, 0, -22)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	await _shot("world_harrowmere")
+	world.queue_free()
+	await get_tree().process_frame
 
 	GameState.new_game()
 	var battle = BattleScene.instantiate()
@@ -284,10 +417,59 @@ func _ready() -> void:
 	get_tree().quit(0)
 
 
+## The dungeon kit: the Daystar's burning corridor (a vent flaring, the
+## warders' patrol, alarm strobes over cyan strips), the frame thirty
+## bulkhead holding on its timer with the crewman pinned under his beam, and
+## the fire-control drone's fight in the Daystar's own arena.
+func _dungeon_shots() -> void:
+	GameState.new_game()
+	GameState.enter_dungeon("daystar")
+	var ds: Dictionary = GameState.dungeon_state_of("daystar")
+	ds["entered"] = true
+	ds["beats"] = {"tutorial": true, "bulkhead": true, "crewman": true}
+	var dungeon = DungeonScene.instantiate()
+	dungeon.auto_battle = false
+	add_child(dungeon)
+	await get_tree().process_frame
+	for e in dungeon.enemies:
+		e.grace = 999.0
+	_dungeon_stand(dungeon, Vector3(-1.5, 0, 26))
+	await _settle(2.0)
+	dungeon.state["clock"] = 1.6
+	await _shot("dungeon_daystar")
+	_dungeon_stand(dungeon, Vector3(1.2, 0, -18.5))
+	dungeon.start_timer("aft_bulkhead")
+	dungeon.state["timers"]["aft_bulkhead"] = 14.0
+	await _settle(1.2)
+	dungeon.state["clock"] = 0.3
+	await _shot("dungeon_daystar_bulkhead")
+	dungeon.queue_free()
+	await get_tree().process_frame
+	GameState.prepare_dungeon_battle("dungeon:daystar:boss", ["fire_drone"])
+	var fight = BattleScene.instantiate()
+	fight.encounter = "dungeon:daystar:boss"
+	fight.auto_return = false
+	add_child(fight)
+	await _settle(2.5)
+	await _shot("battle_fire_drone")
+	fight.queue_free()
+	await get_tree().process_frame
+
+
+## Stand the dungeon's party at a point, its guest close behind, the camera set.
+func _dungeon_stand(dungeon: Node, at: Vector3) -> void:
+	dungeon.leader.position = at
+	dungeon.leader.seed_trail(Vector3(0, 0, 1))
+	for g in dungeon.guests:
+		g.position = at + Vector3(0.9, 0, 1.4)
+	dungeon._place_camera(true)
+
+
 ## Every sprite sheet on one dark sheet at 2x, nearest-neighbour.
 func _sprite_sheets() -> void:
 	var ids := ["rhys", "ilka", "tamsin", "pell", "warder", "inquisitor", "jackal", "locust", "ewe", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
-		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]
+		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler", "npc_widow", "npc_farmer", "npc_farmwife", "npc_harper", "npc_amos",
+		"dace", "crewman", "fire_drone"]
 	var imgs: Array[Image] = []
 	var w := 0
 	var h := 0

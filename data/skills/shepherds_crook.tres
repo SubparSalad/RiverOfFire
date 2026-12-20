@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "shepherds_crook"
+name = "Shepherd's Crook"
+group = "handcraft"
+stat = "atk"
+per_rank = 1.0
+cost = 10
+desc = "Hooking a stray back and beating off a wolf. +1 Attack a rank."
+order = 20
+source = "[G] after [S] Ps 23:4, \"thy rod and thy staff they comfort me\""

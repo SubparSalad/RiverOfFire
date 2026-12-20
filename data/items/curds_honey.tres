@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "curds_honey"
+name = "Curds and Honey"
+desc = "Butter and honey. Restores 160 HP and 40 Vigor or Battery."
+price = 0
+hp = 160
+vigor = 40
+order = 15
+source = "[S] Isa 7:15, \"Butter and honey shall he eat\""

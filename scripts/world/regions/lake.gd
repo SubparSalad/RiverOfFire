@@ -14,7 +14,12 @@ const LAKE_R := 30.0
 const WATER_Y := -1.1
 ## The low flat shore where Kinneret Landing will stand.
 const LANDING := Vector3(-24, 0, -146)
+## Fishing spots [G] (content scope, Fishing; the fishermen of Luke 5:2 [S]):
+## on the jetty's landward planks, and on the open east shore, at the first
+## dry ground out from the water (found once from the height field).
+const FISH_JETTY := Vector3(-16.4, 0, -148.3)
 
+var _shore := Vector3.INF
 var _grass := PackedVector3Array()
 var _reeds := PackedVector3Array()
 var _tries := 0
@@ -36,7 +41,32 @@ func steps() -> Array[Callable]:
 	var out := terrain_steps()
 	out.append_array([_water, _river, _jetty, build_walls.bind("sand"), _boulders, _shore_trees, _groves, _points, pass_markers, locust_swarms])
 	out.append(build_waystones)
+	out.append(build_fishing_spots)
 	return out
+
+
+## The lake keeps its water in every act, so both spots are always there.
+func fishing_spots() -> Dictionary:
+	return {
+		"lake_jetty": {"pos": FISH_JETTY, "water": "lake", "name": "The jetty"},
+		"lake_shore": {"pos": shore_spot(), "water": "lake", "name": "The east shore"},
+	}
+
+
+## Due east of the lake's middle, the first ground a little above the water
+## (and past where the party may not wade).
+func shore_spot() -> Vector3:
+	if _shore != Vector3.INF:
+		return _shore
+	var d := LAKE_R - 2.5
+	_shore = LAKE + Vector3(LAKE_R + 1.5, 0, 0)
+	while d < LAKE_R + 10.0:
+		var p := LAKE + Vector3(d, 0, 0)
+		if height(p.x, p.z) >= water_level() + 0.25:
+			_shore = p
+			break
+		d += 0.25
+	return _shore
 
 
 func water_level() -> float:
@@ -61,7 +91,7 @@ func clear(p: Vector3, pad: float = 0.0) -> bool:
 		return false
 	if absf(p.x - terrain.river_x(p.z)) < 4.0 + pad and terrain.river_strength(p.z) > 0.0:
 		return false
-	return clear_of_passes(p, pad) and clear_of_waystones(p, pad)
+	return clear_of_passes(p, pad) and clear_of_waystones(p, pad) and clear_of_fishing(p, pad)
 
 
 func _water_material(color: Color) -> StandardMaterial3D:
@@ -219,7 +249,7 @@ func _points() -> void:
 		_tries += 1
 		var p := center + Vector3(rng.randf_range(-56, 56), 0, rng.randf_range(-56, 56))
 		var dl := Vector2(p.x - LAKE.x, p.z - LAKE.z).length()
-		if dl < LAKE_R + 2.0 or p.distance_to(LANDING) < 6.0 or height(p.x, p.z) > 4.5:
+		if dl < LAKE_R + 2.0 or p.distance_to(LANDING) < 6.0 or height(p.x, p.z) > 4.5 or not clear_of_fishing(p):
 			continue
 		if absf(p.x - terrain.river_x(p.z)) < 2.2 and terrain.river_strength(p.z) > 0.0:
 			continue
@@ -234,7 +264,7 @@ func _points() -> void:
 		var a := rng.randf() * TAU
 		var p := LAKE + Vector3(cos(a), 0, sin(a)) * rng.randf_range(LAKE_R - 1.0, LAKE_R + 3.0)
 		var g := _y(p)
-		if g.y > water_level() - 0.1 and g.y < water_level() + 0.9 and p.distance_to(LANDING) > 9.0:
+		if g.y > water_level() - 0.1 and g.y < water_level() + 0.9 and p.distance_to(LANDING) > 9.0 and clear_of_fishing(p):
 			_reeds.append(g)
 	more.append_array(grass_steps(_grass, look("flowers", 0.09), look("grass_a", Color(0.34, 0.5, 0.17)),
 		look("grass_b", Color(0.56, 0.62, 0.24))))

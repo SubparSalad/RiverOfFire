@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "herb_lore"
+name = "Herb Lore"
+group = "wisdom"
+stat = "hp"
+per_rank = 6.0
+cost = 10
+desc = "Which leaf heals and which one kills, from the cedar to the hyssop on the wall. +6 max HP a rank."
+order = 7
+source = "[G] after [S] 1 Kgs 4:33, \"from the cedar tree that is in Lebanon even unto the hyssop that springeth out of the wall\""

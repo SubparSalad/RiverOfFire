@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/specialty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "compounding"
+name = "Compounding"
+skills = PackedStringArray("herb_lore", "mortar_and_pestle", "healing_arts")
+desc = "Balms, rinses, salves and dressings."
+order = 5
+source = "[G] after [S] Exod 30:25, \"an ointment compound after the art of the apothecary\""

@@ -143,6 +143,11 @@ var boss_defeated := false
 var leader_pos := START_POS
 var current_encounter := ""
 var leader_id := "rhys"
+## The lead the player chose on New Game, "rhys" or "ilka" (script/README.md,
+## "Who is LEAD"): the game script's LEAD is this one, CO-LEAD the other, and
+## the endings read it. Saves made before the choice load as Rhys. [G]
+var lead := "rhys"
+const LEADS: Array[String] = ["rhys", "ilka"]
 var denarii := 0
 var inventory := {}
 ## Where the party is: "town", "world" or "gates" (the field scene).
@@ -151,6 +156,10 @@ var location := "town"
 ## town or dungeon's name (data/places/), or the world map region's.
 var place_name := ""
 var town_pos := TOWN_START
+## The town the town scene builds (a data/places/ id). The world map sets it
+## on entering a town; every other way into the town scene (a new game, the
+## Gates' return route, waystone travel, the debug room) arrives at Bethabara.
+var town_id := "bethabara"
 var world_pos := Vector3.ZERO
 var play_time := 0.0
 ## Story flags (prologue seen, intro seen, epilogue played, ...).
@@ -195,6 +204,7 @@ const BUTTONS := {
 	"move": ["WASD", "Stick"], "confirm": ["J / Enter", "(A)"], "cancel": ["K / Esc", "(B)"],
 	"menu": ["Tab / Esc", "(Start)"], "flee": ["Hold L", "Hold (Back)"], "minimap": ["M", "(Back)"],
 	"fast_forward": ["Ctrl", "(RB)"], "skip_scene": ["Backspace", "(Back)"],
+	"sweep": ["Hold K", "Hold (B)"], "walk": ["Shift", "(L3)"],
 }
 
 ## Tests set this so dialogue advances by itself.
@@ -285,11 +295,13 @@ func new_game() -> void:
 	leader_pos = START_POS
 	current_encounter = ""
 	leader_id = "rhys"
+	lead = "rhys"
 	denarii = 120
 	inventory = {"bread": 4, "balm": 1, "oil": 2, "myrrh": 1}
 	location = "town"
 	place_name = ""
 	town_pos = TOWN_START
+	town_id = "bethabara"
 	world_pos = Vector3.ZERO
 	play_time = 0.0
 	flags = {}
@@ -305,6 +317,10 @@ func new_game() -> void:
 	encounter_opening = "normal"
 	uniques = {}
 	waystones.clear()
+	fish_caught = 0
+	fish_log = {}
+	collected = {}
+	_reset_dungeons()
 	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
@@ -583,6 +599,133 @@ func craft(rid: String) -> bool:
 	return true
 
 
+# --- the Act I crafts: craft items, stall goods and fishing -----------------------------
+# Content scope, "Recipes by specialty": Cooking, Compounding, Writing,
+# Husbandry and Fishing (data/skills/, data/specialties/, data/recipes/).
+
+const Fishing := preload("res://scripts/data/fishing.gd")
+
+## Fish landed in this run, toward the hundred and fifty and three of John
+## 21:11 [S], and how many of each kind (fish id -> count). Kept in saves.
+var fish_caught := 0
+var fish_log := {}
+
+
+## The best rank anyone in the party has in a skill.
+func best_rank(sid: String) -> int:
+	var best := 0
+	for id: String in party_order:
+		best = maxi(best, skill_rank(id, sid))
+	return best
+
+
+## What a stall sells under an id: an item, or a material with a price
+## ({name, desc, price}), or {} for neither.
+func shop_entry(id: String) -> Dictionary:
+	if ITEMS.has(id):
+		return ITEMS[id]
+	var mat: Dictionary = Gear.MATERIALS.get(id, {})
+	if int(mat.get("price", 0)) > 0:
+		return mat
+	return {}
+
+
+## True for an item whose effect reaches the whole party, the Resolve or the
+## Prayer meter, so the camp menu uses it without asking on whom.
+func item_for_party(id: String) -> bool:
+	var it: Dictionary = ITEMS.get(id, {})
+	return bool(it.get("party", false)) or it.has("resolve") or it.has("prayer")
+
+
+## Items made by the Act I crafts that do more than one thing, or reach past
+## one member: the party's food and salves, favourite foods and the scrolls.
+func _is_craft_item(it: Dictionary) -> bool:
+	return it.has("party") or it.has("resolve") or it.has("prayer") or it.has("favorite") \
+		or (it.has("hp") and it.has("vigor"))
+
+
+## Uses one of those items. Returns what happened, or "" if it would do
+## nothing (the item is not spent).
+func _use_craft_item(id: String, member_id: String) -> String:
+	var it: Dictionary = ITEMS[id]
+	var who: Array[String] = []
+	if bool(it.get("party", false)):
+		who.assign(party_order)
+	else:
+		who.append(member_id)
+	var healed := 0
+	var renewed := false
+	var favourite := ""
+	for mid: String in who:
+		var m: Dictionary = party[mid]
+		if int(m["hp"]) <= 0:
+			continue
+		var cap: int = stats(mid)["max_hp"]
+		var amount := int(it.get("hp", 0))
+		if String(it.get("favorite", "")) == mid:
+			amount = cap
+		if amount > 0 and int(m["hp"]) < cap:
+			var before := int(m["hp"])
+			m["hp"] = mini(cap, before + amount)
+			healed += int(m["hp"]) - before
+			if amount == cap and String(it.get("favorite", "")) == mid:
+				favourite = String(m["name"])
+		var vig := int(it.get("vigor", 0))
+		if vig > 0 and int(m["vigor"]) < int(m["max_vigor"]):
+			m["vigor"] = mini(int(m["max_vigor"]), int(m["vigor"]) + vig)
+			renewed = true
+	var said: Array[String] = []
+	var one: String = String(party[member_id]["name"]) if who.size() == 1 else "The party"
+	if favourite != "":
+		said.append("%s's favourite: fully healed." % favourite)
+	elif healed > 0:
+		said.append("%s recovers %d HP." % [one, healed])
+	if renewed:
+		said.append("%s's Vigor is renewed." % one if who.size() == 1 else "The party's Vigor is renewed.")
+	if int(it.get("resolve", 0)) > 0 and resolve < 100:
+		change_resolve(int(it["resolve"]))
+		said.append("Resolve rises to %d." % resolve)
+	if int(it.get("prayer", 0)) > 0 and prayer < 300.0:
+		add_prayer(float(it["prayer"]))
+		said.append("Prayer rises to %d." % int(prayer))
+	if said.is_empty():
+		return ""
+	add_item(id, -1)
+	return " ".join(said)
+
+
+## The party's Fishing level (its best member's), 0 when no one has it open.
+func fishing_level() -> int:
+	return int(best_specialty("fishing")[0])
+
+
+## The bite window in seconds for the party now: Fishing level, the best
+## Stillness rank, a reed rod in the pack, and bait if there is any.
+func fishing_window(bait: bool) -> float:
+	return Fishing.window(fishing_level(), best_rank("stillness"), item_count(Fishing.ROD) > 0, bait)
+
+
+## A fish lands: its material goes in the pack (two with the cast net) and
+## the count toward 153 goes up. Returns how many came up.
+func land_fish(fid: String) -> int:
+	var mat := Fishing.material_of(fid)
+	if mat == "":
+		return 0
+	var n := 2 if item_count(Fishing.NET) > 0 else 1
+	add_item(mat, n)
+	fish_caught += n
+	fish_log[fid] = int(fish_log.get(fid, 0)) + n
+	return n
+
+
+func _load_fishing(d: Dictionary) -> void:
+	fish_caught = int(d.get("fish_caught", 0))
+	fish_log = {}
+	var log_in: Dictionary = d.get("fish_log", {})
+	for k: String in log_in:
+		fish_log[k] = int(log_in[k])
+
+
 # --- quests -------------------------------------------------------------------
 
 func quest_stage(id: String) -> int:
@@ -818,7 +961,8 @@ func walk_steps(area: String, terrain: String, meters: float) -> bool:
 
 ## The enemy kinds for the battle about to start.
 func encounter_enemies() -> Array:
-	if current_encounter == "random" or current_encounter.begins_with("u_") or current_encounter.begins_with("quest_"):
+	if current_encounter == "random" or current_encounter.begins_with("u_") or current_encounter.begins_with("quest_") \
+			or Dungeons.is_encounter(current_encounter):
 		return current_formation
 	return ENCOUNTERS.get(current_encounter, ["drone"])
 
@@ -880,13 +1024,13 @@ func change_affection(a: String, b: String, amount: int) -> void:
 
 
 ## The member closest to the lead (Counsel speaks first at big choices).
-func closest_to(lead: String) -> String:
+func closest_to(who: String) -> String:
 	var best := ""
 	var best_v := -1
 	for id: String in party_order:
-		if id != lead and affection_of(id, lead) > best_v:
+		if id != who and affection_of(id, who) > best_v:
 			best = id
-			best_v = affection_of(id, lead)
+			best_v = affection_of(id, who)
 	return best
 
 
@@ -899,28 +1043,191 @@ func change_resolve(amount: int) -> void:
 ## the lead, Harvest, the Swallowed rescued, the story flags, the companions
 ## who took the Mark ("marked_<id>" flags; the lead's own Mark is the
 ## "lead_marked" flag, so the lead is never in that list), and the party's
-## names, Resolve and affection. [G] The slice has no choice of lead yet, so
-## the walking leader stands in for it when it is Rhys or Ilka (Rhys
-## otherwise): making Ilka the leader previews her route.
+## names, Resolve and affection. The lead is the one chosen on New Game
+## (`lead`; the debug room's Lead button switches it).
 func ending_state() -> Dictionary:
-	var lead: String = leader_id if leader_id == "rhys" or leader_id == "ilka" else "rhys"
+	var lead_id: String = lead if lead in LEADS else "rhys"
 	var marked: Array[String] = []
 	var names := {}
 	for id: String in party_order:
 		names[id] = String(party[id]["name"]) if party.has(id) else id
-		if id != lead and flags.get("marked_" + id, false):
+		if id != lead_id and flags.get("marked_" + id, false):
 			marked.append(id)
 	return {
-		"lead": lead, "harvest": harvest, "rescued": swallowed_rescued, "flags": flags.duplicate(),
+		"lead": lead_id, "harvest": harvest, "rescued": swallowed_rescued, "flags": flags.duplicate(),
 		"marked": marked, "party": party_order.duplicate(), "names": names, "resolve": resolve,
 		"affection": affection.duplicate(),
 	}
+
+
+## The chosen lead's first name ("Rhys"): who the script's LEAD is.
+func lead_name() -> String:
+	return _first_name(lead)
+
+
+## The other lead, the script's CO-LEAD ("ilka" when Rhys leads).
+func co_lead() -> String:
+	return "ilka" if lead == "rhys" else "rhys"
+
+
+func co_lead_name() -> String:
+	return _first_name(co_lead())
+
+
+func _first_name(id: String) -> String:
+	if MEMBERS.has(id):
+		return String(MEMBERS[id]["name"]).split(" ")[0]
+	return id.capitalize()
+
+
+## Makes `id` the lead; anything but "rhys" or "ilka" is ignored.
+func set_lead(id: String) -> void:
+	if id in LEADS:
+		lead = id
+
+
+## Saves made before the lead choice have none: they load as Rhys.
+func _load_lead(d: Dictionary) -> void:
+	var id := String(d.get("lead", "rhys"))
+	lead = id if id in LEADS else "rhys"
 
 
 func restore_party() -> void:
 	for id: String in party:
 		party[id]["hp"] = stats(id)["max_hp"]
 		party[id]["vigor"] = party[id]["max_vigor"]
+
+
+# --- Fellowship ------------------------------------------------------------------------
+## Fellowship scenes [G] (story bible, "Fellowship"): two-person scenes at a
+## rest, at a town's inn or at a camp by a world map waystone.
+## scripts/data/fellowship.gd decides which scene plays; these play it.
+
+const Fellowship := preload("res://scripts/data/fellowship.gd")
+
+
+## The run as the Fellowship rules read it. The lead is the endings' lead
+## (the walking leader until the lead choice is built); region is the world
+## map region of a camp rest ("" at an inn).
+func fellowship_state(region: String = "") -> Dictionary:
+	var lead := String(ending_state()["lead"])
+	return {"party": party.keys(), "flags": flags, "act": act, "lead": lead, "region": region}
+
+
+## The first Fellowship scene that can play at a place now ("bethabara_inn",
+## "camp"), or "".
+func fellowship_scene(place: String, region: String = "") -> String:
+	return Fellowship.pick(place, fellowship_state(region))
+
+
+## Plays one Fellowship scene, once: it is marked seen, gives its Affection
+## and Resolve, and plays its lines (AI-written when that option is on and
+## the scene has no choice). A scene with choices then asks for a response,
+## plays it, and gives what it gives (affection only with members in the
+## party, as the script's "if present").
+func play_fellowship(id: String) -> void:
+	var sc: Dictionary = Fellowship.SCENES.get(id, {})
+	if sc.is_empty():
+		return
+	var st := fellowship_state()
+	var p: Array[String] = Fellowship.pair(id, st)
+	flags[id] = true
+	if int(sc["resolve"]) != 0:
+		change_resolve(int(sc["resolve"]))
+	if p[1] != "" and int(sc["affection"]) != 0:
+		change_affection(p[0], p[1], int(sc["affection"]))
+	var lines: Array = Fellowship.lines(id, st)
+	var picks: Array = Fellowship.responses(id, st)
+	if picks.is_empty():
+		await say_banter(id, String(sc["situation"]), lines)
+		return
+	await say(lines)
+	var labels: Array = []
+	for c: Dictionary in picks:
+		labels.append(c["label"])
+	var pick := await choose_response("Choose a response.", labels)
+	var chosen: Dictionary = picks[clampi(pick, 0, picks.size() - 1)]
+	var shown: Array = []
+	shown.append_array(chosen["said"])
+	shown.append_array(chosen["reply"])
+	var applied := fellowship_effects(chosen)
+	var close := Fellowship.closing_line(applied, int(chosen["resolve"]))
+	if close != "":
+		shown.append(["", close])
+	if not shown.is_empty():
+		await say(shown)
+
+
+## Gives what a Fellowship response gives: affection (a pair counts only
+## when both are in the party; "@all" is every member), Resolve, Harvest
+## and its story flags. Returns the affection given, [a, b, amount] each.
+func fellowship_effects(chosen: Dictionary) -> Array:
+	var applied: Array = []
+	var triples: Array = chosen.get("affection", [])
+	for t: Array in triples:
+		var b := String(t[1])
+		var n := int(t[2])
+		var givers: Array = [String(t[0])]
+		if String(t[0]) == "@all":
+			givers = Array(party_order)
+		for a: String in givers:
+			if a != b and party.has(a) and party.has(b) and n != 0:
+				change_affection(a, b, n)
+				applied.append([a, b, n])
+	if int(chosen.get("resolve", 0)) != 0:
+		change_resolve(int(chosen["resolve"]))
+	if int(chosen.get("harvest", 0)) != 0:
+		change_harvest(int(chosen["harvest"]))
+	var set_flags: Array = chosen.get("flags", [])
+	for f: String in set_flags:
+		flags[f] = true
+	return applied
+
+
+## Asks for one of several responses, each a line long, listed one under
+## another above the dialogue box (a Fellowship scene's choice); returns the
+## chosen index. Like choose(), the first is picked at once under auto_advance.
+func choose_response(question: String, options: Array, speaker: String = "") -> int:
+	if auto_advance or options.is_empty():
+		return 0
+	dialogue_active = true
+	_dlg_panel.visible = true
+	_dlg_plate.visible = speaker != ""
+	_dlg_speaker.text = speaker
+	_show_portrait(speaker)
+	_dlg_text.text = question
+	_dlg_text.visible_ratio = 1.0
+	_dlg_hint.visible = false
+	var list := PanelContainer.new()
+	list.name = "Responses"
+	list.add_theme_stylebox_override("panel", UiTheme.frame("panel"))
+	list.anchor_left = 0.18
+	list.anchor_right = 0.82
+	list.anchor_top = 0.73
+	list.anchor_bottom = 0.73
+	list.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_ui.add_child(list)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	list.add_child(vb)
+	var first: Button = null
+	for i in options.size():
+		var b := UiTheme.button(String(options[i]), 28)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void: choice_made.emit(i))
+		b.focus_entered.connect(func() -> void: Sfx.play("tick", 1.0, -10.0))
+		vb.add_child(b)
+		if first == null:
+			first = b
+	first.grab_focus.call_deferred()
+	var picked: int = await choice_made
+	list.queue_free()
+	_dlg_hint.visible = true
+	_dlg_panel.visible = false
+	dialogue_active = false
+	_dlg_closed_ms = Time.get_ticks_msec()
+	return picked
 
 
 func _level_up(m: Dictionary) -> void:
@@ -973,6 +1280,8 @@ func use_item(id: String, member_id: String) -> String:
 	if item_count(id) <= 0 or not ITEMS.has(id) or not party.has(member_id):
 		return ""
 	var it: Dictionary = ITEMS[id]
+	if _is_craft_item(it):
+		return _use_craft_item(id, member_id)
 	var m: Dictionary = party[member_id]
 	var msg := ""
 	if it.has("revive"):
@@ -1003,6 +1312,23 @@ func start_game() -> void:
 	await change_scene(TOWN_SCENE)
 
 
+## New Game with the lead chosen on the title screen: the lead walks first
+## and stands first in the party.
+func start_game_as(id: String) -> void:
+	new_game_as(id)
+	await change_scene(TOWN_SCENE)
+
+
+## A new game with `id` as the lead, without leaving the scene.
+func new_game_as(id: String) -> void:
+	new_game()
+	set_lead(id)
+	if party.has(lead):
+		leader_id = lead
+		party_order.erase(lead)
+		party_order.insert(0, lead)
+
+
 func go_to(where: String) -> void:
 	location = where
 	match where:
@@ -1010,6 +1336,8 @@ func go_to(where: String) -> void:
 			await change_scene(TOWN_SCENE)
 		"world":
 			await change_scene(WORLD_SCENE)
+		"dungeon":
+			await change_scene(DUNGEON_SCENE)
 		_:
 			await change_scene(FIELD_SCENE)
 
@@ -1020,6 +1348,8 @@ func scene_for_location() -> String:
 			return TOWN_SCENE
 		"world":
 			return WORLD_SCENE
+		"dungeon":
+			return DUNGEON_SCENE
 	return FIELD_SCENE
 
 
@@ -1031,6 +1361,8 @@ func start_battle(encounter: String, from_pos: Vector3) -> void:
 		leader_pos = from_pos
 	elif location == "world":
 		world_pos = from_pos
+	elif location == "dungeon":
+		dungeon_pos = from_pos
 	if encounter != "random":
 		encounter_opening = "normal"
 	_snapshot = {"party": party.duplicate(true), "prayer": prayer, "leader_id": leader_id, "inventory": inventory.duplicate(),
@@ -1082,6 +1414,9 @@ func record_battle_result(result: String) -> void:
 		restore_party()
 		if location == "gates":
 			leader_pos = WAYSTONE_POS + Vector3(0, 0, 2.0)
+		elif location == "dungeon":
+			var cp: Vector3 = Dungeons.get_dungeon(dungeon_id).get("checkpoint", Vector3.INF)
+			dungeon_pos = cp
 
 
 func return_to_title() -> void:
@@ -1119,6 +1454,7 @@ func fade_in(time: float = 0.45) -> void:
 ## the party can travel to the others that are open in this act.
 
 const Waystones := preload("res://scripts/data/waystones.gd")
+const Places := preload("res://scripts/data/places.gd")
 const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
 
 ## Attuned waystone ids, in the order they were attuned.
@@ -1194,6 +1530,9 @@ func waystone_arrival(id: String) -> String:
 	match where:
 		"town":
 			town_pos = at
+			# A town's waystone shares its town's id (Bethabara's is the only
+			# one so far).
+			town_id = id if String(Places.PLACES.get(id, {}).get("location", "")) == "town" else "bethabara"
 		"world":
 			world_pos = Vector3(at.x, 0, at.z)
 		"gates":
@@ -1218,6 +1557,126 @@ func _load_waystones(d: Dictionary) -> void:
 			attune_waystone(String(v))
 	if flags.get("waystone_seen", false):
 		attune_waystone("gates_camp")
+
+
+# --- hidden sets --------------------------------------------------------------------
+## Lost Coins [S] Luke 15:8-10 and Empty Jars [S] 2 Kgs 4:1-7 (story bible,
+## "The four hidden sets"; data/collectibles/), tracked from the first hour.
+## `collected` keeps every find the party has touched: "swept" once a sweep
+## turns up a coin hidden under rubble or ash, "found" once it is picked up.
+## Widow Hanna [G] rewards Lost Coins (data/coin_rewards/); a reward she has
+## given is the flag "<reward id>_given". She travels with the refugees to
+## Ashgate, which comes later: hanna_rewards_due() is the hook her scene uses.
+
+const Collectibles := preload("res://scripts/data/collectibles.gd")
+
+## Find id -> "swept" or "found".
+var collected := {}
+
+
+func has_found(id: String) -> bool:
+	return collected.get(id, "") == "found"
+
+
+## Is a find out in the open: never hidden, swept, or already found?
+func is_uncovered(id: String) -> bool:
+	var c: Dictionary = Collectibles.ALL.get(id, {})
+	return String(c.get("hidden_under", "")) == "" or collected.has(id)
+
+
+## A sweep turned up a hidden coin. True the first time; false if it was
+## already uncovered or the id is unknown.
+func sweep_find(id: String) -> bool:
+	if not Collectibles.ALL.has(id) or is_uncovered(id):
+		return false
+	collected[id] = "swept"
+	return true
+
+
+## Pick up a find: it counts toward its set and a toast says how many. True
+## the first time; false for one already found, still buried, or unknown.
+func collect(id: String) -> bool:
+	if not Collectibles.ALL.has(id) or has_found(id) or not is_uncovered(id):
+		return false
+	collected[id] = "found"
+	var kind := String(Collectibles.ALL[id]["kind"])
+	_quest_toast("%s found   %d / %d" % [Collectibles.NAMES.get(kind, kind), found_count(kind), int(Collectibles.SET_SIZE.get(kind, 0))])
+	return true
+
+
+## How many finds of a kind ("coin", "jar") the party has picked up.
+func found_count(kind: String) -> int:
+	var n := 0
+	for id: String in collected:
+		if collected[id] == "found" and Collectibles.ALL.has(id) and Collectibles.ALL[id]["kind"] == kind:
+			n += 1
+	return n
+
+
+func lost_coins() -> int:
+	return found_count("coin")
+
+
+## Empty Jars found: the Widow's Jar recipe [S] 2 Kgs 4:1-7 grows with them.
+func empty_jars() -> int:
+	return found_count("jar")
+
+
+## How far a coin's glint carries (metres): 7, plus any gear's "glint_radius"
+## (the Lamp of Naioth and Engineering's lamp lens widen it).
+func glint_radius() -> float:
+	var r := 7.0
+	for id: String in party_order:
+		var eq: Dictionary = party[id].get("equip", {})
+		for slot: String in eq:
+			r += float(Gear.GEAR.get(eq[slot], {}).get("glint_radius", 0.0))
+	return r
+
+
+## Widow Hanna's rewards the party has earned and she has not given yet, in
+## the order she gives them (data/coin_rewards/).
+func hanna_rewards_due() -> Array[String]:
+	var out: Array[String] = []
+	for rid: String in Collectibles.REWARDS:
+		if lost_coins() >= int(Collectibles.REWARDS[rid]["coins"]) and not flags.get(rid + "_given", false):
+			out.append(rid)
+	return out
+
+
+## The first reward the party has not earned yet, or "" past the last.
+func hanna_next_reward() -> String:
+	for rid: String in Collectibles.REWARDS:
+		if lost_coins() < int(Collectibles.REWARDS[rid]["coins"]):
+			return rid
+	return ""
+
+
+## Hanna gives a reward that is due: its item goes in the pack, and the flag
+## marks it given (a scene reward also sets the flag "<scene>_open"). False
+## when it is not due.
+func give_hanna_reward(rid: String) -> bool:
+	if not hanna_rewards_due().has(rid):
+		return false
+	var r: Dictionary = Collectibles.REWARDS[rid]
+	if String(r["item"]) != "":
+		add_item(String(r["item"]), int(r["count"]))
+	if String(r["scene"]) != "":
+		flags[String(r["scene"]) + "_open"] = true
+	flags[rid + "_given"] = true
+	return true
+
+
+## Finds from a save. Saves made before the hidden sets were kept have none;
+## ids no file knows any more, and unknown states, are dropped.
+func _load_collected(d: Dictionary) -> void:
+	collected = {}
+	var saved: Variant = d.get("collected", {})
+	if not saved is Dictionary:
+		return
+	for k: Variant in saved:
+		var state := String(saved[k])
+		if Collectibles.ALL.has(String(k)) and (state == "swept" or state == "found"):
+			collected[String(k)] = state
 
 
 # --- saving -----------------------------------------------------------------------
@@ -1253,10 +1712,15 @@ func save_game() -> bool:
 		"swallowed_rescued": swallowed_rescued, "defeated": defeated, "door_open": door_open,
 		"boss_defeated": boss_defeated, "leader_pos": _v3(leader_pos), "leader_id": leader_id,
 		"denarii": denarii, "inventory": inventory, "location": location, "place": place_name,
-		"town_pos": _v3(town_pos), "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
+		"town_pos": _v3(town_pos), "town_id": town_id, "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
 	d["waystones"] = waystones
+	d["fish_caught"] = fish_caught
+	d["fish_log"] = fish_log
+	d["collected"] = collected
+	_save_dungeons(d)
+	d["lead"] = lead
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -1302,6 +1766,7 @@ func load_game() -> bool:
 	location = String(d.get("location", "town"))
 	place_name = String(d.get("place", ""))
 	town_pos = _to_v3(d.get("town_pos", []), TOWN_START)
+	town_id = String(d.get("town_id", "bethabara"))
 	world_pos = _to_v3(d.get("world_pos", []), Vector3.ZERO)
 	play_time = float(d.get("play_time", 0.0))
 	flags = d.get("flags", {})
@@ -1318,6 +1783,10 @@ func load_game() -> bool:
 		area_fights[k] = int(af[k])
 	uniques = d.get("uniques", {})
 	_load_waystones(d)
+	_load_fishing(d)
+	_load_collected(d)
+	_load_dungeons(d)
+	_load_lead(d)
 	var order: Array = d.get("party_order", ["rhys", "ilka"])
 	party_order.clear()
 	for id: Variant in order:
@@ -1545,6 +2014,7 @@ func choose(question: String, options: Array, speaker: String = "") -> int:
 		var b := UiTheme.button(String(options[i]), 30)
 		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.custom_minimum_size = Vector2(220, 0)
+		_fit_choice(b, options)
 		b.pressed.connect(func() -> void: choice_made.emit(i))
 		b.focus_entered.connect(func() -> void: Sfx.play("tick", 1.0, -10.0))
 		_dlg_choices.add_child(b)
@@ -1558,6 +2028,24 @@ func choose(question: String, options: Array, speaker: String = "") -> int:
 	dialogue_active = false
 	_dlg_closed_ms = Time.get_ticks_msec()
 	return picked
+
+
+## Long options (the game script's choices run to a sentence each) wrap and
+## share the row, so three fit the box at 1280x800, and a box grown taller
+## rises instead of running off the screen. Short ones keep their width.
+func _fit_choice(b: Button, options: Array) -> void:
+	var total := 0
+	var longest := 0
+	for o: Variant in options:
+		total += String(o).length()
+		longest = maxi(longest, String(o).length())
+	var wide := longest > 32 or total > 80
+	_dlg_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN if wide else Control.GROW_DIRECTION_END
+	if not wide:
+		return
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(160, 0)
 
 
 ## Talks to an NPC: AI-written lines when the player turned that on, the
@@ -1802,3 +2290,162 @@ func _build_ui() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ui.add_child(_fade)
+
+
+# --- dungeons -------------------------------------------------------------------------
+## The dungeon kit (scenes/dungeon.tscn, scripts/field/dungeon.gd, files in
+## data/dungeons/): which dungeon the party is in, where its leader stands,
+## and each dungeon's own state (doors, bulkhead timers, beats played, its
+## clock, the party that waited outside), all kept in saves.
+
+const DUNGEON_SCENE := "res://scenes/dungeon.tscn"
+const Dungeons := preload("res://scripts/data/dungeons.gd")
+
+## The dungeon being walked (a data/dungeons/ id), and where its leader
+## stands (Vector3.INF: at its entrance).
+var dungeon_id := ""
+var dungeon_pos := Vector3.INF
+## id -> {"doors": {door id: "open", "shut" or "holding"}, "timers": {door
+## id: seconds left}, "beats": {beat id: true}, "after": {group id: true},
+## "spread": {hazard id: the clock when it began to spread}, "clock":
+## seconds spent inside, "party_before": the party order on the way in}.
+var dungeon_state := {}
+
+
+func _reset_dungeons() -> void:
+	dungeon_id = ""
+	dungeon_pos = Vector3.INF
+	dungeon_state = {}
+
+
+## One dungeon's state, made on first use.
+func dungeon_state_of(id: String) -> Dictionary:
+	if not dungeon_state.has(id) or not dungeon_state[id] is Dictionary:
+		dungeon_state[id] = {}
+	var st: Dictionary = dungeon_state[id]
+	for k: String in ["doors", "timers", "beats", "after", "spread"]:
+		if not st.has(k) or not st[k] is Dictionary:
+			st[k] = {}
+	if not st.has("clock"):
+		st["clock"] = 0.0
+	return st
+
+
+## Enter a dungeon at its start, from a story beat (the Rhys route's start
+## calls start_dungeon("daystar")) or the debug room. Changes the scene.
+func start_dungeon(id: String) -> void:
+	if enter_dungeon(id):
+		await go_to("dungeon")
+
+
+## start_dungeon's bookkeeping, without the scene change (tests): a fresh
+## run, walked by the members the file names when they are in the party (the
+## rest wait outside and come back on the way out). False for an unknown id.
+func enter_dungeon(id: String) -> bool:
+	var d := Dungeons.get_dungeon(id)
+	if d.is_empty():
+		return false
+	dungeon_id = id
+	dungeon_pos = Vector3.INF
+	dungeon_state.erase(id)
+	var st := dungeon_state_of(id)
+	st["party_before"] = Array(party_order)
+	var walkers: Array[String] = []
+	for m: Variant in d.get("party", []):
+		if party.has(String(m)):
+			walkers.append(String(m))
+	if not walkers.is_empty():
+		party_order.assign(walkers)
+		if not walkers.has(leader_id):
+			leader_id = walkers[0]
+	grace_steps = Encounters.GRACE_STEPS
+	return true
+
+
+## Leaving a dungeon by its exit: the exit flag is set, the party that
+## waited outside comes back, and the party is placed where the file sends
+## it. Returns the location to go to ("world", "town", ...); changes no scene
+## (the dungeon scene does). `d` is the dungeon's data (its file by default).
+func leave_dungeon(id: String, d: Dictionary = {}) -> String:
+	if d.is_empty():
+		d = Dungeons.get_dungeon(id)
+	var st := dungeon_state_of(id)
+	var flag := String(d.get("exit_flag", ""))
+	if flag != "":
+		flags[flag] = true
+	var order: Array[String] = []
+	for m: Variant in st.get("party_before", []):
+		if party.has(String(m)):
+			order.append(String(m))
+	if not order.is_empty():
+		party_order.assign(order)
+		if not order.has(leader_id):
+			leader_id = order[0]
+	dungeon_id = ""
+	dungeon_pos = Vector3.INF
+	var to := String(d.get("exit_to", "world"))
+	var at: Vector3 = d.get("exit_pos", Vector3.ZERO)
+	match to:
+		"world":
+			world_pos = Vector3(at.x, 0, at.z)
+		"town":
+			town_pos = at if at != Vector3.ZERO else TOWN_START
+		"gates":
+			leader_pos = at if at != Vector3.ZERO else START_POS
+	location = to
+	grace_steps = Encounters.GRACE_STEPS
+	return to
+
+
+## A dungeon fight: its enemies go in current_formation (the battle reads
+## them for "dungeon:" encounters), then the battle starts.
+func start_dungeon_battle(encounter: String, kinds: Array, from_pos: Vector3) -> void:
+	prepare_dungeon_battle(encounter, kinds)
+	await start_battle(encounter, from_pos)
+
+
+## start_dungeon_battle without the scene change (tests).
+func prepare_dungeon_battle(encounter: String, kinds: Array) -> void:
+	current_encounter = encounter
+	current_formation = kinds.duplicate()
+	encounter_opening = "normal"
+
+
+## Fire and other dungeon hazards: each member still standing loses `share`
+## of their max HP (at least 1), never dropping below 1 HP. Returns the HP
+## lost in all.
+func burn_party(share: float) -> int:
+	var lost := 0
+	for id: String in party_order:
+		var m: Dictionary = party[id]
+		var now := int(m["hp"])
+		if now <= 1:
+			continue
+		var cap := int(stats(id)["max_hp"])
+		var dmg := maxi(1, int(ceil(cap * share)))
+		var after := maxi(1, now - dmg)
+		lost += now - after
+		m["hp"] = after
+	return lost
+
+
+func _save_dungeons(d: Dictionary) -> void:
+	d["dungeon"] = {"id": dungeon_id, "pos": _v3(dungeon_pos) if dungeon_pos.is_finite() else [], "state": dungeon_state}
+
+
+## Dungeon state from a save. A save made inside a dungeon that no longer
+## exists wakes in town.
+func _load_dungeons(d: Dictionary) -> void:
+	_reset_dungeons()
+	var dd: Variant = d.get("dungeon", {})
+	if dd is Dictionary:
+		var saved: Dictionary = dd
+		dungeon_id = String(saved.get("id", ""))
+		var pos: Variant = saved.get("pos", [])
+		if pos is Array and (pos as Array).size() == 3:
+			dungeon_pos = _to_v3(pos, Vector3.INF)
+		var st: Variant = saved.get("state", {})
+		if st is Dictionary:
+			dungeon_state = st
+	if location == "dungeon" and not Dungeons.DUNGEONS.has(dungeon_id):
+		location = "town"

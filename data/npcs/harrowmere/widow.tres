@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "widow"
+sheet = "npc_widow"
+name = "Widow at the Well"
+position = Vector3(1.2, 0, -0.6)
+persona = "The widow who draws water at Harrowmere's well, old and dry-humoured. Ilka's mother Miriam drew her water every day for six years, and she is fond of Ilka. It is the Sabbath; the river is shrinking and the well rope gets longer every month."
+talk = [["Widow at the Well", "Rope's longer every month, Ilka. My arms aren't."], ["Ilka", "Leave the bucket. I'll draw it after chapel."], ["Widow at the Well", "On the Sabbath? You'll be lifting an ox out of a pit next."]]
+post = [["Widow at the Well", "Your mother drew my water every day for six years. I keep expecting her round the corner."]]
+order = 1
+source = "[G] a widow of Harrowmere, script 02, 2(c); an ox out of a pit on the Sabbath, Luke 14:5 [S]"

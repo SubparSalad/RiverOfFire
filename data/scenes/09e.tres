@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "09e"
+chapter = "09"
+heading = "9(e)"
+title = "THE RIG · THE SWORD OF DAWN"
+place = "The Rig"
+route = ""
+steps = [{"direction": "The Overseer falls. The projector array sparks. Then the light overhead changes. The nearest seraph comes down. Its light fills the deck. It is huge, six-winged, and in its hand it holds a sword of fire that turns every way."},
+{"line": ["The Sword of Dawn", "Children of the Cradle. You have broken my lamp. That was unwise."], "emote": "", "notes": ["a voice like a choir"]},
+{"direction": "The party is thrown to their knees by the light. Ilka, on her knees in the ash, lifts her head. She does not bow."},
+{"line": ["The Sword of Dawn", "Kneel, child of the Cradle. The plague ends when the Cradle bows."], "emote": ""},
+{"line": ["Ilka", "Your wings are wrong. They're supposed to cover your face."], "emote": ""},
+{"line": ["The Sword of Dawn", "Then look at my face, child, and tell me what you see."], "emote": "", "notes": ["a pause, almost amused"]},
+{"line": ["Ilka", "...I see someone very afraid of being looked at."], "emote": "", "notes": ["staring into the light"]},
+{"direction": "A tremor in the light. Then the sword swings."},
+{"battle": "Boss: the Sword of Dawn (unwinnable). The party's damage does nothing; Discernment is not yet available. The fight ends when the party's HP falls to 1 each, or after 90 seconds.", "name": "Boss: the Sword of Dawn"},
+{"system": "(during the fight, if a character tries to pray Discernment:) \"Ilka cannot see through it. Not yet.\""}]
+post = []
+next = ""
+order = 905
+source = "[S] 2 Cor 11:14 (Satan masquerades as an angel of light) · [S] Isa 6:2 (true seraphs cover their faces with two wings) · [S] 2 Thess 2:9 (signs and lying wonders) · [S] Rev 9:5 (the five months end on their own) · [S] Gen 3:24 (the flaming sword at Eden, stolen by Halvard's projection) · [S] 1 John 4:1 (try the spirits) · [G] the seraph projections, the Sword of Dawn, the Rig Overseer, the unwinnable fight, Ezra's neighbour"

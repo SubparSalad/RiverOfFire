@@ -3,7 +3,8 @@ extends RefCounted
 ## scope, Phase 1: content defined as Godot resource files, not code).
 ##
 ##   data/items/<id>.tres          ItemData   -> items(), the GameState.ITEMS table
-##   data/npcs/<town>/<id>.tres    NpcData    -> npcs(town), a town's PEOPLE table
+##   data/npcs/<town>/<id>.tres    NpcData    -> npcs(town), a town's PEOPLE table;
+##                                 npc_talk(town), their lines in towns built from data
 ##   data/shops/<id>.tres          ShopData   -> shop(id)
 ##   data/gear/<id>.tres           GearData   -> gear(), Gear.GEAR
 ##   data/ammo/<id>.tres           AmmoData   -> ammo(), Gear.AMMO
@@ -27,6 +28,12 @@ extends RefCounted
 ##   data/ending_tiers/<id>.tres   EndingTierData -> ending_tiers(), Endings.TIERS (rescue tiers)
 ##   data/waystones/<id>.tres      WaystoneData -> waystones(), Waystones.WAYSTONES (fast travel)
 ##   data/town_layouts/<id>.tres   TownLayoutData -> town_layout(id), a town's buildings, props, walls, lights and exits
+##   data/fish/<id>.tres           FishData   -> fish(), Fishing.FISH (the fishing pool)
+##   data/collectibles/<id>.tres   CollectibleData -> collectibles(), Collectibles.ALL (Lost Coins and Empty Jars)
+##   data/coin_rewards/<id>.tres   CoinRewardData -> coin_rewards(), Collectibles.REWARDS (Widow Hanna's rewards)
+##   data/dungeons/<id>.tres       DungeonData -> dungeons(), Dungeons.DUNGEONS (the dungeon kit: rooms, doors, hazards, lights, enemies, beats)
+##   data/scenes/<id>.tres         SceneData  -> scenes(), scene(id): the game script's scenes, made from
+##                                 script/ by tools/script_to_scenes.py (never edited by hand)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -111,6 +118,11 @@ static func specialties() -> Dictionary:
 	return table("specialties")
 
 
+## The fishing pool [G]: id -> {material, waters, weight, level}, in order.
+static func fish() -> Dictionary:
+	return table("fish")
+
+
 ## The world map's regions (one grid tile each) and the looks they wear by act.
 static func regions() -> Dictionary:
 	return table("regions")
@@ -139,6 +151,16 @@ static func waystones() -> Dictionary:
 	return table("waystones")
 
 
+## The hidden sets' finds (Lost Coins and Empty Jars), in order, and Widow
+## Hanna's rewards for coins, in the order she gives them.
+static func collectibles() -> Dictionary:
+	return table("collectibles")
+
+
+static func coin_rewards() -> Dictionary:
+	return table("coin_rewards")
+
+
 ## Every town layout: id -> TownLayoutData.to_dict().
 static func town_layouts() -> Dictionary:
 	return table("town_layouts")
@@ -147,6 +169,24 @@ static func town_layouts() -> Dictionary:
 ## One town's layout (the place file's `layout`), or {} when there is none.
 static func town_layout(id: String) -> Dictionary:
 	var path := ROOT.path_join("town_layouts").path_join(id + ".tres")
+	if id == "" or not ResourceLoader.exists(path):
+		return {}
+	return load(path).call("to_dict")
+
+
+## Every dungeon built by the dungeon kit (scenes/dungeon.tscn): id -> DungeonData.to_dict().
+static func dungeons() -> Dictionary:
+	return table("dungeons")
+
+
+## Every scene of the game script, in story order: id -> SceneData.to_dict().
+static func scenes() -> Dictionary:
+	return table("scenes")
+
+
+## One scene ("04c"), or {} when there is none.
+static func scene(id: String) -> Dictionary:
+	var path := ROOT.path_join("scenes").path_join(id + ".tres")
 	if id == "" or not ResourceLoader.exists(path):
 		return {}
 	return load(path).call("to_dict")
@@ -195,6 +235,15 @@ static func npcs(town: String) -> Dictionary:
 	var out := {}
 	for r: Resource in _by_order(load_dir(ROOT.path_join("npcs").path_join(town))):
 		out[String(r.get("id"))] = r.call("to_row")
+	return out
+
+
+## id -> {"talk", "post", "shares", "mutters"} for one town (NpcData.to_talk()):
+## what each townsperson says when the town script has no lines for them.
+static func npc_talk(town: String) -> Dictionary:
+	var out := {}
+	for r: Resource in _by_order(load_dir(ROOT.path_join("npcs").path_join(town))):
+		out[String(r.get("id"))] = r.call("to_talk")
 	return out
 
 

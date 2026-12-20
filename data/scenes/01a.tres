@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "01a"
+chapter = "01"
+heading = "1(a)"
+title = "THE DAYSTAR · ENSIGNS' BUNKROOM · SHIP'S MORNING"
+place = "The Daystar"
+route = "rhys"
+steps = [{"direction": "Black. An alarm chime, gentle. A calm, precise voice."},
+{"line": ["Ys", "Good morning, Ensign Kade. It is oh-six-hundred, ship's time. The Daystar is eleven hours from the Cradle. You have overslept by four minutes."], "emote": ""},
+{"direction": "Lights up. A narrow bunkroom. RHYS KADE, nineteen, sits up too fast and hits his head on the bunk above."},
+{"line": ["Rhys", "Four minutes isn't overslept. Four minutes is a rounding error."], "emote": ""},
+{"line": ["Ys", "I have rounded it, Ensign. It rounded to \"late.\""], "emote": ""},
+{"line": ["Dace", "Tell it to round me to \"dead.\""], "emote": "", "notes": ["from the top bunk, not moving"]},
+{"line": ["Ys", "Ensign Tolliver, you are not dead. Your heart rate is sixty-one."], "emote": ""},
+{"line": ["Dace", "Rude."], "emote": ""},
+{"if": "flag:gift_pin", "text": "If Prelude flag `gift_pin`", "steps": [{"direction": "Rhys pins a small, old fleet pin inside his collar where no one can see it."}]},
+{"if": "flag:gift_story", "text": "If Prelude flag `gift_story`", "steps": [{"line": ["Rhys", "\"A river older than the Concord.\""], "emote": "", "notes": ["to himself, pulling on his boots"]}, {"line": ["Dace", "What?"], "emote": ""}, {"line": ["Rhys", "Nothing. Something my mother said."], "emote": ""}]},
+{"if": "flag:gift_hug", "text": "If Prelude flag `gift_hug`", "steps": [{"direction": "Rhys pauses with his jacket half on, and smells the collar. Engine oil. He shakes his head and finishes dressing."}]},
+{"line": ["Dace", "Big day. The Cradle. The famous quarantine planet. Do you think they'll throw rocks at us?"], "emote": "", "notes": ["finally sitting up"]},
+{"line": ["Rhys", "I think they'll ignore us. We're not landing."], "emote": ""},
+{"line": ["Dace", "We're dropping the Keystone, though. That's landing with extra steps."], "emote": ""},
+{"line": ["Rhys", "That's delivering a coupling to a survey rig. It's paperwork with gravity."], "emote": ""},
+{"line": ["Dace", "Paperwork with gravity. Put that on your tombstone."], "emote": ""}]
+post = []
+next = ""
+order = 101
+source = "[S] Rev 9:1 (a star falls from heaven and is given the key to the Abyss) · [S] Isa 14:12 (the name *Daystar*; reading that verse as Satan is [T]) · [G] the *Daystar*, the Keystone, Captain Sallow, Dace, Lt. Ferro, Ys as the ship intelligence, the warder saboteurs"

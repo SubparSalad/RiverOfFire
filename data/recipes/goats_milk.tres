@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "goats_milk"
+craft = "Husbandry"
+makes = "goats_milk"
+count = 2
+needs = {"barley": 1}
+level = 1
+order = 81
+source = "[S] Prov 27:27; the recipe is [G]"

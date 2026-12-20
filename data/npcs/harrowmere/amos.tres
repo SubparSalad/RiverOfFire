@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "amos"
+sheet = "npc_amos"
+name = "Amos"
+position = Vector3(11.6, 0, 6.0)
+persona = "Amos Orrick, fifty-four, elder of the Harrowmere congregation and a former militia captain, a father figure to Ilka. Loud, kind, certain, teasing. Leaning on the sheepfold wall above the dried-up river, which he has watched shrink for forty years while the Concord drills downriver at the Shut Place."
+talk = [["Ilka", "Good morning, ladies. No work today. Just water."], ["Amos", "Watering on the Sabbath, Ilka Venn? I'll have to report you to the elders."], ["Ilka", "You are the elders, Amos."], ["Amos", "Then I've reported you. Shameful."], ["Ilka", "\"Doth not each one of you on the sabbath loose his ox or his ass from the stall, and lead him away to watering?\""], ["Amos", "Luke thirteen. She can't sing and she can't cook, but she can quote."], ["Ilka", "I can cook."], ["Amos", "You can burn things very evenly."], ["Amos", "Forty years I've watched that river, girl. When I was Tobin's age, you couldn't see across it. Herons. Reeds over your head. My father fished from that jetty."], ["Ilka", "You tell me this every Sabbath."], ["Amos", "I'll tell you till it comes back."], ["Amos", "The Concord dig downriver. Twelve years they've been drilling at the Shut Place, and twelve years the river's gone down. Nobody in Aurelion thinks that's worth a letter."], ["Ilka", "Then write them a letter."], ["Amos", "I did. Seven."], ["Amos", "Come to chapel. You're reading."], ["Ilka", "I read last week."], ["Amos", "And you'll read next week. You're the only one of us who doesn't mumble."]]
+post = [["Amos", "Chapel, Ilka. Bring your brother. Wash his face first."]]
+order = 6
+source = "[G] Amos Orrick at the sheepfold, script 02, 2(b); watering on the Sabbath, Luke 13:15 [S]"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "weather_sense"
+name = "Weather Sense"
+group = "senses"
+stat = "speed"
+per_rank = 0.05
+cost = 10
+desc = "A red sky at evening, a lowering sky at morning. +0.05 Speed a rank."
+order = 16
+source = "[G] after [S] Matt 16:2, \"It will be fair weather: for the sky is red\""

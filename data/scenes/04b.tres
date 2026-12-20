@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "04b"
+chapter = "04"
+heading = "4(b)"
+title = "HARROWMERE CHAPEL · LATE"
+place = "Harrowmere Chapel"
+route = ""
+steps = [{"direction": "Fellowship. Lamps low. The party is together by the back wall."},
+{"line": ["Rhys", "Does it always work? \"We pray, and we sleep\"?"], "emote": ""},
+{"line": ["Amos", "Never once. But it's what we do."], "emote": "", "notes": ["he smiles"]},
+{"line": ["Ilka", "He fell asleep counting your legs, Ys."], "emote": "", "notes": ["sitting with Tobin asleep across her lap"]},
+{"line": ["Ys", "There are four. I told him. He counted them anyway. Eleven times."], "emote": ""},
+{"line": ["Ilka", "He's checking."], "emote": ""},
+{"line": ["Ys", "I understand checking."], "emote": ""},
+{"choice": {"prompt": "Before sleep, the lead says:", "options": [{"route": "rhys", "text": "Thank you. For coming for me.", "effects": [{"affection": ["ilka", "lead", 3]}], "steps": [{"line": ["Ilka", "Amos would have dragged me if I hadn't."], "emote": ""}, {"line": ["Rhys", "Would he?"], "emote": ""}, {"line": ["Ilka", "...No. I'd have come anyway."], "emote": ""}], "result": "Ilka Affection +3", "raw": "*Rhys route:* \"Thank you. For coming for me.\" → **ILKA:** \"Amos would have dragged me if I hadn't.\" **RHYS:** \"Would he?\" **ILKA:** \"...No. I'd have come anyway.\" · Ilka Affection +3", "number": 1}, {"route": "ilka", "text": "Thank you for telling the truth about the smoke.", "effects": [{"affection": ["rhys", "lead", 3]}], "steps": [{"line": ["Rhys", "It didn't feel like the right moment to lie. The sky went out."], "emote": ""}], "result": "Rhys Affection +3", "raw": "*Ilka route:* \"Thank you for telling the truth about the smoke.\" → **RHYS:** \"It didn't feel like the right moment to lie. The sky went out.\" · Rhys Affection +3", "number": 2}, {"text": "Goodnight, Ys.", "effects": [{"affection": ["ys", "lead", 2]}], "steps": [{"line": ["Ys", "Goodnight. I will not sleep. I will watch the door."], "emote": ""}], "result": "Ys Affection +2", "raw": "*Both:* \"Goodnight, Ys.\" → **YS:** \"Goodnight. I will not sleep. I will watch the door.\" · Ys Affection +2", "number": 3}]}}]
+post = []
+next = ""
+order = 402
+source = "[S] Num 16:31-33 (the earth opens its mouth and swallows people alive; the game borrows the image, not the reason: [G]) · [S] John 11:35 (the shortest verse, Amos's answer) · [G] Harrowmere's swallowing, the 412, the Pell or Calder choice, the market day"

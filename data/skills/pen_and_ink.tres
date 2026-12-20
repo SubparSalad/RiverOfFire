@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pen_and_ink"
+name = "Pen and Ink"
+group = "handcraft"
+stat = "def"
+per_rank = 1.0
+cost = 10
+desc = "A steady hand that copies a page without a blot. +1 Defense a rank."
+order = 19
+source = "[G] after [S] 3 John 1:13, \"I will not with ink and pen write unto thee\""

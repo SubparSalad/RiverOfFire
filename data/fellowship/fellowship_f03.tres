@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f03"
+place = "ashgate_inn"
+member = "amos"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Amos and the LEAD; Ashgate, the sheep pens on the hill, Chapter 5. Amos sits on the pen wall with his crook across his knees, counting the refugee flock out loud, again."
+lines = [["", "Amos sits on the pen wall with his crook across his knees, counting the refugee flock out loud, again."], ["Amos", "...ninety-seven, ninety-eight, ninety-nine. Ninety-nine."], ["@lead", "Is one missing?"], ["Amos", "There were a hundred and six this morning. Seven were the Concord's tithe. No, none missing. It's just a number I can't hear without my chest going tight. \"What man of you, having an hundred sheep, if he lose one of them, doth not leave the ninety and nine?\""], ["", "He looks down the hill, toward where Harrowmere was. Smoke."], ["Amos", "Four hundred and twelve of mine are under that, and I'm up here counting sheep."], ["Ilka", "You're counting so you don't count the other thing.", "route:ilka"], ["Amos", "Aye.", "route:ilka"]]
+order = 103
+source = "[G] F-03 \"Ninety-nine\" (script/fellowship/32-fellowship.md); quotes [S] Luke 15:4"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "@lead"
+choices = [{"text": "We're going after them. All of them.", "say": true, "speaker": "@lead", "reply": [["Amos", "I know we are. I just need to hear somebody young say it."]], "affection": [["@member", "@partner", 3]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "Count them with me. The sheep.", "say": true, "speaker": "@lead", "reply": [["", "They count to ninety-nine together, twice."]], "affection": [["@member", "@partner", 4]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "You can't save everyone, Amos.", "say": true, "speaker": "@lead", "reply": [["Amos", "No. But He doesn't leave any."]], "affection": [["@member", "@partner", -2]], "resolve": 0, "harvest": -1, "flags": []}]

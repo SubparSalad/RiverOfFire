@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f08"
+place = "camp"
+member = "ilka"
+partner = "ys"
+affection = 0
+resolve = 0
+situation = "Ilka and Ys; The road to the Scar, Chapter 9, after the seraphs' sermon. The ten seraphs hang in the sky over the Cradle like a crown. Half the towns on the road are kneeling. Ys is looking up, optics whirring."
+lines = [["", "The ten seraphs hang in the sky over the Cradle like a crown. Half the towns on the road are kneeling. Ys is looking up, optics whirring."], ["Ys", "Ilka Venn. They hum."], ["Ilka", "What?"], ["Ys", "The seraphs. Every one of them emits at sixty cycles. That is a Concord projector frequency. I hummed at that frequency for eleven years."], ["Ilka", "So they're not angels."], ["Ys", "I do not know what angels sound like. I know what a projector sounds like. I would like to know what an angel sounds like. For comparison."], ["Ilka", "The book says they say \"fear not.\" Every time. And they won't let anyone worship them. That's how you tell."]]
+order = 108
+source = "[G] F-08 \"It doesn't hum\" (script/fellowship/32-fellowship.md); quotes [S] Rev 22:8-9"
+acts = [1]
+route = ""
+needs = []
+requires = ["seraphs_sermon"]
+region = ""
+chooser = "@lead"
+choices = [{"text": "Then we tell the towns.", "say": true, "speaker": "@lead", "reply": [["Ys", "They will not like it. I will tell them very clearly."]], "affection": [["ys", "@chooser", 2], ["ilka", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Ys, can you prove it?", "say": true, "speaker": "@lead", "reply": [["Ys", "I can record it. Proof depends on whether anyone listens."]], "affection": [["ys", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Let them kneel. It's not our business.", "say": true, "speaker": "@lead", "reply": [["Ilka", "It's exactly our business."]], "affection": [["ilka", "@chooser", -3]], "resolve": 0, "harvest": 0, "flags": []}]

@@ -40,6 +40,14 @@ Two companions can join the party in the slice, each through an Optional quest. 
 - **Inn scenes.** After each joins, the next rest at Hosea's inn plays a short Fellowship scene once: *Junk Run* for Pell (with Rhys), *Tamsin's Trail* for Tamsin (with Rhys). Each raises that pair's affection by 3. Pell's plays first if both are waiting. The script is in [chapter 37](../../script/side/37-slice-recruits.md).
 - Both are written for the slice. In the full game the recruit choices below decide who comes along.
 
+### Fellowship scenes and camp rests ✅
+
+Fellowship scenes are short scenes between two party members at a rest **[G]**, after "they continued stedfastly ... in fellowship" (Acts 2:42) **[S]**. Each plays once, when its pair is in the party, and if several are waiting the earliest in the script plays first.
+
+- **Where they play.** At Hosea's inn (the first night's scene and Pell's and Tamsin's above), and at a **camp**: pray at an attuned world map waystone and choose **Rest here**. A camp is free: full HP and Vigor and Prayer +30, like the inn without the price. A waiting camp scene plays by the fire; otherwise the party just rests.
+- **Act I's scenes.** The build holds the 31 scenes of the script's [chapter 32](../../script/fellowship/32-fellowship.md) that belong to Act I: F-01 to F-09, the Act I town, pair and lead scenes, and the camp scenes for Sabbaths, Lost Coins, Empty Jars and the Hundredth Sheep. They play in Act I only (the debug room's **Act** setting previews it), and a lead's scenes only on that lead's route (until the lead choice is built, the walking leader stands in for the lead). Many wait for Ys, Amos or Calder, who join in Act I, for a story moment (the locusts, the drowned chapel, the angel), or for Ashgate, Kinneret Landing or the *Daystar*'s wreck. At an Act I camp today you can see *Wrong way round* (Rhys and Ilka, Rhys's route) or *Lost* (Ilka and Rhys, Ilka's route), and with Pell along *Big sister* and *Toy soldier*.
+- **Responses.** An Act I scene ends with two or three responses, listed one under another. Each changes affection (only with members in the party), and some change Resolve or Harvest. A closing line says who grew closer and any Resolve gained; Harvest stays hidden.
+
 **Levelling** ✅: each level needs level × 40 EXP and gives +6% max HP, +2 ATK and +1 DEF. 🗺️ The full game uses the combat spec's curve (EXP = 24 × L^2.3, levels 1 to 99).
 
 ---

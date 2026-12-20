@@ -28,6 +28,14 @@ extends Resource
 ## party appears inside.
 @export var location := ""
 @export var arrive := Vector3.ZERO
+## When it can be entered (Places.is_open): the first and last story act
+## (GameState.act), a story flag that opens it before its first act, and one
+## that closes it for good. Harrowmere stands in the Opening and Act I until
+## it is swallowed (`harrowmere_swallowed`); the crater over the Gates opens
+## then, or from Act II on.
+@export var acts := Vector2i(0, 4)
+@export var opened_by := ""
+@export var closed_by := ""
 ## A quest stage set on entering (quest id, stage), if any.
 @export var quest := ""
 @export var quest_stage := 0

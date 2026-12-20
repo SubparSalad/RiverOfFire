@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "myrrh_salve"
+craft = "Compounding"
+makes = "myrrh_salve"
+count = 2
+needs = {"myrrh": 1, "oil": 1}
+level = 3
+order = 44
+source = "[G] after [S] John 19:39"

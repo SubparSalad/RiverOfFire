@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "broiled_fish"
+name = "Broiled Fish"
+desc = "A piece of a broiled fish. Restores 220 HP to one ally."
+price = 0
+hp = 220
+order = 13
+source = "[S] Luke 24:42, \"a piece of a broiled fish\""

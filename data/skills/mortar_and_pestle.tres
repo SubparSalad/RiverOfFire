@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "mortar_and_pestle"
+name = "Mortar and Pestle"
+group = "handcraft"
+stat = "def"
+per_rank = 1.0
+cost = 10
+desc = "Grinding resin, seed and leaf to powder. +1 Defense a rank."
+order = 18
+source = "[G] after [S] Num 11:8, \"ground it in mills, or beat it in a mortar\""

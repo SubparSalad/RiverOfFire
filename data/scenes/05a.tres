@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "05a"
+chapter = "05"
+heading = "5(a)"
+title = "ASHGATE · FIRST VISIT · THE CAMP"
+place = "Ashgate"
+route = ""
+steps = [{"direction": "A Concord supply depot on a bluff above the Dry River, eight kilometres from the scar: prefab sheds, a fuel tank, a fence. Now it is a refugee camp of five tents and a cookfire. Rig workers in Concord overalls sit on one side of the fire. Farm families from round Harrowmere sit on the other. Nobody is talking. Smoke from the shaft rolls past below the bluff like a brown river."},
+{"system": "Ashgate grows as the swallowed are rescued: more tents, then stalls, then houses. Come back often.", "name": "Ashgate"},
+{"line": ["Rig Worker", "Don't look at me like that. I just drove the trucks. Nobody told the drivers anything."], "emote": ""},
+{"line": ["Farm Woman", "Somebody told you to leave at six o'clock."], "emote": ""},
+{"line": ["Rig Worker", "...Yeah. Somebody did."], "emote": "", "notes": ["beat"]},
+{"direction": "A young welder with burn scars on his hands sits alone by the fence, staring at the shaft. That is JOSS."},
+{"line": ["Joss", "You're the ones from Harrowmere. I'm sorry. I'm sorry, I'm sorry."], "emote": ""},
+{"line": ["LEAD", "Did you know?"], "emote": ""},
+{"line": ["Joss", "I knew we were cutting a second shaft. Under the riverbank, under your town. Warden's orders. A tunnel for \"deep access.\" I welded the bracing. I didn't know what it was for. I thought it was for pipes."], "emote": "", "notes": ["he holds up his hands"]},
+{"line": ["Rhys", "A second shaft. Under Harrowmere."], "emote": ""},
+{"line": ["Joss", "It goes down a long way, Ensign. Further than ours. There's a gate at the bottom. A real gate. Bronze. We used to joke about it. \"The gates of hell.\" We welded a rig across it so we could drill through. You can't drill through it. Nothing scratches it."], "emote": "", "notes": ["he laughs, badly"]},
+{"line": ["Ilka", "Is that where they are? The town?"], "emote": ""},
+{"line": ["Joss", "There's nowhere else for them to be."], "emote": "", "notes": ["he looks at her, then away"]},
+{"choice": {"prompt": "Joss:", "options": [{"text": "You couldn't have known.", "effects": [{"harvest": 1}], "steps": [{"line": ["Joss", "I could've asked."], "emote": ""}], "result": "Harvest +1 · Joss reappears in Bethabara with a line about this (Chapter 21)", "raw": "\"You couldn't have known.\" → **JOSS:** \"I could've asked.\" · Harvest +1 · Joss reappears in Bethabara with a line about this (Chapter 21)", "number": 1}, {"text": "Show us the way down.", "effects": [], "steps": [{"line": ["Joss", "Not yet. Not without... you'd need a Concord access key, a crane, a hundred people. And you'd need to be mad."], "emote": ""}, {"line": ["Ys", "Two of those can be arranged."], "emote": ""}], "raw": "\"Show us the way down.\" → **JOSS:** \"Not yet. Not without... you'd need a Concord access key, a crane, a hundred people. And you'd need to be mad.\" · Ys: \"Two of those can be arranged.\"", "number": 2}, {"text": "Say nothing. Walk away.", "effects": [{"harvest": -1}], "steps": [{"line": ["Joss", "Yeah. That's fair."], "emote": "", "notes": ["to himself"]}], "result": "Harvest −1", "raw": "Say nothing. Walk away. → Harvest −1 · **JOSS:** *(to himself)* \"Yeah. That's fair.\"", "number": 3}]}},
+{"codex": "The second shaft. A Concord tunnel cut under the Dry River's bank for \"deep access,\" ending at a bronze gate no tool can mark.", "name": "The second shaft", "tags": "[G]"}]
+post = [["Rig Worker", "Six o'clock. I keep thinking about it. I could've told someone. I didn't think it was mine to tell."], ["Joss", "Bronze gates. Higher than the rig. I used to have dreams about them. I still do."]]
+next = ""
+order = 501
+source = "[S] Luke 15:8-9 (Widow Hanna's coins) · [S] Exod 17:6 (water from the rock) · [S] Mark 1:19 (mending nets) · [S] John 6:9 (five barley loaves and two small fishes) · [S] 1 Sam 19:18-20 (Naioth, Samuel's school) · [G] Ashgate, Widow Hanna, Joss, Maren, Kinneret Landing, Old Zebedee, the boy Ari, Teacher Selah"

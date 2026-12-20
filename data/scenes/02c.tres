@@ -1,0 +1,46 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "02c"
+chapter = "02"
+heading = "2(c)"
+title = "HARROWMERE · THE TOWN (EXPLORABLE)"
+place = "Harrowmere"
+route = "ilka"
+steps = [{"direction": "Harrowmere, twelve years older than in the Prelude. The same stone houses, thinner. The well's plank roof is patched. The market is closed for the Sabbath. People sit on doorsteps in their good clothes."},
+{"line": ["Widow at the Well", "Rope's longer every month, Ilka. My arms aren't."], "emote": ""},
+{"line": ["Ilka", "Leave the bucket. I'll draw it after chapel."], "emote": ""},
+{"line": ["Widow at the Well", "On the Sabbath? You'll be lifting an ox out of a pit next."], "emote": "", "notes": ["she smiles"]},
+{"line": ["Farmer Joel", "No rain again. That's a hundred and twelve days. I counted."], "emote": ""},
+{"line": ["Farmer Joel's Wife", "He counts everything. He counted the hairs on the goat."], "emote": ""},
+{"line": ["Farmer Joel", "Three hundred and forty, and one grey."], "emote": ""},
+{"direction": "If the player talks to the wife first:"},
+{"line": ["Farmer Joel's Wife", "No rain again. A hundred and twelve days. He counted."], "emote": ""},
+{"line": ["Farmer Joel", "She told you, didn't she. She tells everyone before I can."], "emote": ""},
+{"direction": "Behind the smithy, a heap of Concord junk: drone legs, a cracked hull plate, a cooking pot made of a helmet. A girl is sitting on top of it with a screwdriver in her teeth. That is PELL ASHGROVE, twelve."},
+{"line": ["Pell", "Don't touch anything. Everything bites."], "emote": "", "notes": ["through the screwdriver"]},
+{"line": ["Ilka", "It's Sabbath, Pell."], "emote": ""},
+{"line": ["Pell", "I'm not working, I'm thinking with my hands. That's allowed. Is that allowed? Amos says it's allowed if it's for someone else."], "emote": "", "notes": ["spitting out the screwdriver"]},
+{"line": ["Ilka", "Who's it for?"], "emote": ""},
+{"line": ["Pell", "Tobin. It's a bird. It flaps. It doesn't fly yet. It's a bird with ambitions."], "emote": "", "notes": ["holding up a small clockwork thing with wings"]},
+{"line": ["Ilka", "He'll love it."], "emote": ""},
+{"line": ["Pell", "Question. If the Concord's so rich, why do they throw away whole robots in our river? Second question. Do you think they'd notice if I built one big enough to ride?"], "emote": ""},
+{"line": ["Ilka", "First answer: because they can. Second answer: please don't."], "emote": ""},
+{"direction": "On the chapel steps, a thin man in his thirties sits with a small harp in his lap. He tunes it. He does not sing. That is CALDER ROOK."},
+{"line": ["Ilka", "Morning, Calder."], "emote": ""},
+{"direction": "Calder nods. He plays three notes, a greeting."},
+{"line": ["Ilka", "Will you sing today?"], "emote": ""},
+{"direction": "He shakes his head, gently. He plays the first line of a psalm tune instead, and stops halfway."},
+{"line": ["Ilka", "She'd want you to finish the tune."], "emote": "", "notes": ["sitting beside him"]},
+{"line": ["Calder", "...I know."], "emote": "", "notes": ["very quietly, the first words he has spoken in a year"]},
+{"direction": "He doesn't finish it. Ilka stays a moment, then goes."},
+{"system": "The Sling Gallery behind the chapel opens tomorrow. Ilka can't use it on the Sabbath. Pell: \"Technically you could throw gently.\"", "name": "The Sling Gallery"},
+{"direction": "A glint under the chapel steps. A Lost Coin."},
+{"codex": "Lost Coins: 2 / 50 (if the Prelude coin was found).", "name": "Lost Coins: 2 / 50", "tags": "[S] Luke 15:8"}]
+post = [["Widow at the Well", "Your mother drew my water every day for six years. I keep expecting her round the corner."], ["Pell", "If I build one big enough to ride, you can ride it first. That's a promise and also a threat."]]
+next = ""
+order = 203
+source = "[S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk"

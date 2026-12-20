@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "calder"
+sheet = "npc_harper"
+name = "Calder"
+position = Vector3(5.6, 0, -5.4)
+persona = "Calder Rook, a thin man in his thirties, sitting on Harrowmere's chapel steps with a small harp. He has not sung, or spoken, since his wife died a year ago. He answers with three notes on the harp."
+talk = [["Ilka", "Morning, Calder."], ["", "Calder nods. He plays three notes, a greeting."], ["Ilka", "Will you sing today?"], ["", "He shakes his head, gently. He plays the first line of a psalm tune instead, and stops halfway."], ["Ilka", "She'd want you to finish the tune."], ["Calder", "...I know."], ["", "He doesn't finish it."]]
+post = [["", "Calder nods. He plays three notes, a greeting."]]
+order = 5
+source = "[G] Calder Rook on the chapel steps, script 02, 2(c)"

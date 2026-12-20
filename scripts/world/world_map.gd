@@ -31,11 +31,16 @@ const DryRiver := preload("res://scripts/world/regions/dry_river.gd")
 
 const Places := preload("res://scripts/data/places.gd")
 const Waystones := preload("res://scripts/data/waystones.gd")
+const Fellowship := preload("res://scripts/data/fellowship.gd")
 ## How close the party must stand to a waystone to pray at it.
 const WAYSTONE_RADIUS := 3.2
 ## The world map's waystones (data/waystones/), id -> waystone.
 static var STONES: Dictionary = Waystones.in_location("world")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+const FishingGame := preload("res://scripts/ui/fishing.gd")
+## How close the party must stand to a fishing spot to cast there.
+const FISHING_RADIUS := 2.6
+const HiddenFinds := preload("res://scripts/field/hidden_finds.gd")
 const SideStories := preload("res://scripts/data/side_stories.gd")
 
 const TOWN_POS := DryRiver.TOWN_POS
@@ -84,11 +89,13 @@ var _look_to := {}
 ## Quest and Unique spots: id -> [label, position, prompt]. Rebuilt as quests move.
 var spots := {}
 var _spot_nodes := {}
+## The Lost Coins and Empty Jars lying in open regions (data/collectibles/).
+var finds: HiddenFinds
 
 
 func _ready() -> void:
 	GameState.location = "world"
-	terrain = WorldTerrain.new(GameState.act)
+	terrain = _new_terrain()
 	streamer = WorldStreamer.new()
 	streamer.name = "Regions"
 	add_child(streamer)
@@ -103,6 +110,7 @@ func _ready() -> void:
 	_spawn_party(at)
 	_spawn_enemies()
 	_build_hud()
+	_add_finds()
 	menu = CampMenu.new()
 	add_child(menu)
 	_show_look(terrain.dressing_of(region), true)
@@ -119,12 +127,27 @@ func _spawn_point() -> Vector3:
 	return at
 
 
-## The towns and dungeons in regions open in this act.
+## The towns and dungeons in regions open in this act that can be entered
+## now (Places.is_open: Harrowmere until it is swallowed, then the crater).
 func _find_places() -> void:
 	places.clear()
 	for id: String in Places.PLACES:
-		if terrain.is_open(Places.PLACES[id]["region"]):
+		if terrain.is_open(Places.PLACES[id]["region"]) and Places.is_open(id, terrain.act, GameState.flags):
 			places[id] = Places.PLACES[id]
+
+
+## The terrain for the act: with the crater where Harrowmere stood, or the
+## town still standing there (the Opening and Act I, until the swallowing).
+func _new_terrain() -> WorldTerrain:
+	var t: WorldTerrain = WorldTerrain.new(GameState.act)
+	t.crater = crater_open()
+	return t
+
+
+## Whether the ground has opened under Harrowmere: whenever its place file
+## (data/places/harrowmere.tres) no longer lets the party in.
+func crater_open() -> bool:
+	return not Places.is_open("harrowmere", GameState.act, GameState.flags)
 
 
 func region_name() -> String:
@@ -216,9 +239,10 @@ func _enter_region(id: String) -> void:
 	_show_look(terrain.dressing_of(id), false)
 
 
-## The act changed (the debug room): dress every region again for it.
+## The act changed (the debug room), or Harrowmere was swallowed: dress
+## every region again for it.
 func redress() -> void:
-	terrain = WorldTerrain.new(GameState.act)
+	terrain = _new_terrain()
 	streamer.clear()
 	streamer.setup(terrain)
 	if not terrain.walkable(leader.position.x, leader.position.z):
@@ -348,17 +372,20 @@ func _on_enemy_touched(encounter: String) -> void:
 
 ## Which encounter table applies here: the crater's edge, or the region's own.
 func area_at(p: Vector3) -> String:
-	if p.distance_to(CRATER_POS) < 26.0:
+	if terrain.crater and p.distance_to(CRATER_POS) < 26.0:
 		return "crater_rim"
 	var id := terrain.region_at(p.x, p.z)
 	return WorldTerrain.REGIONS[id]["area"] if id != "" else "valley"
 
 
 ## Terrain for the encounter rate (content scope: roads 0.5x, open 1x,
-## forests and riverbeds 1.25x). Bethabara's surroundings are safe.
+## forests and riverbeds 1.25x). Bethabara's surroundings are safe, and
+## Harrowmere's while it stands.
 func terrain_at(p: Vector3) -> String:
 	var valley := terrain.region_at(p.x, p.z) == "dry_river"
 	if valley and p.distance_to(TOWN_POS) < SAFE_RADIUS:
+		return "safe"
+	if valley and not terrain.crater and p.distance_to(CRATER_POS) < SAFE_RADIUS:
 		return "safe"
 	if valley and DryRiver.road_dist(p) < 2.0:
 		return "road"
@@ -516,7 +543,7 @@ func _tamsin_talk() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if GameState.act != terrain.act and not _busy and GameState.can_interact():
+	if (GameState.act != terrain.act or terrain.crater != crater_open()) and not _busy and GameState.can_interact():
 		redress()
 	_keep_on_land()
 	streamer.update(leader.position)
@@ -532,6 +559,7 @@ func _process(delta: float) -> void:
 	var near := _nearest_place()
 	var spot := _spot_near()
 	var stone := _waystone_near()
+	var fishing := _fishing_near()
 	var label := ""
 	var action := ""
 	if spot != "":
@@ -543,6 +571,9 @@ func _process(delta: float) -> void:
 	elif stone != "":
 		label = STONES[stone]["name"]
 		action = "Pray at the waystone"
+	elif fishing != null:
+		label = String(fishing.get_meta("label", ""))
+		action = "Cast a line"
 	_place_label.text = label
 	_prompt.text = "" if action == "" or _busy or not GameState.can_interact() \
 		else "%s  %s" % [GameState.btn("interact"), action]
@@ -591,6 +622,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if stone != "":
 			get_viewport().set_input_as_handled()
 			pray_at_waystone(stone)
+			return
+		var fishing := _fishing_near()
+		if fishing != null:
+			get_viewport().set_input_as_handled()
+			start_fishing(fishing)
 
 
 ## Walk into a town or a dungeon: its file says where the party appears
@@ -603,6 +639,7 @@ func enter(id: String) -> void:
 		GameState.quest_set(p["quest"], int(p["quest_stage"]))
 	if p["location"] == "town":
 		GameState.town_pos = p["arrive"]
+		GameState.town_id = id
 	else:
 		GameState.leader_pos = p["arrive"]
 	await GameState.go_to(p["location"])
@@ -620,21 +657,73 @@ func _waystone_near() -> String:
 	return ""
 
 
-## Pray at a pilgrim's waystone [G]: the first prayer attunes it, and from
-## it the party can travel to any other attuned waystone open in this act.
-## The narration is the Gates' own later-visit line (script 21(j)).
+## Pray at a pilgrim's waystone [G]: the first prayer attunes it. Then the
+## party can make camp there (Rest here), or travel to any other attuned
+## waystone open in this act. "Not now" comes first, the safe default on a
+## pad. The narration is the Gates' own later-visit line (script 21(j)).
 func pray_at_waystone(id: String) -> void:
 	_busy = true
 	var first := GameState.attune_waystone(id)
 	await GameState.say([["", "The waystone is warm under their hands."]])
 	if first:
 		GameState.area_banner("Waystone attuned")
-	var dest := await GameState.waystone_menu(id)
-	if dest != "":
-		var stays := await travel_to_waystone(dest)
-		if not stays:
-			return
+	var options := waystone_options(id)
+	var question := "Make camp here, or travel on?" if options.has("Travel") else "Make camp here?"
+	var pick := await GameState.choose(question, options)
+	if pick == 1:
+		await rest_at_waystone(id)
+	elif pick == 2:
+		var dest := await GameState.waystone_menu(id)
+		if dest != "":
+			var stays := await travel_to_waystone(dest)
+			if not stays:
+				return
 	_busy = false
+
+
+## What the party can do at an attuned waystone: stay, rest, and Travel
+## when another attuned waystone is open in this act.
+func waystone_options(id: String) -> Array:
+	var options: Array = ["Not now", "Rest here"]
+	if not GameState.waystone_destinations(id).is_empty():
+		options.append("Travel")
+	return options
+
+
+## Make camp at an attuned waystone [G]: a night's rest by a small fire,
+## free, like Hosea's inn without the price (full HP and Vigor, Prayer +30).
+## The first camp Fellowship scene that can play here plays then
+## (data/fellowship/, place "camp": its pair in the party, its act, route
+## and story flags holding, and its region this one or any).
+func rest_at_waystone(id: String) -> void:
+	if not STONES.has(id) or not GameState.waystone_attuned(id):
+		return
+	var was_busy := _busy
+	_busy = true
+	var at: Vector3 = STONES[id]["position"]
+	await GameState.fade_out(0.6)
+	GameState.restore_party()
+	GameState.add_prayer(30)
+	var fire := _pitch_camp(at)
+	await GameState.fade_in(0.6)
+	var scene := GameState.fellowship_scene(Fellowship.CAMP, String(STONES[id]["region"]))
+	if scene != "":
+		await GameState.play_fellowship(scene)
+	else:
+		await GameState.say([["", "The party rests. HP and Vigor restored."]])
+	fire.queue_free()
+	_busy = was_busy
+
+
+## The camp's fire beside the party at a waystone, put out when they move on.
+func _pitch_camp(stone_at: Vector3) -> Node3D:
+	var root := Node3D.new()
+	root.name = "CampRest"
+	root.position = _y(stone_at + Vector3(2.2, 0, 2.0))
+	add_child(root)
+	EnvBuilder.flame(root, Vector3(0, 0.05, 0), 0.7, 0.6)
+	EnvBuilder.fire_light(root, Vector3(0, 0.9, 0), 2.2, 8.0, false)
+	return root
 
 
 ## Travel to a waystone. On the world map the party just moves there (the
@@ -676,6 +765,51 @@ func jump_to(at: Vector3) -> void:
 	GameState.world_pos = Vector3(leader.position.x, 0, leader.position.z)
 
 
+# --- fishing -----------------------------------------------------------------------------
+
+## The fishing spot the party stands beside (a Fishing_<id> marker that a
+## region builder raised, scripts/world/region.gd), or null.
+func _fishing_near() -> Node3D:
+	if leader == null:
+		return null
+	for n: Node in get_tree().get_nodes_in_group("fishing_spot"):
+		var s := n as Node3D
+		if s != null and is_ancestor_of(s) and Vector2(s.global_position.x - leader.position.x,
+				s.global_position.z - leader.position.z).length() < FISHING_RADIUS:
+			return s
+	return null
+
+
+## Cast a line at a spot [G] (content scope, Fishing): the minigame runs over
+## the map (scripts/ui/fishing.gd), and the party stays put until it closes.
+func start_fishing(spot: Node3D) -> FishingGame:
+	_busy = true
+	var game: FishingGame = FishingGame.new()
+	game.name = "Fishing"
+	game.water = String(spot.get_meta("water", "lake"))
+	game.spot_name = String(spot.get_meta("label", ""))
+	game.finished.connect(_on_fishing_done)
+	add_child(game)
+	return game
+
+
+func _on_fishing_done(_result: String, _fish: String) -> void:
+	_busy = false
+
+
+# --- hidden sets -------------------------------------------------------------------------
+
+## Lost Coins and Empty Jars on the map (scripts/field/hidden_finds.gd), in
+## the regions open in this act. Their prompts share the map's prompt line.
+func _add_finds() -> void:
+	finds = HiddenFinds.new()
+	finds.name = "HiddenFinds"
+	add_child(finds)
+	var busy := func() -> bool: return _busy
+	var region_open := func(r: String) -> bool: return terrain.is_open(r)
+	finds.setup("world", "", leader, height, _prompt, busy, region_open)
+
+
 # --- HUD ----------------------------------------------------------------------------
 
 ## Minimap markers: Bethabara and the crater, the passes out of the
@@ -697,6 +831,10 @@ func _minimap_markers() -> Array:
 	for id: String in STONES:
 		if terrain.is_open(STONES[id]["region"]):
 			out.append([STONES[id]["position"], Color(0.65, 0.8, 1.0) if GameState.waystone_attuned(id) else Color(0.5, 0.52, 0.56), "dot"])
+	# Fishing spots in the regions built around the party.
+	for n: Node in get_tree().get_nodes_in_group("fishing_spot"):
+		if is_ancestor_of(n):
+			out.append([(n as Node3D).global_position, PixelArt.ramp_color("sky", 3), "dot"])
 	var goal: Variant = objective_target()
 	if goal is Vector3:
 		out.append([goal, UiTheme.GOLD, "objective"])

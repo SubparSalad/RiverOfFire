@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "languages"
+name = "Languages"
+group = "wisdom"
+stat = "faith"
+per_rank = 1.0
+cost = 10
+desc = "Hebrew, Greek and Latin, and the Concord's trade cant. +1 Faith a rank."
+order = 10
+source = "[G] after [S] John 19:20, \"written in Hebrew, and Greek, and Latin\""

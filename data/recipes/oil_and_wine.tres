@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "oil_and_wine"
+craft = "Compounding"
+makes = "oil_and_wine"
+count = 1
+needs = {"oil": 1, "wine": 1}
+level = 2
+order = 42
+source = "[S] Luke 10:34; the recipe is [G]"

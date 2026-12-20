@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "03c"
+chapter = "03"
+heading = "3(c)"
+title = "THE SCAR · CONCORD RIG HUTS"
+place = "The Scar"
+route = ""
+steps = [{"direction": "Explorable. Rig huts, abandoned. A survey log is still open on a desk."},
+{"codex": "Rig log, last entry. \"Keystone delivery confirmed by Warden's office. Personnel to withdraw to Ashgate at 18:00. Do not stay on site after delivery. Do not stay on site. Do not\" (the entry ends)", "name": "Rig log, last entry", "tags": "[G]"},
+{"line": ["Rhys", "They knew. They pulled their own people out before the ship came down. They knew it was coming down."], "emote": ""},
+{"line": ["Ys", "That is consistent with the evidence, Ensign."], "emote": ""},
+{"line": ["Rhys", "Captain Sallow was on that ship. Dace. Four hundred crew."], "emote": ""},
+{"line": ["Amos", "Then we'll find the ones who lived."], "emote": "", "notes": ["a hand on his shoulder"]},
+{"direction": "A rig drone, still active, wakes up and attacks. First real fight of Act I."},
+{"battle": "Rig Drone ×3 · Ilka's sling and Amos's shield are introduced.", "name": "Rig Drone ×3 · Ilka's sling and Amos's shield are introduced"},
+{"system": "Amos draws enemies to himself with his tower shield. Ilka fights from mid-range with her sling and can pray Gifts from the Prayer meter. Ys cuts from range.", "name": "Amos"},
+{"if": "route:rhys", "text": "Rhys route", "steps": [{"line": ["Ilka", "You fight like you've read about it."], "emote": "", "notes": ["after the fight"]}, {"line": ["Rhys", "I have. Extensively."], "emote": ""}, {"line": ["Ilka", "It shows."], "emote": ""}]},
+{"if": "route:ilka", "text": "Ilka route", "steps": [{"line": ["Rhys", "You threw a rock at a drone."], "emote": "", "notes": ["after the fight"]}, {"line": ["Ilka", "It worked."], "emote": ""}, {"line": ["Rhys", "It shouldn't have. Their shielding's rated for..."], "emote": ""}, {"line": ["Ilka", "It worked."], "emote": "", "notes": ["already walking"]}]}]
+post = []
+next = ""
+order = 303
+source = "[S] Rev 9:1-2 (the star, the key, the smoke of the pit, the sun darkened) · [S] Rev 16:12 (the dried river, placed earlier by the game: [G]) · [S] Luke 10:33-34 (Amos's reason for helping a Concord stranger) · [S] Ps 23:4 (Ilka's prayer at the scar) · [G] the crash, the Keystone fused into the seal, Ys's frame, the scar, Amos's first meeting with Rhys"

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "10c"
+chapter = "10"
+heading = "10(c)"
+title = "THE SHEEPFOLD · THE FIRE"
+place = "The Sheepfold"
+route = ""
+steps = [{"direction": "Rhys and Ys come back up the slope at a run."},
+{"line": ["Rhys", "The whole hill lit up! Like daylight! Are you hurt? Was it them? Was it the seraphs?"], "emote": ""},
+{"line": ["Ilka", "No. No, it wasn't them."], "emote": "", "notes": ["still kneeling by the wall", "beat"]},
+{"line": ["Rhys", "Then what was it?"], "emote": ""},
+{"line": ["Ilka", "A man. A man on a wall. He told me to get up."], "emote": "", "notes": ["she starts to laugh, and it turns into crying, and back into laughing"]},
+{"line": ["Ys", "I recorded the light, Ilka Venn. I have analysed it. It was not projected. It had no source. I would like to say I understand it. I do not."], "emote": "", "notes": ["beat"]},
+{"line": ["Amos", "What did he look like?"], "emote": "", "notes": ["awake now, sitting up very straight"]},
+{"line": ["Ilka", "Like anyone. Like a traveller. Dusty."], "emote": ""},
+{"line": ["Amos", "\"Be not forgetful to entertain strangers: for thereby some have entertained angels unawares.\" Forty years I've read that. Forty years. And he sat on my wall."], "emote": "", "notes": ["beat; he puts a hand over his eyes", "beat", "he laughs, almost a sob"]},
+{"line": ["Ilka", "He said Tobin's alive. They're all alive. Down. He said go up first. To the city. Learn who the ten are."], "emote": ""},
+{"line": ["Rhys", "He said go to Aurelion?"], "emote": "", "notes": ["slowly"]},
+{"line": ["Ilka", "He said \"the city.\""], "emote": ""},
+{"line": ["Rhys", "That's the only city there is. Uncle Oren is one of the ten. \"Even she did.\" And something told you to go to Aurelion. All right. All right. I know the way."], "emote": "", "notes": ["beat", "beat"]},
+{"choice": {"prompt": "Before they sleep, the lead says:", "options": [{"text": "We go up. Then we go down. Not one lost.", "effects": [{"resolve": 5, "who": "party"}, {"affection": ["ilka", "lead", 2]}, {"affection": ["amos", "lead", 2]}], "steps": [], "result": "Party Resolve +5 · Ilka Affection +2 · Amos Affection +2", "raw": "\"We go up. Then we go down. Not one lost.\" → Party Resolve +5 · Ilka Affection +2 · Amos Affection +2", "number": 1}, {"text": "I'm scared.", "effects": [{"resolve": 3, "who": "party"}, {"affection": ["amos", "lead", 3]}], "steps": [{"line": ["Amos", "Good. He said not to be. That means there's something to be scared of. That's useful to know."], "emote": ""}], "result": "Party Resolve +3 · Amos Affection +3", "raw": "\"I'm scared.\" → **AMOS:** \"Good. He said not to be. That means there's something to be scared of. That's useful to know.\" · Party Resolve +3 · Amos Affection +3", "number": 2}, {"route": "rhys", "text": "Ilka. Will you read?", "effects": [{"affection": ["ilka", "lead", 4]}, {"resolve": 4, "who": "rhys"}], "steps": [{"if": "flag:rhys_reading", "text": "if `rhys_reading`", "steps": [{"line": ["Ilka", "Which one?"], "emote": ""}, {"line": ["Rhys", "Whatever you'd read if I wasn't here."], "emote": "", "notes": ["She reads Psalm 91. The scene fades on her voice."]}]}], "result": "Ilka Affection +4 · Rhys Resolve +4", "raw": "*(Rhys route)* \"Ilka. Will you read?\" → (if `rhys_reading`) **ILKA:** \"Which one?\" **RHYS:** \"Whatever you'd read if I wasn't here.\" *(She reads Psalm 91. The scene fades on her voice.)* · Ilka Affection +4 · Rhys Resolve +4", "number": 3}]}},
+{"direction": "Fade. The ring of seraphs in the sky. The fire. The flat earth below where the grass is coming back."}]
+post = []
+next = ""
+order = 1003
+source = "[S] Rev 22:8-9 (the angel refuses worship: \"See thou do it not: for I am thy fellowservant... worship God\") · [S] Luke 1:13, 1:30, 2:10 (angels' first words, \"Fear not\") · [S] Heb 13:2 (angels unawares) · [S] Acts 8:26 (an angel tells Philip which road to take) · [S] 1 John 4:1 (test the spirits) · [G] the scene's setting, the angel's plain clothes and broken wall"

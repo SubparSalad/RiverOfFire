@@ -97,6 +97,44 @@ blocks.
 | 36 | [More Side Stories](side/36-more-side-stories.md) | All | The harvest towns, Ebenhold's walls, Vesper, the Valley of Dry Bones, Adullam |
 | 37 | [Slice Recruits](side/37-slice-recruits.md) | Slice only (Act III debug-start) | Pell's Junk Run and Tamsin's Trail, the build's way in for Pell (Chapter 04 in the full game) and Tamsin (Chapter 12), and their inn Fellowship scenes |
 
+## How chapters become scenes in the game
+
+The game does not read these Markdown files. `tools/script_to_scenes.py` turns
+every sub-scene of a chapter into one scene file the game plays, in
+`data/scenes/` (chapters 00 to 10 so far):
+
+```
+python3 tools/script_to_scenes.py            # write data/scenes/
+python3 tools/script_to_scenes.py --check    # fail if data/scenes/ is out of date
+```
+
+- `## 4(c) ...` becomes `data/scenes/04c.tres`. In a route-split chapter the
+  parts' scenes are `06a_c` and `06b_d`, and a part that is a scene in itself
+  (`# 6C · ...`) is `06c`. The heading's first part (before ` · `) is the
+  scene's place; a chapter or part written for one route only
+  (`Rhys route only`, `(Ilka route)`) gives its scenes that route.
+- A dialogue line keeps its words; inline stage directions (`*(beat)*`) and
+  emphasis are taken out of the shown text and kept beside it, and an emote
+  (`[!]`) becomes the line's balloon. Whole-paragraph directions are kept but
+  never shown.
+- A choice's options become buttons: the bold label if there is one
+  (`**Spare him.**`), else the option's words. What the option leads to is
+  parsed: dialogue after the arrow plays when it is picked, and the effects
+  written next to it apply (`Ilka Affection +3`, `Harvest −5`,
+  `Party Resolve +5`, ``sets `flag` ``, `Pell joins the party`). The whole
+  option is kept as written too, so nothing is lost. `*Rhys route:*` options
+  are offered only on that route.
+- `{Rhys route}`, `{If Pell}` (or `{If Pell in party}`), ``{If Prelude flag `x`}``
+  and `{If option 2}` become conditions the game checks; anything else is kept
+  and its block is skipped until the game can tell.
+- `(Post-conversation)` lines, `[CARD]`, `[BATTLE]`, `[ITEM]`, `[CODEX]`,
+  `[PARTY]`, `[SYSTEM]`, `PARTY SPLIT` / `PARTY REGROUP` and the closing
+  `→ **Chapter NN**` all have their place in the file.
+
+So keep to the marks in the table above: a new mark, or an effect written a
+new way, needs a rule in the converter first. Never edit `data/scenes/` by
+hand; CI checks that it matches the script.
+
 ## Checking the script
 
 `tools/lint_script.py` runs in CI on every push. It checks that every chapter has
@@ -106,4 +144,7 @@ count up without gaps, and that every speaker is in the cast list
 
 ```
 python3 tools/lint_script.py
+python3 tools/script_to_scenes.py --check
 ```
+
+The same workflow checks that `data/scenes/` matches the script.

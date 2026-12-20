@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "joel"
+sheet = "npc_farmer"
+name = "Farmer Joel"
+position = Vector3(-11.4, 0, -5.2)
+persona = "Farmer Joel of Harrowmere, sitting on his doorstep in his Sabbath clothes. He counts everything: the days without rain (a hundred and twelve), the hairs on his goat. Dry, literal, a little proud of his counting."
+talk = [["Farmer Joel", "No rain again. That's a hundred and twelve days. I counted."], ["Farmer Joel's Wife", "He counts everything. He counted the hairs on the goat."], ["Farmer Joel", "Three hundred and forty, and one grey."]]
+shares = "joels_wife"
+order = 2
+source = "[G] a farmer of Harrowmere, script 02, 2(c)"

@@ -6,5 +6,5 @@
 script = ExtResource("1_data")
 id = "lydia"
 title = "Lydia's Stall"
-stock = PackedStringArray("bread", "balm", "oil", "myrrh")
+stock = PackedStringArray("bread", "balm", "oil", "myrrh", "lentils", "barley", "honey", "figs", "locusts", "balm_resin", "hyssop", "wine")
 source = "[G] a dye-seller named for Lydia of Thyatira, Acts 16:14 [S]"

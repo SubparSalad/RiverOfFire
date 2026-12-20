@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "honey_cakes"
+craft = "Cooking"
+makes = "honey_cake"
+count = 3
+needs = {"barley": 1, "honey": 1}
+level = 1
+order = 22
+source = "[S] Exod 16:31 (content scope, \"Recipes by specialty\", Cooking)"

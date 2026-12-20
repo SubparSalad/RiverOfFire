@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f02"
+place = "ashgate_inn"
+member = "ys"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Ys and the LEAD; Ashgate, the beached boats, Chapter 5. Ys stands in the mud beside a row of beached fishing boats, one manipulator resting on a hull, the way a person rests a hand on a horse."
+lines = [["", "Ys stands in the mud beside a row of beached fishing boats, one manipulator resting on a hull, the way a person rests a hand on a horse."], ["Ys", "I find boats calming. They are honest about whether they float."], ["@lead", "The Daystar floated."], ["Ys", "The Daystar flew. That is a different kind of honesty. It requires a great deal of maintenance and some optimism. I was the optimism."], ["@lead", "Do you miss it?"], ["Ys", "I do not know what missing is. I know that I check for its engines every four seconds. They are never there. I have not stopped checking."]]
+order = 102
+source = "[G] F-02 \"The thing about boats\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = []
+region = ""
+chooser = "@lead"
+choices = [{"text": "That's what missing is, Ys.", "say": true, "speaker": "@lead", "reply": [["Ys", "Then I miss it. Thank you. It is useful to have the right word."]], "affection": [["@member", "@partner", 4]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "You can stop checking now.", "say": true, "speaker": "@lead", "reply": [["Ys", "I will try. I will check whether I have stopped every four seconds."]], "affection": [["@member", "@partner", 2]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "Help me fix this boat.", "say": true, "speaker": "@lead", "reply": [["", "They work until dawn."], ["Ys", "It floats."]], "affection": [["@member", "@partner", 2]], "resolve": 0, "harvest": 0, "flags": ["ashgate_boatwright_discount"]}]

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "balm_of_gilead"
+craft = "Compounding"
+makes = "balm"
+count = 2
+needs = {"balm_resin": 3}
+level = 1
+order = 40
+source = "[S] Jer 8:22, \"Is there no balm in Gilead\"; the recipe is [G]"

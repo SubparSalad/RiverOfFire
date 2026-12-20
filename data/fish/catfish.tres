@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fish_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "catfish"
+material = "catfish"
+waters = PackedStringArray("lake", "stream")
+weight = 20
+level = 0
+order = 3
+source = "[S] Lev 11:10 (unclean, no scales)"

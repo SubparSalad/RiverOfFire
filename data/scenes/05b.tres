@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "05b"
+chapter = "05"
+heading = "5(b)"
+title = "ASHGATE · WIDOW HANNA"
+place = "Ashgate"
+route = ""
+steps = [{"direction": "A tent with a lamp, the only one with its flap open. Inside, an old woman sweeps the dirt floor with a broom made of reeds. That is WIDOW HANNA."},
+{"line": ["Hanna", "Come in, come in, mind the floor, I've just swept it."], "emote": ""},
+{"line": ["LEAD", "It's dirt."], "emote": ""},
+{"line": ["Hanna", "It's swept dirt. There's a difference. You're Harrowmere. I can tell by your faces. I'm Ashgate. Forty years. My husband ran the fuel tank before the Concord bought it. I lost a coin this morning. One of my ten. A wedding coin."], "emote": "", "notes": ["she peers at them", "she sweeps"]},
+{"line": ["LEAD", "We'll look for it."], "emote": ""},
+{"line": ["Hanna", "Would you? There's lots of lost things about now. Coins most of all. The Concord used to bring them, and now they've dropped them everywhere running away. You find them, you bring them to me, I'll keep them safe. Keep a lamp lit and walk slow, and sweep where the dust lies thick."], "emote": "", "notes": ["she brightens"]},
+{"direction": "The lead finds Hanna's coin under her own cot, with the lamp lit, on the first sweep."},
+{"line": ["Hanna", "There! There! \"Rejoice with me; for I have found the piece which I had lost!\" That's Luke. Fifteen. I always wanted to say it, and I never lose anything, so I never could."], "emote": "", "notes": ["holding it up to the lamp, delighted", "she hugs the lead, broom and all"]},
+{"system": "Lost Coins. Bring them to Widow Hanna. She rewards you at 5, 10, 20, 30 and 40 coins. And at 50... (Hanna: \"Well. We'll see.\")", "name": "Lost Coins"}]
+post = [["Hanna", "Lamp lit, walk slow, sweep where the dust lies thick. That's the whole secret. The rest is patience."]]
+next = ""
+order = 502
+source = "[S] Luke 15:8-9 (Widow Hanna's coins) · [S] Exod 17:6 (water from the rock) · [S] Mark 1:19 (mending nets) · [S] John 6:9 (five barley loaves and two small fishes) · [S] 1 Sam 19:18-20 (Naioth, Samuel's school) · [G] Ashgate, Widow Hanna, Joss, Maren, Kinneret Landing, Old Zebedee, the boy Ari, Teacher Selah"

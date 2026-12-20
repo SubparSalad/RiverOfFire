@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06a_b"
+chapter = "06"
+heading = "6A(b)"
+title = "THE TOMBS (DUNGEON 4, PART 1)"
+place = ""
+route = "ilka"
+steps = [{"direction": "The dungeon. Narrow tomb passages. Unclean spirits as enemies: smoky shapes that cling to walls. Chains that rattle when the party gets close and lash out. The chains only go slack when the party stands still and lets the man's screaming pass."},
+{"system": "The chains strike at anything that moves fast. When the screaming stops, they rest. Wait for quiet.", "name": "The chains"},
+{"line": ["Ys", "The chains are not moved by any mechanism. They are moved by his voice."], "emote": ""},
+{"line": ["Ilka", "Then we go when he's quiet."], "emote": ""},
+{"line": ["Rhys", "Is he ever quiet?"], "emote": ""},
+{"line": ["Ilka", "...Sometimes. Between names."], "emote": "", "notes": ["listening"]},
+{"direction": "Deeper in, a tomb with a cut stone bed. Bones of animals. Scratches on every wall, thousands of tally marks. Ys scans them."},
+{"line": ["Ys", "Four thousand and twelve marks. If they are days, he has been here eleven years."], "emote": ""},
+{"line": ["Amos", "Eleven years. And not one of us came up here. Not one of us, Ilka. Not me."], "emote": "", "notes": ["beat"]}]
+post = []
+next = ""
+order = 602
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

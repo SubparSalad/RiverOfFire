@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "04a"
+chapter = "04"
+heading = "4(a)"
+title = "HARROWMERE · NIGHT · THE CHAPEL"
+place = "Harrowmere"
+route = ""
+steps = [{"direction": "The party reaches Harrowmere at what should be evening. It is dark as midnight. The chapel is full of lamplight and people: the town and the outlying farm families, come in for tomorrow's market and stayed because of the dark. Mats on the floor. Children asleep on benches."},
+{"if": "route:rhys", "text": "Rhys route", "steps": [{"direction": "TOBIN runs to Ilka and hits her at full speed."}]},
+{"if": "route:ilka", "text": "Ilka route", "steps": [{"direction": "TOBIN runs out of the crowd and hits Ilka at full speed. She lifts him off his feet."}]},
+{"line": ["Tobin", "You went to the fire! Amos took you to the fire! Was it a star? Did you see the star?"], "emote": ""},
+{"line": ["Ilka", "It was a ship. He fell out of it."], "emote": "", "notes": ["she nods at Rhys"]},
+{"line": ["Tobin", "Did it hurt?"], "emote": "", "notes": ["to Rhys, awed"]},
+{"line": ["Rhys", "Quite a lot, yes."], "emote": ""},
+{"line": ["Tobin", "Are you an angel?"], "emote": ""},
+{"line": ["Rhys", "I'm an ensign. It's much less impressive."], "emote": ""},
+{"line": ["Ys", "Hello."], "emote": "", "notes": ["from behind Rhys"]},
+{"line": ["Tobin", "IT'S A BOX!"], "emote": "", "notes": ["screams with delight"]},
+{"line": ["Ys", "I am a maintenance frame."], "emote": ""},
+{"line": ["Tobin", "Can I keep it?"], "emote": ""},
+{"line": ["Ys", "I am not... I will consider the question."], "emote": "", "notes": ["beat"]},
+{"direction": "Explorable chapel. Every NPC in Harrowmere is here. Each line is written once, and the player will never hear any of them again: everyone in this room is swallowed except the one the lead pulls out in 4(d). Their names go into the Ashgate register and the list of the 412."},
+{"line": ["Widow at the Well", "I left the bucket on the rope. It'll be there in the morning. Things are always there in the morning."], "emote": ""},
+{"line": ["Farmer Joel", "The sun went out at the hundred and thirteenth day without rain. I wrote it down. Somebody should write it down."], "emote": ""},
+{"line": ["Farmer Joel's Wife", "He wrote it on the wall. In the chapel, Ilka."], "emote": ""},
+{"line": ["Mother with a Red Shawl", "I'm Hannah, from the Bramble farm. I came in for market and now I can't get home. My boy's alone with the goats. He's nine. He'll be frightened of the dark."], "emote": ""},
+{"choice": {"prompt": "Hannah's boy is alone at the farm.", "options": [{"text": "He'll be all right. Farm boys are brave.", "effects": [], "steps": [{"line": ["Hannah", "He is. He's braver than me."], "emote": ""}], "result": "(This is Bram, met in Bethabara in Chapter 21.)", "raw": "\"He'll be all right. Farm boys are brave.\" → **HANNAH:** \"He is. He's braver than me.\" (This is Bram, met in Bethabara in Chapter 21.)", "number": 1}, {"text": "We'll check on him on our way.", "effects": [{"harvest": 1}, {"flag": "promise_bram"}], "steps": [{"line": ["Hannah", "Would you? His name's Bram. Tell him I'm coming."], "emote": ""}], "result": "Harvest +1 · sets promise_bram", "raw": "\"We'll check on him on our way.\" → **HANNAH:** \"Would you? His name's Bram. Tell him I'm coming.\" · Harvest +1 · sets `promise_bram`", "number": 2}]}},
+{"line": ["Calder", "..."], "emote": "", "notes": ["on the chapel steps, tuning his harp in the dark; he plays three notes when the lead comes near, a greeting"]},
+{"line": ["Pell", "I'm building a lamp that doesn't need oil. It needs a battery. Do you have a battery? Do you have a battery?"], "emote": "", "notes": ["on the floor, surrounded by junk", "she looks at Ys"]},
+{"line": ["Ys", "Several. They are in use."], "emote": ""},
+{"line": ["Pell", "Could they be less in use?"], "emote": ""},
+{"line": ["Amos", "Listen to me. All of you. The Concord's dig downriver has opened something, and the sun's gone behind it. I don't know what it is. But I know what we do in the dark. We pray, and we sleep, and in the morning we feed the animals, because they don't care if the sun's out. That's all. That's the whole plan."], "emote": "", "notes": ["at the front, raising his voice", "beat"]},
+{"direction": "Laughter, the tired kind. People settle."}]
+post = []
+next = ""
+order = 401
+source = "[S] Num 16:31-33 (the earth opens its mouth and swallows people alive; the game borrows the image, not the reason: [G]) · [S] John 11:35 (the shortest verse, Amos's answer) · [G] Harrowmere's swallowing, the 412, the Pell or Calder choice, the market day"

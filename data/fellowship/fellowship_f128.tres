@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f128"
+place = "camp"
+member = "ilka"
+partner = "@lead"
+affection = 0
+resolve = 0
+situation = "Ilka and the LEAD; the first time the Hundredth Sheep is heard, Act I. A bleat, off the road, never seen."
+lines = [["", "A bleat, off the road, never seen."], ["Ilka", "That's a Harrowmere bleat."], ["@lead", "How can you tell?"], ["Ilka", "How can you tell your mother's voice? It's one of ours."], ["", "The bleat moves away. Then stops."]]
+order = 228
+source = "[G] F-128 \"The lamb\" (script/fellowship/32-fellowship.md)"
+acts = [1]
+route = ""
+needs = []
+requires = ["hundredth_sheep_heard"]
+region = ""
+chooser = "@lead"
+choices = [{"text": "Follow it.", "say": false, "speaker": "@lead", "reply": [["", "It's gone."]], "affection": [["ilka", "@chooser", 2]], "resolve": 0, "harvest": 0, "flags": ["hundredth_sheep_again"]}, {"text": "We'll come back for it.", "say": true, "speaker": "@lead", "reply": [["Ilka", "Promise."]], "affection": [["ilka", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

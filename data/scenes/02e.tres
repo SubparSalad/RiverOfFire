@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "02e"
+chapter = "02"
+heading = "2(e)"
+title = "HARROWMERE · THE SQUARE · NOON"
+place = "Harrowmere"
+route = "ilka"
+steps = [{"direction": "Outside, a crowd has gathered by the well. Two strangers stand on the well's step. They wear sackcloth, rough and brown. One is old, one younger. Nobody has seen them arrive. They speak plainly, without raising their voices, and they are heard clearly anyway."},
+{"line": ["First Witness", "Repent ye: for the kingdom of heaven is at hand."], "emote": ""},
+{"line": ["Second Witness", "Fear God, and give glory to him; for the hour of his judgment is come."], "emote": ""},
+{"direction": "A beat. Then laughter from the crowd."},
+{"line": ["Farmer Joel", "Sackcloth in this heat! You'll cook, old man!"], "emote": ""},
+{"line": ["Young Man", "Where are you from, then? Ashgate? They're all mad in Ashgate."], "emote": ""},
+{"line": ["First Witness", "We are sent."], "emote": ""},
+{"line": ["Young Man", "By who? The Concord?"], "emote": "", "notes": ["more laughter"]},
+{"line": ["Second Witness", "The river is going. Do you know why?"], "emote": ""},
+{"line": ["Farmer Joel", "No rain, a hundred and twelve days!"], "emote": ""},
+{"line": ["Second Witness", "That is not why."], "emote": ""},
+{"direction": "The laughter thins. The Witnesses do not explain. They step down and walk toward the road out of town. Ilka steps into their path."},
+{"choice": {"prompt": "Ilka stops them. She asks:", "options": [{"text": "Why is the river going?", "effects": [{"resolve": 2, "who": "ilka"}], "steps": [{"line": ["First Witness", "Something under it is drinking."], "emote": ""}], "result": "Ilka Resolve +2", "raw": "\"Why is the river going?\" → **FIRST WITNESS:** \"Something under it is drinking.\" · Ilka Resolve +2", "number": 1}, {"text": "Who sent you?", "effects": [{"resolve": 2, "who": "ilka"}], "steps": [{"line": ["Second Witness", "You know who."], "emote": "", "notes": ["he looks at her a long moment"]}], "result": "Ilka Resolve +2", "raw": "\"Who sent you?\" → **SECOND WITNESS:** *(he looks at her a long moment)* \"You know who.\" · Ilka Resolve +2", "number": 2}, {"text": "Do you need water? Food?", "effects": [{"harvest": 2}], "steps": [{"line": ["First Witness", "Not today. Thank you, daughter."], "emote": ""}], "result": "Harvest +2", "raw": "\"Do you need water? Food?\" → **FIRST WITNESS:** \"Not today. Thank you, daughter.\" · Harvest +2", "number": 3}]}},
+{"line": ["First Witness", "Keep your lamp lit. And count your people."], "emote": "", "notes": ["to Ilka, before they go"]},
+{"direction": "They leave by the river road. Nobody follows them."},
+{"line": ["Tobin", "Were they angels?"], "emote": "", "notes": ["tugging Ilka's sleeve"]},
+{"line": ["Ilka", "No. Angels would've been better at getting a crowd on their side."], "emote": ""},
+{"line": ["Tobin", "Then what were they?"], "emote": ""},
+{"line": ["Ilka", "I don't know. Prophets, maybe. Prophets were never popular."], "emote": "", "notes": ["watching the road"]},
+{"codex": "The Two Witnesses. Two strangers in sackcloth who preach on the roads of the Cradle. They give no names.", "name": "The Two Witnesses", "tags": "[S] Rev 11:3"}]
+post = []
+next = ""
+order = 205
+source = "[S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk"

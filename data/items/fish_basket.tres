@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fish_basket"
+name = "Fish and Loaves Basket"
+desc = "Five loaves and two small fishes. Restores 300 HP to every living ally."
+price = 0
+hp = 300
+party = true
+order = 16
+source = "[S] John 6:9-13; the basket as an item is [G]"

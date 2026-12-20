@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f117"
+place = "camp"
+member = "ilka"
+partner = "rhys"
+affection = 0
+resolve = 0
+situation = "Ilka and Rhys; Ilka route, Act I."
+lines = [["Rhys", "I don't know what I'm doing here."], ["Ilka", "You're walking. That's what you're doing. You're walking with us."], ["Rhys", "I mean... I'm an officer of a fleet that's gone, on a world I'd never heard of, with a girl who talks to sheep. I don't know what I am."], ["Ilka", "\"The Lord is my shepherd.\" That's who you are. One of the sheep. That's all any of us are."]]
+order = 217
+source = "[G] F-117 \"Lost\" (script/fellowship/32-fellowship.md); quotes [S] Ps 23:1"
+acts = [1]
+route = "ilka"
+needs = []
+requires = []
+region = ""
+chooser = "ilka"
+choices = [{"text": "And you're our friend.", "say": true, "speaker": "ilka", "reply": [], "affection": [["rhys", "@chooser", 5]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "You'll find out.", "say": true, "speaker": "ilka", "reply": [], "affection": [["rhys", "@chooser", 3]], "resolve": 0, "harvest": 0, "flags": []}]

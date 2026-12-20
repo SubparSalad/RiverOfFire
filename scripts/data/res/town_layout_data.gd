@@ -40,7 +40,11 @@ extends Resource
 ## a bell tower over its door.
 @export var buildings: Array = []
 ## Props: [{"kind": "well", "stall" or "waystone", "id", "pos", "faces",
-## "role": "shop" (where the party buys), "keeper"}].
+## "role": "shop" (where the party buys), "keeper"}]. A shepherd town has
+## more: "fold" (a dry-stone sheepfold, its gap toward `faces`, with
+## "radius" and "sheep", the flock grazing inside), "junk" (a heap of
+## Concord scrap), "targets" (a sling gallery's straw targets on posts, their
+## faces toward `faces`) and "loom" (a weaver's loom in the street).
 @export var props: Array = []
 ## Wall segments, solid stone: [{"pos": Vector3 on the ground at the
 ## segment's centre, "size": Vector3 (x long, y high, z thick), "mat"}].
@@ -69,8 +73,13 @@ extends Resource
 @export var flowers := 0.12
 ## The ways out: [{"id", "side": the wall it leaves through, "pos": the line
 ## the party crosses to leave (its centre), "to": the scene it opens
-## (GameState.go_to), "gate": the gate id it passes through}].
+## (GameState.go_to), "gate": the gate id it passes through, "label": the
+## button hint's words for it (optional; "North gate: the Dry River")}].
+## The town scene leaves by the first exit, through the north wall.
 @export var exits: Array = []
+## The camera follows the leader south only this far (z), so it never backs
+## into the buildings along the south wall.
+@export var camera_max_z := 7.5
 ## Seed for the trees and grass.
 @export var rng_seed := 1
 ## File order (lower first).

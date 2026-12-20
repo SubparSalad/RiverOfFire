@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/collectible_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "jar_bethabara_door"
+kind = "jar"
+location = "town"
+region = ""
+place = "bethabara"
+position = Vector3(13, 0, -12.2)
+hidden_under = ""
+scope = "dry_river"
+hint = "Set out by a door near the chapel, as if someone meant to fill it."
+order = 7
+source = "[S] the widow's empty vessels, 2 Kgs 4:1-7; Bethabara beyond Jordan, John 1:28 [S]; the jar left at a house door by Bethabara's chapel is [G]"

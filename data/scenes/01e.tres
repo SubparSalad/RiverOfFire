@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "01e"
+chapter = "01"
+heading = "1(e)"
+title = "THE DAYSTAR · ENGINEERING · AFTER THE FIGHT"
+place = "The Daystar"
+route = "rhys"
+steps = [{"direction": "Smoke. The core spits sparks. Rhys gets to the manual thrust lever. Dace is holding his side."},
+{"line": ["Rhys", "Ys. If I pull this, what happens?"], "emote": ""},
+{"line": ["Ys", "The ship will level for approximately ninety seconds. We will not crash on the town of Harrowmere. We will crash on the dry riverbed eleven kilometres west of it."], "emote": ""},
+{"line": ["Rhys", "Is there anything on the riverbed?"], "emote": ""},
+{"line": ["Ys", "Only the Wellspring rig. Ensign. The Keystone's flight path has been locked from inside its crate. It is steering the ship. It is steering the ship to the rig. I believe that was always the destination."], "emote": "", "notes": ["a pause"]},
+{"line": ["Rhys", "That's... that's not a coupling, is it."], "emote": ""},
+{"line": ["Ys", "I do not know what it is. I know it is warm, and getting warmer."], "emote": ""},
+{"direction": "Rhys pulls the lever. The deck groans level."},
+{"line": ["Dace", "Rhys. You go. I'll hold the lever."], "emote": ""},
+{"line": ["Rhys", "No. Escape pods are two decks up, we both..."], "emote": ""},
+{"line": ["Dace", "I've got a hole in me the size of your manual collection. Go. Paperwork with gravity."], "emote": "", "notes": ["he grins"]},
+{"choice": {"prompt": "Dace:", "options": [{"text": "I'll come back for you.", "effects": [{"resolve": -2, "who": "rhys"}], "steps": [{"line": ["Dace", "No you won't. Go on."], "emote": ""}], "result": "Rhys Resolve −2 (he knows it)", "raw": "\"I'll come back for you.\" → **DACE:** \"No you won't. Go on.\" · Rhys Resolve −2 (he knows it)", "number": 1}, {"text": "Stay with him until Ys orders you out.", "effects": [{"resolve": 2, "who": "rhys"}, {"affection": ["dace", "lead", 100]}], "steps": [], "result": "Rhys Resolve +2 · Dace Affection max (shown in the ending cards)", "raw": "Stay with him until Ys orders you out. → Rhys Resolve +2 · Dace Affection max (shown in the ending cards)", "number": 2}, {"text": "Salute him.", "effects": [], "steps": [{"line": ["Dace", "Get out of here, Ensign."], "emote": "", "notes": ["salutes back, badly"]}], "raw": "Salute him. → **DACE:** *(salutes back, badly)* \"Get out of here, Ensign.\"", "number": 3}]}},
+{"direction": "In every case, Rhys runs."}]
+post = []
+next = ""
+order = 105
+source = "[S] Rev 9:1 (a star falls from heaven and is given the key to the Abyss) · [S] Isa 14:12 (the name *Daystar*; reading that verse as Satan is [T]) · [G] the *Daystar*, the Keystone, Captain Sallow, Dace, Lt. Ferro, Ys as the ship intelligence, the warder saboteurs"

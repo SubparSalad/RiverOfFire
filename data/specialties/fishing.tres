@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/specialty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fishing"
+name = "Fishing"
+skills = PackedStringArray("net_and_line", "stillness", "weather_sense")
+desc = "Bait, rods and nets, and a steadier hand at the Lake and the stream."
+order = 8
+source = "[G] after [S] Matt 4:18, \"casting a net into the sea: for they were fishers\""

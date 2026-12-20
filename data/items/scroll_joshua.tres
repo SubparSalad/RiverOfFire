@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scroll_joshua"
+name = "Scroll of Joshua 1:9"
+desc = "Be strong and of a good courage. Resolve +10."
+price = 0
+resolve = 10
+order = 23
+source = "[S] Josh 1:9, \"Be strong and of a good courage; be not afraid\"; the scroll's effect is [G]"

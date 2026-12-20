@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00j"
+chapter = "00"
+heading = "0(j)"
+title = "HARROWMERE · THE VENN HOUSE · NIGHT"
+place = "Harrowmere"
+route = ""
+steps = [{"direction": "Teo sleeps, leg bound. Miriam washes her hands. Amos stands in the doorway, arms folded. Ilka is asleep on a bench with her stick."},
+{"line": ["Miriam", "He'll keep the leg. Keep him off it a week."], "emote": ""},
+{"line": ["Ilsabet", "What do we owe you?"], "emote": ""},
+{"line": ["Miriam", "Nothing. Tell me why you're really here, and we're even."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilsabet", "A survey. Downriver. There's something under the riverbed. An energy source."], "emote": ""},
+{"direction": "Amos and Miriam exchange a look."},
+{"line": ["Amos", "Under the river, by the old ford? Where the ground's warm in winter?"], "emote": ""},
+{"line": ["Ilsabet", "You know it."], "emote": ""},
+{"line": ["Amos", "Every shepherd knows it. Sheep won't graze there. Dogs won't go near it. The old people called it the Shut Place. They said you don't knock on a door you didn't build."], "emote": ""},
+{"line": ["Ilsabet", "That's superstition."], "emote": ""},
+{"line": ["Miriam", "Maybe. Or it's a very old warning written down by people who didn't have your words for it. We pray for you, Marshal. Whether you want it or not."], "emote": "", "notes": ["gently", "she closes the handwritten book"]},
+{"line": ["Ilsabet", "I don't mind."], "emote": "", "notes": ["beat"]},
+{"craft": "Recipe learned: Shepherd's Poultice (Compounding). Miriam shows Ilsabet how to make it. The crafting tutorial runs.", "name": "Recipe learned: Shepherd's Poultice", "tags": "[G]"}]
+post = [["Amos", "Mind the Shut Place, Marshal. Some doors are shut for a reason."]]
+next = ""
+order = 10
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

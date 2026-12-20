@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00e"
+chapter = "00"
+heading = "0(e)"
+title = "THE DROPSHIP VIGIL · DESCENT TO THE CRADLE"
+place = "The Dropship Vigil"
+route = ""
+steps = [{"direction": "A small Concord dropship. ILSABET, HALVARD, and four crew: the medic SURI ADEYEMI, the engineer TEO MARSH, and two marines. Through the window: cloud, then green."},
+{"line": ["Teo", "First time on the Cradle, Marshal?"], "emote": ""},
+{"line": ["Ilsabet", "First time anyone but Corr's engineers has been allowed in thirty years, Teo."], "emote": ""},
+{"line": ["Teo", "My gran says they burn people down there. For reading the wrong book."], "emote": ""},
+{"line": ["Suri", "Your gran also says the moon is hollow."], "emote": ""},
+{"line": ["Teo", "She's never been wrong about the moon."], "emote": ""},
+{"line": ["Halvard", "Eyes front. We land by the river and walk in. No guns out near the towns. You're quiet."], "emote": "", "notes": ["to Ilsabet, lower"]},
+{"line": ["Ilsabet", "I'm thinking about a chair."], "emote": ""},
+{"line": ["Halvard", "So am I."], "emote": "", "notes": ["beat"]}]
+post = []
+next = ""
+order = 5
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

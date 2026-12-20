@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "07e"
+chapter = "07"
+heading = "7(e)"
+title = "THE LAKE · LOCUST SEASON"
+place = "The Lake"
+route = ""
+steps = [{"direction": "Side quest Locust Season. A farmhouse by the Lake. A family: a mother, a grandfather, and a little boy with a fever. They've been stung twice. The swarm is coming over the hill again."},
+{"line": ["Mother by the Lake", "Please. He can't take another. He's four. He just cries and cries and it won't stop."], "emote": ""},
+{"line": ["Amos", "Shutters. Every window. Wet blankets over the door. We hold it."], "emote": ""},
+{"direction": "A defend mission. The party seals the house and holds the door against the swarm until it passes."},
+{"battle": "Locust swarm (defend the farmhouse door for 90 seconds).", "name": "Locust swarm"},
+{"direction": "After. The boy is asleep. The mother sits down on the floor and puts her face in her hands."},
+{"line": ["Mother by the Lake", "Why do they not touch the grass? Why do they come for my baby and leave the grass?"], "emote": ""},
+{"line": ["Amos", "I don't know. I think... I think they're on a leash. Somebody holds the other end of it, and it isn't the Concord. It's a long leash. But it's a leash. Five months, and it ends."], "emote": "", "notes": ["sitting beside her", "beat"]},
+{"line": ["Mother by the Lake", "How do you know?"], "emote": ""},
+{"line": ["Amos", "Because it's written down. And so far everything that's written down has been right. That's not a comfort. I'm sorry. It's what I've got."], "emote": "", "notes": ["he tries to smile"]},
+{"direction": "Amos Affection +3. Harvest +3."}]
+post = []
+next = ""
+order = 705
+source = "[S] Rev 9:3-10 (the locusts: their look, their command, five months) · [S] Rev 9:6 (men seek death and do not find it) · [S] Luke 15:4 (the Hundredth Sheep is first heard) · [G] the Concord broadcast, the Lake family, the \"Stung\" status, the montage"

@@ -1,0 +1,92 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/town_layout_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "harrowmere"
+place = "harrowmere"
+environment = "town"
+sun_energy = 1.45
+sun_color = Color(1, 0.9, 0.74, 1)
+sun_rotation = Vector3(-40, -35, 0)
+sky = [{"kind": "city", "pos": Vector3(-60, 60, -160), "scale": 0.9}]
+grounds = [{"size": Vector2(100, 100), "pos": Vector3(0, -0.02, 0), "mat": "grass"},
+{"size": Vector2(20, 18), "pos": Vector3(0, 0, -3), "mat": "path"},
+{"size": Vector2(5, 25), "pos": Vector3(0, 0, -24.5), "mat": "path"},
+{"size": Vector2(34, 5), "pos": Vector3(0, 0, 8.5), "mat": "path"}]
+buildings = [{"style": "house", "id": "venn_house", "pos": Vector3(-15, 0, -17), "size": Vector2(6, 5), "faces": "east", "wall_h": 3.6, "wall": "ashlar", "roof": "shingles"},
+{"style": "house", "pos": Vector3(16, 0, -20), "size": Vector2(6, 5), "faces": "south", "wall_h": 3.8, "wall": "plaster", "roof": "shingles"},
+{"style": "house", "pos": Vector3(-16, 0, -4), "size": Vector2(6, 6), "faces": "east", "wall_h": 3.8, "wall": "plaster", "roof": "shingles"},
+{"style": "house", "id": "smithy", "pos": Vector3(-16, 0, 7), "size": Vector2(7, 6), "faces": "east", "wall_h": 4.0, "wall": "ashlar", "roof": "shingles"},
+{"style": "house", "id": "weaver", "pos": Vector3(-14.5, 0, 14.5), "size": Vector2(6, 5), "faces": "north", "wall_h": 3.8, "wall": "plaster", "roof": "shingles"},
+{"style": "inn", "id": "inn", "pos": Vector3(-3, 0, 13.8), "size": Vector2(8, 6), "faces": "north", "wall_h": 5.0, "wall": "plaster", "roof": "shingles", "role": "inn"},
+{"style": "house", "id": "healer", "pos": Vector3(7, 0, 14.3), "size": Vector2(6, 5), "faces": "north", "wall_h": 3.8, "wall": "plaster", "roof": "shingles"},
+{"style": "chapel", "id": "chapel", "pos": Vector3(15, 0, -8), "faces": "west"}]
+props = [{"kind": "well", "id": "well", "pos": Vector3(0, 0, -3), "faces": "south"},
+{"kind": "stall", "pos": Vector3(-6, 0, -14.5), "faces": "south"},
+{"kind": "stall", "pos": Vector3(5, 0, -14.5), "faces": "south"},
+{"kind": "fold", "id": "fold", "pos": Vector3(17, 0, 9), "faces": "west", "radius": 4.2, "sheep": 8},
+{"kind": "junk", "id": "junk", "pos": Vector3(-22, 0, 7), "faces": "east"},
+{"kind": "targets", "id": "sling_gallery", "pos": Vector3(24.2, 0, -8), "faces": "west"},
+{"kind": "loom", "id": "loom", "pos": Vector3(-9.8, 0, 9.6), "faces": "north"}]
+walls = [{"pos": Vector3(-26, 0, -4), "size": Vector3(1, 1.4, 45), "mat": "ashlar"},
+{"pos": Vector3(26, 0, -4), "size": Vector3(1, 1.4, 45), "mat": "ashlar"},
+{"pos": Vector3(-14.75, 0, -26), "size": Vector3(22.5, 1.4, 1), "mat": "ashlar"},
+{"pos": Vector3(14.75, 0, -26), "size": Vector3(22.5, 1.4, 1), "mat": "ashlar"},
+{"pos": Vector3(0, 0, 18), "size": Vector3(52, 1.4, 1), "mat": "ashlar"}]
+gates = [{"id": "north_gate", "pos": Vector3(0, 0, -26), "faces": "south", "width": 4.5, "height": 5.0, "depth": 1.0, "mat": "ashlar", "tower": Vector3(1, 1.8, 1), "tower_at": 3.4, "torch_y": 1.5, "block": Vector3(6, 3, 1), "block_z": -3.0}]
+lamps = [{"kind": "lamp_post", "pos": Vector3(-5, 0, 4)},
+{"kind": "lamp_post", "pos": Vector3(5, 0, 4)},
+{"kind": "lamp_post", "pos": Vector3(-3, 0, -20)},
+{"kind": "lamp_post", "pos": Vector3(3, 0, -21)}]
+trees = [{"kind": "olive", "pos": Vector3(-8, 0, -21), "height": Vector2(4.0, 6.0)},
+{"kind": "olive", "pos": Vector3(10, 0, -17.5), "height": Vector2(4.0, 6.0)},
+{"kind": "oak", "pos": Vector3(-21.5, 0, -11), "height": Vector2(4.0, 6.0)},
+{"kind": "olive", "pos": Vector3(22, 0, 0), "height": Vector2(4.0, 6.0)},
+{"kind": "olive", "pos": Vector3(-22, 0, 1.5), "height": Vector2(4.0, 6.0)},
+{"kind": "oak", "pos": Vector3(21.5, 0, -23), "height": Vector2(4.0, 6.0)},
+{"kind": "oak", "pos": Vector3(-21.5, 0, -23), "height": Vector2(4.0, 6.0)},
+{"kind": "olive", "pos": Vector3(11.5, 0, -1.5), "height": Vector2(4.0, 6.0)},
+{"kind": "cypress", "pos": Vector3(-23, 0, -24.2), "height": 6.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(-17, 0, -24.2), "height": 6.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(-11, 0, -24.2), "height": 6.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(11, 0, -24.2), "height": 6.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(17, 0, -24.2), "height": 6.0, "collide": false},
+{"kind": "cypress", "pos": Vector3(23, 0, -24.2), "height": 6.0, "collide": false},
+{"kind": "oak", "pos": Vector3(-8, 0, -36.0), "jitter": Vector2(2, 0), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(8, 0, -36.0), "jitter": Vector2(2, 0), "height": Vector2(3.5, 5), "collide": false},
+{"kind": "oak", "pos": Vector3(-8, 0, -42.0), "jitter": Vector2(2, 0), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(8, 0, -42.0), "jitter": Vector2(2, 0), "height": Vector2(3.5, 5), "collide": false},
+{"kind": "oak", "pos": Vector3(-8, 0, -48.0), "jitter": Vector2(2, 0), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(8, 0, -48.0), "jitter": Vector2(2, 0), "height": Vector2(3.5, 5), "collide": false},
+{"kind": "oak", "pos": Vector3(-8, 0, -54.0), "jitter": Vector2(2, 0), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(8, 0, -54.0), "jitter": Vector2(2, 0), "height": Vector2(3.5, 5), "collide": false},
+{"kind": "oak", "pos": Vector3(-8, 0, -60.0), "jitter": Vector2(2, 0), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(8, 0, -60.0), "jitter": Vector2(2, 0), "height": Vector2(3.5, 5), "collide": false},
+{"kind": "oak", "pos": Vector3(-8, 0, -66.0), "jitter": Vector2(2, 0), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(8, 0, -66.0), "jitter": Vector2(2, 0), "height": Vector2(3.5, 5), "collide": false},
+{"kind": "oak", "pos": Vector3(-8, 0, -72.0), "jitter": Vector2(2, 0), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(8, 0, -72.0), "jitter": Vector2(2, 0), "height": Vector2(3.5, 5), "collide": false},
+{"kind": "olive", "pos": Vector3(-34, 0, -12), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(-36, 0, 4), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "oak", "pos": Vector3(-33, 0, 16), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(34, 0, -14), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "oak", "pos": Vector3(36, 0, 2), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(33, 0, 14), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "oak", "pos": Vector3(-14, 0, 28), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(0, 0, 30), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "oak", "pos": Vector3(16, 0, 27), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "olive", "pos": Vector3(-40, 0, -30), "height": Vector2(4.5, 7), "collide": false},
+{"kind": "oak", "pos": Vector3(40, 0, -30), "height": Vector2(4.5, 7), "collide": false}]
+grass = [{"area": Rect2(-25, -25, 50, 42), "count": 4600, "tries": 26000},
+{"area": Rect2(-48, -75, 96, 48), "count": 2600, "tries": 2600},
+{"area": Rect2(-48, -27, 21, 50), "count": 900, "tries": 900},
+{"area": Rect2(27, -27, 21, 50), "count": 900, "tries": 900}]
+clearings = [Rect2(-10.5, -12.5, 21, 19), Rect2(-3, -100, 6, 88), Rect2(-17.5, 5.5, 35, 6)]
+flowers = 0.18
+exits = [{"id": "north_gate", "side": "north", "pos": Vector3(0, 0, -25), "to": "world", "gate": "north_gate", "label": "North road: the valley"}]
+camera_max_z = 9.0
+rng_seed = 47
+order = 2
+source = "[G] Harrowmere, a shepherd town of the Way above the Dry River (script 02, 2(a)-2(g); script 00, 0(g)): the Venn house, the smithy and the junk heap behind it, the weaver's, the healer's, the inn, the chapel with the Sling Gallery behind it, the square with its well and market stalls, the sheepfold and its low dry-stone walls; Aurelion in the sky [G]"

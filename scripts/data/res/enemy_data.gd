@@ -9,7 +9,7 @@ extends Resource
 @export var name := ""
 ## concord, spirit, marked or beast (content scope, "Enemy classes").
 @export var family := "concord"
-## shooter, lunger, brute or caster (see enemy_fighter.gd).
+## shooter, lunger, brute, caster or sprayer (see enemy_fighter.gd).
 @export var ai := "lunger"
 ## Sprite sheet from PixelArt, or "" to use the id.
 @export var sheet := ""
@@ -34,6 +34,16 @@ extends Resource
 @export var tint := Color.WHITE
 @export var start_line := ""
 @export var end_line := ""
+## A dungeon's boss (content scope, "Story dungeons"): its name is announced
+## when the fight starts, and it never yields.
+@export var boss := false
+## A sprayer's telegraphed moves and their numbers (enemy_fighter.gd,
+## _sprayer): {"foam": {"windup" ticks, "reach", "arc" degrees, "power",
+## "ward", "burn" seconds the puddle lasts, "burn_power" per half second,
+## "radius", "cooldown": [min, max]}, "stomp": {"windup", "reach", "power",
+## "ward", "knockback"}, "rupture_breaks": the Break that ruptures its tanks,
+## "rupture_damage": share of max HP the rupture costs it}.
+@export var moves: Dictionary = {}
 ## Denarii dropped: [min, max].
 @export var money: Array = [0, 0]
 ## Drops: [[material, item or gear id, chance 0..1], ...].
@@ -67,4 +77,8 @@ func to_dict() -> Dictionary:
 		d["start"] = start_line
 	if end_line != "":
 		d["end"] = end_line
+	if boss:
+		d["boss"] = true
+	if not moves.is_empty():
+		d["moves"] = moves.duplicate(true)
 	return d

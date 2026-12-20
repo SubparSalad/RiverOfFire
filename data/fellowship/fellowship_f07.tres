@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/fellowship_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fellowship_f07"
+place = "kinneret_inn"
+member = "rhys"
+partner = "amos"
+affection = 0
+resolve = 0
+situation = "Rhys and Amos; Kinneret Landing, the pier, Chapter 8, after the drowned chapel. Rhys sits on the end of the pier with his ribs strapped, after being thrown through the chapel wall. Amos brings two cups of something hot."
+lines = [["", "Rhys sits on the end of the pier with his ribs strapped, after being thrown through the chapel wall. Amos brings two cups of something hot."], ["Rhys", "I said it right. The exact words. \"In the name of the Jesus whom she preaches.\" It knew I didn't mean it."], ["Amos", "It knew you didn't know Him. That's different. Sons of a priest tried the same words in Ephesus. Seven of them. Ran out of the house naked and bleeding."], ["Rhys", "That's meant to make me feel better?"], ["Amos", "It's meant to make you feel normal. It's not a password, son. It's a name. You use a man's name when you know him."]]
+order = 107
+source = "[G] F-07 \"Not a password\" (script/fellowship/32-fellowship.md); quotes [S] Acts 19:13-16"
+acts = [1]
+route = ""
+needs = []
+requires = ["drowned_chapel"]
+region = ""
+chooser = "rhys"
+choices = [{"text": "Then how do you get to know Him?", "say": true, "speaker": "rhys", "reply": [["Amos", "Same as anyone. You talk. You listen. You stop pretending."]], "affection": [["amos", "@chooser", 4]], "resolve": 3, "harvest": 0, "flags": []}, {"text": "I don't need to. I've got a blade.", "say": true, "speaker": "rhys", "reply": [["Amos", "Aye. Blade didn't help you through the wall either."]], "affection": [["amos", "@chooser", 1]], "resolve": 0, "harvest": 0, "flags": []}, {"text": "I felt like a fraud.", "say": true, "speaker": "rhys", "reply": [["Amos", "Good. That's the first honest thing anyone's felt in that chapel in a year."]], "affection": [["amos", "@chooser", 3]], "resolve": 0, "harvest": 1, "flags": []}]

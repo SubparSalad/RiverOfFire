@@ -1,0 +1,31 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00c"
+chapter = "00"
+heading = "0(c)"
+title = "AURELION · THE GARDEN RING · CONCORD DAY"
+place = "Aurelion"
+route = ""
+steps = [{"direction": "Explorable. Crowds, music, food stalls, banners: THE CONCORD · ONE PEOPLE · ONE LIGHT. The tutorial for walking, talking and the dialogue log plays here."},
+{"line": ["Passer-By", "Marshal Kade! Happy Concord Day! My boy has your poster over his bed!"], "emote": ""},
+{"line": ["Ilsabet", "Tell him to take it down and do his homework."], "emote": ""},
+{"line": ["Stallholder", "Ice-pears from Vesper, Marshal! Spice from the rim worlds! Real silk, real cedar, real ivory! Everything a heart could want, and cheap today!"], "emote": ""},
+{"line": ["Ilsabet", "Everything?"], "emote": ""},
+{"line": ["Stallholder", "Everything there is, Marshal. If it exists, Aurelion sells it."], "emote": ""},
+{"direction": "The stall's list scrolls behind him: gold, silver, precious stones, pearls, fine linen, purple, silk, scarlet, cinnamon, incense, wine, oil, fine flour, cattle, sheep, horses, chariots. The list stops there. In Act II the same list scrolls one line further."},
+{"line": ["Old Woman on a Bench", "The Wellspring's coming, they say. Free power for every world. My grandson says I'll never pay for heat again."], "emote": ""},
+{"line": ["Ilsabet", "Your grandson might be right."], "emote": ""},
+{"line": ["Old Woman on a Bench", "And what does it cost, dear? Everything costs."], "emote": ""},
+{"line": ["Ilsabet", "Nothing, they tell me."], "emote": "", "notes": ["beat"]},
+{"line": ["Old Woman on a Bench", "Hm."], "emote": "", "notes": ["she goes back to feeding the birds"]},
+{"line": ["Child with a Flag", "Are you the Marshal? Did you really fight the pirates at Cael with no ship?"], "emote": ""},
+{"line": ["Ilsabet", "I had a ship. It was just on fire."], "emote": ""},
+{"codex": "The Concord. A merchant federation of a thousand worlds, governed from Aurelion by a Charter of trade and peace. Its fleets keep the shipping lanes open, and its courts settle disputes between houses.", "name": "The Concord", "tags": "[G]"}]
+post = [["Old Woman on a Bench", "Everything costs, dear. Somebody always pays."]]
+next = ""
+order = 3
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

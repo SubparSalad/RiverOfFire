@@ -11,7 +11,31 @@ Sold at **Lydia's stall** in Bethabara. Use them from the camp menu (Items), or 
 | **Lamp Oil** | 25 d | Restores 40 Vigor or Battery | [G] (the wise virgins' oil, Matt 25:4 [S]) |
 | **Myrrh** | 90 d | Raises a fallen ally with half their HP | [G] |
 
-**Only these four items are sold.** Gear is found, dropped or crafted.
+**Only these four items are sold.** Gear is found, dropped or crafted. Lydia also sells the Act I crafts' ingredients (see [Crafting materials](#crafting-materials) below).
+
+### Crafted food, medicine and scrolls ✅
+
+Made at camp by the Act I crafts (see [Crafting](crafting/README.md#what-you-can-craft-now-)); none is sold. Use them from the camp menu's **Items** page. The ones that reach the whole party, the Resolve or the Prayer meter are used at once, with no one to choose. In battle, AI allies also eat the single-ally food, smallest heal that covers the wound first.
+
+| Item | Craft | Effect | Source tag |
+|---|---|---|---|
+| **Lentil Stew** | Cooking | Restores 250 HP to one ally | [S] Gen 25:29–34; recipe [G] |
+| **Honey Cakes** | Cooking | Restores 120 HP; **fully heals Pell** (her favourite) | [S] Exod 16:31; favourite [G] |
+| **Locusts and Wild Honey** | Cooking | Restores 100 HP and 30 Vigor or Battery | [S] Matt 3:4 |
+| **Broiled Fish** | Cooking | Restores 220 HP to one ally | [S] Luke 24:42 |
+| **Fig Cakes** | Cooking | Restores 320 HP to one ally | [S] 1 Sam 25:18 |
+| **Curds and Honey** | Cooking | Restores 160 HP and 40 Vigor or Battery | [S] Isa 7:15 |
+| **Fish and Loaves Basket** | Cooking | Restores 300 HP to every living ally | [S] John 6:9–13; item [G] |
+| **Hyssop Rinse** | Compounding | Restores 60 Vigor or Battery | [S] Ps 51:7; effect [G] |
+| **Oil and Wine** | Compounding | Raises a fallen ally with four fifths of their HP | [S] Luke 10:34; effect [G] |
+| **Eye Salve** | Compounding | Adds 60 to the Prayer meter | [S] Rev 3:18; effect [G] |
+| **Myrrh Salve** | Compounding | Restores 200 HP to every living ally | [G] (myrrh, John 19:39 [S]) |
+| **Scroll of Psalm 23** | Writing | Restores 150 HP to every living ally | [S] Ps 23:3; effect [G] |
+| **Scroll of Psalm 91** | Writing | Adds a Petition (100) to the Prayer meter | [S] Ps 91:4; effect [G] |
+| **Scroll of Joshua 1:9** | Writing | Resolve +10 | [S] Josh 1:9; effect [G] |
+| **Scroll of Lamentations 3** | Writing | Resolve +20 | [S] Lam 3:22–23; effect [G] |
+
+Crafting also makes more Barley Loaves (from barley) and Balm of Gilead (from balm resin), and Husbandry's **Shepherd's Whistle**, a Fine charm (below).
 
 **Starting pack:** 4 Barley Loaf, 1 Balm of Gilead, 2 Lamp Oil, 1 Myrrh, 120 denarii.
 
@@ -32,6 +56,7 @@ Items used from the menu are only spent if they do something: a heal on a full-H
 |---|---|---|---|
 | Rest | Hosea's inn | 10 d (free if you're short) | Full HP and Vigor; the first night plays a Fellowship scene (Resolve +5) |
 | Pray | The waystone in the Gates of Hades | Free | Full HP and Vigor, Resolve +10, Prayer +40 |
+| Camp | **Rest here** at an attuned world map waystone | Free | Full HP and Vigor, Prayer +30; a camp Fellowship scene if one is waiting |
 | Save | Camp menu, anywhere outside battle | Free | One save slot |
 
 ## Currency
@@ -81,7 +106,7 @@ Each character has their own weapon line, and a weapon is used only by its owner
 | Shoes of Readiness | Sandals (Def +1) | Pilgrim Boots (Def +2, Speed +0.3), ready feet (Eph 6:15) **[S]** reference |
 | Shield of Faith | Wicker Buckler (Def +2) | Oxhide Shield (Def +5, Faith +2), it puts out flaming darts (Eph 6:16) **[S]** reference |
 | Helmet of Salvation | Felt Cap (Def +1) | Bronze Helm (Def +4, HP +30) |
-| Charm | none | Olive-Leaf Token (Max HP +40), a dove's leaf (Gen 8:11) **[S]** reference |
+| Charm | none | Olive-Leaf Token (Max HP +40), a dove's leaf (Gen 8:11) **[S]** reference; Shepherd's Whistle (random encounters 15% rarer), crafted with Husbandry, after "the dogs of my flock" (Job 30:1) **[S]** reference |
 
 **Starting gear.** Rhys: Phase-Blade, Quilted Jerkin, Sandals. Ilka: Shepherd's Staff, Rope Girdle, Sandals. Tamsin: Hunter's Bow, Rope Girdle, Sandals, Felt Cap. Pell: Scrap Satchel, Sandals, Felt Cap.
 
@@ -130,6 +155,23 @@ Every defeated enemy can leave **denarii** and **materials**; each enemy's list 
 
 Lamp Oil, also dropped by Marked Inquisitors, is both a healing item and an ingredient. See [Crafting](crafting/README.md) for what these make.
 
+**Sold at Lydia's stall** for the Act I crafts:
+
+| Material | Price | Used by | Source tag |
+|---|---|---|---|
+| Red Lentils | 6 d | Cooking | [S] Gen 25:30, 34 |
+| Barley | 4 d | Cooking, Husbandry | [S] Ruth 2:17 |
+| Wild Honey | 8 d | Cooking | [S] Matt 3:4 |
+| Dried Figs | 6 d | Cooking | [S] 1 Sam 25:18 |
+| Dried Locusts | 3 d | Cooking | [S] Lev 11:22 |
+| Balm Resin | 12 d | Compounding | [S] Gen 37:25 |
+| Hyssop | 5 d | Compounding | [S] Ps 51:7 |
+| Wine | 8 d | Compounding | [S] Luke 10:34 |
+
+**Caught fishing** (see [Fishing](crafting/fishing.md)): Musht **[T]**, Lake Sardine, Catfish (unclean, Lev 11:10 **[S]**: bait only) and Barbel **[G]**.
+
+**Made by crafts:** Parchment and Lampblack Ink (Writing), Goats' Milk and Donkey Tack (Husbandry), Bait, the Reed Rod and the Cast Net (Fishing). Donkey Tack does nothing yet: it waits for the donkey.
+
 ## The Armor of God 🗺️
 
 The six equipment slots are named for Ephesians 6:13–17 **[S]**. The five worn pieces and the weapon are in the build ✅ (above); the table below is the full game's plan for what each slot will do, and its numbers may change.
@@ -165,14 +207,11 @@ From the [content scope](../design/content-scope.md#recipes-by-specialty) and th
 
 | Item | Effect | Basis |
 |---|---|---|
-| Hyssop rinse | Cures Poison | Ps 51:7 |
-| Eye salve | Cures blindness | Rev 3:18 |
-| Oil and wine dressing | Revives | Luke 10:34 |
-| Fish and loaves basket | Heals the whole party | John 6:9 |
-| Locusts and wild honey | Food | Matt 3:4 |
-| Scroll of Psalm 23 | Regeneration | Ps 23 |
-| Scroll of Psalm 91 | Protection | Ps 91 |
-| Scroll of Joshua 1:9 | Fear immunity | Josh 1:9 |
+| Hyssop rinse | Also cures Poison, once Poison is in the game (it restores Vigor now ✅) | Ps 51:7 |
+| Eye salve | Also cures blindness (it fills Prayer now ✅) | Rev 3:18 |
+| Scroll of Psalm 23 | Regeneration in battle (it heals the party at camp now ✅) | Ps 23 |
+| Scroll of Psalm 91 | Protection in battle (it fills Prayer now ✅) | Ps 91 |
+| Scroll of Joshua 1:9 | Fear immunity (it raises Resolve now ✅) | Josh 1:9 |
 | Salvaged cell | Restores 30 Battery | [G] |
 | Decoy drone, salvage bomb | Battle tools | [G] |
 | **The Trumpet of Jericho** (key item) | Every Break also strips one pip from enemies within 8 m | Josh 6 |

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## town, on the world map and in the field. It pauses the game.
 ##   Items        use consumables on a party member
 ##   Equip        weapon, the Armor of God slots, a charm, and ammunition
-##   Craft        arrows, sling shot, bombs and gear from materials
+##   Craft        ammunition, gear, food, medicines, scrolls and fishing tackle
 ##   Quests       the Main and Optional quest log
 ##   Status       stats, gifts, Arts and the Armor of God slots
 ##   Tactics      how each AI-driven member fights, and who leads
@@ -19,6 +19,12 @@ const Quests := preload("res://scripts/data/quests.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const Endings := preload("res://scripts/data/endings.gd")
 const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
+const Collectibles := preload("res://scripts/data/collectibles.gd")
+const Dungeons := preload("res://scripts/data/dungeons.gd")
+const Places := preload("res://scripts/data/places.gd")
+const DungeonContent := preload("res://scripts/data/content.gd")
+const SceneRunner := preload("res://scripts/story/scene_runner.gd")
+const Content := preload("res://scripts/data/content.gd")
 
 signal closed
 
@@ -38,6 +44,8 @@ var _page := ""
 var _status_member := 0
 var _options_only := false
 var _last_command: Button
+## The game script's scene the debug room is playing now (kept while it plays).
+var _scene_runner: RefCounted
 
 
 func _ready() -> void:
@@ -348,6 +356,15 @@ func _page_items_pack() -> void:
 
 
 func _choose_item_target(id: String) -> void:
+	# The party's food, salves and scrolls (the Act I crafts) need no target.
+	if GameState.item_for_party(id):
+		var msg := GameState.use_item(id, GameState.leader_id)
+		_toast_text(msg if msg != "" else "It would do nothing now.")
+		if msg != "":
+			Sfx.play("gift")
+		_refresh_party()
+		_show_page("Items", true)
+		return
 	_clear()
 	var it: Dictionary = GameState.ITEMS[id]
 	_content_title.text = "Use %s on..." % it["name"]
@@ -496,15 +513,25 @@ func _page_craft() -> void:
 		var best: Array = GameState.best_specialty(spec)
 		if int(best[0]) > 0:
 			open.append("%s %d (%s)" % [GameState.SPECIALTIES[spec]["name"], best[0], GameState.party[best[1]]["name"].split(" ")[0]])
-	_content.add_child(UiTheme.label("Bezalel's Craft at the campfire:  " + (",  ".join(open) if not open.is_empty() else "no specialty open yet. Raise skills first."),
-		24, UiTheme.DIM))
+	var head := UiTheme.label("Bezalel's Craft at the campfire:  " + (",  ".join(open) if not open.is_empty() else "no specialty open yet. Raise skills first."),
+		24, UiTheme.DIM)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(head)
+	var craft_shown := ""
 	for rid: String in Gear.RECIPES:
 		var r: Dictionary = Gear.RECIPES[rid]
+		# A heading where the list moves on to the next craft.
+		if String(r["craft"]) != craft_shown:
+			craft_shown = String(r["craft"])
+			var ch := UiTheme.label(craft_shown, 26, UiTheme.GOLD, "bold")
+			ch.name = "craft_" + craft_shown.to_lower()
+			_content.add_child(ch)
 		var needs: Array[String] = []
 		for k: String in r["needs"]:
 			needs.append("%s %d/%d" % [GameState.item_name(k), GameState.item_count(k), r["needs"][k]])
 		var makes := "%s x%d" % [GameState.item_name(r["makes"][0]), r["makes"][1]]
 		var b := UiTheme.button("%s %d  ·  %s     %s" % [r["craft"], int(r.get("level", 1)), makes, ",  ".join(needs)], 24)
+		b.name = "recipe_" + rid
 		var block: String = GameState.craft_block(rid)
 		if block != "":
 			b.modulate = Color(1, 1, 1, 0.5)
@@ -617,6 +644,42 @@ func _page_quests() -> void:
 				_content.add_child(b)
 		if not any:
 			_content.add_child(UiTheme.label("      None yet.", 24, UiTheme.DIM))
+	_deeds_section()
+
+
+## The Book of Deeds, under the quest log: the hidden sets found so far (Lost
+## Coins, Luke 15:8-10; Empty Jars, 2 Kgs 4:1-7) and what Widow Hanna gives
+## next for coins. Each row takes focus and explains itself in the info box.
+func _deeds_section() -> void:
+	_content.add_child(UiTheme.label("Book of Deeds", 30, UiTheme.GOLD, "bold"))
+	var coins := GameState.lost_coins()
+	var jars := GameState.empty_jars()
+	var rows: Array = [
+		["DeedsCoins", "Lost Coins   %d / %d" % [coins, int(Collectibles.SET_SIZE["coin"])],
+			"Coins glint by lamplight\nto a party at a walk (%s).\nHold %s to sweep." % [GameState.btn("walk"), GameState.btn("sweep").trim_prefix("Hold ")]],
+		["DeedsJars", "Empty Jars   %d / %d" % [jars, int(Collectibles.SET_SIZE["jar"])],
+			"\"Even empty vessels;\nborrow not a few.\"\n2 Kings 4:3"],
+		["DeedsHanna", hanna_line(), "Widow Hanna travels\nwith the refugees.\nBring her Lost Coins."],
+	]
+	for r: Array in rows:
+		var b := UiTheme.button("◇  " + String(r[1]), 26)
+		b.name = String(r[0])
+		var info := String(r[2])
+		b.focus_entered.connect(func() -> void: _info.text = info)
+		_content.add_child(b)
+
+
+## Widow Hanna's line in the Book of Deeds: rewards waiting for her to give,
+## the next one and the coins it needs, or every reward given.
+func hanna_line() -> String:
+	var due := GameState.hanna_rewards_due()
+	if not due.is_empty():
+		return "Widow Hanna has %d reward%s waiting" % [due.size(), "" if due.size() == 1 else "s"]
+	var next := GameState.hanna_next_reward()
+	if next == "":
+		return "Widow Hanna has given every reward"
+	var r: Dictionary = Collectibles.REWARDS[next]
+	return "Widow Hanna's next reward at %d coins: %s" % [int(r["coins"]), String(r["name"])]
 
 
 ## The dialogue log: the last lines said, newest at the bottom. Each line
@@ -731,10 +794,42 @@ func _page_debug() -> void:
 	for dest: Array in [["Bethabara", "town"], ["The valley", "world"], ["The Gates", "gates"]]:
 		add.call(String(dest[0]), func(_b: Button) -> void:
 			close()
+			GameState.town_id = "bethabara"
 			GameState.go_to(String(dest[1])))
 	add.call("Fight the Porter", func(_b: Button) -> void:
 		close()
 		GameState.start_battle("boss_gall", Vector3.ZERO))
+	_debug_dungeons(add)
+	# Last, as the longest list: the game script's scenes.
+	_debug_scenes(list, add)
+
+
+## The debug room's dungeons (the dungeon kit, data/dungeons/): walk each
+## one from its entrance, and fight its boss straight away (the fight returns
+## to the dungeon). `add` is the debug page's button maker.
+func _debug_dungeons(add: Callable) -> void:
+	for id: String in Dungeons.DUNGEONS:
+		var d: Dictionary = Dungeons.DUNGEONS[id]
+		var where := String(Places.PLACES.get(String(d.get("place", id)), {}).get("name", id.capitalize()))
+		var go: Button = add.call("Go to: %s" % where.replace("The ", "the "), func(_b: Button) -> void:
+			close()
+			GameState.start_dungeon(id))
+		go.name = "Dungeon_" + id
+		var g := Dungeons.boss_group(d)
+		if g.is_empty():
+			continue
+		var kinds: Array = g.get("enemies", [])
+		var boss_name := "boss"
+		if not kinds.is_empty():
+			boss_name = String(DungeonContent.enemies().get(String(kinds[0]), {}).get("name", "boss")).to_lower()
+		# The party comes back a few steps short of where the boss stood.
+		var at: Vector3 = g.get("pos", Vector3.ZERO)
+		var fight: Button = add.call("Fight the %s" % boss_name, func(_b: Button) -> void:
+			close()
+			if GameState.enter_dungeon(id):
+				GameState.location = "dungeon"
+				GameState.start_dungeon_battle(Dungeons.encounter_id(id, String(g.get("id", "boss"))), kinds, at + Vector3(0, 0, 4)))
+		fight.name = "DungeonBoss_" + id
 
 
 ## The debug room's endings (roadmap phase 1: an ending viewer, so every
@@ -775,6 +870,42 @@ func _debug_endings(list: VBoxContainer, add: Callable) -> void:
 	for c in list.get_children():
 		if c is Button:
 			(c as Button).pressed.connect(update)
+
+
+## The debug room's script preview (content scope, Phase 2: the script in
+## the game): the lead, and every scene made from the game script, each a
+## button that closes the menu and plays it where the party stands. Scenes
+## play on the run's own state, so their choices change Harvest, affection
+## and flags as they would in the story. `add` is the debug page's button maker.
+func _debug_scenes(list: VBoxContainer, add: Callable) -> void:
+	list.add_child(UiTheme.label("The game script", 26, UiTheme.GOLD, "bold"))
+	var lead_text := func() -> String:
+		return "Lead:   %s   (co-lead %s)" % [GameState.lead_name(), GameState.co_lead_name()]
+	var lb: Button = add.call(lead_text.call(), func(b: Button) -> void:
+		GameState.set_lead(GameState.co_lead())
+		b.text = lead_text.call())
+	lb.name = "LeadToggle"
+	var head := UiTheme.label("Play a scene", 24, UiTheme.DIM)
+	head.name = "PlaySceneList"
+	list.add_child(head)
+	var scenes := Content.scenes()
+	for sid: String in scenes:
+		var sc: Dictionary = scenes[sid]
+		var route := String(sc.get("route", ""))
+		var only := ("   (%s route)" % route.capitalize()) if route != "" else ""
+		var b: Button = add.call("%s   %s%s" % [sid, String(sc.get("title", "")), only], func(_b: Button) -> void:
+			close()
+			play_scene(sid))
+		b.name = "Scene_" + sid
+
+
+## Plays scene `id` of the game script where the party stands (the debug room).
+func play_scene(id: String) -> void:
+	var runner := SceneRunner.new()
+	_scene_runner = runner
+	await runner.play(id)
+	if _scene_runner == runner:
+		_scene_runner = null
 
 
 ## Opens the ending card viewer for ending `id` over the menu, with the
