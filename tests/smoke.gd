@@ -229,7 +229,7 @@ func _test_content() -> void:
 		"ammo": [Gear.AMMO.keys(), ["river_stone", "flint_stone", "iron_stone", "reed_arrow", "barbed_arrow", "fire_arrow", "scrap_bomb", "powder_bomb"]],
 		"materials": [Gear.MATERIALS.keys(), ["iron_scrap", "jackal_hide", "reed_bundle", "flint", "locust_wing", "ash_cloth"]],
 		"recipes": [Gear.RECIPES.keys(), ["barbed_arrows", "fire_arrows", "flint_stones", "iron_shot", "powder_kegs", "leather_girdle", "pilgrim_boots", "bronze_helm", "almond_rod"]],
-		"quests": [Quests.QUESTS.keys(), ["expedition", "the_seal", "lost_ewe", "pells_junk_run", "tamsins_trail"]],
+		"quests": [Quests.QUESTS.keys(), ["expedition", "the_seal", "lost_ewe", "pells_junk_run", "tamsins_trail", "tobins_trail", "mending_nets", "locust_season", "man_at_the_tombs"]],
 		"uniques": [Quests.UNIQUE_QUESTS.keys(), ["u_waited", "u_tally", "u_again", "u_grinder"]],
 	}
 	for k: String in orders:
@@ -1596,6 +1596,44 @@ func _test_recruit_fellowship() -> void:
 	await get_tree().process_frame
 
 
+## The Act I side stories on the world map (data/quests/, played by
+## scripts/data/side_stories.gd): they open only in their act, every point
+## stands on walkable ground, and Mending Nets plays through to its reward.
+func _test_side_stories_world(world: Node) -> void:
+	const SideStories := preload("res://scripts/data/side_stories.gd")
+	const Quests := preload("res://scripts/data/quests.gd")
+	var act1 := ["mending_nets", "locust_season", "man_at_the_tombs"]
+	for qid: String in act1:
+		check(not GameState.quests.has(qid), "%s does not open in Act III" % qid)
+	GameState.act = 1
+	world.redress()
+	await get_tree().process_frame
+	for qid: String in act1:
+		check(GameState.quest_active(qid, 0), "%s opens on the world map in Act I" % qid)
+		for t: String in Quests.QUESTS[qid]["targets"]:
+			var at: Variant = SideStories.point(t, "world")
+			check(at is Vector3 and world.terrain.walkable(at.x, at.z), "%s's point %s is on walkable ground" % [qid, t])
+	check(world.spots.has("story:mending_nets"), "Old Zebedee waits at Kinneret Landing")
+	world.leader.position = world._y(world.spots["story:mending_nets"][1])
+	check(world._spot_near() == "story:mending_nets", "the landing offers the side story's prompt")
+	var money: int = GameState.denarii
+	await world.use_spot("story:mending_nets")
+	check(GameState.quest_active("mending_nets", 1), "talking to Zebedee moves Mending Nets on")
+	for i in 3:
+		await SideStories.play(GameState, "mending_nets")
+	check(GameState.quest_done("mending_nets") and GameState.denarii == money + 40 and GameState.flags.get("fishing_open", false),
+		"Mending Nets pays 40 denarii and opens fishing")
+	var harvest: int = GameState.harvest
+	SideStories.advance(GameState, "locust_season")
+	SideStories.advance(GameState, "locust_season")
+	check(GameState.quest_done("locust_season") and GameState.harvest == harvest + 3, "Locust Season raises Harvest by 3")
+	check(SideStories.lines(GameState, [["LEAD", "x"]])[0][0] == GameState.party[GameState.leader_id]["name"], "LEAD lines are spoken by the leader")
+	GameState.act = 3
+	world.redress()
+	await get_tree().process_frame
+	check(not world.spots.has("story:man_at_the_tombs"), "Act I side stories leave the map outside Act I")
+
+
 func _test_world_map() -> void:
 	print("[world map]")
 	GameState.new_game()
@@ -1619,6 +1657,7 @@ func _test_world_map() -> void:
 		"the place files stand where the valley draws Bethabara and the crater")
 	_check_open_world_dressing(world, "valley", 30, 12)
 	_check_minimap(world, 2)
+	await _test_side_stories_world(world)
 	world.queue_free()
 	await get_tree().process_frame
 	_test_clutter_density()
@@ -2071,6 +2110,29 @@ func _test_tree_limbs_stay_on_tree() -> void:
 	check(far < 6.0, "tree limbs and leaves stay on their tree (farthest part %.1f m out)" % far)
 
 
+## Tobin's Trail, a side story played from its data file alone
+## (scripts/data/side_stories.gd): it opens at the waystone, its mark in the
+## porter's arch appears once the gates are held, and the trail stays open.
+func _test_side_story_tobin(field: Node) -> void:
+	const SideStories := preload("res://scripts/data/side_stories.gd")
+	check(SideStories.is_story("tobins_trail") and SideStories.ids().has("tobins_trail"), "Tobin's Trail is a side story")
+	check(GameState.quest_active("tobins_trail", 0), "Tobin's Trail opens at the waystone")
+	check(SideStories.spots(GameState, "gates").is_empty(), "Tobin's second mark waits until the gates are held")
+	GameState.flags["epilogue"] = true
+	GameState.boss_defeated = true  # so walking to the arch starts no fight
+	var spots := SideStories.spots(GameState, "gates")
+	check(spots.has("tobins_trail") and SideStories.near(GameState, "gates", spots["tobins_trail"]["pos"]) == "tobins_trail",
+		"Tobin's mark in the porter's arch can be found")
+	field.leader.position = spots.get("tobins_trail", {}).get("pos", Vector3.ZERO)
+	check(field._nearby_interaction() == "story:tobins_trail", "the Gates offer the mark as an interaction")
+	await SideStories.play(GameState, "tobins_trail")
+	check(GameState.quest_active("tobins_trail", 1) and SideStories.spots(GameState, "gates").is_empty(),
+		"finding the mark moves the trail on, and it stays open for the realms below")
+	field.leader.position = Vector3(0, 0, 30)
+	GameState.flags.erase("epilogue")
+	GameState.boss_defeated = false
+
+
 func _test_field() -> void:
 	print("[field]")
 	GameState.new_game()
@@ -2111,6 +2173,7 @@ func _test_field() -> void:
 	await field._try_door()
 	check(GameState.door_open, "door opens when the party stands firm")
 	_check_minimap(field, 3)
+	await _test_side_story_tobin(field)
 	field.queue_free()
 	await get_tree().process_frame
 

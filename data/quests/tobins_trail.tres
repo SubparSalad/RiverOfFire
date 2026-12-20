@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tobins_trail"
+title = "Tobin's Trail"
+kind = "optional"
+stages = PackedStringArray("Tobin carved his name on the waystone. Look for his next mark inside the porter's arch, once the gates are held.", "Follow Tobin's marks down through every realm. (2 / 14 found)")
+targets = PackedStringArray("pos:gates:3.2,-46.4", "")
+desc = "Tobin Venn, nine, swallowed with Harrowmere, carved his name into everything on the way down: TOBIN V. Finding his marks adds no rescue, but tells Ilka he was alive all the way down."
+scenes = [[["", "Inside the porter's arch, low down, at a nine-year-old's height, the same scratched letters: TOBIN V."], ["Ilka", "He had to crouch. He was scared. He still wrote it."]]]
+prompts = PackedStringArray("Look at the scratches", "")
+requires = PackedStringArray("flag:epilogue", "")
+opens = "flag:waystone_seen"
+act_min = 3
+act_max = 3
+order = 6
+source = "[G] (script 35, Tobin's Trail; script 21(j))"
