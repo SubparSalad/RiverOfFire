@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fog_face"
+name = "Fog-Face"
+family = "spirit"
+ai = "caster"
+sheet = "spirit"
+hp = 170
+atk = 40
+defense = 3
+speed = 2.9
+experience = 46
+pips = 1
+hover = 0.4
+tint = Color(0.7, 0.72, 0.78, 1)
+money = [4, 10]
+drops = [["grey_dust", 0.45]]
+order = 21
+source = "[G] a lesser forgetting spirit that wears borrowed faces, in the land of forgetfulness [S] Ps 88:12"

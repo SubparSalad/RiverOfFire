@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lamp_oil"
+title = "Lamp Oil"
+kind = "optional"
+stages = PackedStringArray("Find the travellers whose lamps have gone out in Tartarus.", "Trade oil with those who have none.", "Keep your own lamp lit to the end.")
+desc = "\"Give us of your oil; for our lamps are gone out\" (Matt 25:8) [S]. Ten lamps in the dark, five of them wise. [G]"
+order = 36
+source = "[S] Matt 25:1-13; the travellers are [G]"

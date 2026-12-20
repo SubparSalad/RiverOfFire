@@ -38,6 +38,15 @@ const SPOTS := {
 	"waystone": "gates", # the waystone camp inside the Gates
 	"sealed_door": "gates", # the Concord bulkhead across the hall
 	"gates": "gates", # the gates of Hades themselves, where the Porter waits
+	# The Descent (data/realms/): the way down out of each realm. The Gates'
+	# is offered at its waystone once the Porter has fallen.
+	"gates_way": "gates",
+	"sheol_way": "sheol",
+	"chasm_way": "chasm",
+	"gehenna_way": "gehenna",
+	"abyss_way": "abyss",
+	"tartarus_way": "tartarus",
+	"shore_way": "shore",
 }
 const KINDS := ["place", "spot", "region", "npc", "pos"]
 const LOCATIONS := ["world", "town", "gates"]

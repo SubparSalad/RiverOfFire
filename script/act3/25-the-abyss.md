@@ -218,3 +218,30 @@ crowned figure on its spur, still watching the shaft.)*
 {End}
 
 → **Chapter 26, Tartarus.**
+
+---
+
+### Field chatter (in the build)
+
+*(Party banter while walking the realm, `data/chatter/abyss.tres`. An exchange plays only when everyone in it is in the party.)*
+
+**ILKA:** "And he opened the bottomless pit; and there arose a smoke out of the pit, as the smoke of a great furnace." (Rev 9:2)
+
+**RHYS:** We read that the night the sun went out.
+
+**ILKA:** I know.
+
+*(next)*
+
+**RHYS:** The Seal.
+
+**ILKA:** "Only those men which have not the seal of God in their foreheads." (Rev 9:4) They can't touch us.
+
+*(next)*
+
+**PELL:** This scaffold's older than the Concord. Someone came down here before them.
+
+*(next)*
+
+**TAMSIN:** They're circling. They won't come in. Keep your head up.
+

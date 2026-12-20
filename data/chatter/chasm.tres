@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "chasm"
+exchanges = [[["rhys", "He's trying to build a bridge. Across that."]], [["ilka", "\"Between us and you there is a great gulf fixed.\" (Luke 16:26)"], ["rhys", "I thought that was a parable."]], [["pell", "That's not welded. That's bolted. Who bolts a bridge over a hole like that?"]], [["tamsin", "Don't look across. Look at your feet."]]]
+order = 11
+source = "[S] Luke 16:26; the banter is [G], lifted from Chapter 23 where it can be"

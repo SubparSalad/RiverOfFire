@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/realm_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "shore"
+numeral = "VII"
+name = "The Shore of the Lake of Fire"
+rule = "The Shore's rule. Sulfur ground: standing on a cracked patch burns. Captives slow the party when they're carried or led. Every one still counts."
+intro = [["", "A vast flat shore of yellow-white sulfur crust, cracked and smoking. Before it, a lake of fire, burning without any sound. It is perfectly still. No one is in it."], ["Rhys", "Then why is it here? Why is it lit?"], ["Ilka", "Because it's ready. \"And the beast was taken, and with him the false prophet... these both were cast alive into a lake of fire burning with brimstone.\" They'll be the first. Nobody's in it yet because they haven't been thrown in yet."]]
+king = "Halloran Crane, the Last Loyal"
+dungeon = 16
+area = "shore"
+chatter = "shore"
+next = ""
+waystone = "shore_camp"
+background = Color(0.08, 0.06, 0.02, 1)
+ambient = Color(0.9, 0.78, 0.45, 1)
+ambient_energy = 0.7
+fog = Color(0.36, 0.3, 0.12, 1)
+fog_density = 0.012
+light = Color(1.0, 0.8, 0.35, 1)
+light_energy = 3.4
+floor_material = "path"
+rock_palette = "sand"
+pillar_material = "dark_ashlar"
+sides = "lava"
+chains = false
+banners = true
+embers = 50
+smoke = true
+broken = 0.35
+order = 6
+source = "[S] the lake of fire and brimstone, Rev 19:20, 20:10; prepared for the devil and his angels, Matt 25:41; the shore and its pens are [G]"

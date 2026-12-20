@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "chasm"
+name = "III. The Great Chasm"
+level = 21
+formations = [{"w": 26, "enemies": ["bridge_crawler", "bridge_crawler"]}, {"w": 24, "enemies": ["purple_guard", "purple_guard", "purple_guard"]}, {"w": 20, "enemies": ["bridge_crawler", "purple_guard", "purple_guard"]}, {"w": 12, "enemies": ["drone", "purple_guard"]}, {"w": 8, "enemies": ["bridge_crawler@veteran", "purple_guard"]}, {"w": 5, "enemies": ["purple_guard@veteran", "bridge_crawler", "drone"]}, {"w": 5, "enemies": ["bridge_crawler@leader", "purple_guard", "drone"], "rare": true}]
+order = 11
+source = "[S] the great gulf fixed, Luke 16:26; the formations are [G]"

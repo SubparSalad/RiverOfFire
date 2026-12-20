@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bio_legionary"
+name = "Bio-Legionary"
+family = "concord"
+ai = "shooter"
+sheet = "inquisitor"
+hp = 300
+atk = 50
+defense = 10
+speed = 3.0
+experience = 70
+pips = 2
+humanoid = true
+tint = Color(0.7, 0.95, 0.7, 1)
+money = [16, 32]
+drops = [["iron_scrap", 0.4], ["balm", 0.15]]
+order = 26
+source = "[G] a Concord bio-legion soldier, unsealed, sent down to take the pit's locusts"

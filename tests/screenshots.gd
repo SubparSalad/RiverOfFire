@@ -5,6 +5,7 @@ extends Node
 ## CI runs it under Xvfb with Mesa's software Vulkan driver.
 
 const FieldScene := preload("res://scenes/field.tscn")
+const RealmScene := preload("res://scenes/realm.tscn")
 const BattleScene := preload("res://scenes/battle.tscn")
 const TitleScene := preload("res://scenes/main.tscn")
 const TownScene := preload("res://scenes/town.tscn")
@@ -265,6 +266,19 @@ func _ready() -> void:
 	await _shot("field_gates")
 	field.queue_free()
 	await get_tree().process_frame
+
+	# The realm kit (data/realms/): Sheol's grey plain and Gehenna's foundries.
+	for rid: String in ["sheol", "gehenna"]:
+		GameState.new_game()
+		GameState.location = rid
+		GameState.flags["intro_" + rid] = true
+		GameState.leader_pos = Vector3(0, 0, 24.0)
+		var realm = RealmScene.instantiate()
+		add_child(realm)
+		await _settle(2.5)
+		await _shot("realm_" + rid)
+		realm.queue_free()
+		await get_tree().process_frame
 
 	GameState.new_game()
 	var battle = BattleScene.instantiate()

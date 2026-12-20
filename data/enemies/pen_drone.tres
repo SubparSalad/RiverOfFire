@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pen_drone"
+name = "Pen-Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 300
+atk = 56
+defense = 12
+speed = 2.6
+experience = 76
+pips = 2
+hover = 0.7
+tint = Color(0.95, 0.8, 0.6, 1)
+money = [16, 32]
+drops = [["iron_scrap", 0.45], ["brimstone", 0.2]]
+order = 32
+source = "[G] a Concord drone that walks the captives' pens on the Shore"

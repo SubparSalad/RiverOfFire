@@ -11,6 +11,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
 const Encounters := preload("res://scripts/data/encounters.gd")
+const Realms := preload("res://scripts/data/realms.gd")
 const Content := preload("res://scripts/data/content.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
@@ -19,6 +20,8 @@ const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
 const WORLD_SCENE := "res://scenes/world_map.tscn"
 const FIELD_SCENE := "res://scenes/field.tscn"
+## The realms below the Gates (data/realms/): one scene builds each.
+const REALM_SCENE := "res://scenes/realm.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
 
 const SAVE_PATH := "user://save_1.json"
@@ -1011,7 +1014,7 @@ func go_to(where: String) -> void:
 		"world":
 			await change_scene(WORLD_SCENE)
 		_:
-			await change_scene(FIELD_SCENE)
+			await change_scene(scene_for_location())
 
 
 func scene_for_location() -> String:
@@ -1020,6 +1023,8 @@ func scene_for_location() -> String:
 			return TOWN_SCENE
 		"world":
 			return WORLD_SCENE
+	if Realms.is_realm(location):
+		return REALM_SCENE
 	return FIELD_SCENE
 
 
@@ -1027,7 +1032,7 @@ func start_battle(encounter: String, from_pos: Vector3) -> void:
 	if _transitioning:
 		return
 	current_encounter = encounter
-	if location == "gates":
+	if in_field():
 		leader_pos = from_pos
 	elif location == "world":
 		world_pos = from_pos
@@ -1080,8 +1085,14 @@ func record_battle_result(result: String) -> void:
 		# The party wakes at the waystone. Losing costs Resolve.
 		change_resolve(-10)
 		restore_party()
-		if location == "gates":
+		if in_field():
 			leader_pos = WAYSTONE_POS + Vector3(0, 0, 2.0)
+
+
+## True in a dungeon hall that keeps the party at leader_pos: the Gates or a
+## realm below them (their waystone camps stand at WAYSTONE_POS too).
+func in_field() -> bool:
+	return location == "gates" or Realms.is_realm(location)
 
 
 func return_to_title() -> void:
@@ -1150,7 +1161,8 @@ func waystone_open(id: String) -> bool:
 			return true
 		"gates":
 			return bool(flags.get("descended", false)) or waystone_attuned(id)
-	return false
+	# A realm's camp, once the party has prayed there.
+	return Realms.is_realm(String(w.get("location", ""))) and waystone_attuned(id)
 
 
 ## Where the party can travel from a waystone: every other attuned
@@ -1198,6 +1210,9 @@ func waystone_arrival(id: String) -> String:
 			world_pos = Vector3(at.x, 0, at.z)
 		"gates":
 			leader_pos = at
+		_:
+			if Realms.is_realm(where):
+				leader_pos = at
 	return where
 
 
@@ -1242,6 +1257,8 @@ func save_summary() -> String:
 ## Where a location is, by name, for saves made before place names were
 ## kept (and for scenes that have not set one yet).
 func place_for(where: String) -> String:
+	if Realms.is_realm(where):
+		return String(Realms.REALMS[where]["name"])
 	return {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(where, "?")
 
 

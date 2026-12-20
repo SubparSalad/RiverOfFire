@@ -291,3 +291,28 @@ scene.)*
 {End}
 
 → **Chapter 25, The Abyss.**
+
+---
+
+### Field chatter (in the build)
+
+*(Party banter while walking the realm, `data/chatter/gehenna.tres`. An exchange plays only when everyone in it is in the party.)*
+
+**ILKA:** Hinnom. The valley of the son of Hinnom. Topheth. Where they burned their children to Molech.
+
+**RHYS:** Burned their...
+
+*(next)*
+
+**ILKA:** Daniel three. "But if not." (Dan 3:18)
+
+*(next)*
+
+**PELL:** Keep moving. The floor's warmer every time I stop.
+
+**RHYS:** Then don't stop.
+
+*(next)*
+
+**TAMSIN:** Small footprints. Lots of them. Going one way.
+

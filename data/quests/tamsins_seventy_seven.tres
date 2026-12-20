@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tamsins_seventy_seven"
+title = "Tamsin's Seventy-Seven"
+kind = "optional"
+stages = PackedStringArray("Walk with Tamsin and Veyla on the road into Gehenna.", "Be there each time Tamsin chooses to forgive.", "Hear Tamsin reach the last count.")
+desc = "\"I say not unto thee, Until seven times: but, Until seventy times seven\" (Matt 18:22) [S]. Tamsin counts to seventy-seven. [G]"
+order = 37
+source = "[S] Matt 18:21-22; the count of 77 is [T]"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "abyss"
+exchanges = [[["ilka", "\"And he opened the bottomless pit; and there arose a smoke out of the pit, as the smoke of a great furnace.\" (Rev 9:2)"], ["rhys", "We read that the night the sun went out."], ["ilka", "I know."]], [["rhys", "The Seal."], ["ilka", "\"Only those men which have not the seal of God in their foreheads.\" (Rev 9:4) They can't touch us."]], [["pell", "This scaffold's older than the Concord. Someone came down here before them."]], [["tamsin", "They're circling. They won't come in. Keep your head up."]]]
+order = 13
+source = "[S] Rev 9:2-4; the banter is [G], lifted from Chapter 25 where it can be"

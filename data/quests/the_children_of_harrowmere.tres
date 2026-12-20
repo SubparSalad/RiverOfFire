@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_children_of_harrowmere"
+title = "The Children of Harrowmere"
+kind = "optional"
+stages = PackedStringArray("Find the cages in Gehenna's foundries.", "Carry every child out to a safe point.", "Count them at the foundry gate.")
+desc = "Topheth was where they made their children pass through the fire (Jer 7:31) [S]. Every child carried out weakens the Furnace-Father. [G]"
+order = 35
+source = "[S] Jer 7:31; the children's rescue is [G]"

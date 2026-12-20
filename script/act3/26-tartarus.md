@@ -263,3 +263,26 @@ If not, Ys says nothing, and the scene ends.)*
 {End}
 
 → **Chapter 28, The Shore.**
+
+---
+
+### Field chatter (in the build)
+
+*(Party banter while walking the realm, `data/chatter/tartarus.tres`. An exchange plays only when everyone in it is in the party.)*
+
+**ILKA:** Chains of darkness. (2 Pet 2:4)
+
+*(next)*
+
+**RHYS:** Keep the lamps close. All of them.
+
+**PELL:** I'm trimming the wick. Don't breathe on it.
+
+*(next)*
+
+**TAMSIN:** Something moved past the light. Don't follow it.
+
+*(next)*
+
+**ILKA:** "Reserved in everlasting chains under darkness unto the judgment of the great day." (Jude 6)
+

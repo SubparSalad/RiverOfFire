@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "unbinder_saw"
+name = "Unbinder Saw"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 320
+atk = 54
+defense = 12
+speed = 2.6
+experience = 78
+pips = 3
+hover = 0.6
+tint = Color(0.6, 0.65, 0.75, 1)
+money = [18, 36]
+drops = [["dark_link", 0.3], ["iron_scrap", 0.4]]
+order = 28
+source = "[G] one of Ysolde Marr's cutting drones, sent to saw at the chains of darkness [S] 2 Pet 2:4"

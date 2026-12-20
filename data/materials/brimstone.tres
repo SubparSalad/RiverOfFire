@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "brimstone"
+name = "Brimstone"
+desc = "Yellow sulfur off the Shore of the lake of fire (Rev 20:10). [S] reference"
+order = 25
+source = "[G] after [S] Rev 20:10"

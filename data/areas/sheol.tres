@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sheol"
+name = "II. Sheol"
+level = 18
+formations = [{"w": 26, "enemies": ["stillwater_drone", "stillwater_drone"]}, {"w": 24, "enemies": ["fog_face", "fog_face", "fog_face"]}, {"w": 20, "enemies": ["stillwater_drone", "fog_face", "fog_face"]}, {"w": 12, "enemies": ["spirit", "fog_face"]}, {"w": 8, "enemies": ["stillwater_drone@veteran", "fog_face"]}, {"w": 5, "enemies": ["fog_face@veteran", "stillwater_drone", "spirit"]}, {"w": 5, "enemies": ["stillwater_drone@leader", "fog_face", "spirit"], "rare": true}]
+order = 10
+source = "[S] Sheol, the land of forgetfulness, Ps 88:12; the formations are [G]"

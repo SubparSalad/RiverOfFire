@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "marked_legionary"
+name = "Marked Legionary"
+family = "marked"
+ai = "lunger"
+sheet = "warder"
+hp = 380
+atk = 58
+defense = 14
+speed = 3.2
+experience = 86
+pips = 3
+humanoid = true
+tint = Color(1.0, 0.6, 0.6, 1)
+money = [20, 40]
+drops = [["brimstone", 0.35], ["ash_cloth", 0.3]]
+order = 30
+source = "[G] a soldier of the Marked legion that guards the pens; the Mark itself is [S] Rev 13:16-17"

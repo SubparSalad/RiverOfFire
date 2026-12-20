@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/realm_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gehenna"
+numeral = "IV"
+name = "Gehenna"
+rule = "Gehenna's rule. Heat builds every second the party stands still. Keep moving. Shield each other. Carry the children out."
+intro = [["", "A valley walled in cliffs, filled from end to end with Concord foundries: chimneys, slag rivers, conveyor lines, and fires that never go out."], ["Ilka", "Hinnom. The valley of the son of Hinnom. Topheth. Where they burned their children to Molech."], ["Rhys", "Burned their..."], ["Ilka", "\"And they have built the high places of Tophet, which is in the valley of the son of Hinnom, to burn their sons and their daughters in the fire.\" Jeremiah seven. I'm not praying. I'm reading. There's a difference."]]
+king = "Ignatius Corr, the Furnace-Father"
+dungeon = 13
+area = "gehenna"
+chatter = "gehenna"
+next = "abyss"
+waystone = "gehenna_camp"
+background = Color(0.04, 0.012, 0.005, 1)
+ambient = Color(0.7, 0.38, 0.22, 1)
+ambient_energy = 0.5
+fog = Color(0.26, 0.09, 0.03, 1)
+fog_density = 0.018
+light = Color(1.0, 0.48, 0.18, 1)
+light_energy = 3.8
+floor_material = "hell_floor"
+rock_palette = "cave"
+pillar_material = "rig_dark"
+sides = "lava"
+chains = true
+banners = true
+embers = 160
+smoke = true
+broken = 0.1
+order = 3
+source = "[S] the valley of the son of Hinnom and Tophet, Jer 7:31; the fire is not quenched, Mark 9:48; the foundries are [G]"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/chatter_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sheol"
+exchanges = [[["rhys", "Are they... are these the swallowed?"], ["ilka", "No. No. These are the dead. Just the dead. All the dead."]], [["ilka", "\"Shall thy wonders be known in the dark? and thy righteousness in the land of forgetfulness?\" (Ps 88:12)"]], [["rhys", "I... how does that one go? I've used it a thousand times."], ["ilka", "I can't remember the next line. Of the psalm. I've known it since I was four."]], [["pell", "Say my name. Out loud. Just so I hear it."], ["rhys", "Pell. You're Pell."]], [["tamsin", "No tracks. Nothing here has walked anywhere in a long time."]]]
+order = 10
+source = "[S] Ps 88:12, Job 10:22; the banter is [G], lifted from Chapter 22 where it can be"

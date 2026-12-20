@@ -6,6 +6,7 @@ extends Node
 ## still passes.
 
 const FieldScene := preload("res://scenes/field.tscn")
+const RealmScene := preload("res://scenes/realm.tscn")
 const BattleScene := preload("res://scenes/battle.tscn")
 const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
@@ -106,6 +107,7 @@ func _ready() -> void:
 	_test_scripts_load()
 	_test_content()
 	_test_content_links()
+	_test_act3_realm_content()
 	_test_input_map()
 	_test_pixel_art()
 	_test_act_palette_swap()
@@ -125,6 +127,7 @@ func _ready() -> void:
 	await _test_world_streaming()
 	await _test_waystones()
 	await _test_field()
+	await _test_realm_kit()
 	await _test_objective_marker()
 	_test_gear_and_crafting()
 	_test_skills()
@@ -227,7 +230,7 @@ func _test_content() -> void:
 		"uniques": [Quests.UNIQUE_QUESTS.keys(), ["u_waited", "u_tally", "u_again", "u_grinder"]],
 	}
 	for k: String in orders:
-		check(orders[k][0] == orders[k][1], "%s load from their files in the old order (%d)" % [k, (orders[k][0] as Array).size()])
+		check(_keeps_order(orders[k][0], orders[k][1]), "%s load from their files in the old order (%d)" % [k, (orders[k][0] as Array).size()])
 	check(Gear.GEAR.get("olive_staff", {}) == {"name": "Olivewood Staff", "slot": "weapon", "user": "ilka", "tier": "fine", "atk": 5, "faith": 4,
 		"price": 240, "desc": "Hard, oily, grown on the slopes above Bethabara. [G]"}, "a gear file keeps every field and stat")
 	check(Gear.GEAR.get("phase_blade", {}).get("atk", -1) == 0 and not Gear.GEAR.get("rope_girdle", {}).has("user"),
@@ -259,7 +262,7 @@ func _test_content() -> void:
 		"specialties": [GameState.SPECIALTIES.keys(), ["smithing", "weaving", "engineering"]],
 	}
 	for k: String in orders2:
-		check(orders2[k][0] == orders2[k][1], "%s load from their files in the old order (%s)" % [k, orders2[k][0]])
+		check(_keeps_order(orders2[k][0], orders2[k][1]), "%s load from their files in the old order (%s)" % [k, orders2[k][0]])
 	check(EnemyFighter.KINDS.get("jackal", {}) == {"name": "Jackal", "family": "beast", "ai": "lunger", "hp": 110, "atk": 30, "def": 2,
 		"speed": 5.0, "exp": 22, "pips": 1, "hover": 0.0, "lunge_speed": 11.0, "windup": 28, "money": [2, 6],
 		"drops": [["jackal_hide", 0.45], ["reed_bundle", 0.2]]}, "an enemy file keeps every number, its money and drops")
@@ -339,6 +342,126 @@ func _test_content() -> void:
 		and is_equal_approx(n.hook_ward, 35.0) and is_equal_approx(n.hook_notice, 5.5) and is_equal_approx(n.chain_ward, 50.0)
 		and is_equal_approx(n.chain_speed, 24.0) and is_equal_approx(n.chain_min_range, 4.0) and Array(n.chain_cooldown) == [5.0, 5.0, 3.5]
 		and is_equal_approx(n.slam_power, 2.6) and is_equal_approx(n.slam_ward, 80.0), "the Porter's file keeps the power of each move")
+
+
+## The slice's content ids all still load, in their old order. Later files
+## (new acts, new regions) may add ids anywhere; they must not drop, rename
+## or reorder the old ones.
+func _keeps_order(have: Array, old: Array) -> bool:
+	var at := -1
+	for id: Variant in old:
+		var i := have.find(id)
+		if i <= at:
+			return false
+		at = i
+	return true
+
+
+## The realm kit (content scope, Phase 4): every realm below the Gates is a
+## data file (data/realms/) that names its area, chatter, waystone camp and
+## the realm below it, and one scene builds each. The Descent's stages follow
+## the realms down, and a realm's camp attunes and opens like the Gates'.
+func _test_realm_kit() -> void:
+	print("[realm kit]")
+	const Realms := preload("res://scripts/data/realms.gd")
+	const Encounters := preload("res://scripts/data/encounters.gd")
+	const Waystones := preload("res://scripts/data/waystones.gd")
+	const Quests := preload("res://scripts/data/quests.gd")
+	const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+	var ids: Array = Realms.REALMS.keys()
+	check(ids == ["sheol", "chasm", "gehenna", "abyss", "tartarus", "shore"], "the six realms below the Gates load in the order of the descent (%s)" % [ids])
+	var bad: Array[String] = []
+	for rid: String in ids:
+		var r: Dictionary = Realms.REALMS[rid]
+		if rid in ["town", "world", "gates"]:
+			bad.append("%s: a reserved location" % rid)
+		if not Encounters.AREAS.has(r["area"]):
+			bad.append("%s: area %s" % [rid, r["area"]])
+		if not ChatterData.PARTY.has(r["chatter"]):
+			bad.append("%s: chatter %s" % [rid, r["chatter"]])
+		if r["next"] != "" and not Realms.REALMS.has(r["next"]):
+			bad.append("%s: next %s" % [rid, r["next"]])
+		var w: Dictionary = Waystones.WAYSTONES.get(r["waystone"], {})
+		if w.get("location", "") != rid or not (w.get("position", Vector3.INF) as Vector3).is_equal_approx(GameState.WAYSTONE_POS):
+			bad.append("%s: waystone %s" % [rid, r["waystone"]])
+		if String(r["rule"]) == "" or String(r["king"]) == "" or (r["intro"] as Array).is_empty():
+			bad.append("%s: rule, king or intro missing" % rid)
+		if not ObjectiveMarker.SPOTS.get(rid + "_way", "") == rid:
+			bad.append("%s: no way-down spot" % rid)
+	check(bad.is_empty(), "every realm names a known area, chatter, waystone camp, next realm and its way down (bad: %s)" % [bad])
+	check(Realms.above("sheol") == "gates" and Realms.above("chasm") == "sheol" and String(Realms.REALMS["shore"]["next"]) == "" and Realms.depth("shore") == 6,
+		"the realms chain from the Gates down to the Shore")
+	var descent: Dictionary = Quests.QUESTS.get("the_descent", {})
+	check(descent.get("kind", "") == "main" and (descent.get("stages", []) as Array).size() == ids.size() + 1,
+		"The Descent has a stage for the Gates and one for each realm")
+	GameState.location = "sheol"
+	check(GameState.scene_for_location() == GameState.REALM_SCENE and GameState.in_field() and GameState.place_for("sheol") == "Sheol",
+		"a realm id is a location that opens the realm scene")
+	GameState.location = "gates"
+	check(GameState.scene_for_location() == GameState.FIELD_SCENE, "the Gates still open the field")
+	for rid: String in ["sheol", "shore"]:
+		GameState.new_game()
+		GameState.quest_complete("expedition")
+		GameState.quest_complete("the_seal")
+		GameState.location = rid
+		GameState.leader_pos = Vector3(0, 0, 40.0)
+		var realm = RealmScene.instantiate()
+		add_child(realm)
+		await wait(0.3)
+		check(realm.id == rid and GameState.place_name == Realms.REALMS[rid]["name"] and realm.get_node_or_null("Waystone") != null,
+			"%s builds from its file with its waystone camp" % rid)
+		check(GameState.quest_stage("the_descent") == Realms.depth(rid) and GameState.flags.get("realm_" + rid, false),
+			"walking into %s sets The Descent to its stage (%d)" % [rid, GameState.quest_stage("the_descent")])
+		check(GameState.current_target() == "spot:%s_way" % rid,
+			"the objective points at %s's way down (%s)" % [rid, GameState.current_target()])
+		var goal: Variant = realm.objective_target()
+		check(goal is Vector3 and absf((goal as Vector3).z - realm.WAY_DOWN_Z) < 0.1, "the marker stands on the way down")
+		check(realm.terrain_at(GameState.WAYSTONE_POS) == "safe" and realm.terrain_at(Vector3(0, 0, 0)) == "dungeon",
+			"the camp is safe and the hall is dungeon ground")
+		await wait_until(func() -> bool: return not realm._busy, 6.0)
+		await realm._pray()
+		check(GameState.waystone_attuned(rid + "_camp") and GameState.waystone_open(rid + "_camp") and not realm._busy,
+			"praying at %s's camp attunes it and opens it to travel" % rid)
+		realm.queue_free()
+		await get_tree().process_frame
+	GameState.new_game()
+
+
+## Act III (content scope, Phase 4): each realm below the Gates has an
+## encounter area with its own Commons, deeper realms are harder, a realm
+## Common wears its realm's tint, and the party has banter for every realm.
+func _test_act3_realm_content() -> void:
+	print("[act III realms]")
+	const Encounters := preload("res://scripts/data/encounters.gd")
+	const Quests := preload("res://scripts/data/quests.gd")
+	var realms := ["sheol", "chasm", "gehenna", "abyss", "tartarus", "shore"]
+	var last := int(Encounters.AREAS["gates"]["level"])
+	var bad := []
+	for r: String in realms:
+		if not Encounters.AREAS.has(r):
+			bad.append("%s: no area" % r)
+			continue
+		var lvl := int(Encounters.AREAS[r]["level"])
+		if lvl <= last:
+			bad.append("%s: level %d not above %d" % [r, lvl, last])
+		last = lvl
+		var own := 0
+		for f: Dictionary in Encounters.AREAS[r]["formations"]:
+			for k: String in f["enemies"]:
+				var base: String = k.split("@")[0]
+				if base not in ["drone", "spirit", "warder", "inquisitor", "locust", "jackal"]:
+					own += 1
+					if not EnemyFighter.KINDS[base].has("tint"):
+						bad.append("%s: %s has no realm tint" % [r, base])
+		if own < 6:
+			bad.append("%s: only %d realm Commons in its formations" % [r, own])
+		if not ChatterData.PARTY.has(r) or (ChatterData.PARTY[r] as Array).size() < 4:
+			bad.append("%s: fewer than four chatter exchanges" % r)
+	check(bad.is_empty(), "every Act III realm has its area, Commons, tint and banter, each deeper realm harder (bad: %s)" % [bad])
+	var quests_ok := true
+	for qid: String in ["a_letter_home", "tobins_trail", "the_charcoal_fire", "holding_the_rig", "the_fourth_man", "the_children_of_harrowmere", "lamp_oil", "tamsins_seventy_seven"]:
+		quests_ok = quests_ok and Quests.QUESTS.has(qid) and Quests.QUESTS[qid]["kind"] == "optional" and (Quests.QUESTS[qid]["stages"] as Array).size() == 3
+	check(quests_ok, "the Act III optional quests are in the log data, three stages each")
 
 
 ## Content files point at each other by id. A writer editing one file should
@@ -1650,7 +1773,7 @@ func _test_waystones() -> void:
 		var sc: Script = load(path)
 		check(sc != null and sc.can_instantiate(), "loads " + path)
 	var ws: Dictionary = Waystones.WAYSTONES
-	check(ws.keys() == ["bethabara", "dry_river", "gates_camp", "lake", "tombs"], "waystones load from their files in travel order (%s)" % [ws.keys()])
+	check(_keeps_order(ws.keys(), ["bethabara", "dry_river", "gates_camp", "lake", "tombs"]), "waystones load from their files in travel order (%s)" % [ws.keys()])
 	var beth: Dictionary = ws.get("bethabara", {})
 	var camp: Dictionary = ws.get("gates_camp", {})
 	var bpos: Vector3 = beth.get("position", Vector3.INF)

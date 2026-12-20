@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gehenna_camp"
+name = "Gehenna camp"
+location = "gehenna"
+position = Vector3(-4.5, 0, 33)
+region = ""
+arrive = Vector3(0, 0, 2.5)
+order = 12
+source = "[G] the waystone camp in each realm (content scope, Act III); the stone as a waymark is [S] Jer 31:21"

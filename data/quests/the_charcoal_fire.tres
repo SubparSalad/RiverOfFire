@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_charcoal_fire"
+title = "The Charcoal Fire"
+kind = "optional"
+stages = PackedStringArray("Find who is keeping a fire on the shore of Sheol's grey lake.", "Sit at the fire of coals.", "Answer, three times.")
+desc = "\"They saw a fire of coals there, and fish laid thereon, and bread\" (John 21:9) [S]. Amos's restoration. [G]"
+order = 32
+source = "[S] John 21:9-17; Amos and the grey lake are [G]"

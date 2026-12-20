@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "shore"
+name = "VII. The Shore of the Lake of Fire"
+level = 33
+formations = [{"w": 26, "enemies": ["marked_legionary", "marked_legionary"]}, {"w": 24, "enemies": ["sulfur_hound", "sulfur_hound", "sulfur_hound"]}, {"w": 20, "enemies": ["marked_legionary", "sulfur_hound", "sulfur_hound"]}, {"w": 12, "enemies": ["pen_drone", "sulfur_hound"]}, {"w": 8, "enemies": ["marked_legionary@veteran", "sulfur_hound"]}, {"w": 5, "enemies": ["sulfur_hound@veteran", "marked_legionary", "pen_drone"]}, {"w": 5, "enemies": ["marked_legionary@leader", "sulfur_hound", "pen_drone"], "rare": true}]
+order = 15
+source = "[S] the lake of fire and brimstone, Rev 20:10; the formations are [G]"
