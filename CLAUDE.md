@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops)
+data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -166,14 +166,16 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/skills/` | `scripts/data/res/skill_data.gd` | `GameState.SKILLS` (the Skills page; each rank raises one stat) |
 | `data/specialties/` | `scripts/data/res/specialty_data.gd` | `GameState.SPECIALTIES` (open at rank 1 of every skill; recipes name one in `craft` and a `level`) |
 | `data/bosses/` | `scripts/data/res/boss_data.gd` | the king's script (`BossGall.NUM`: HP, Ward, phase timings, move power; see `docs/design/tuning.md`) |
+| `data/regions/` | `scripts/data/res/region_data.gd` | `WorldTerrain.REGIONS` (the world map's grid tile, encounter area, opening act, passes, dressing per act, builder) |
+| `data/dressings/` | `scripts/data/res/dressing_data.gd` | `WorldTerrain.DRESSINGS` (a region's look for an act: sky, sun, fog, ground, grass, water, locusts, party lamp) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
 reads them as before. Files point at each other by id; the smoke test's
 `[content links]` checks every link (formation enemies, drops, starting gear,
 gifts, chatter speakers, Fellowship pairs, specialty skills, recipe
-specialties), so a broken id fails CI instead
-of a fight. Dialogue that depends on story flags (town talk, barks, the
+specialties, region areas, dressings and passes), so a broken id fails CI
+instead of a fight. Dialogue that depends on story flags (town talk, barks, the
 Swallowed) stays in code for now; a line moved into `data/` keeps its place
 in `script/continuity.md`.
 
@@ -184,7 +186,10 @@ scenes/              main (title), town, world_map, field (the Gates), battle
 scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
                      Graphics (presets), Sfx, AIDialogue (optional Claude lines)
 scripts/town/        Bethabara and its NPCs
-scripts/world/       world map
+scripts/world/       world map host (world_map.gd), the shared height field and
+                     passes (world_terrain.gd), the region streamer
+                     (world_streamer.gd), the region base (region.gd) and one
+                     builder per region in regions/
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
@@ -193,7 +198,8 @@ scripts/data/        content loader, resource scripts (res/), gear, quests, enco
                      chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
-                     the Porter's numbers, townsfolk, shops as .tres files
+                     the Porter's numbers, townsfolk, shops, world map regions
+                     and their dressings as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
@@ -222,3 +228,11 @@ tests/               smoke test, screenshot renderer
   dust until `flags.descended` is set on first entering the Gates. Party
   portraits and HUD faces (`Portraits.portrait(id, act)`) follow the same
   look; townsfolk portraits keep their base colours.
+- The world map streams regions (content scope, Phase 1). Each region owns
+  one 140 m tile (`WorldTerrain.TILE`); its builder's static `shape()` must
+  leave the ground unchanged within 10 m of the tile's edges, and a pass in
+  one region's file needs the same pass on the facing side of its neighbour
+  (the smoke test checks both). Region builders place everything in world
+  coordinates under their own node, and long work goes in separate steps
+  (or in `more`, for steps that need an earlier step's result). Towns and
+  dungeon entrances are still the valley's own `PLACES` in `world_map.gd`.

@@ -56,6 +56,7 @@ func setup(id: String, lead: bool, leader_body: CharacterBody3D = null, slot: in
 	add_to_group("party_walker")
 	sprite.play(PixelArt.FRONT_WALK.slice(0, 1))
 	var lamp := OmniLight3D.new()
+	lamp.name = "Lamp"
 	lamp.light_color = Color(1.0, 0.78, 0.5)
 	lamp.light_energy = 0.6
 	lamp.omni_range = 3.5

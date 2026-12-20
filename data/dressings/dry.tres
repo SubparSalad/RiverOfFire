@@ -1,0 +1,37 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/dressing_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "dry"
+name = "The Dry River"
+sky_top = Color(0.36, 0.27, 0.2, 1)
+sky_horizon = Color(0.64, 0.43, 0.25, 1)
+cloud_lit = Color(0.72, 0.5, 0.32, 1)
+cloud_shade = Color(0.3, 0.24, 0.2, 1)
+cloud_cover = 0.72
+sun_color = Color(1, 0.55, 0.35, 1)
+sun_energy = 0.95
+ambient_energy = 0.5
+fog_color = Color(0.5, 0.4, 0.3, 1)
+fog_density = 0.008
+saturation = 0.75
+meadow_dark = Color(0.25, 0.29, 0.14, 1)
+meadow_light = Color(0.38, 0.38, 0.2, 1)
+meadow_gold = Color(0.5, 0.42, 0.24, 1)
+riverbed = Color(0.46, 0.38, 0.28, 1)
+road = Color(0.5, 0.42, 0.3, 1)
+grass = 0.45
+grass_a = Color(0.36, 0.4, 0.18, 1)
+grass_b = Color(0.5, 0.48, 0.24, 1)
+flowers = 0.01
+scrub_dark = Color(0.27, 0.3, 0.15, 1)
+scrub_light = Color(0.36, 0.36, 0.18, 1)
+dead_trees = 0.35
+water = "dry"
+water_color = Color(0.2, 0.38, 0.45, 0.82)
+locusts = true
+party_lamp = true
+order = 2
+source = "[S] the great river dried up, Rev 16:12, and smoke from the pit darkens the sun, Rev 9:2; the locusts spare the grass and every green thing, Rev 9:4"

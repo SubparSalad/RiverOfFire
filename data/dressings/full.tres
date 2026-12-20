@@ -1,0 +1,37 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/dressing_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "full"
+name = "The full river"
+sky_top = Color(0.24, 0.48, 0.86, 1)
+sky_horizon = Color(0.78, 0.84, 0.86, 1)
+cloud_lit = Color(1, 0.98, 0.94, 1)
+cloud_shade = Color(0.6, 0.66, 0.78, 1)
+cloud_cover = 0.36
+sun_color = Color(1, 0.945, 0.84, 1)
+sun_energy = 1.7
+ambient_energy = 0.85
+fog_color = Color(0.62, 0.72, 0.86, 1)
+fog_density = 0.0035
+saturation = 1.18
+meadow_dark = Color(0.18, 0.36, 0.1, 1)
+meadow_light = Color(0.34, 0.52, 0.16, 1)
+meadow_gold = Color(0.5, 0.52, 0.2, 1)
+riverbed = Color(0.4, 0.42, 0.28, 1)
+road = Color(0.52, 0.44, 0.32, 1)
+grass = 1.25
+grass_a = Color(0.3, 0.52, 0.15, 1)
+grass_b = Color(0.5, 0.64, 0.22, 1)
+flowers = 0.16
+scrub_dark = Color(0.18, 0.34, 0.1, 1)
+scrub_light = Color(0.32, 0.5, 0.15, 1)
+dead_trees = 0.0
+water = "full"
+water_color = Color(0.18, 0.36, 0.42, 0.86)
+locusts = false
+party_lamp = false
+order = 1
+source = "[S] geography: the Euphrates basin green and flowing before it dries (story bible, The surface); the look is the style guide's Prelude, a full river between green banks"

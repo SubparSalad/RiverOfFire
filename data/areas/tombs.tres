@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tombs"
+name = "The Wilderness of Tombs"
+level = 12
+formations = [{"w": 30, "enemies": ["spirit", "spirit"]}, {"w": 22, "enemies": ["spirit", "jackal", "jackal"]}, {"w": 18, "enemies": ["locust", "spirit"]}, {"w": 12, "enemies": ["inquisitor", "spirit"]}, {"w": 8, "enemies": ["spirit", "spirit", "spirit"]}, {"w": 5, "enemies": ["spirit@veteran", "spirit", "locust"]}, {"w": 5, "enemies": ["inquisitor@leader", "spirit", "spirit"], "rare": true}]
+order = 5
+source = "[S] unclean spirits among the tombs, Mark 5:2-13; the formations are [G]"

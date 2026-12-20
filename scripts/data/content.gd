@@ -20,6 +20,8 @@ extends RefCounted
 ##   data/bosses/<id>.tres         BossData   -> loaded by the king's script (boss_gall.gd)
 ##   data/skills/<id>.tres         SkillData  -> skills(), GameState.SKILLS
 ##   data/specialties/<id>.tres    SpecialtyData -> specialties(), GameState.SPECIALTIES
+##   data/regions/<id>.tres        RegionData -> regions(), WorldTerrain.REGIONS
+##   data/dressings/<id>.tres      DressingData -> dressings(), WorldTerrain.DRESSINGS
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -102,6 +104,15 @@ static func skills() -> Dictionary:
 
 static func specialties() -> Dictionary:
 	return table("specialties")
+
+
+## The world map's regions (one grid tile each) and the looks they wear by act.
+static func regions() -> Dictionary:
+	return table("regions")
+
+
+static func dressings() -> Dictionary:
+	return table("dressings")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().

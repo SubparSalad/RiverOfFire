@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/area_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lake_shore"
+name = "The Lake Shore"
+level = 11
+formations = [{"w": 30, "enemies": ["jackal", "jackal"]}, {"w": 22, "enemies": ["locust", "jackal"]}, {"w": 18, "enemies": ["drone", "warder"]}, {"w": 12, "enemies": ["spirit", "spirit"]}, {"w": 8, "enemies": ["warder", "warder", "drone"]}, {"w": 5, "enemies": ["jackal@veteran", "jackal", "jackal"]}, {"w": 5, "enemies": ["warder@leader", "drone", "jackal"], "rare": true}]
+order = 4
+source = "[G] the hills round the Lake"

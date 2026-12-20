@@ -1,13 +1,17 @@
 extends Node3D
-## The world map: the green valley of the Dry River between Bethabara and
-## Harrowmere, the last living country before the descent. Near the crater
-## the meadows burn out to ash and dead trees: the dark showing through.
+## The world map: the Cradle's regions (data/regions/) on one grid, streamed
+## around the party (scripts/world/world_streamer.gd). The slice opens in the
+## valley of the Dry River, the last living country before the descent; the
+## Lake lies through the pass in the north wall and the Wilderness of Tombs
+## through the pass in the east. Each region wears the look its file names
+## for the act (data/dressings/), so the debug room's act picker re-dresses
+## the land in place.
 ##
-## A classic action JRPG overworld: a high camera over a small-scale landscape,
-## the party walking it as a column, places marked by miniature models you
-## walk into. Bethabara sits on its plateau to the south west; the crater
-## where the market fell smokes to the north east; the Concord's sky city
-## hangs on the northern horizon. One band of warders roams the riverbed.
+## A classic action JRPG overworld: a high camera over a small-scale
+## landscape, the party walking it as a column, places marked by miniature
+## models you walk into. The Concord's sky city hangs on the northern
+## horizon. Regular fights are random encounters; Uniques and quest quarry
+## stand on the map.
 
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
 const FieldWalker := preload("res://scripts/field/field_walker.gd")
@@ -21,13 +25,14 @@ const SpriteRig := preload("res://scripts/visual/sprite_rig.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
+const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
+const WorldStreamer := preload("res://scripts/world/world_streamer.gd")
+const DryRiver := preload("res://scripts/world/regions/dry_river.gd")
 
-const HALF := 70.0
-const GRID := 140
-const TOWN_POS := Vector3(-30, 0, 30)
-const CRATER_POS := Vector3(35, 0, -35)
+const TOWN_POS := DryRiver.TOWN_POS
+const CRATER_POS := DryRiver.CRATER_POS
 const ENTER_RADIUS := 6.0
-const START := Vector3(-30, 0, 21)
+const START := DryRiver.START
 
 ## [display name, where, what entering does]
 const PLACES := {
@@ -35,504 +40,205 @@ const PLACES := {
 	"crater": ["Harrowmere Crater", CRATER_POS, "Descend into the crater"],
 }
 
+## Where things are in the valley [G].
+const WOODS_NORTH := DryRiver.WOODS_NORTH
+const TAMSIN_CAMP := DryRiver.TAMSIN_CAMP
+const EWE_POS := DryRiver.EWE_POS
+const PACK_POS := DryRiver.PACK_POS
+const SAFE_RADIUS := 15.0
+
+## The parts of a dressing the sky and light blend between as the party
+## crosses from one region into the next.
+const LOOK_KEYS := ["sky_top", "sky_horizon", "cloud_lit", "cloud_shade", "cloud_cover", "sun_color",
+	"sun_energy", "ambient_energy", "fog_color", "fog_density", "saturation"]
+
 var leader: FieldWalker
 var followers: Array[FieldWalker] = []
 var camera: Camera3D
 var menu: CampMenu
 var enemies: Array[FieldEnemy] = []
+var terrain: WorldTerrain
+var streamer: WorldStreamer
+## The region the leader stands in.
+var region := ""
 
-var _noise := FastNoiseLite.new()
 var _hud: CanvasLayer
+var _title: Label
 var _prompt: Label
 var _place_label: Label
 var _busy := false
 var _time := 0.0
-var _crater_light: OmniLight3D
-var _rng := RandomNumberGenerator.new()
 var _last_pos := Vector3.INF
+var _last_ok := Vector3.INF
+var _env: Environment
+var _sky: ShaderMaterial
+var _sun: DirectionalLight3D
+## The look on screen now, and the one it is blending toward.
+var _look := {}
+var _look_to := {}
 ## Quest and Unique spots: id -> [label, position, prompt]. Rebuilt as quests move.
 var spots := {}
 var _spot_nodes := {}
 
-## Where things are in the valley [G].
-const WOODS_NORTH := Vector3(-6, 0, -50)
-const TAMSIN_CAMP := Vector3(-10, 0, -40)
-const EWE_POS := Vector3(14, 0, -24)
-const PACK_POS := Vector3(44, 0, 8)
-const SAFE_RADIUS := 15.0
-
 
 func _ready() -> void:
 	GameState.location = "world"
-	_rng.seed = 77
-	_noise.seed = 1844
-	_noise.frequency = 0.022
-	_noise.fractal_octaves = 4
-	_build_world()
-	_spawn_party()
+	terrain = WorldTerrain.new(GameState.act)
+	streamer = WorldStreamer.new()
+	streamer.name = "Regions"
+	add_child(streamer)
+	streamer.setup(terrain)
+	_build_sky()
+	var at := _spawn_point()
+	region = terrain.region_at(at.x, at.z)
+	streamer.build_now(region)
+	streamer.update(at)
+	_spawn_party(at)
 	_spawn_enemies()
 	_build_hud()
 	menu = CampMenu.new()
 	add_child(menu)
+	_show_look(terrain.dressing_of(region), true)
 	_place_camera(true)
-	GameState.area_banner("Valley of the Dry River")
+	GameState.area_banner(region_name())
 
 
-# --- terrain ----------------------------------------------------------------------
+## Where the party starts: where it left the map, or Bethabara's gate if
+## that spot is not open in this act.
+func _spawn_point() -> Vector3:
+	var at := GameState.world_pos if GameState.world_pos != Vector3.ZERO else START
+	if not terrain.walkable(at.x, at.z):
+		at = START
+	return at
 
-## Course of the dry river, as x for a given z.
-static func river_x(z: float) -> float:
-	return 6.0 + sin(z * 0.045) * 16.0 + sin(z * 0.11 + 1.3) * 4.0
+
+func region_name() -> String:
+	return WorldTerrain.REGIONS[region]["name"] if WorldTerrain.REGIONS.has(region) else ""
 
 
+# --- terrain and the look ---------------------------------------------------------------
+
+## Ground height anywhere on the map, built or not.
 func height(x: float, z: float) -> float:
-	var h := _noise.get_noise_2d(x, z) * 3.2 + 0.8
-	# The riverbed: a broad cut with a flat sandy floor.
-	var rd := absf(x - river_x(z))
-	h -= 2.2 * (1.0 - smoothstep(2.5, 8.0, rd))
-	# Bethabara's plateau.
-	var td := Vector2(x - TOWN_POS.x, z - TOWN_POS.z).length()
-	h = lerpf(1.2, h, smoothstep(9.0, 16.0, td))
-	# The crater: a raised rim around a sunken bowl.
-	var cd := Vector2(x - CRATER_POS.x, z - CRATER_POS.z).length()
-	h += 3.2 * exp(-pow((cd - 9.0) / 3.5, 2.0))
-	h -= 4.5 * (1.0 - smoothstep(0.0, 8.0, cd))
-	# Mountains at the edge of the map keep the party in.
-	var edge := maxf(absf(x), absf(z))
-	h += pow(maxf(edge - 52.0, 0.0), 1.5) * 0.9
-	return h
-
-
-## Terrain colour at a point: meadow greens, pale shingle along the stream,
-## the worn pilgrim road, rocky slopes, and the dead, burnt ground around
-## the crater where the dark has broken through.
-func _ground_color(x: float, z: float, h: float) -> Color:
-	var n := _noise.get_noise_2d(x * 3.0 + 50.0, z * 3.0) * 0.5 + 0.5
-	var c := Color(0.22, 0.36, 0.12).lerp(Color(0.4, 0.5, 0.18), n)
-	# Meadow patches: golden grass on the rises.
-	c = c.lerp(Color(0.55, 0.5, 0.22), smoothstep(0.62, 0.85, n) * 0.5)
-	var rd := absf(x - river_x(z))
-	c = c.lerp(Color(0.56, 0.52, 0.42), 1.0 - smoothstep(1.5, 3.8, rd))
-	c = c.lerp(Color(0.52, 0.44, 0.32), (1.0 - smoothstep(0.8, 1.8, _road_dist(Vector3(x, 0, z)))) * 0.75)
-	c = c.lerp(Color(0.42, 0.38, 0.32), smoothstep(5.0, 14.0, h))
-	var cd := Vector2(x - CRATER_POS.x, z - CRATER_POS.z).length()
-	c = c.lerp(Color(0.24, 0.2, 0.14), 1.0 - smoothstep(14.0, 24.0, cd))
-	c = c.lerp(Color(0.1, 0.08, 0.08), 1.0 - smoothstep(8.0, 15.0, cd))
-	c = c.lerp(Color(0.55, 0.16, 0.06), 1.0 - smoothstep(3.0, 7.0, cd))
-	return c
-
-
-func _build_terrain() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var step := HALF * 2.0 / GRID
-	var verts := PackedVector3Array()
-	var cols := PackedColorArray()
-	for j in GRID + 1:
-		for i in GRID + 1:
-			var x := -HALF + i * step
-			var z := -HALF + j * step
-			var h := height(x, z)
-			verts.append(Vector3(x, h, z))
-			cols.append(_ground_color(x, z, h))
-	for j in GRID:
-		for i in GRID:
-			var k := j * (GRID + 1) + i
-			for idx: int in [k, k + 1, k + GRID + 1, k + 1, k + GRID + 2, k + GRID + 1]:
-				st.set_color(cols[idx])
-				st.set_uv(Vector2(verts[idx].x, verts[idx].z) * 0.25)
-				st.add_vertex(verts[idx])
-	st.generate_normals()
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.92
-	var tex := NoiseTexture2D.new()
-	tex.seamless = true
-	tex.width = 256
-	tex.height = 256
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.04
-	fn.fractal_octaves = 5
-	tex.noise = fn
-	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 1.0])
-	grad.colors = PackedColorArray([Color(0.62, 0.6, 0.58), Color(1.15, 1.1, 1.05)])
-	tex.color_ramp = grad
-	mat.albedo_texture = tex
-	var nt := NoiseTexture2D.new()
-	nt.seamless = true
-	nt.as_normal_map = true
-	nt.bump_strength = 6.0
-	nt.width = 256
-	nt.height = 256
-	nt.noise = fn
-	mat.normal_enabled = true
-	mat.normal_texture = nt
-	mat.normal_scale = 0.8
-	mesh.material_override = mat
-	add_child(mesh)
-
-
-# --- world -----------------------------------------------------------------------
-
-func _build_world() -> void:
-	add_child(EnvBuilder.make_environment("world"))
-	var sun := EnvBuilder.sun(self, 1.5, Color(1.0, 0.86, 0.66))
-	sun.rotation_degrees = Vector3(-52, 140, 0)
-	_build_terrain()
-	_stream()
-	_bethabara_model()
-	_crater_model()
-	Town._sky_city(self, Vector3(-10, 34, -105), 0.9)
-	_scatter()
+	return terrain.height(x, z)
 
 
 func _y(p: Vector3) -> Vector3:
 	return Vector3(p.x, height(p.x, p.z), p.z)
 
 
-func _bethabara_model() -> void:
-	var root := Node3D.new()
-	root.position = _y(TOWN_POS)
-	add_child(root)
-	# Ring wall with a north gate gap.
-	var r := 5.5
-	for i in 18:
-		var a := TAU * i / 18.0
-		if absf(wrapf(a - PI * 1.5, -PI, PI)) < 0.25:
-			continue
-		var p := Vector3(cos(a) * r, 0, sin(a) * r)
-		EnvBuilder.box(root, Vector3(2.0, 1.1, 0.5), p + Vector3(0, 0.55, 0), "ashlar", false, -a + PI * 0.5)
-	for side: float in [-1.0, 1.0]:
-		EnvBuilder.box(root, Vector3(0.8, 1.9, 0.8), Vector3(side * 1.2, 0.95, -r), "ashlar")
-	# Houses with roofs.
-	var spots := [Vector3(-2.4, 0, -1.6), Vector3(2.0, 0, -2.4), Vector3(-2.8, 0, 2.0), Vector3(2.6, 0, 1.6),
-		Vector3(0.2, 0, 3.4), Vector3(-0.5, 0, -3.4)]
-	for s: Vector3 in spots:
-		var w := _rng.randf_range(1.2, 1.8)
-		var d := _rng.randf_range(1.1, 1.5)
-		EnvBuilder.box(root, Vector3(w, 0.9, d), s + Vector3(0, 0.45, 0), "plaster")
-		EnvBuilder.box(root, Vector3(w + 0.25, 0.4, d + 0.25), s + Vector3(0, 1.1, 0), "shingles")
-		var win := EnvBuilder.box(root, Vector3(0.24, 0.24, 0.05), s + Vector3(0, 0.5, d * 0.5 + 0.03), "window")
-		win.name = "Window"
-	# Chapel and bell tower.
-	EnvBuilder.box(root, Vector3(1.6, 1.3, 2.5), Vector3(0.4, 0.65, 0.2), "ashlar")
-	EnvBuilder.box(root, Vector3(0.75, 2.7, 0.75), Vector3(0.4, 1.35, -1.3), "ashlar")
-	EnvBuilder.box(root, Vector3(0.9, 0.45, 0.9), Vector3(0.4, 2.9, -1.3), "shingles")
-	var glow := EnvBuilder.fire_light(root, Vector3(0, 3.0, 0), 2.2, 14.0, false)
-	glow.light_color = Color(1.0, 0.65, 0.35)
-	_marker(root, "Bethabara", 4.5)
+## The sky, the sun and the sky city stay; the regions come and go below.
+func _build_sky() -> void:
+	var we := EnvBuilder.make_environment("world")
+	add_child(we)
+	_env = we.environment
+	_sky = _env.sky.sky_material as ShaderMaterial
+	_sun = EnvBuilder.sun(self, 1.5, Color(1.0, 0.86, 0.66))
+	_sun.rotation_degrees = Vector3(-52, 140, 0)
+	Town._sky_city(self, Vector3(-10, 34, -105), 0.9)
 
 
-func _crater_model() -> void:
-	var root := Node3D.new()
-	root.position = _y(CRATER_POS)
-	add_child(root)
-	var lava := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 4.5
-	disc.bottom_radius = 4.5
-	disc.height = 0.1
-	lava.mesh = disc
-	lava.material_override = EnvBuilder.lava_material()
-	lava.position = Vector3(0, 0.25, 0)
-	root.add_child(lava)
-	for i in 16:
-		var a := TAU * i / 16.0 + _rng.randf() * 0.3
-		var p := CRATER_POS + Vector3(cos(a), 0, sin(a)) * _rng.randf_range(8.0, 10.5)
-		EnvBuilder.rock(self, _y(p) + Vector3(0, -0.2, 0), _rng.randf_range(0.5, 0.9), _rng, false, 0.5)
-	# The Concord drilling rig on the rim.
-	var rig := Node3D.new()
-	rig.position = Vector3(-6.5, 0, 6.5) + Vector3(0, height(CRATER_POS.x - 6.5, CRATER_POS.z + 6.5) - root.position.y, 0)
-	root.add_child(rig)
-	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var leg := EnvBuilder.box(rig, Vector3(0.18, 4.5, 0.18), Vector3(c.x * 0.8, 2.25, c.y * 0.8), "iron")
-		leg.rotation.x = -c.y * 0.08
-		leg.rotation.z = c.x * 0.08
-	for y: float in [1.5, 3.0]:
-		EnvBuilder.box(rig, Vector3(1.8, 0.12, 0.12), Vector3(0, y, 0.75), "rig")
-		EnvBuilder.box(rig, Vector3(1.8, 0.12, 0.12), Vector3(0, y, -0.75), "rig")
-	var bulb := EnvBuilder.box(rig, Vector3(0.3, 0.3, 0.3), Vector3(0, 4.7, 0), "warning")
-	bulb.name = "Warning"
-	add_child(EnvBuilder.smoke(root.position + Vector3(0, 1.5, 0), Vector3(3.5, 1.0, 3.5), 40,
-		Color(0.2, 0.17, 0.16, 0.45), 3.5))
-	add_child(EnvBuilder.embers(root.position + Vector3(0, 1.0, 0), Vector3(4.0, 1.0, 4.0), 60))
-	_crater_light = EnvBuilder.fire_light(root, Vector3(0, 3.0, 0), 4.0, 24.0, false)
-	_crater_light.light_color = Color(1.0, 0.35, 0.12)
-	_marker(root, "Harrowmere Crater", 7.0)
+## Show a dressing's sky and light: at once, or blending over a second or two.
+func _show_look(look: Dictionary, snap: bool) -> void:
+	_look_to = {}
+	for k: String in LOOK_KEYS:
+		if look.has(k):
+			_look_to[k] = look[k]
+	if snap or _look.is_empty():
+		_look = _look_to.duplicate()
+		_set_look(_look)
+	var lamp: bool = look.get("party_lamp", true)
+	for w: Node in _walkers().values():
+		var l := w.get_node_or_null("Lamp")
+		if l != null:
+			(l as Node3D).visible = lamp
 
 
-func _marker(parent: Node3D, text: String, y: float) -> void:
-	var l := Label3D.new()
-	l.text = text
-	l.font = UiTheme.font("bold")
-	l.font_size = 96
-	l.pixel_size = 0.012
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.modulate = UiTheme.GOLD
-	l.outline_modulate = Color(0.05, 0.02, 0.02, 0.9)
-	l.outline_size = 24
-	l.no_depth_test = true
-	l.position = Vector3(0, y, 0)
-	parent.add_child(l)
-
-
-## Mesas on the horizon, boulder clusters, dry scrub, dead trees, the old
-## pilgrim road with its waystones and fallen columns, and a mountain wall.
-const MESAS := [Vector3(-46, 0, -38), Vector3(-20, 0, -50), Vector3(48, 0, 18), Vector3(22, 0, 46),
-	Vector3(-50, 0, 4), Vector3(10, 0, -55)]
-
-func _clear(p: Vector3, pad: float = 0.0) -> bool:
-	return p.distance_to(TOWN_POS) > 11.0 + pad and p.distance_to(CRATER_POS) > 13.0 + pad \
-		and p.distance_to(START) > 5.0 + pad and absf(p.x - river_x(p.z)) > 3.5 + pad and _road_dist(p) > 2.5 + pad
-
-
-func _road_dist(p: Vector3) -> float:
-	var a := Vector2(TOWN_POS.x, TOWN_POS.z - 9.0)
-	var b := Vector2(CRATER_POS.x - 8.0, CRATER_POS.z + 8.0)
-	var q := Vector2(p.x, p.z)
-	var t := clampf((q - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
-	return (q - (a + (b - a) * t)).length()
-
-
-func _scatter() -> void:
-	for m: Vector3 in MESAS:
-		EnvBuilder.mesa(self, _y(m) + Vector3(0, -0.5, 0), _rng.randf_range(4.0, 6.5), _rng.randf_range(7.0, 12.0), _rng)
-	# Mountain wall at the map's edge.
-	var e := 60.0
-	for side: Array in [[Vector3(-e, 0, -e), Vector3(e, 0, -e)], [Vector3(e, 0, -e), Vector3(e, 0, e)],
-			[Vector3(e, 0, e), Vector3(-e, 0, e)], [Vector3(-e, 0, e), Vector3(-e, 0, -e)]]:
-		EnvBuilder.cliff(self, _y(side[0]), _y(side[1]), 14.0, _rng, 0.0, "sand")
-	# Boulder clusters.
-	var placed := 0
-	while placed < 26:
-		var c := Vector3(_rng.randf_range(-52, 52), 0, _rng.randf_range(-52, 52))
-		if not _clear(c, 1.0):
-			continue
-		placed += 1
-		for k in _rng.randi_range(2, 4):
-			var p := c + Vector3(_rng.randf_range(-1.6, 1.6), 0, _rng.randf_range(-1.6, 1.6))
-			EnvBuilder.rock(self, _y(p) + Vector3(0, -0.1, 0), _rng.randf_range(0.35, 0.9) * (1.6 if k == 0 else 1.0),
-				_rng, k == 0, 0.0, "sand")
-	# Trees: willows and oaks along the stream, olive groves on the slopes,
-	# and only dead snags near the crater where the dark has reached.
-	for i in 46:
-		var z := _rng.randf_range(-52, 52)
-		var p := Vector3(river_x(z) + (1.0 if i % 2 == 0 else -1.0) * _rng.randf_range(4.0, 9.0), 0, z)
-		if not _clear(p):
-			continue
-		if p.distance_to(CRATER_POS) < 24.0:
-			_dead_tree(_y(p))
+func _blend_look(delta: float) -> void:
+	if _look_to.is_empty() or _look == _look_to:
+		return
+	var t := clampf(delta * 1.5, 0.0, 1.0)
+	for k: String in _look_to:
+		var from: Variant = _look.get(k, _look_to[k])
+		if from is Color:
+			_look[k] = (from as Color).lerp(_look_to[k], t)
 		else:
-			EnvBuilder.tree(self, _y(p) + Vector3(0, -0.1, 0), _rng.randf_range(3.0, 4.6), _rng, "oak", true)
-	for g: Vector3 in [Vector3(-38, 0, 40), Vector3(-12, 0, 44), Vector3(-44, 0, -16), Vector3(30, 0, 30)]:
-		for k in 7:
-			var p := g + Vector3(float(k % 3) * 3.2 - 3.2, 0, float(k / 3) * 3.2 - 3.2) + Vector3(_rng.randf_range(-0.6, 0.6), 0, _rng.randf_range(-0.6, 0.6))
-			if _clear(p):
-				EnvBuilder.tree(self, _y(p), _rng.randf_range(2.2, 3.0), _rng, "olive", true)
-	for i in 14:
-		var p := Vector3(_rng.randf_range(-50, 50), 0, _rng.randf_range(-50, 50))
-		if _clear(p, 1.0) and p.distance_to(CRATER_POS) > 22.0:
-			EnvBuilder.tree(self, _y(p), _rng.randf_range(4.0, 5.0), _rng, "cypress", true)
-	_woods()
-	_scrub()
-	_meadow()
-	# The pilgrim road: waystones and fallen columns.
-	var a := Vector3(TOWN_POS.x, 0, TOWN_POS.z - 9.0)
-	var b := Vector3(CRATER_POS.x - 8.0, 0, CRATER_POS.z + 8.0)
-	for t: float in [0.3, 0.55, 0.8]:
-		_waystone(_y(a.lerp(b, t) + Vector3(2.2, 0, 0.8)))
-	for t: float in [0.18, 0.42, 0.68]:
-		var p := a.lerp(b, t) + Vector3(-2.4, 0, -1.0)
-		var col := EnvBuilder.pillar(self, _y(p) + Vector3(0, -0.1, 0), 6.0, "ashlar", true)
-		col.scale = Vector3.ONE * 0.45
-		col.rotation.y = _rng.randf() * TAU
-		var drum := EnvBuilder.cylinder(self, 0.27, 0.27, 1.6, _y(p + Vector3(1.3, 0, 0.6)) + Vector3(0, 0.25, 0), "ashlar", 8)
-		drum.rotation = Vector3(0, _rng.randf() * TAU, PI * 0.5)
+			var f: float = from
+			_look[k] = lerpf(f, float(_look_to[k]), t)
+		if (_look[k] is float and absf(float(_look[k]) - float(_look_to[k])) < 0.0005) or \
+				(_look[k] is Color and (_look[k] as Color).is_equal_approx(_look_to[k])):
+			_look[k] = _look_to[k]
+	_set_look(_look)
 
 
-## Waist-high obelisk with a faint rune glow at its crown.
-func _waystone(at: Vector3) -> void:
-	EnvBuilder.box(self, Vector3(1.1, 0.25, 1.1), at + Vector3(0, 0.12, 0), "dark_ashlar")
-	var shaft := EnvBuilder.cylinder(self, 0.16, 0.34, 1.9, at + Vector3(0, 1.2, 0), "dark_ashlar", 4)
-	shaft.rotation.y = PI * 0.25
-	var cap := EnvBuilder.cylinder(self, 0.0, 0.18, 0.3, at + Vector3(0, 2.3, 0), "waystone", 4)
-	cap.rotation.y = PI * 0.25
-	var glow := OmniLight3D.new()
-	glow.light_color = Color(0.7, 0.85, 1.0)
-	glow.light_energy = 0.6
-	glow.omni_range = 4.0
-	glow.position = at + Vector3(0, 2.4, 0)
-	add_child(glow)
-	EnvBuilder.solid(self, Vector3(0.8, 3.0, 0.8), at + Vector3(0, 1.5, 0))
+func _set_look(l: Dictionary) -> void:
+	for pair: Array in [["sky_top", "top_color"], ["sky_horizon", "horizon_color"], ["cloud_lit", "cloud_lit"],
+			["cloud_shade", "cloud_shade"], ["cloud_cover", "cloud_cover"]]:
+		if l.has(pair[0]) and _sky != null:
+			_sky.set_shader_parameter(pair[1], l[pair[0]])
+	if l.has("sun_color"):
+		_sun.light_color = l["sun_color"]
+	if l.has("sun_energy"):
+		_sun.light_energy = l["sun_energy"]
+	if l.has("ambient_energy"):
+		_env.ambient_light_energy = l["ambient_energy"]
+	if l.has("fog_color"):
+		_env.fog_light_color = l["fog_color"]
+	if l.has("fog_density"):
+		# make_environment thickens the plain fog when volumetric fog is off.
+		_env.fog_density = float(l["fog_density"]) * (1.0 if _env.volumetric_fog_enabled else 1.6)
+	if l.has("saturation"):
+		_env.adjustment_saturation = l["saturation"]
 
 
-## Dry scrub: a few hundred low, dusty bushes in one MultiMesh.
-func _scrub() -> void:
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.35
-	mesh.height = 0.45
-	mesh.radial_segments = 6
-	mesh.rings = 3
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.25, 0.36, 0.13)
-	mat.roughness = 1.0
-	mesh.material = mat
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = mesh
-	var xf: Array[Transform3D] = []
-	var cols: Array[Color] = []
-	var tries := 0
-	while xf.size() < 260 and tries < 4000:
-		tries += 1
-		var p := Vector3(_rng.randf_range(-54, 54), 0, _rng.randf_range(-54, 54))
-		if not _clear(p, -2.0) or _noise.get_noise_2d(p.x * 2.0, p.z * 2.0) < -0.05:
-			continue
-		var s := _rng.randf_range(0.6, 1.5)
-		var basis := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * _rng.randf_range(0.6, 1.0), s))
-		xf.append(Transform3D(basis, _y(p) + Vector3(0, 0.08, 0)))
-		var near_crater := p.distance_to(CRATER_POS) < 22.0
-		cols.append(Color(0.3, 0.28, 0.2) if near_crater else Color(0.22, 0.34, 0.12).lerp(Color(0.36, 0.46, 0.16), _rng.randf()))
-	mm.instance_count = xf.size()
-	for i in xf.size():
-		mm.set_instance_transform(i, xf[i])
-		mm.set_instance_color(i, cols[i])
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	add_child(mmi)
+## The leader crossed into another region: its name, its look.
+func _enter_region(id: String) -> void:
+	region = id
+	if _title != null:
+		_title.text = region_name()
+	GameState.area_banner(region_name())
+	_show_look(terrain.dressing_of(id), false)
 
 
-## Grass tufts and wildflowers across the meadows, in drifts that follow a
-## noise field. The grass yellows and thins toward the crater, where the dark
-## has reached, and there is none on the burnt ground.
-func _meadow() -> void:
-	var lush := PackedVector3Array()
-	var dry := PackedVector3Array()
-	var tries := 0
-	while lush.size() + dry.size() < 18000 and tries < 90000:
-		tries += 1
-		var p := Vector3(_rng.randf_range(-56, 56), 0, _rng.randf_range(-56, 56))
-		var dc := p.distance_to(CRATER_POS)
-		if dc < 17.0 or absf(p.x - river_x(p.z)) < 2.2 or _road_dist(p) < 1.1:
-			continue
-		if p.distance_to(TOWN_POS) < 6.0 or height(p.x, p.z) > 4.5:
-			continue
-		# Drifts: dense in the hollows of the noise, sparse on the crowns.
-		var n := _noise.get_noise_2d(p.x * 1.3, p.z * 1.3)
-		if _rng.randf() > clampf(0.75 + n * 1.4, 0.15, 1.0):
-			continue
-		if dc < 30.0 and _rng.randf() > (dc - 17.0) / 13.0:
-			continue
-		if dc < 34.0:
-			dry.append(_y(p))
-		else:
-			lush.append(_y(p))
-	EnvBuilder.grass(self, lush, _rng, 0.09)
-	EnvBuilder.grass(self, dry, _rng, 0.0, Color(0.42, 0.42, 0.2), Color(0.6, 0.52, 0.28))
+## The act changed (the debug room): dress every region again for it.
+func redress() -> void:
+	terrain = WorldTerrain.new(GameState.act)
+	streamer.clear()
+	streamer.setup(terrain)
+	if not terrain.walkable(leader.position.x, leader.position.z):
+		leader.position = _y(START)
+		leader.seed_trail(Vector3(0, 0, 1))
+	_last_ok = leader.position
+	region = terrain.region_at(leader.position.x, leader.position.z)
+	streamer.build_now(region)
+	streamer.update(leader.position)
+	if _title != null:
+		_title.text = region_name()
+	_show_look(terrain.dressing_of(region), true)
 
 
-## Copses of oak in the far corners of the valley and river shingle.
-func _woods() -> void:
-	for c: Vector3 in [Vector3(-48, 0, -44), Vector3(-50, 0, 6), Vector3(8, 0, 50), Vector3(48, 0, 46), Vector3(-6, 0, -50)]:
-		for k in 9:
-			var p := c + Vector3(_rng.randf_range(-7, 7), 0, _rng.randf_range(-7, 7))
-			if _clear(p, 0.5) and p.distance_to(CRATER_POS) > 26.0:
-				EnvBuilder.tree(self, _y(p) + Vector3(0, -0.1, 0), _rng.randf_range(3.4, 5.2), _rng,
-					"oak" if k % 4 != 0 else "cypress", true)
-	# Shingle: small pale stones along both banks of the stream.
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.16
-	mesh.height = 0.14
-	mesh.radial_segments = 6
-	mesh.rings = 3
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	var n := int(700 * Graphics.clutter_density())
-	mm.instance_count = n
-	for i in n:
-		var z := _rng.randf_range(-56, 56)
-		var side := -1.0 if _rng.randf() < 0.5 else 1.0
-		var p := Vector3(river_x(z) + side * _rng.randf_range(1.8, 4.5), 0, z)
-		var s := _rng.randf_range(0.6, 2.2)
-		var b := Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3(s, s * _rng.randf_range(0.6, 1.0), s * _rng.randf_range(0.8, 1.3)))
-		mm.set_instance_transform(i, Transform3D(b, _y(p) + Vector3(0, 0.02, 0)))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = EnvBuilder.rock_material(0.0, 2.0, "sand")
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mmi)
-
-
-## The stream: a ribbon of water down the middle of the riverbed.
-func _stream() -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var z := -HALF
-	var prev_l := Vector3.ZERO
-	var prev_r := Vector3.ZERO
-	var first := true
-	while z <= HALF:
-		var cx := river_x(z)
-		var y := maxf(height(cx, z), height(cx - 1.5, z)) + 0.4
-		var half_w := 2.3 + sin(z * 0.17) * 0.5
-		var l := Vector3(cx - half_w, y, z)
-		var r := Vector3(cx + half_w, y, z)
-		if not first:
-			for v: Vector3 in [prev_l, prev_r, r, prev_l, r, l]:
-				st.set_uv(Vector2(v.x, v.z) * 0.15)
-				st.set_normal(Vector3.UP)
-				st.add_vertex(v)
-		prev_l = l
-		prev_r = r
-		first = false
-		z += 1.5
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.2, 0.38, 0.45, 0.82)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.06
-	m.metallic = 0.2
-	var nt := NoiseTexture2D.new()
-	nt.seamless = true
-	nt.as_normal_map = true
-	nt.bump_strength = 4.0
-	var fn := FastNoiseLite.new()
-	fn.frequency = 0.08
-	nt.noise = fn
-	m.normal_enabled = true
-	m.normal_texture = nt
-	m.normal_scale = 0.5
-	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-
-
-func _dead_tree(at: Vector3) -> void:
-	var root := Node3D.new()
-	root.position = at
-	root.rotation.y = _rng.randf() * TAU
-	add_child(root)
-	var h := _rng.randf_range(2.0, 3.4)
-	EnvBuilder.cylinder(root, 0.07, 0.16, h, Vector3(0, h * 0.5, 0), "wood", 6)
-	for k in 3:
-		var br := EnvBuilder.cylinder(root, 0.02, 0.06, h * 0.45, Vector3(0, h * (0.55 + k * 0.12), 0), "wood", 5)
-		br.rotation = Vector3(0, k * 2.1, 0.8 + k * 0.2)
-		br.position += br.basis.y * h * 0.2
+## Keep the leader inside the open land: off the mountain walls except
+## through a pass. Slides along a wall rather than stopping dead.
+func _keep_on_land() -> void:
+	var p := leader.position
+	if terrain.walkable(p.x, p.z):
+		_last_ok = p
+		return
+	if _last_ok == Vector3.INF:
+		return
+	if terrain.walkable(p.x, _last_ok.z):
+		leader.position.z = _last_ok.z
+	elif terrain.walkable(_last_ok.x, p.z):
+		leader.position.x = _last_ok.x
+	else:
+		leader.position.x = _last_ok.x
+		leader.position.z = _last_ok.z
+	leader.position.y = height(leader.position.x, leader.position.z)
 
 
 # --- party and enemies -------------------------------------------------------------
 
-func _spawn_party() -> void:
-	var at := GameState.world_pos if GameState.world_pos != Vector3.ZERO else START
+func _spawn_party(at: Vector3) -> void:
 	leader = FieldWalker.new()
 	leader.name = "Leader"
 	leader.height_fn = height
@@ -621,23 +327,28 @@ func _on_enemy_touched(encounter: String) -> void:
 
 # --- random encounters --------------------------------------------------------------
 
-## Which encounter table applies here.
+## Which encounter table applies here: the crater's edge, or the region's own.
 func area_at(p: Vector3) -> String:
-	return "crater_rim" if p.distance_to(CRATER_POS) < 26.0 else "valley"
+	if p.distance_to(CRATER_POS) < 26.0:
+		return "crater_rim"
+	var id := terrain.region_at(p.x, p.z)
+	return WorldTerrain.REGIONS[id]["area"] if id != "" else "valley"
 
 
 ## Terrain for the encounter rate (content scope: roads 0.5x, open 1x,
 ## forests and riverbeds 1.25x). Bethabara's surroundings are safe.
 func terrain_at(p: Vector3) -> String:
-	if p.distance_to(TOWN_POS) < SAFE_RADIUS:
+	var valley := terrain.region_at(p.x, p.z) == "dry_river"
+	if valley and p.distance_to(TOWN_POS) < SAFE_RADIUS:
 		return "safe"
-	if _road_dist(p) < 2.0:
+	if valley and DryRiver.road_dist(p) < 2.0:
 		return "road"
-	if absf(p.x - river_x(p.z)) < 6.0:
+	if absf(p.x - WorldTerrain.river_x(p.z)) < 6.0 and WorldTerrain.river_strength(p.z) > 0.5:
 		return "riverbed"
-	for c: Vector3 in [Vector3(-48, 0, -44), Vector3(-50, 0, 6), Vector3(8, 0, 50), Vector3(48, 0, 46), WOODS_NORTH]:
-		if p.distance_to(c) < 10.0:
-			return "forest"
+	if valley:
+		for c: Vector3 in DryRiver.WOODS:
+			if p.distance_to(c) < 10.0:
+				return "forest"
 	return "open"
 
 
@@ -766,11 +477,15 @@ func _tamsin_talk() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if GameState.act != terrain.act and not _busy and GameState.can_interact():
+		redress()
+	_keep_on_land()
+	streamer.update(leader.position)
+	var here := terrain.region_at(leader.position.x, leader.position.z)
+	if here != "" and here != region:
+		_enter_region(here)
+	_blend_look(delta)
 	_place_camera(false)
-	if _crater_light:
-		_crater_light.light_energy = 4.0 + sin(_time * 3.1) * 0.6 + sin(_time * 7.7) * 0.3
-	leader.position.x = clampf(leader.position.x, -54.0, 54.0)
-	leader.position.z = clampf(leader.position.z, -54.0, 54.0)
 	for e in enemies:
 		if is_instance_valid(e):
 			e.position.y = height(e.position.x, e.position.z)
@@ -844,10 +559,14 @@ func enter(id: String) -> void:
 
 # --- HUD ----------------------------------------------------------------------------
 
-## Minimap markers: Bethabara and the crater, quest spots, and anything
-## standing in the valley that wants a word (Uniques, the pack leader).
+## Minimap markers: Bethabara and the crater, the passes out of the
+## region, quest spots, and anything standing on the map that wants a word
+## (Uniques, the pack leader).
 func _minimap_markers() -> Array:
 	var out: Array = [[TOWN_POS, Color(0.55, 0.8, 0.95), "door"], [CRATER_POS, Color(0.93, 0.45, 0.2), "door"]]
+	if region != "":
+		for p: Array in terrain.passes_of(region):
+			out.append([p[0], UiTheme.PARCHMENT, "door"])
 	for id: String in spots:
 		out.append([spots[id][1], UiTheme.GOLD, "star"])
 	for e in enemies:
@@ -861,9 +580,9 @@ func _build_hud() -> void:
 	_hud.layer = 5
 	add_child(_hud)
 	_hud.add_child(UiTheme.vignette())
-	var title := UiTheme.label("Valley of the Dry River", 30, UiTheme.GOLD, "bold")
-	title.position = Vector2(36, 24)
-	_hud.add_child(title)
+	_title = UiTheme.label(region_name(), 30, UiTheme.GOLD, "bold")
+	_title.position = Vector2(36, 24)
+	_hud.add_child(_title)
 	_hud.add_child(GameState.objective_label())
 	_place_label = UiTheme.label("", 36, UiTheme.PARCHMENT, "bold")
 	_place_label.anchor_left = 0.0

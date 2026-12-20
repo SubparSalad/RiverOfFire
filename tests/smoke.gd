@@ -11,6 +11,8 @@ const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
 const TownScript := preload("res://scripts/town/town.gd")
 const WorldScript := preload("res://scripts/world/world_map.gd")
+const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
+const WorldStreamer := preload("res://scripts/world/world_streamer.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
@@ -46,6 +48,12 @@ const SCRIPTS := [
 	"res://scripts/town/town.gd",
 	"res://scripts/town/npc.gd",
 	"res://scripts/world/world_map.gd",
+	"res://scripts/world/world_terrain.gd",
+	"res://scripts/world/world_streamer.gd",
+	"res://scripts/world/region.gd",
+	"res://scripts/world/regions/dry_river.gd",
+	"res://scripts/world/regions/lake.gd",
+	"res://scripts/world/regions/tombs.gd",
 	"res://scripts/data/gear.gd",
 	"res://scripts/data/quests.gd",
 	"res://scripts/data/encounters.gd",
@@ -71,6 +79,8 @@ const SCRIPTS := [
 	"res://scripts/data/res/boss_data.gd",
 	"res://scripts/data/res/skill_data.gd",
 	"res://scripts/data/res/specialty_data.gd",
+	"res://scripts/data/res/region_data.gd",
+	"res://scripts/data/res/dressing_data.gd",
 	"res://scripts/ui/flame_cursor.gd",
 ]
 
@@ -100,6 +110,7 @@ func _ready() -> void:
 	await _test_town()
 	await _test_recruit_fellowship()
 	await _test_world_map()
+	await _test_world_streaming()
 	await _test_field()
 	_test_gear_and_crafting()
 	_test_skills()
@@ -166,7 +177,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 101 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 110 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -221,7 +232,9 @@ func _test_content() -> void:
 	const Encounters := preload("res://scripts/data/encounters.gd")
 	var orders2 := {
 		"enemies": [EnemyFighter.KINDS.keys(), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder"]],
-		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates"]],
+		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates", "lake_shore", "tombs"]],
+		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
+		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
 		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
 		"chatter places": [ChatterData.PARTY.keys(), ["town", "world", "gates"]],
@@ -387,6 +400,37 @@ func _test_content_links() -> void:
 		if not ["hp", "atk", "def", "faith", "speed", ""].has(GameState.SKILLS[sid]["stat"]):
 			bad.append("skill %s raises an unknown stat" % sid)
 	check(bad.is_empty(), "every specialty needs known skills, every recipe a known specialty and level, every member known skills (bad: %s)" % [bad])
+	bad.clear()
+	var tiles := {}
+	const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
+	for id: String in WorldTerrain.REGIONS:
+		var r: Dictionary = WorldTerrain.REGIONS[id]
+		if not Encounters.AREAS.has(r["area"]) or not WorldTerrain.BUILDERS.has(r["builder"]):
+			bad.append("%s: area or builder" % id)
+		if (r["dressings"] as Array).size() != 5 or (r["dressings"] as Array).any(func(x: String) -> bool: return not WorldTerrain.DRESSINGS.has(x)):
+			bad.append("%s: needs a known dressing for each of the 5 acts" % id)
+		if tiles.has(r["tile"]):
+			bad.append("%s: shares tile %s" % [id, r["tile"]])
+		tiles[r["tile"]] = id
+	for id: String in WorldTerrain.REGIONS:
+		var r: Dictionary = WorldTerrain.REGIONS[id]
+		for p: Dictionary in r["passes"]:
+			var side: String = p.get("side", "")
+			var beyond: String = tiles.get((r["tile"] as Vector2i) + WorldTerrain.side_dir(side), "")
+			var at := float(p.get("at", 999.0))
+			var width := float(p.get("width", 0.0))
+			# A pass stays clear of the tile's corners, where two walls meet.
+			if beyond == "" or absf(at) + width + WorldTerrain.SHOULDER > 50.0 or width < 3.0:
+				bad.append("%s: pass %s" % [id, p])
+				continue
+			var back := 0
+			for q: Dictionary in WorldTerrain.REGIONS[beyond]["passes"]:
+				if q.get("side", "") == OPPOSITE.get(side, "") and is_equal_approx(float(q.get("at", 0.0)), at) \
+						and is_equal_approx(float(q.get("width", 0.0)), width):
+					back += 1
+			if back != 1:
+				bad.append("%s: pass %s has no matching pass in %s" % [id, side, beyond])
+	check(bad.is_empty(), "every region names a known area, builder and a dressing per act, and each pass is listed on both sides (bad: %s)" % [bad])
 
 
 func _test_scripts_load() -> void:
@@ -935,6 +979,117 @@ func _test_world_map() -> void:
 	_test_tree_limbs_stay_on_tree()
 
 
+## The world map streams its regions (content scope, Phase 1): the valley is
+## built at the start, the Lake and the Tombs only as the party nears their
+## passes, far regions are freed, regions meet without a seam, and the act
+## re-dresses the land in place.
+func _test_world_streaming() -> void:
+	print("[world streaming]")
+	GameState.new_game()
+	GameState.world_pos = Vector3.ZERO
+	# The seam: every region's own shape leaves the shared ground alone near
+	# its tile's edges, so neighbours meet whichever of them is built.
+	var t3 := WorldTerrain.new(3)
+	var seam_bad: Array[String] = []
+	for id: String in WorldTerrain.REGIONS:
+		var r: Dictionary = WorldTerrain.REGIONS[id]
+		var c := WorldTerrain.tile_center(r["tile"])
+		for k in 57:
+			var a := -WorldTerrain.HALF + k * 2.5
+			for q: Vector2 in [Vector2(a, -WorldTerrain.HALF + 0.5), Vector2(a, WorldTerrain.HALF - 0.5),
+					Vector2(-WorldTerrain.HALF + 0.5, a), Vector2(WorldTerrain.HALF - 0.5, a), Vector2(a, 10.0 - WorldTerrain.HALF),
+					Vector2(WorldTerrain.HALF - 10.0, a)]:
+				var x := c.x + q.x
+				var z := c.z + q.y
+				if absf(WorldTerrain.shape(r["builder"], x, z, 1.0) - 1.0) > 0.01:
+					seam_bad.append("%s (%.0f, %.0f)" % [id, x, z])
+	check(seam_bad.is_empty(), "each region's own features fade out before its walls (bad: %s)" % [seam_bad.slice(0, 4)])
+	var step_bad := 0
+	for p: Array in t3.passes_of("dry_river"):
+		var at: Vector3 = p[0]
+		var side: String = p[2]
+		var across := Vector3(0, 0, 1) if side in ["north", "south"] else Vector3(1, 0, 0)
+		for k in 41:
+			var q := at + across * (k - 20) * 1.0
+			if absf(t3.height(q.x, q.z) - t3.height(q.x + across.x * 0.2, q.z + across.z * 0.2)) > 0.6:
+				step_bad += 1
+	check(step_bad == 0, "the ground runs on without a step through every pass (%d steps)" % step_bad)
+	var north: Vector3 = t3.passes_of("dry_river")[0][0]
+	check(t3.walkable(north.x, north.z) and t3.walkable(north.x, north.z - 20.0) and t3.walkable(north.x, north.z + 20.0),
+		"the pass to the Lake is walkable from both sides")
+	check(not t3.walkable(north.x + 30.0, north.z) and not t3.walkable(-40.0, -66.0) and t3.walkable(-40.0, -53.0),
+		"the mountain wall stops the party away from the passes")
+	check(t3.height(north.x + 30.0, north.z) > 30.0 and t3.height(north.x, north.z) < 6.0, "the wall stands high beside the low pass")
+	check(not t3.walkable(12.0, -152.0) and t3.walkable(-24.0, -146.0), "the party walks the Lake's shore but not its water")
+	var t0 := WorldTerrain.new(0)
+	check(t0.passes.is_empty() and not t0.walkable(north.x, north.z) and t0.region_at(0.0, -140.0) == "",
+		"before Act I the Lake and the Tombs are closed and the walls have no passes")
+	check(t3.dressing_id("dry_river") == "living" and WorldTerrain.new(1).dressing_id("dry_river") == "dry"
+		and t0.dressing_id("dry_river") == "full", "the valley wears the slice's look in Act III, the dry bed in Act I, the full river before")
+
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var streamer: WorldStreamer = world.streamer
+	check(streamer.loaded_ids() == ["dry_river"] and streamer.is_built("dry_river") and world.region == "dry_river",
+		"the map starts with only the valley built (%s)" % [streamer.loaded_ids()])
+	check(world.find_children("Stream", "MeshInstance3D", true, false).size() == 1 and world.get_tree().get_nodes_in_group("locusts").is_empty(),
+		"the slice's valley has its stream and no locusts")
+	var leader = world.leader
+	leader.position = world._y(north + Vector3(0, 0, 18))
+	var lake_built: bool = await wait_until(func() -> bool: return streamer.is_built("lake"), 8.0)
+	var frames: int = streamer.stats["frames"]
+	print("  streamed the Lake: %d steps over %d frames, longest step %.1f ms" % [streamer.stats["steps"], frames,
+		float(streamer.stats["max_step_usec"]) / 1000.0])
+	check(lake_built and frames >= 2, "nearing the north pass streams the Lake in over several frames (%d)" % frames)
+	check(streamer.loaded_ids() == ["dry_river", "lake"], "the far Tombs stay unbuilt (%s)" % [streamer.loaded_ids()])
+	leader.position = world._y(Vector3(-24, 0, -140))
+	await wait(0.2)
+	check(world.region == "lake" and world._title.text == "The Lake" and world.area_at(leader.position) == "lake_shore",
+		"crossing into the Lake names it and uses its encounter area")
+	leader.position = world._y(Vector3(-40, 0, -178))
+	await wait(0.2)
+	check(not streamer.regions.has("dry_river"), "walking on frees the valley behind (%s)" % [streamer.loaded_ids()])
+	check(world.find_children("Lake", "MeshInstance3D", true, false).size() == 1 and world.find_children("Boat*", "Node3D", true, false).size() == 2,
+		"the Lake has its water and the fishermen's boats")
+	# Into the water: the party stops at the shore.
+	leader.position = world._y(Vector3(-24, 0, -146))
+	await get_tree().process_frame
+	leader.position = world._y(Vector3(-10, 0, -150))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(Vector2(leader.position.x - 12.0, leader.position.z + 152.0).length() >= 26.9, "the party can't wade into the lake")
+	# The Tombs, through the valley's east pass.
+	var east: Vector3 = t3.passes_of("dry_river")[1][0]
+	leader.position = world._y(east + Vector3(30, 0, 0))
+	var tombs_built: bool = await wait_until(func() -> bool: return streamer.is_built("tombs") and world.region == "tombs", 8.0)
+	check(tombs_built and world.area_at(leader.position) == "tombs" and world.find_children("Tomb*", "Node3D", true, false).size() >= 6,
+		"east of the valley the Wilderness of Tombs streams in with its tombs")
+	# The act re-dresses the land in place (the debug room's act picker).
+	GameState.act = 1
+	await wait_until(func() -> bool: return world.terrain.act == 1 and not streamer.building(), 10.0)
+	var sky: ShaderMaterial = world._sky
+	var dry: Dictionary = WorldTerrain.DRESSINGS["dry"]
+	check(world.region == "tombs" and world.terrain.dressing_id("tombs") == "dry" and world.get_tree().get_nodes_in_group("locusts").size() > 0
+		and (sky.get_shader_parameter("top_color") as Color).is_equal_approx(dry["sky_top"]),
+		"Act I dresses the Tombs in smoke and locusts")
+	GameState.act = 0
+	await wait_until(func() -> bool: return world.terrain.act == 0 and not streamer.building(), 10.0)
+	check(world.region == "dry_river" and leader.position.distance_to(world._y(WorldScript.START)) < 1.0 and streamer.loaded_ids() == ["dry_river"],
+		"before the Tombs open, the party is set back at Bethabara's gate")
+	var streams: Array = world.find_children("Stream", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return is_instance_valid(n) and not n.is_queued_for_deletion())
+	var full_lamp: bool = leader.get_node("Lamp").visible
+	check(streams.size() == 1 and not full_lamp, "the Prelude's valley has a full river and no party lamp")
+	GameState.act = 1
+	await wait_until(func() -> bool: return world.terrain.act == 1 and not streamer.building(), 10.0)
+	streams = world.find_children("Stream", "MeshInstance3D", true, false).filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+	check(streams.is_empty() and leader.get_node("Lamp").visible, "in Act I the riverbed is dry and the party's lamp is lit")
+	GameState.act = 3
+	await wait_until(func() -> bool: return world.terrain.act == 3 and not streamer.building(), 10.0)
+	world.queue_free()
+	await get_tree().process_frame
+
+
 ## Grass, trees and a cloud sky in an open-air prologue scene.
 func _check_open_world_dressing(scene: Node, where: String, min_grass_chunks: int, min_trees: int) -> void:
 	var grass: Array[Node] = []
@@ -949,7 +1104,7 @@ func _check_open_world_dressing(scene: Node, where: String, min_grass_chunks: in
 	var leafy := 0
 	for m: MultiMeshInstance3D in scene.find_children("*", "MultiMeshInstance3D", true, false):
 		var mat := m.material_override as ShaderMaterial
-		if mat != null and m.get_parent() != scene and String(mat.shader.resource_path).ends_with("grass.gdshader"):
+		if mat != null and not m.is_in_group("grass") and String(mat.shader.resource_path).ends_with("grass.gdshader"):
 			leafy += 1
 	check(leafy >= min_trees, "%s trees carry wind-swayed leaf cards (%d)" % [where, leafy])
 	var envs := scene.find_children("*", "WorldEnvironment", true, false)

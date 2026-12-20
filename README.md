@@ -43,7 +43,7 @@ The slice is one complete loop, from the title screen to a king fight and back h
 | **Title screen** | New Game, Continue from the save, Options, Quit |
 | **The surface** | A green, living world: wind-swayed grass and wildflowers, oak copses, a painted cloud sky |
 | **Bethabara** | A walled town of the Way on the Dry River. Talk to six townsfolk, shop at Lydia's stall, rest and save at Hosea's inn (with a Fellowship scene the first night) |
-| **World map** | Walk the Dry River country between Bethabara and Harrowmere Crater, with the Concord's sky city on the horizon |
+| **World map** | Walk the Dry River country between Bethabara and Harrowmere Crater, with the Concord's sky city on the horizon, and through its passes to the Lake and the Wilderness of Tombs. Regions stream in as you near them and change their look with the act |
 | **The Gates of Hades** | A cavern under the Dry River: visible enemy groups, a waystone, a Concord bulkhead that opens only to Resolve |
 | **Real-time battle** | 3-hit chains, Arts on the shoulders, Stand Firm (perfect-timing counter), Ward and Break, the shared Prayer meter and the Prayer ring, seven AI tactics |
 | **King: Taddeus Gall, the Porter** | A three-phase boss in seraph disguise. Discernment strips his Radiance; the party must stop him shutting the gates |
@@ -161,7 +161,7 @@ Both need the Godot 4.7.2 export templates (Editor → Manage Export Templates).
 │   ├── data/                           content loader and the tables it fills (gear, quests, encounters, chatter)
 │   ├── ui/                             theme, camp menu, battle HUD, Prayer ring, minimap
 │   └── visual/                         procedural pixel art, portraits, sprite rig, set dressing
-├── data/                               content as resource files: items, gear, recipes, quests, enemies, areas, party, chatter, people
+├── data/                               content as resource files: items, gear, recipes, quests, enemies, areas, party, chatter, people, world regions and their looks
 ├── shaders/                            sprites, triplanar stone and bronze, rock, lava, flame
 ├── assets/fonts/                       EB Garamond and Uncial Antiqua (SIL Open Font License)
 ├── tests/                              headless smoke test, screenshot renderer
@@ -197,7 +197,7 @@ Start with [`CLAUDE.md`](CLAUDE.md) before changing anything: it holds the fixed
 | Phase | Delivers | Status |
 |---|---|---|
 | Slice | Bethabara, world map, the Gates of Hades, the Porter | ✅ Playable (0.4.0) |
-| 1. Foundations | Content as data files, story flags and quests, Harvest and affection in saves, debug room, crafting as data | 🗺️ Next |
+| 1. Foundations | Content as data files, story flags and quests, Harvest and affection in saves, debug room, skills and crafting as data, a streaming world map dressed by act | 🔨 In progress |
 | 2. Prelude, Opening, Act I | About 13 hours: the *Daystar*, Harrowmere, the Lake, the Tombs | 🗺️ Planned |
 | 3. Act II | Aurelion and Vesper, the Mark economy, the three recruit forks | 🗺️ Planned |
 | 4. Act III | The seven realms and their kings, the 412 swallowed | 🗺️ Planned |
