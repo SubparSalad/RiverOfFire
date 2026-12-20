@@ -62,7 +62,7 @@ const REF_LEVEL := 12
 
 ## Rhys's stat at a level: base + growth x (L - 1) + late x max(0, L - 50)^1.2.
 static func party_curve(stat: String, level: int) -> float:
-	var c: Dictionary = {"hp": [220.0, 38.0, 4.0], "atk": [24.0, 5.2, 0.6], "def": [18.0, 3.6, 0.4]}[stat]
+	var c: Array = {"hp": [220.0, 38.0, 4.0], "atk": [24.0, 5.2, 0.6], "def": [18.0, 3.6, 0.4]}[stat]
 	return float(c[0]) + float(c[1]) * (level - 1) + float(c[2]) * pow(maxf(0.0, level - 50.0), 1.2)
 
 
