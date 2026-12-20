@@ -19,6 +19,9 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - A rewritten README with build status, controls, guides and roadmap.
 - **The game script, part 1** in [`script/`](script/README.md): the Prelude, both Openings and Act I (chapters 3 to 10), with continuity notes and a script lint check in CI.
 
+### Fixed
+- Buttons in menus, the battle HUD and dialogue choices now use the iron frames, gold-leaf selection and EB Garamond. They had fallen back to the engine's plain look, because the game's theme did not reach menus drawn on their own layer.
+
 ### Art and audio
 - The master palette now matches the style guide: 50 colours, ten ramps of five (Life, Sky, Ash, Bone, Blood, Ember, Bronze, Sulfur, Concord, Holy). Per-act party palette swaps are in place for later acts.
 - The party's sprites wear the journey: road dust on the surface at the start of the slice, scorched and grey from the first descent through the Gates onward. Their portraits and HUD faces change with them. The debug room can step through the acts to preview each look.

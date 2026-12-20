@@ -102,6 +102,18 @@ static func px(size: int) -> int:
 	return roundi(size * TEXT_SCALE)
 
 
+## Make the game's theme the engine default, so Controls on any CanvasLayer
+## get the iron frames, gold-leaf focus and EB Garamond without a theme of
+## their own.
+static func install_default() -> void:
+	var d := ThemeDB.get_default_theme()
+	d.merge_with(theme())
+	d.default_font = font("regular")
+	d.default_font_size = px(30)
+	ThemeDB.fallback_font = font("regular")
+	ThemeDB.fallback_font_size = px(30)
+
+
 ## A whole Theme for menus: buttons, panels, labels, text fields, bars.
 static func theme() -> Theme:
 	if _theme:

@@ -216,6 +216,11 @@ func _ready() -> void:
 	load_settings()
 	debug_mode = OS.get_cmdline_user_args().has("--debug") or OS.get_cmdline_args().has("--debug")
 	get_tree().root.theme = UiTheme.theme()
+	# The root Window's theme does not reach Controls under a CanvasLayer (every
+	# menu, HUD and the dialogue box), which fell back to the engine's default
+	# look: sans buttons with a white focus box. Merge the game's theme into
+	# the default theme that every Control falls back to.
+	UiTheme.install_default()
 	_build_ui()
 	add_child(FlameCursor.new())
 	new_game()

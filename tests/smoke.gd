@@ -313,6 +313,19 @@ func _test_fonts() -> void:
 		"body labels use EB Garamond, never under 24 px in the 1080p layout (%d)" % l.get_theme_font_size("font_size"))
 	t.free()
 	l.free()
+	# Menus live on CanvasLayers, where the root Window's theme does not
+	# reach: a bare Button and Label there must still get the game's look.
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var b := Button.new()
+	var bare := Label.new()
+	layer.add_child(b)
+	layer.add_child(bare)
+	check(b.get_theme_font("font") == bold and b.get_theme_stylebox("focus") == UiT.frame("button_focus")
+		and b.get_theme_stylebox("normal") == UiT.frame("button"),
+		"a button on a CanvasLayer gets EB Garamond bold, the iron frame and the gold-leaf focus")
+	check(bare.get_theme_font("font") == body, "a bare label on a CanvasLayer is set in EB Garamond")
+	layer.free()
 	# Every character in the game's string literals must have a body glyph,
 	# so no menu shows an empty box.
 	var re := RegEx.new()
