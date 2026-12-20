@@ -1,0 +1,69 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fire_control_drone"
+name = "Fire-Control Drone"
+title = "The Daystar's last order"
+kind = "mid"
+act = "opening"
+place = "The Daystar, falling"
+place_id = ""
+family = "concord"
+level = 5
+hp = 470
+atk = 15
+defense = 4
+speed = 1.9
+pips = 6
+experience = 30
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Bulkheads close on a timer; fight it in the open section before the next one seals."
+phases = [{
+"at": 1.0,
+"note": "Sprays fire down the corridor",
+"adds": []
+}, {
+"at": 0.5,
+"note": "Vents the burning deck; the floor burns in stripes",
+"adds": ["firebreak_drone"]
+}]
+moves = [{
+"id": "spray",
+"name": "Suppression Spray",
+"kind": "beam",
+"power": 0.9,
+"ward": 20,
+"windup": 40,
+"counter": true,
+"phase": 1,
+"note": "A cone of fire; step out of it"
+}, {
+"id": "seal",
+"name": "Bulkhead Seal",
+"kind": "area",
+"power": 1.4,
+"ward": 40,
+"windup": 90,
+"counter": false,
+"phase": 2,
+"note": "The corridor slams shut on whoever stands in the door"
+}]
+adds = ["firebreak_drone"]
+weak = ["crushing", "beams"]
+resist = ["fire"]
+inflicts = ["burn"]
+money = [12, 12]
+drops = [["drone_coil", 1.0]]
+reward = ""
+start_line = ""
+end_line = ""
+lore = "The Daystar's fire-control unit, following its last order to the letter."
+order = 0
+source = "[G] the Daystar (story bible, Rhys's opening)"

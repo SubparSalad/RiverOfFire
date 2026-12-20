@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "reed_viper"
+name = "Reed Viper"
+family = "beast"
+ai = "lunger"
+sheet = "jackal"
+hp = 51
+atk = 13
+defense = 1
+speed = 5.0
+experience = 1
+pips = 1
+hover = 0.0
+lunge_speed = 11.0
+windup = 28
+tint = Color(0.75, 1.0, 0.7, 1.0)
+money = [0, 1]
+drops = [["reed_bundle", 0.4]]
+order = 101
+source = "[G] a river snake"
+act = "prelude"
+level = 3
+rank = "common"
+habitat = ["the River"]
+weak = ["fire"]
+resist = []
+inflicts = ["poison"]
+behaviour = ["ambush"]
+lore = "Lies in the reeds by the River and strikes at ankles."

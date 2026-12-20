@@ -159,6 +159,8 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/recipes/` | `scripts/data/res/recipe_data.gd` | `Gear.RECIPES` (the Craft page) |
 | `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log; each stage's entry in `targets` is where the objective marker points: `place:`, `spot:`, `region:`, `npc:<town>/<id>` or `pos:<location>:x,z`, see `scripts/ui/objective_marker.gd`). A quest with `scenes` is a side story that plays from its file alone (`scripts/data/side_stories.gd`: a scene per stage at its `pos:` point, `requires`, `opens`, acts, `reward`); scenes call `SideStories.open_due`, `near` and `play` |
 | `data/enemies/` | `scripts/data/res/enemy_data.gd` | `EnemyFighter.KINDS` (Commons and Uniques; tiers stay rules in code) |
+| `data/enemies/` (Bestiary group) | `scripts/data/res/enemy_data.gd` | `Bestiary.ENEMIES` (`scripts/data/bestiary.gd`: each enemy's act, level, rank, habitat, weaknesses, statuses, behaviour tags and lore; the allowed words are constants there. Roster enemies share the six painted sheets and differ by `tint`. An enemy fights once an area's formation names it) |
+| `data/boss_roster/` | `scripts/data/res/boss_profile_data.gd` | `Bestiary.BOSSES` (a boss's design sheet: numbers, phases, moves with wind-ups, the fight's rule, adds, drops, lore. The opening and Act I bosses and the Porter so far; a scripted boss names its `data/bosses/` file in `tuning` and must agree with it) |
 | `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
 | `data/party/` | `scripts/data/res/member_data.gd` | `GameState.MEMBERS` and `RECRUITS` (starting stats, gifts, tactic, starting gear) |
 | `data/chatter/` | `scripts/data/res/chatter_data.gd` | `Chatter.PARTY` (field banter per place); townsfolk mutters are the `mutters` field of their `data/npcs/` file |
@@ -258,6 +260,12 @@ tests/               smoke test, screenshot renderer
   builds any town from its file; `EXIT_Z` and `WAYSTONE` stay constants that
   the smoke test checks against it); the Gates' field is still built in
   `field.gd`.
+- The roster (`scripts/data/bestiary.gd`) covers the prelude, the opening
+  and Act I: 16 new enemies and five boss sheets, plus pages for the slice's
+  ten enemies. No formation names the new enemies yet and no boss sheet has
+  a fight; the act threads place them. Behaviour tags beyond the four base
+  AIs are words only until wired up. Acts II to IV and the optional bosses
+  are not in `data/` yet. Numbers follow `docs/design/tuning.md`, "Roster".
 - Endings are data (`data/endings/`, `data/ending_tiers/`, read by
   `scripts/data/endings.gd`), and `GameState.ending_state()` gives
   `Endings.pick()` the run: no ending plays yet. The debug room names the

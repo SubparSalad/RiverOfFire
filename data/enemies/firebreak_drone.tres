@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "firebreak_drone"
+name = "Firebreak Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 89
+atk = 17
+defense = 3
+speed = 2.6
+experience = 3
+pips = 2
+hover = 1.0
+tint = Color(1.0, 0.6, 0.4, 1.0)
+money = [2, 4]
+drops = [["drone_coil", 0.3], ["iron_scrap", 0.4]]
+order = 102
+source = "[G] a Concord ship machine"
+act = "opening"
+level = 4
+rank = "common"
+habitat = ["the Daystar, falling"]
+weak = ["crushing"]
+resist = ["fire"]
+inflicts = ["burn"]
+behaviour = ["hover"]
+lore = "A fire-control drone gone wrong. It sprays the burning corridors with more fire."

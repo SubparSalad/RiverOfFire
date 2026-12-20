@@ -1,0 +1,79 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "saboteur_unit"
+name = "Saboteur Unit"
+title = "Hidden in the wreck"
+kind = "mid"
+act = "I"
+place = "The Daystar wreck"
+place_id = ""
+family = "concord"
+level = 11
+hp = 760
+atk = 25
+defense = 6
+speed = 1.9
+pips = 6
+experience = 170
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "It cuts Ys's power lines; restore a line and it is stunned for the Break."
+phases = [{
+"at": 1.0,
+"note": "Hides and cuts power lines",
+"adds": []
+}, {
+"at": 0.5,
+"note": "Stops hiding and fights with cutters",
+"adds": []
+}]
+moves = [{
+"id": "cut",
+"name": "Line Cutter",
+"kind": "melee",
+"power": 1.1,
+"ward": 30,
+"windup": 36,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "vanish",
+"name": "Blackout",
+"kind": "channel",
+"power": 0,
+"ward": 0,
+"windup": 60,
+"counter": false,
+"phase": 1,
+"note": "Kills the lights; follow the sparks"
+}, {
+"id": "mine",
+"name": "Spark Mine",
+"kind": "projectile",
+"power": 1.0,
+"ward": 25,
+"windup": 48,
+"counter": true,
+"phase": 2,
+"note": ""
+}]
+adds = ["wreck_crawler"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = ["stun"]
+money = [27, 27]
+drops = [["concord_cell", 1.0]]
+reward = ""
+start_line = ""
+end_line = ""
+lore = "Someone planted it in the wreck before the Daystar fell. It was waiting for Ys."
+order = 1
+source = "[G] the Daystar wreck (content scope; first mid-boss to cut)"

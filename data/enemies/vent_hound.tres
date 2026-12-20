@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "vent_hound"
+name = "Vent Hound"
+family = "concord"
+ai = "lunger"
+sheet = "drone"
+hp = 136
+atk = 38
+defense = 2
+speed = 5.0
+experience = 43
+pips = 1
+hover = 0.0
+lunge_speed = 11.0
+windup = 28
+tint = Color(1.0, 0.6, 0.4, 1.0)
+money = [2, 8]
+drops = [["drone_coil", 0.3], ["concord_cell", 0.15]]
+order = 114
+source = "[G] a Concord machine"
+act = "I"
+level = 16
+rank = "common"
+habitat = ["the Wellspring rig"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = ["burn"]
+behaviour = ["swarm", "hide"]
+lore = "A four-legged rig guard that hunts in the smoke from the vents. Keep the lamp lit."

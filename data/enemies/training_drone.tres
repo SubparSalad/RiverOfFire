@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "training_drone"
+name = "Practice Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 69
+atk = 12
+defense = 2
+speed = 2.6
+experience = 1
+pips = 2
+hover = 1.0
+tint = Color(0.8, 0.82, 0.85, 1.0)
+money = [1, 2]
+drops = [["iron_scrap", 0.4]]
+order = 100
+source = "[G] a Concord training machine"
+act = "prelude"
+level = 2
+rank = "common"
+habitat = ["Aurelion"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = []
+behaviour = ["hover"]
+lore = "A Concord Day exhibition drone that fires chalk bolts. It still stings."

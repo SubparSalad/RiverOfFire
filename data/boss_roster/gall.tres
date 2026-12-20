@@ -1,0 +1,83 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gall"
+name = "Taddeus Gall"
+title = "The Porter"
+kind = "king"
+act = "III"
+place = "The Gates of Hades"
+place_id = "gates"
+family = "concord"
+level = 14
+hp = 1800
+atk = 34
+defense = 6
+speed = 1.9
+pips = 10
+experience = 600
+poise = 0.85
+radiance = true
+win = "defeat"
+survive_time = 0.0
+tuning = "gall"
+gimmick = "He fights from a crane rig braced across the gates and hauls to shut them on the party; enough hits during a haul hold them open."
+phases = [{
+"at": 1.0,
+"note": "Hook swings and the chain hook",
+"adds": []
+}, {
+"at": 0.66,
+"note": "Hauls more often",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Faster, hauls every 16 s",
+"adds": []
+}]
+moves = [{
+"id": "hook",
+"name": "Hook Swing",
+"kind": "sweep",
+"power": 1.3,
+"ward": 35,
+"windup": 53,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "chain",
+"name": "Chain Hook",
+"kind": "projectile",
+"power": 1.0,
+"ward": 50,
+"windup": 42,
+"counter": true,
+"phase": 1,
+"note": "Only at members 4 m or more away"
+}, {
+"id": "shut",
+"name": "Shut the Gates",
+"kind": "channel",
+"power": 2.6,
+"ward": 80,
+"windup": 270,
+"counter": false,
+"phase": 1,
+"note": "4.5 s haul; the slam cannot be countered"
+}]
+adds = ["drone"]
+weak = ["discernment", "crushing"]
+resist = []
+inflicts = ["stun", "knockdown"]
+money = [300, 300]
+drops = []
+reward = "The Gates' waystone; Hades' realm opens"
+start_line = ""
+end_line = ""
+lore = "Warden of the Concord prisons and the Wellspring rig. The gates of Hades will not prevail; he tries anyway."
+order = 12
+source = "[G] Taddeus Gall, the Porter (story bible, the ten kings); the gates after [S] Matt 16:18"

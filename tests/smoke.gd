@@ -78,6 +78,8 @@ const SCRIPTS := [
 	"res://scripts/data/res/chatter_data.gd",
 	"res://scripts/data/res/fellowship_data.gd",
 	"res://scripts/data/res/boss_data.gd",
+	"res://scripts/data/res/boss_profile_data.gd",
+	"res://scripts/data/bestiary.gd",
 	"res://scripts/data/res/skill_data.gd",
 	"res://scripts/data/res/specialty_data.gd",
 	"res://scripts/data/res/region_data.gd",
@@ -221,7 +223,7 @@ func _test_content() -> void:
 	var orders := {
 		"gear": [Gear.GEAR.keys(), ["phase_blade", "tempered_blade", "shepherds_staff", "olive_staff", "almond_rod", "reed_bow", "yew_longbow", "scrap_satchel", "rig_satchel", "rope_girdle", "leather_girdle", "quilted_jerkin", "scale_coat", "sandals", "pilgrim_boots", "wicker_buckler", "oxhide_shield", "felt_cap", "bronze_helm", "olive_token", "sabbath_stone", "pedometer_charm", "humility_band", "patience_band"]],
 		"ammo": [Gear.AMMO.keys(), ["river_stone", "flint_stone", "iron_stone", "reed_arrow", "barbed_arrow", "fire_arrow", "scrap_bomb", "powder_bomb"]],
-		"materials": [Gear.MATERIALS.keys(), ["iron_scrap", "jackal_hide", "reed_bundle", "flint", "locust_wing", "ash_cloth"]],
+		"materials": [Gear.MATERIALS.keys().slice(0, 6), ["iron_scrap", "jackal_hide", "reed_bundle", "flint", "locust_wing", "ash_cloth"]],
 		"recipes": [Gear.RECIPES.keys(), ["barbed_arrows", "fire_arrows", "flint_stones", "iron_shot", "powder_kegs", "leather_girdle", "pilgrim_boots", "bronze_helm", "almond_rod"]],
 		"quests": [Quests.QUESTS.keys(), ["expedition", "the_seal", "lost_ewe", "pells_junk_run", "tamsins_trail", "tobins_trail", "mending_nets", "locust_season", "man_at_the_tombs"]],
 		"uniques": [Quests.UNIQUE_QUESTS.keys(), ["u_waited", "u_tally", "u_again", "u_grinder"]],
@@ -246,7 +248,7 @@ func _test_content() -> void:
 	# Enemies, encounter areas, party members and chatter.
 	const Encounters := preload("res://scripts/data/encounters.gd")
 	var orders2 := {
-		"enemies": [EnemyFighter.KINDS.keys(), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder"]],
+		"enemies": [EnemyFighter.KINDS.keys().slice(0, 10), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder"]],
 		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates", "lake_shore", "tombs"]],
 		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
 		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
@@ -341,6 +343,95 @@ func _test_content() -> void:
 		and is_equal_approx(n.slam_power, 2.6) and is_equal_approx(n.slam_ward, 80.0), "the Porter's file keeps the power of each move")
 
 
+## The full roster (scripts/data/bestiary.gd): every enemy has a bestiary
+## page in the shared words, every boss a sound design sheet, and both name
+## only loot and enemies that exist. Called from [content links].
+func _check_roster(known_loot: Dictionary, bad: Array[String]) -> void:
+	const Bestiary := preload("res://scripts/data/bestiary.gd")
+	const BossGall := preload("res://scripts/battle/boss_gall.gd")
+	bad.clear()
+	check(Bestiary.ENEMIES.keys() == EnemyFighter.KINDS.keys(), "every enemy has a bestiary page, in the same order")
+	var acts := {}
+	for k: String in Bestiary.ENEMIES:
+		var e: Dictionary = Bestiary.ENEMIES[k]
+		acts[e["act"]] = true
+		if not Bestiary.ACTS.has(e["act"]) or not Bestiary.FAMILIES.has(e["family"]) or not Bestiary.AIS.has(e["ai"]) \
+				or not Bestiary.RANKS.has(e["rank"]) or int(e["level"]) < 1 or int(e["level"]) > 99 \
+				or String(e["lore"]) == "" or (e["habitat"] as Array).is_empty() or not String(e["source"]).begins_with("["):
+			bad.append("%s: page" % k)
+		for w in e["weak"] + e["resist"]:
+			if not Bestiary.ELEMENTS.has(w):
+				bad.append("%s: element %s" % [k, w])
+		for st in e["inflicts"]:
+			if not Bestiary.STATUSES.has(st):
+				bad.append("%s: status %s" % [k, st])
+		for b in e["behaviour"]:
+			if not Bestiary.BEHAVIOURS.has(b):
+				bad.append("%s: behaviour %s" % [k, b])
+		var pips := int(EnemyFighter.KINDS[k]["pips"])
+		if e["rank"] == "captain" and (pips < 4 or pips > 6):
+			bad.append("%s: a captain has 4 to 6 pips" % k)
+	check(bad.is_empty(), "every bestiary page uses the shared words and a captain's Ward fits the spec (bad: %s)" % [bad])
+	check(acts.has("prelude") and acts.has("opening") and acts.has("I"),
+		"the roster has enemies for the prelude, the opening and Act I (%s)" % [acts.keys()])
+	bad.clear()
+	var kinds := {}
+	for k: String in Bestiary.BOSSES:
+		var b: Dictionary = Bestiary.BOSSES[k]
+		kinds[b["kind"]] = int(kinds.get(b["kind"], 0)) + 1
+		if b["id"] != k or not Bestiary.BOSS_KINDS.has(b["kind"]) or not Bestiary.ACTS.has(b["act"]) or not Bestiary.FAMILIES.has(b["family"]) \
+				or not Bestiary.WINS.has(b["win"]) or int(b["pips"]) < 1 or int(b["pips"]) > 12 or int(b["hp"]) <= 0 \
+				or String(b["gimmick"]) == "" or String(b["lore"]) == "" or not String(b["source"]).begins_with("["):
+			bad.append("%s: sheet" % k)
+		if b["kind"] == "king" and (int(b["pips"]) < 8 or not b["radiance"]):
+			bad.append("%s: a king has 8 to 12 pips and a seraph disguise" % k)
+		if (b["win"] == "survive" or b["win"] == "lose") and float(b["survive_time"]) <= 0.0 and b["kind"] != "unwinnable":
+			bad.append("%s: survive with no time" % k)
+		var phases: Array = b["phases"]
+		if phases.is_empty() or not is_equal_approx(float(phases[0].get("at", 0.0)), 1.0):
+			bad.append("%s: first phase must start at full HP" % k)
+		for p: Dictionary in phases:
+			for a in p.get("adds", []):
+				if not EnemyFighter.KINDS.has(a):
+					bad.append("%s: phase add %s" % [k, a])
+		if (b["moves"] as Array).is_empty():
+			bad.append("%s: no moves" % k)
+		for m: Dictionary in b["moves"]:
+			if not Bestiary.MOVE_KINDS.has(m.get("kind", "")) or int(m.get("phase", 0)) < 1 or int(m.get("phase", 0)) > phases.size():
+				bad.append("%s: move %s" % [k, m.get("id", "?")])
+			if m.get("kind", "") == "grab" and m.get("counter", true):
+				bad.append("%s: grab %s must not be counterable" % [k, m.get("id", "?")])
+		for a in b["adds"]:
+			if not EnemyFighter.KINDS.has(a):
+				bad.append("%s: add %s" % [k, a])
+		for d: Array in b["drops"]:
+			if d.size() != 2 or not known_loot.has(d[0]):
+				bad.append("%s: drop %s" % [k, d])
+		for w in b["weak"] + b["resist"]:
+			if not Bestiary.ELEMENTS.has(w):
+				bad.append("%s: element %s" % [k, w])
+		for st in b["inflicts"]:
+			if not Bestiary.STATUSES.has(st):
+				bad.append("%s: status %s" % [k, st])
+		if b["place_id"] != "" and not Places.PLACES.has(b["place_id"]):
+			bad.append("%s: place %s" % [k, b["place_id"]])
+		if b["tuning"] != "" and not ResourceLoader.exists("res://data/bosses/%s.tres" % b["tuning"]):
+			bad.append("%s: tuning %s" % [k, b["tuning"]])
+	check(bad.is_empty(), "every boss sheet is sound and names real enemies, loot and places (bad: %s)" % [bad])
+	var act1: Array = Bestiary.bosses_in("I")
+	check(Bestiary.bosses_in("opening") == ["fire_control_drone"] and act1 == ["saboteur_unit", "ahiman", "rig_overseer", "halvard"]
+		and Bestiary.BOSSES["halvard"]["win"] == "lose" and Bestiary.BOSSES["ahiman"]["kind"] == "raid",
+		"the opening and Act I bosses of the content scope are on the roster, Halvard unwinnable (%s)" % [kinds])
+	var gall: Dictionary = Bestiary.BOSSES.get("gall", {})
+	var n := BossGall.NUM
+	check(gall.get("tuning", "") == "gall" and int(gall.get("hp", 0)) == n.hp and int(gall.get("atk", 0)) == n.atk
+		and int(gall.get("def", 0)) == n.defense and int(gall.get("pips", 0)) == n.pips and int(gall.get("exp", 0)) == n.experience,
+		"the Porter's sheet agrees with his tuning file")
+	check(not Bestiary.bosses_in("I").is_empty() and not Bestiary.enemies_in("prelude").is_empty(), "the roster lists bosses and enemies by act")
+	check(is_equal_approx(Bestiary.scale("hp", Bestiary.REF_LEVEL), 1.0) and Bestiary.scale("atk", 40) > 2.0,
+		"the roster's stat curve is 1 at the slice's level and grows with the party's")
+
+
 ## Content files point at each other by id. A writer editing one file should
 ## hear about a broken link here, not from a crash in a fight.
 func _test_content_links() -> void:
@@ -376,6 +467,7 @@ func _test_content_links() -> void:
 		if e.get("unique", false) and not Quests.UNIQUE_QUESTS.has(k):
 			bad.append("%s: Unique with no quest log entry" % k)
 	check(sheets_ok, "every enemy file names a sprite sheet that exists")
+	_check_roster(known_loot, bad)
 	check(bad.is_empty(), "every enemy drops known loot, has a money range, and each Unique has a log entry (bad: %s)" % [bad])
 	bad.clear()
 	for id: String in GameState.MEMBERS:

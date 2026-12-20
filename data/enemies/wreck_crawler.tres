@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "wreck_crawler"
+name = "Wreck Crawler"
+family = "concord"
+ai = "lunger"
+sheet = "drone"
+hp = 110
+atk = 30
+defense = 2
+speed = 5.0
+experience = 22
+pips = 1
+hover = 0.0
+lunge_speed = 11.0
+windup = 28
+tint = Color(1.0, 0.7, 0.5, 1.0)
+money = [2, 6]
+drops = [["iron_scrap", 0.5], ["concord_cell", 0.1]]
+order = 111
+source = "[G] a Concord ship machine"
+act = "I"
+level = 12
+rank = "common"
+habitat = ["the Daystar wreck"]
+weak = ["crushing"]
+resist = []
+inflicts = ["stun"]
+behaviour = ["swarm", "explode"]
+lore = "A damage-control unit left running in the wreck. It bursts when it falls."

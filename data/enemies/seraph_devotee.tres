@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "seraph_devotee"
+name = "Seraph Devotee"
+family = "concord"
+ai = "caster"
+sheet = "inquisitor"
+hp = 212
+atk = 38
+defense = 6
+speed = 2.8
+experience = 60
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 0.9, 0.55, 1.0)
+money = [8, 19]
+drops = [["ash_cloth", 0.4]]
+order = 112
+source = "[G] a follower of the false seraphs (story bible, Act I); testing the spirits after [S] 1 John 4:1"
+act = "I"
+level = 13
+rank = "common"
+habitat = ["the Lake", "Harrowmere"]
+weak = ["discernment", "mercy"]
+resist = []
+inflicts = ["doubt"]
+behaviour = ["yield", "heal"]
+lore = "Kneels to the ten seraphs and preaches them with a borrowed light. Beaten, they weep, and they can be spared."

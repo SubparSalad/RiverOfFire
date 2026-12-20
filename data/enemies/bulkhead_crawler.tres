@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bulkhead_crawler"
+name = "Bulkhead Crawler"
+family = "concord"
+ai = "lunger"
+sheet = "drone"
+hp = 64
+atk = 17
+defense = 1
+speed = 5.0
+experience = 3
+pips = 1
+hover = 0.0
+lunge_speed = 11.0
+windup = 28
+tint = Color(0.8, 0.82, 0.85, 1.0)
+money = [0, 2]
+drops = [["iron_scrap", 0.5]]
+order = 103
+source = "[G] a Concord ship machine"
+act = "opening"
+level = 5
+rank = "common"
+habitat = ["the Daystar, falling"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = []
+behaviour = ["swarm"]
+lore = "A maintenance crawler that seals hull breaches. It now seals anything that moves."

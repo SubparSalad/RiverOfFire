@@ -1,0 +1,93 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ahiman"
+name = "Ahiman"
+title = "First of the Anakim"
+kind = "raid"
+act = "I"
+place = "The Tombs (Anakim lair)"
+place_id = ""
+family = "beast"
+level = 14
+hp = 3960
+atk = 39
+defense = 6
+speed = 1.9
+pips = 12
+experience = 1320
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "A giant in a narrow lair: his sweeps hit wall to wall, so the party Stands Firm instead of running."
+phases = [{
+"at": 1.0,
+"note": "Club sweeps and stomps",
+"adds": []
+}, {
+"at": 0.66,
+"note": "Tears a pillar down; the lair narrows",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Roars and charges between the tombs",
+"adds": []
+}]
+moves = [{
+"id": "sweep",
+"name": "Club Sweep",
+"kind": "sweep",
+"power": 1.6,
+"ward": 60,
+"windup": 54,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "stomp",
+"name": "Stomp",
+"kind": "area",
+"power": 1.3,
+"ward": 40,
+"windup": 70,
+"counter": false,
+"phase": 1,
+"note": "A ring of rubble; jump back"
+}, {
+"id": "pillar",
+"name": "Pillar Throw",
+"kind": "projectile",
+"power": 2.0,
+"ward": 80,
+"windup": 80,
+"counter": true,
+"phase": 2,
+"note": ""
+}, {
+"id": "charge",
+"name": "Giant's Charge",
+"kind": "lunge",
+"power": 2.2,
+"ward": 80,
+"windup": 66,
+"counter": true,
+"phase": 3,
+"note": ""
+}]
+adds = []
+weak = ["stand_firm", "ranged"]
+resist = ["stun"]
+inflicts = ["knockdown"]
+money = [154, 154]
+drops = [["lion_mane", 1.0]]
+reward = "Amos's mace (content scope, Anakim)"
+start_line = ""
+end_line = ""
+lore = "Ahiman, one of the children of Anak at Hebron (Num 13:22). The spies were as grasshoppers in their sight."
+order = 2
+source = "[S] Num 13:22, 13:33; the fight [G]"

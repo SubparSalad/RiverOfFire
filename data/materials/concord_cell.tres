@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "concord_cell"
+name = "Spent Concord Cell"
+desc = "A battery with a little charge left. Engineers can wake it."
+order = 25
+source = "[G]"
