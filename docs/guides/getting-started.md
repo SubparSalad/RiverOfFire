@@ -108,6 +108,8 @@ Open it with Start / Tab anywhere outside battle. The panel beside the party nam
 5. When your **Prayer** bar fills a Petition, press **X** to open the Prayer ring and cast a gift. Ilka's Healing costs one Petition.
 6. Use **LB / RB** for Arts. Up close they fire a melee Art; from range, a far Art.
 
+Numbers on the battle screen are in a chunky pixel font. Over the fighters, pale bone numbers are your hits, gold ones with a **!** are criticals, red ones are damage to the party and white ones with a **+** are healing. The panel at the bottom left shows the member you control: **HP** and their Ward pips (◆ standing, ◇ struck off), then **Vigor** and **Prayer** with the Petitions filled. Allies' HP sits beside their names on the right.
+
 Then read the [strategy guide](strategy.md).
 
 ## Tips for the first hour ✅

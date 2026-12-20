@@ -126,6 +126,7 @@ func _ready() -> void:
 	await _test_party_ai()
 	await _test_boss_battle()
 	await _test_auto_battle()
+	await _test_pixel_font()
 	await _test_boss_balance()
 	Engine.time_scale = 1.0
 	print("")
@@ -1925,6 +1926,104 @@ func _test_auto_battle() -> void:
 	var done: bool = await wait_until(func() -> bool: return result["value"] != "", 45.0)
 	Engine.time_scale = 1.0
 	check(done, "AI-only battle against spirits finishes (%s)" % result["value"])
+	battle.queue_free()
+	await get_tree().process_frame
+
+
+## The chunky pixel font (style guide, UI style, "Damage numbers", and
+## Typography, "Numbers and HUD"): a bitmap FontFile built once, with a glyph
+## for every character the HUD's number lines and the battle popups show,
+## scaled by whole numbers only. The HUD's numbers, the Ward pips and the
+## popups use it; names stay in EB Garamond.
+func _test_pixel_font() -> void:
+	print("[pixel font]")
+	const PF := preload("res://scripts/ui/pixel_font.gd")
+	var f: FontFile = PF.font()
+	check(f != null and f == PF.font(), "the pixel font builds once and is cached")
+	check(f.fixed_size == PF.SIZE and f.antialiasing == TextServer.FONT_ANTIALIASING_NONE
+		and f.fixed_size_scale_mode == TextServer.FIXED_SIZE_SCALE_INTEGER_ONLY and not f.allow_system_fallback,
+		"the pixel font is a %d px bitmap font, unsmoothed, scaled by whole numbers only" % PF.SIZE)
+	var no_advance := ""
+	for ch: String in PF.GLYPHS:
+		var adv: Vector2 = f.get_glyph_advance(0, PF.SIZE, ch.unicode_at(0))
+		if adv.x <= 0.0:
+			no_advance += ch
+	check(PF.GLYPHS.size() > 70 and no_advance == "",
+		"every one of the %d glyphs has an advance (none: %s)" % [PF.GLYPHS.size(), no_advance])
+	# Every character the HUD's number lines and the battle popups can show.
+	var shown := "0123456789 +-/!.()" + "HP Ward Vigor Battery PRAYER Petitions Wisdom PHASE BROKEN" \
+		+ "BREAK STAND FIRM SPARED absorbed Interrupted Faltered down" + "◆◇"
+	var missing := ""
+	var off_scale := ""
+	for i in shown.length():
+		var ch: String = shown[i]
+		var code: int = shown.unicode_at(i)
+		var gl: Vector2 = f.get_glyph_size(0, Vector2i(PF.SIZE, 0), code)
+		var ol: Vector2 = f.get_glyph_size(0, Vector2i(PF.SIZE, 1), code)
+		if not PF.GLYPHS.has(ch) or gl.x <= 0.0 or ol.x <= 0.0:
+			missing += ch
+		# At three times the size every advance is exactly three times as
+		# wide: the font's own glyph, scaled by a whole number.
+		var want: float = (PF.glyph_width(ch) + PF.SPACING) * PF.HUD_SCALE
+		if not is_equal_approx(f.get_char_size(code, PF.SIZE * PF.HUD_SCALE).x, want):
+			off_scale += ch
+	check(missing == "" and PF.covers(shown),
+		"the pixel font has a glyph and an outline for every HUD and popup character (missing: %s)" % missing)
+	check(off_scale == "", "pixel font glyphs scale by whole numbers (off: %s)" % off_scale)
+	# A Label set in the font has a real size, in a palette colour.
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var l: Label = PF.label("1234")
+	layer.add_child(l)
+	var ms: Vector2 = l.get_minimum_size()
+	check(ms.x >= 4 * 6 * PF.HUD_SCALE and ms.y >= PF.CAP * PF.HUD_SCALE,
+		"a Label in the pixel font has a size for \"1234\" (%s)" % ms)
+	check(l.get_theme_font("font") == f and l.get_theme_font_size("font_size") == PF.SIZE * PF.HUD_SCALE
+		and l.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST
+		and PixelArt.palette().has(l.get_theme_color("font_color")),
+		"pixel font labels draw at a whole-number size, nearest-filtered, in a palette colour")
+	layer.free()
+
+	# The battle HUD's numbers and the popups use it.
+	var battle = await _new_battle("boss_gall")
+	# A drone beside the Porter, for the Ward pips over common enemies.
+	var drone = battle.spawn_enemy("drone", Vector3(7.5, 0, 2.5))
+	drone.max_hp = 100000
+	drone.hp = 100000
+	await wait(0.3)
+	var hud = battle.hud
+	var nums: Array = [hud._main_hp_text, hud._main_vg_text, hud._prayer_text, hud._boss_pips]
+	for row: Dictionary in hud._ally_rows:
+		nums.append(row["num"])
+	var in_font := true
+	var uncovered := ""
+	for nl: Label in nums:
+		if nl.get_theme_font("font") != f:
+			in_font = false
+		if nl.text == "" or not PF.covers(nl.text):
+			uncovered += "[%s]" % nl.text
+	check(nums.size() > 4 and in_font, "the battle HUD's HP, Vigor, Prayer, Ward and allies' HP use the pixel font")
+	check(uncovered == "", "the pixel font draws every character of the HUD's number lines (%s)" % uncovered)
+	var name_font: Font = hud._main_name.get_theme_font("font")
+	check(name_font != f, "names on the battle HUD stay in EB Garamond")
+	var pips_ok: bool = not hud._pip_labels.is_empty()
+	for e in hud._pip_labels:
+		var pl: Label3D = hud._pip_labels[e]
+		if pl.font != f or not PF.covers(pl.text):
+			pips_ok = false
+	check(pips_ok, "the Ward pips over enemies use the pixel font")
+	battle.popup_number(battle.boss, "123!", PF.CRIT)
+	battle.popup_number(battle.party_member("rhys"), "+45", PF.HEAL)
+	battle.popup_number(battle.boss, "BREAK", Color(1.0, 0.82, 0.48))
+	var pops := get_tree().get_nodes_in_group("damage_number")
+	var pops_ok := pops.size() >= 3
+	for n in pops:
+		var p := n as Label3D
+		if p == null or p.font != f or p.font_size % PF.SIZE != 0 or not PF.covers(p.text) \
+				or p.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST \
+				or not PixelArt.palette().has(Color(p.modulate.r, p.modulate.g, p.modulate.b)):
+			pops_ok = false
+	check(pops_ok, "damage, heal and Break popups use the pixel font in palette colours (%d)" % pops.size())
 	battle.queue_free()
 	await get_tree().process_frame
 

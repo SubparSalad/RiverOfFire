@@ -245,7 +245,8 @@ func heal(amount: int) -> void:
 	battle.add_child(preload("res://scripts/visual/fx.gd").holy_light(position))
 	if sprite:
 		sprite.flash(Color(1.0, 0.85, 0.4), 0.8, 3.0)
-	battle.popup_number(self, "+%d" % real, Color(0.55, 1.0, 0.6))
+	# Healing shows in Holy 5 (style guide, "Damage numbers").
+	battle.popup_number(self, "+%d" % real, preload("res://scripts/ui/pixel_font.gd").HEAL)
 
 
 func _on_hurt(_attacker, _dmg: int) -> void:
