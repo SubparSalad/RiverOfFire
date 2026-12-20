@@ -12,5 +12,6 @@ tier = "fine"
 price = 240
 stats = {"atk": 5, "faith": 4}
 desc = "Hard, oily, grown on the slopes above Bethabara. [G]"
+teaches = "second_wind"
 order = 4
 source = "[G]"

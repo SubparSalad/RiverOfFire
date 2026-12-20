@@ -12,5 +12,6 @@ tier = "common"
 price = 0
 stats = {"atk": 0}
 desc = "Concord issue. Hums when drawn. [G]"
+teaches = "through_a_troop"
 order = 1
 source = "[G]"

@@ -12,5 +12,6 @@ tier = "common"
 price = 0
 stats = {"atk": 0}
 desc = "Pell's bag of salvaged casings and fuses. [G]"
+teaches = "morning_watch"
 order = 8
 source = "[G]"

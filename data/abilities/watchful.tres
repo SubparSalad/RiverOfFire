@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "watchful"
+name = "Watchful"
+desc = "Stand Firm window +2 ticks. \"Watch ye, stand fast in the faith\" (1 Cor 16:13)."
+ap = 10
+kind = "passive"
+effect = "stand_window"
+value = 2.0
+order = 3
+source = "[G] ability after [S] 1 Cor 16:13"

@@ -12,5 +12,6 @@ tier = "fine"
 price = 300
 stats = {"def": 7}
 desc = "Scale armour like Goliath's, if smaller (1 Sam 17:5). [S] reference"
+teaches = "stedfast"
 order = 13
 source = "[G] after [S] 1 Sam 17:5"

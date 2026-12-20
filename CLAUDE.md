@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
+data/            content as Godot resource files (items, gear, abilities, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -164,6 +164,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/chatter/` | `scripts/data/res/chatter_data.gd` | `Chatter.PARTY` (field banter per place); townsfolk mutters are the `mutters` field of their `data/npcs/` file |
 | `data/fellowship/` | `scripts/data/res/fellowship_data.gd` | the town's `FELLOWSHIP` (inn scenes: pair, Affection, Resolve, lines word for word) |
 | `data/skills/` | `scripts/data/res/skill_data.gd` | `GameState.SKILLS` (the Skills page; each rank raises one stat) |
+| `data/abilities/` | `scripts/data/res/ability_data.gd` | `GameState.ABILITIES` (abilities gear teaches through its `teaches` field: worn gear lends one, AP from victories learns it for good; effects read in `GameState.stats()` and the party fighter) |
 | `data/specialties/` | `scripts/data/res/specialty_data.gd` | `GameState.SPECIALTIES` (open at rank 1 of every skill; recipes name one in `craft` and a `level`) |
 | `data/bosses/` | `scripts/data/res/boss_data.gd` | the king's script (`BossGall.NUM`: HP, Ward, phase timings, move power; see `docs/design/tuning.md`) |
 | `data/regions/` | `scripts/data/res/region_data.gd` | `WorldTerrain.REGIONS` (the world map's grid tile, encounter area, opening act, passes, dressing per act, builder) |
@@ -178,7 +179,7 @@ The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
 reads them as before. Files point at each other by id; the smoke test's
 `[content links]` checks every link (formation enemies, drops, starting gear,
-gifts, chatter speakers, Fellowship pairs, specialty skills, recipe
+gifts, gear abilities, chatter speakers, Fellowship pairs, specialty skills, recipe
 specialties, region areas, dressings and passes, and each place's region,
 area, quest, shop, townsfolk, Fellowship place and layout, and each town layout's place, keepers, kinds and exits), so a broken id fails CI
 instead of a fight. Dialogue that depends on story flags (town talk, barks, the
@@ -205,7 +206,7 @@ scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      places, endings (pick, rescue tier, companion cards),
                      waystones, chatter lines (data only)
-data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
+data/                items, gear, abilities gear teaches, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
                      and their dressings, towns and dungeons, town layouts,

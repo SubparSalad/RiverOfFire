@@ -429,6 +429,37 @@ func _gear_bonus_text(gid: String) -> String:
 	return "  ".join(parts)
 
 
+## What a piece teaches and the member's AP toward it [G] (combat spec,
+## "Abilities learned from gear"): "Teaches: Second Wind  3/10 AP", or
+## "◆ learned" once it is theirs. "" when it teaches nothing.
+func _teaches_text(id: String, gid: String) -> String:
+	var ab := GameState.gear_teaches(gid)
+	if ab == "":
+		return ""
+	var a: Dictionary = GameState.ABILITIES[ab]
+	if GameState.learned_abilities(id).has(ab):
+		return "Teaches: %s  ◆ learned" % a["name"]
+	return "Teaches: %s  %d/%d AP" % [a["name"], GameState.ability_ap(id, ab), int(a["ap"])]
+
+
+## One line of a member's abilities: ◆ learned, ◇ lent by gear with AP so far.
+func _abilities_line(id: String) -> String:
+	var parts: Array[String] = []
+	for ab: String in GameState.active_abilities(id):
+		var a: Dictionary = GameState.ABILITIES[ab]
+		if GameState.learned_abilities(id).has(ab):
+			parts.append("◆ %s" % a["name"])
+		else:
+			parts.append("◇ %s %d/%d" % [a["name"], GameState.ability_ap(id, ab), int(a["ap"])])
+	return "Abilities   " + ("    ".join(parts) if not parts.is_empty() else "none yet")
+
+
+func _gear_info(id: String, gid: String) -> String:
+	var t := _teaches_text(id, gid)
+	var desc: String = Gear.GEAR[gid]["desc"]
+	return desc if t == "" else "%s\n%s" % [t, desc]
+
+
 func _page_equip() -> void:
 	var id: String = GameState.party_order[_status_member % GameState.party_order.size()]
 	var m: Dictionary = GameState.party[id]
@@ -442,7 +473,7 @@ func _page_equip() -> void:
 			b.add_theme_color_override("font_color", Gear.tier_color(gid))
 		b.pressed.connect(_choose_gear.bind(id, slot))
 		b.focus_entered.connect(func() -> void:
-			_info.text = Gear.GEAR[gid]["desc"] if gid != "" else "Nothing worn.")
+			_info.text = _gear_info(id, gid) if gid != "" else "Nothing worn.")
 		_content.add_child(b)
 	var ammo := GameState.ammo_choices(id)
 	if not ammo.is_empty():
@@ -454,6 +485,10 @@ func _page_equip() -> void:
 			m["ammo"] = ammo[(i + 1) % ammo.size()]
 			_show_page("Equip", true))
 		_content.add_child(ab)
+	var abl := UiTheme.label(_abilities_line(id), 24, UiTheme.DIM)
+	abl.name = "Abilities"
+	abl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(abl)
 	var nav := UiTheme.button("◀  Next member  ▶", 24)
 	nav.pressed.connect(func() -> void:
 		_status_member += 1
@@ -470,7 +505,7 @@ func _choose_gear(id: String, slot: String) -> void:
 		var worn := "   (worn)" if gid == cur else ("   x%d" % GameState.item_count(gid))
 		var b := UiTheme.button("%s%s     %s" % [g["name"], worn, _gear_bonus_text(gid)], 26)
 		b.add_theme_color_override("font_color", Gear.tier_color(gid))
-		b.focus_entered.connect(func() -> void: _info.text = "%s  ·  %s" % [Gear.TIERS[g["tier"]]["name"], g["desc"]])
+		b.focus_entered.connect(func() -> void: _info.text = "%s  ·  %s" % [Gear.TIERS[g["tier"]]["name"], _gear_info(id, gid)])
 		b.pressed.connect(func() -> void:
 			GameState.equip(id, slot, gid)
 			Sfx.play("coin", 0.8, -6.0)

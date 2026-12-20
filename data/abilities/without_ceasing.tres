@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "without_ceasing"
+name = "Without Ceasing"
+desc = "Prayer gain +10%. \"Pray without ceasing\" (1 Thess 5:17)."
+ap = 12
+kind = "passive"
+effect = "prayer_gain"
+value = 0.1
+order = 5
+source = "[G] ability after [S] 1 Thess 5:17"

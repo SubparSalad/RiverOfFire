@@ -12,5 +12,6 @@ tier = "unique"
 price = 0
 stats = {"stand_window": 4}
 desc = "Dropped by Again. The Stand Firm window is 4 frames longer. [G]"
+teaches = "watchful"
 order = 24
 source = "[G]"

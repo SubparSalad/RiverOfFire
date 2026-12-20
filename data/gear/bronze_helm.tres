@@ -12,5 +12,6 @@ tier = "fine"
 price = 200
 stats = {"def": 4, "hp": 30}
 desc = "Dented, sound."
+teaches = "second_wind"
 order = 19
 source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

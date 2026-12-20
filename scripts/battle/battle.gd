@@ -35,6 +35,8 @@ var all_ai := false
 var party: Array = []
 var enemies: Array = []
 var boss = null
+## A Unique fought here (victory_ap gives boss AP).
+var _had_unique := false
 var controlled = null
 var prayer := 0.0
 var wisdom_time := 0.0
@@ -106,6 +108,7 @@ func _exit_tree() -> void:
 func _intro() -> void:
 	phase = "intro"
 	var unique = _unique_enemy()
+	_had_unique = unique != null
 	if boss:
 		hud.announce("TADDEUS GALL  ·  THE PORTER", 2.0)
 		hud.bark("Ilka", "Rhys, that's not an angel. Let me get close enough to see through it.")
@@ -455,11 +458,19 @@ func on_break(who) -> void:
 	popup_number(who, "BREAK", Color(1.0, 0.82, 0.48))
 	if who.team == 1:
 		add_prayer(10.0)
+		_credit_break(who)
 		hitstop(8)
 		Engine.time_scale = _base_time_scale * 0.3
 		_slow_until = Time.get_ticks_msec() + 250
 	elif who == controlled:
 		bark(who.display_name, "My guard's broken!")
+
+
+## Second Wind [G]: the party member who landed a Break may heal.
+func _credit_break(who) -> void:
+	var by = who.get("last_attacker")
+	if by != null and is_instance_valid(by) and by.has_method("on_landed_break"):
+		by.on_landed_break()
 
 
 func _on_broken_signal(_who) -> void:
@@ -861,6 +872,7 @@ func _on_died(who) -> void:
 			loot["money"] += int(l["money"])
 			loot["items"].append_array(l["items"])
 			if who.get("tier") == "unique":
+				_had_unique = true
 				hud.bark(who.display_name, String(who.data.get("end", "")))
 	if who.team == 1 and who != boss:
 		get_tree().create_timer(0.7).timeout.connect(func() -> void:
@@ -875,6 +887,11 @@ func _check_end() -> void:
 		_end("victory")
 	elif opponents_of(1).is_empty():
 		_end("defeat")
+
+
+## AP for this victory toward abilities gear teaches: more for a boss or a Unique.
+func victory_ap() -> int:
+	return GameState.AP_BOSS if boss != null or _had_unique else GameState.AP_BATTLE
 
 
 func _end(result: String) -> void:
@@ -905,6 +922,7 @@ func _end(result: String) -> void:
 			lines.append("Spared  %d   (Resolve +%d)" % [spared, spared])
 		for n in ups:
 			lines.append("%s reached a new level!" % n)
+		lines.append_array(GameState.award_ap(victory_ap()))
 		hud.show_result("VICTORY", lines)
 		await get_tree().create_timer(2.6).timeout
 		battle_finished.emit(result)

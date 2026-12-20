@@ -43,6 +43,8 @@ var ward_pips_max := 3
 var ward := 300.0
 var broken_time := 0.0
 var break_immune := 0.0
+## Who last hit this fighter (battle.on_break credits the Break to them).
+var last_attacker = null
 var _since_ward_hit := 99.0
 var _ward_regen_t := 0.0
 
@@ -164,6 +166,8 @@ func compute_damage(attacker, power: float) -> Dictionary:
 	var def_eff := 0.0 if is_broken() else float(defense)
 	var crit := is_broken() or randf() < 0.05
 	var base: float = attacker.atk * power * 100.0 / (100.0 + def_eff * 4.0)
+	if attacker.has_method("damage_mult_vs"):
+		base *= float(attacker.damage_mult_vs(self))
 	var dmg := base * (1.5 if crit else 1.0) * randf_range(0.95, 1.05)
 	return {"damage": dmg, "crit": crit}
 
@@ -177,6 +181,7 @@ func take_hit(attacker, power: float, knockback: float = 2.5, stun: float = 0.22
 		return 0
 	if _try_stand_firm(attacker, counterable):
 		return 0
+	last_attacker = attacker
 	var r := compute_damage(attacker, power)
 	var raw: float = r["damage"]
 	var dmg := clampi(int(round(raw * damage_taken_mult * battle.incoming_multiplier(self))), 1, 9999)

@@ -12,5 +12,6 @@ tier = "common"
 price = 0
 stats = {"atk": 0}
 desc = "Tamsin's own. Rewrapped more times than she can count. [G]"
+teaches = "morning_watch"
 order = 6
 source = "[G]"

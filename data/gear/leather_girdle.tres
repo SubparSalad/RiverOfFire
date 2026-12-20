@@ -12,5 +12,6 @@ tier = "fine"
 price = 120
 stats = {"def": 3, "hp": 20}
 desc = "Jackal hide, double-stitched."
+teaches = "girded_loins"
 order = 11
 source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

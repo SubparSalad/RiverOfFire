@@ -12,5 +12,6 @@ tier = "common"
 price = 0
 stats = {"atk": 0}
 desc = "Staff and sling, after David (1 Sam 17:40). [S]"
+teaches = "without_ceasing"
 order = 3
 source = "[S] 1 Sam 17:40"

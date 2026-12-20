@@ -112,6 +112,13 @@ var RECRUITS: Dictionary = _recruits()
 ## need someone in the party with their specialty at the recipe's level.
 var SKILLS: Dictionary = Content.skills()
 var SPECIALTIES: Dictionary = Content.specialties()
+## Abilities gear teaches [G] (combat spec, "Abilities learned from gear"),
+## from res://data/abilities/. Wearing the gear lends the ability; AP from
+## victories (award_ap) teaches it for good.
+var ABILITIES: Dictionary = Content.abilities()
+## AP each member earns per victory toward what their gear teaches.
+const AP_BATTLE := 1
+const AP_BOSS := 3
 const SKILL_MAX := 10
 ## SP each member earns per point of battle EXP (before EXP charms).
 const SP_PER_EXP := 0.1
@@ -333,6 +340,7 @@ func _member(id: String) -> Dictionary:
 		"gifts": (d["gifts"] as Array).duplicate(), "max_vigor": pool, "vigor": pool,
 		"art_resource": d["art_resource"], "tactic": d["tactic"], "ward_pips": d["ward_pips"], "equip": {}, "ammo": "",
 		"skills": (d["skills"] as Dictionary).duplicate(), "sp": d["sp"],
+		"ap": {}, "abilities": [],
 	}
 
 
@@ -383,7 +391,8 @@ func dismiss(id: String) -> bool:
 func stats(id: String) -> Dictionary:
 	var m: Dictionary = party[id]
 	var out := {"max_hp": int(m["max_hp"]), "atk": int(m["atk"]), "def": int(m["def"]), "faith": int(m["faith"]),
-		"speed": float(m["speed"]), "prayer_gain": 0.0, "encounter_rate": 1.0, "exp_rate": 1.0, "stand_window": 0}
+		"speed": float(m["speed"]), "prayer_gain": 0.0, "encounter_rate": 1.0, "exp_rate": 1.0, "stand_window": 0,
+		"ward_bonus": 0, "vigor_regen": 0.0, "break_heal": 0.0, "start_vigor": 0, "broken_damage": 0.0}
 	for slot: String in m.get("equip", {}):
 		var gid: String = m["equip"][slot]
 		if not Gear.GEAR.has(gid):
@@ -410,7 +419,113 @@ func stats(id: String) -> Dictionary:
 			out["speed"] += bonus
 		else:
 			out[key] += roundi(bonus)
+	_add_ability_effects(id, out)
 	return out
+
+
+# --- abilities learned from gear ---------------------------------------------------
+
+## The ability a piece of gear teaches, or "" when none (or an unknown id).
+func gear_teaches(gid: String) -> String:
+	var ab: String = Gear.GEAR.get(gid, {}).get("teaches", "")
+	return ab if ABILITIES.has(ab) else ""
+
+
+## Abilities a member has learned for good.
+func learned_abilities(id: String) -> Array:
+	return party[id].get("abilities", []) if party.has(id) else []
+
+
+## The abilities a member's worn gear teaches, in slot order, without repeats.
+func taught_abilities(id: String) -> Array[String]:
+	var out: Array[String] = []
+	if not party.has(id):
+		return out
+	for slot: String in Gear.SLOTS:
+		var ab := gear_teaches(String(party[id].get("equip", {}).get(slot, "")))
+		if ab != "" and not out.has(ab):
+			out.append(ab)
+	return out
+
+
+## Every ability a member can use now: learned ones and those their gear teaches.
+func active_abilities(id: String) -> Array[String]:
+	var out: Array[String] = []
+	for ab: Variant in learned_abilities(id):
+		if ABILITIES.has(String(ab)) and not out.has(String(ab)):
+			out.append(String(ab))
+	for ab: String in taught_abilities(id):
+		if not out.has(ab):
+			out.append(ab)
+	return out
+
+
+func has_ability(id: String, ab: String) -> bool:
+	return active_abilities(id).has(ab)
+
+
+## AP a member has toward an ability (its cost once learned).
+func ability_ap(id: String, ab: String) -> int:
+	if not party.has(id) or not ABILITIES.has(ab):
+		return 0
+	if learned_abilities(id).has(ab):
+		return int(ABILITIES[ab]["ap"])
+	return int(party[id].get("ap", {}).get(ab, 0))
+
+
+## Adds each active ability's effect to a stats() dictionary. Each ability
+## counts once, however many pieces teach it.
+func _add_ability_effects(id: String, out: Dictionary) -> void:
+	var hp_pct := 0.0
+	for ab: String in active_abilities(id):
+		var a: Dictionary = ABILITIES[ab]
+		var v: float = float(a["value"])
+		match String(a["effect"]):
+			"hp_pct":
+				hp_pct += v
+			"ward_pips":
+				out["ward_bonus"] += int(v)
+			"stand_window":
+				out["stand_window"] += int(v)
+			"vigor_regen":
+				out["vigor_regen"] += v
+			"break_heal":
+				out["break_heal"] += v
+			"prayer_gain":
+				out["prayer_gain"] += v
+			"start_vigor":
+				out["start_vigor"] += int(v)
+			"broken_damage":
+				out["broken_damage"] += v
+	if hp_pct > 0.0:
+		out["max_hp"] = roundi(int(out["max_hp"]) * (1.0 + hp_pct))
+
+
+## Gives every party member AP toward each ability their worn gear teaches.
+## Returns a line for each ability learned ("Rhys learned Second Wind!").
+func award_ap(amount: int) -> Array[String]:
+	var lines: Array[String] = []
+	if amount <= 0:
+		return lines
+	for id: String in party_order:
+		if not party.has(id):
+			continue
+		var m: Dictionary = party[id]
+		if not m.get("ap") is Dictionary:
+			m["ap"] = {}
+		if not m.get("abilities") is Array:
+			m["abilities"] = []
+		for ab: String in taught_abilities(id):
+			if (m["abilities"] as Array).has(ab):
+				continue
+			var have: int = int(m["ap"].get(ab, 0)) + amount
+			if have >= int(ABILITIES[ab]["ap"]):
+				m["ap"].erase(ab)
+				m["abilities"].append(ab)
+				lines.append("%s learned %s!" % [String(m["name"]).split(" ")[0], ABILITIES[ab]["name"]])
+			else:
+				m["ap"][ab] = have
+	return lines
 
 
 # --- skills and specialties --------------------------------------------------------
@@ -1282,6 +1397,20 @@ func load_game() -> bool:
 			for sid: String in party[id].get("skills", {}):
 				ranks[sid] = int(party[id]["skills"][sid])
 			party[id]["skills"] = ranks
+			# AP and learned abilities (older saves have neither).
+			var ap := {}
+			var saved_ap: Variant = party[id].get("ap", {})
+			if saved_ap is Dictionary:
+				for ab: String in saved_ap:
+					ap[ab] = int(saved_ap[ab])
+			party[id]["ap"] = ap
+			var learned := []
+			var saved_ab: Variant = party[id].get("abilities", [])
+			if saved_ab is Array:
+				for ab: Variant in saved_ab:
+					if not learned.has(String(ab)):
+						learned.append(String(ab))
+			party[id]["abilities"] = learned
 	prayer = float(d.get("prayer", prayer))
 	resolve = int(d.get("resolve", resolve))
 	harvest = int(d.get("harvest", 0))

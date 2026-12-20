@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "stedfast"
+name = "Stedfast"
+desc = "One more Ward pip. \"Be ye stedfast, unmoveable\" (1 Cor 15:58)."
+ap = 20
+kind = "passive"
+effect = "ward_pips"
+value = 1.0
+order = 8
+source = "[G] ability after [S] 1 Cor 15:58"

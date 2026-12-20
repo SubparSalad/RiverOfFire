@@ -12,5 +12,6 @@ tier = "masterwork"
 price = 0
 stats = {"atk": 9, "faith": 10}
 desc = "A rod that once budded overnight, as Aaron's did (Num 17:8). [S] reference, [G] item"
+teaches = "stedfast"
 order = 5
 source = "[G] after [S] Num 17:8"

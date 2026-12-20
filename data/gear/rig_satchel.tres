@@ -12,5 +12,6 @@ tier = "fine"
 price = 250
 stats = {"atk": 6}
 desc = "Bombs packed in drilling-rig plate. Bigger bangs. [G]"
+teaches = "renewed_strength"
 order = 9
 source = "[G]"

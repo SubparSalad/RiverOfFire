@@ -12,5 +12,6 @@ tier = "fine"
 price = 280
 stats = {"atk": 7}
 desc = "A heavier draw. Arrows fly further and land harder. [G]"
+teaches = "through_a_troop"
 order = 7
 source = "[G]"

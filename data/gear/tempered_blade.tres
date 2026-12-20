@@ -12,5 +12,6 @@ tier = "fine"
 price = 260
 stats = {"atk": 7}
 desc = "A smith in Bethabara reground the emitter. [G]"
+teaches = "second_wind"
 order = 2
 source = "[G]"

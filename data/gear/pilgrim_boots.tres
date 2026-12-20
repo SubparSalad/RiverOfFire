@@ -12,5 +12,6 @@ tier = "fine"
 price = 140
 stats = {"def": 2, "speed": 0.3}
 desc = "Ready feet (Eph 6:15). Faster on the move. [S] reference"
+teaches = "renewed_strength"
 order = 15
 source = "[G] after [S] Eph 6:15"

@@ -19,6 +19,7 @@ extends RefCounted
 ##   data/fellowship/<flag>.tres   FellowshipData -> fellowship(place), the town's FELLOWSHIP
 ##   data/bosses/<id>.tres         BossData   -> loaded by the king's script (boss_gall.gd)
 ##   data/skills/<id>.tres         SkillData  -> skills(), GameState.SKILLS
+##   data/abilities/<id>.tres      AbilityData -> abilities(), GameState.ABILITIES (taught by gear)
 ##   data/specialties/<id>.tres    SpecialtyData -> specialties(), GameState.SPECIALTIES
 ##   data/regions/<id>.tres        RegionData -> regions(), WorldTerrain.REGIONS
 ##   data/dressings/<id>.tres      DressingData -> dressings(), WorldTerrain.DRESSINGS
@@ -109,6 +110,11 @@ static func skills() -> Dictionary:
 
 static func specialties() -> Dictionary:
 	return table("specialties")
+
+
+## Abilities gear teaches [G]: id -> {name, desc, ap, kind, effect, value, source}.
+static func abilities() -> Dictionary:
+	return table("abilities")
 
 
 ## The world map's regions (one grid tile each) and the looks they wear by act.

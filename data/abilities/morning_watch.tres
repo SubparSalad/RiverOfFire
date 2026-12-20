@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "morning_watch"
+name = "Morning Watch"
+desc = "Start every battle with +20 Vigor. \"In the morning will I direct my prayer unto thee, and will look up\" (Ps 5:3)."
+ap = 6
+kind = "passive"
+effect = "start_vigor"
+value = 20.0
+order = 2
+source = "[G] ability after [S] Ps 5:3"

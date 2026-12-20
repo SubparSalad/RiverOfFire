@@ -12,5 +12,6 @@ tier = "common"
 price = 30
 stats = {"def": 2}
 desc = "Light. Better than nothing."
+teaches = "watchful"
 order = 16
 source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

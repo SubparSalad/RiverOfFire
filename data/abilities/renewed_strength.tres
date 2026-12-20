@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "renewed_strength"
+name = "Renewed Strength"
+desc = "Vigor comes back 25% faster. \"They shall run, and not be weary\" (Isa 40:31)."
+ap = 12
+kind = "passive"
+effect = "vigor_regen"
+value = 0.25
+order = 4
+source = "[G] ability after [S] Isa 40:31"

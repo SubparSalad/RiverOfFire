@@ -63,8 +63,15 @@ func _ready() -> void:
 	GameState.add_item("reed_bundle", 2)
 	GameState.add_item("iron_scrap", 3)
 	GameState.quest_start("lost_ewe")
+	# Abilities learned from gear: Rhys has learned Morning Watch from his
+	# sandals and is partway to what his blade and jerkin teach.
+	GameState.award_ap(6)
 	town.menu._refresh_party()
 	town.menu._show_page("Equip", false)
+	await _settle(0.1)
+	for b in town.menu._content.find_children("*", "Button", true, false):
+		(b as Button).grab_focus()
+		break
 	await _settle(0.3)
 	await _shot("camp_equip")
 	town.menu._show_page("Quests", false)

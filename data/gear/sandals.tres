@@ -12,5 +12,6 @@ tier = "common"
 price = 15
 stats = {"def": 1}
 desc = "For the road."
+teaches = "morning_watch"
 order = 14
 source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

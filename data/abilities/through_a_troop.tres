@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "through_a_troop"
+name = "Through a Troop"
+desc = "Damage +15% against a Broken foe. \"By thee I have run through a troop\" (Ps 18:29)."
+ap = 14
+kind = "passive"
+effect = "broken_damage"
+value = 0.15
+order = 7
+source = "[G] ability after [S] Ps 18:29"

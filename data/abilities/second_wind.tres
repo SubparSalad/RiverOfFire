@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "second_wind"
+name = "Second Wind"
+desc = "Heal 5% of max HP on landing a Break. \"His spirit came again, and he revived\" (Judg 15:19)."
+ap = 10
+kind = "passive"
+effect = "break_heal"
+value = 0.05
+order = 6
+source = "[G] ability after [S] Judg 15:19"

@@ -12,5 +12,6 @@ tier = "fine"
 price = 0
 stats = {"hp": 40}
 desc = "A dove's leaf in wax (Gen 8:11). Max HP +40. [S] reference"
+teaches = "girded_loins"
 order = 20
 source = "[G] after [S] Gen 8:11"

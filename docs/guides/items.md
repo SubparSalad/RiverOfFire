@@ -96,6 +96,25 @@ Each is dropped by one of the four Uniques (see the [bestiary](bestiary.md#the-f
 | **Humility Band** | The Grinder | Attack +8, Defense +8; EXP halved |
 | **Band of Patience** | Again | The Stand Firm window is 4 frames longer |
 
+### Abilities learned from gear ✅
+
+Most pieces **teach an ability** **[G]**. While a member wears the piece they can use its ability at once. Every victory gives each party member **AP** toward each ability their worn gear teaches (**1 AP** a battle, **3 AP** for a boss or a Unique). When the AP reaches the ability's cost, the member has **learned** it for good and keeps it after taking the piece off. An ability counts once, however many pieces teach it. All eight are passive: always on, nothing to press.
+
+On the **Equip** page, highlight a slot or a piece to see what it teaches and your AP, for example *Teaches: Second Wind 3/10 AP*, or *◆ learned*. The **Abilities** line under the slots lists what the member can use now: ◆ learned, ◇ lent by gear with the AP so far.
+
+| Ability | Effect | AP | Taught by | Source |
+|---|---|---|---|---|
+| Girded Loins | Max HP +10% | 8 | Rope Girdle, Leather Girdle, Quilted Jerkin, Olive-Leaf Token | **[G]** after Eph 6:14 **[S]** |
+| Morning Watch | Start every battle with +20 Vigor | 6 | Sandals, Hunter's Bow, Scrap Satchel | **[G]** after Ps 5:3 **[S]** |
+| Watchful | Stand Firm window +2 ticks | 10 | Wicker Buckler, Band of Patience | **[G]** after 1 Cor 16:13 **[S]** |
+| Renewed Strength | Vigor comes back 25% faster | 12 | Pilgrim Boots, Rig-Plate Satchel | **[G]** after Isa 40:31 **[S]** |
+| Without Ceasing | Prayer gain +10% | 12 | Shepherd's Staff, Felt Cap | **[G]** after 1 Thess 5:17 **[S]** |
+| Second Wind | Heal 5% of max HP on landing a Break | 10 | Tempered Phase-Blade, Olivewood Staff, Bronze Helm | **[G]** after Judg 15:19 **[S]** |
+| Through a Troop | Damage +15% against a Broken foe | 14 | Phase-Blade, Yew Longbow | **[G]** after Ps 18:29 **[S]** |
+| Stedfast | One more Ward pip | 20 | Bronze Scale Coat, Oxhide Shield, Almond Rod | **[G]** after 1 Cor 15:58 **[S]** |
+
+The Sabbath Stone, the Pedometer Charm and the Humility Band teach nothing: their own effects are the lesson.
+
 ## Ammunition ✅
 
 Ilka's sling, Tamsin's bow and Pell's bombs fire **ammunition**. Each starts with an unlimited basic kind; better kinds are spent one per shot from your pack, and when a stack runs out the member falls back to the unlimited kind. Choose what each member loads on the **Equip** page, under their gear. Power is a multiplier on the shot's damage; Ward is a multiplier on its damage to enemy Ward pips.

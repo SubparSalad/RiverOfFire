@@ -17,6 +17,8 @@ extends Resource
 ## multipliers or extras prayer_gain, encounter_rate, exp_rate, stand_window.
 @export var stats: Dictionary = {}
 @export_multiline var desc := ""
+## The ability (data/abilities/) a wearer learns from it with AP, or "" for none.
+@export var teaches := ""
 ## Sort order in menus (lower first).
 @export var order := 0
 ## Story source tag (CLAUDE.md rule 1).
@@ -28,4 +30,5 @@ func to_dict() -> Dictionary:
 	if user != "":
 		d["user"] = user
 	d.merge(stats, true)
+	d["teaches"] = teaches
 	return d

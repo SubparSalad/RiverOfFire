@@ -64,6 +64,11 @@ var _ai_strafe := 1.0
 var _pending_backstep := -1
 var _move_facing := "side"
 var _stand_bonus := 0
+## Abilities learned from gear [G] (GameState.stats): Vigor regen bonus,
+## share of max HP healed on landing a Break, damage bonus on a Broken target.
+var vigor_regen_bonus := 0.0
+var break_heal := 0.0
+var broken_damage := 0.0
 
 
 func setup_member(id: String, data: Dictionary) -> void:
@@ -86,7 +91,8 @@ func setup_member(id: String, data: Dictionary) -> void:
 	max_vigor = data["max_vigor"]
 	vigor = data["vigor"]
 	art_resource = data["art_resource"]
-	set_ward_pips(data["ward_pips"])
+	set_ward_pips(int(data["ward_pips"]) + int(st.get("ward_bonus", 0)))
+	_apply_abilities(st)
 	radius = 0.45
 	reach = 2.2 if id == "rhys" else (2.6 if id == "ilka" else 2.0)
 	ward_per_hit = 20.0 if id == "rhys" else 15.0
@@ -99,6 +105,26 @@ func setup_member(id: String, data: Dictionary) -> void:
 	lamp.omni_range = 3.5
 	lamp.position = Vector3(0.4, 1.8, 0.6)
 	add_child(lamp)
+
+
+## Ability effects that are not plain stats (combat spec, "Abilities learned
+## from gear").
+func _apply_abilities(st: Dictionary) -> void:
+	vigor_regen_bonus = float(st.get("vigor_regen", 0.0))
+	break_heal = float(st.get("break_heal", 0.0))
+	broken_damage = float(st.get("broken_damage", 0.0))
+	vigor = minf(float(max_vigor), vigor + float(st.get("start_vigor", 0)))
+
+
+## Damage multiplier against a target (Through a Troop on a Broken foe).
+func damage_mult_vs(t) -> float:
+	return 1.0 + broken_damage if t != null and t.is_broken() else 1.0
+
+
+## Second Wind: heals a share of max HP after this fighter lands a Break.
+func on_landed_break() -> void:
+	if break_heal > 0.0 and is_alive():
+		heal(maxi(1, roundi(max_hp * break_heal)))
 
 
 func resource_name() -> String:
@@ -154,6 +180,7 @@ func _think(delta: float) -> void:
 			rate *= REGEN_IDLE
 		elif state == "attack" or state == "art" or state == "shoot":
 			rate *= REGEN_BUSY
+		rate *= 1.0 + vigor_regen_bonus
 		vigor = minf(float(max_vigor), vigor + rate * delta)
 	if target == null or not is_instance_valid(target) or not target.is_alive():
 		target = battle.nearest_opponent(self)
@@ -577,6 +604,7 @@ func _stand_firm(attacker) -> void:
 	set_state("riposte")
 	sprite.hold(PixelArt.F_STRIKE)
 	vigor = minf(max_vigor, vigor + max_vigor * (0.45 if hp < max_hp * 0.3 else 0.35))
+	attacker.last_attacker = self
 	attacker.remove_pip()
 	attacker.take_hit(self, 1.0, 1.0, 0.3, 0.0, false)
 	battle.on_stand_firm(self)

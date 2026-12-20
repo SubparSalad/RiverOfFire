@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ability_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "girded_loins"
+name = "Girded Loins"
+desc = "Max HP +10%. \"Stand therefore, having your loins girt about with truth\" (Eph 6:14)."
+ap = 8
+kind = "passive"
+effect = "hp_pct"
+value = 0.1
+order = 1
+source = "[G] ability after [S] Eph 6:14"

@@ -405,6 +405,27 @@ Equipment uses the six Armor of God slots from Ephesians 6:13-17, each with one 
 
 Every character can equip every slot, but item types are limited by class (Amos uses tower shields, Sable uses bucklers, Ys uses frame plating). Ys's slots are relabelled as machine parts in its menu only (Frame, Core, Sensor, Barrier, Bus, Treads), as a small story note: it carries the armor without the meaning.
 
+### Abilities learned from gear
+
+Each piece of gear can teach one **ability** **[G]** (`data/abilities/`, one file each; the gear file's `teaches` names it). The loot loop gains a second reason to wear a piece: what it teaches, not only its numbers.
+
+- **Lent while worn.** A member wearing the piece can use its ability at once.
+- **AP.** Every victory gives each party member AP toward each ability their worn gear teaches: 1 AP for an ordinary battle, 3 for a boss or a Unique. Costs run from 6 to 20 AP.
+- **Learned for good.** At the cost, the member learns the ability and keeps it after taking the gear off. The victory screen names it ("Rhys learned Second Wind!"). AP and learned abilities are kept in saves.
+- **One each.** An ability counts once, however many worn pieces teach it, and learning it does not stack with wearing it.
+- **Passive only for now.** The eight in the build are small, always-on effects read by `GameState.stats()` and the party fighter:
+
+| Ability | Effect | AP | Source |
+| --- | --- | --- | --- |
+| Girded Loins | Max HP +10% | 8 | [G] after Eph 6:14 [S] |
+| Morning Watch | +20 Vigor at the start of a battle | 6 | [G] after Ps 5:3 [S] |
+| Watchful | Stand Firm window +2 ticks | 10 | [G] after 1 Cor 16:13 [S] |
+| Renewed Strength | Vigor regen +25% | 12 | [G] after Isa 40:31 [S] |
+| Without Ceasing | Prayer gain +10% | 12 | [G] after 1 Thess 5:17 [S] |
+| Second Wind | Heal 5% max HP on landing a Break | 10 | [G] after Judg 15:19 [S] |
+| Through a Troop | Damage +15% against a Broken target | 14 | [G] after Ps 18:29 [S] |
+| Stedfast | +1 Ward pip | 20 | [G] after 1 Cor 15:58 [S] |
+
 ### Bond seals (set bonuses)
 
 The story bible says set bonuses come from Fellowship scenes, not drops. Each pair Fellowship milestone (affection 40, 70, 90) unlocks one **bond seal** on one of the six slots. A bond seal is active when **both characters of that pair are in the active party** at the same time.

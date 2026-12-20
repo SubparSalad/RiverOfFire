@@ -128,6 +128,7 @@ func _ready() -> void:
 	await _test_objective_marker()
 	_test_gear_and_crafting()
 	_test_skills()
+	await _test_gear_abilities()
 	await _test_quests_and_recruits()
 	await _test_random_encounters()
 	await _test_enemy_classes()
@@ -229,7 +230,7 @@ func _test_content() -> void:
 	for k: String in orders:
 		check(orders[k][0] == orders[k][1], "%s load from their files in the old order (%d)" % [k, (orders[k][0] as Array).size()])
 	check(Gear.GEAR.get("olive_staff", {}) == {"name": "Olivewood Staff", "slot": "weapon", "user": "ilka", "tier": "fine", "atk": 5, "faith": 4,
-		"price": 240, "desc": "Hard, oily, grown on the slopes above Bethabara. [G]"}, "a gear file keeps every field and stat")
+		"price": 240, "desc": "Hard, oily, grown on the slopes above Bethabara. [G]", "teaches": "second_wind"}, "a gear file keeps every field and stat")
 	check(Gear.GEAR.get("phase_blade", {}).get("atk", -1) == 0 and not Gear.GEAR.get("rope_girdle", {}).has("user"),
 		"zero stats survive and shared gear has no user")
 	check(is_equal_approx(float(Gear.GEAR.get("sabbath_stone", {}).get("prayer_gain", 0.0)), 0.25), "float stats survive")
@@ -481,6 +482,27 @@ func _test_content_links() -> void:
 	check(bad.is_empty(), "every town and dungeon stands in its region and names a known area, quest, shop, townsfolk and Fellowship place (bad: %s)" % [bad])
 	_check_objective_target_links()
 	_check_town_layout_links()
+	_check_ability_links()
+
+
+## Abilities gear teaches [G]: each loads with a known effect, a cost and a
+## source tag, and every gear file's teaches names one (or nothing).
+func _check_ability_links() -> void:
+	const EFFECTS := ["hp_pct", "ward_pips", "stand_window", "vigor_regen", "break_heal", "prayer_gain", "start_vigor", "broken_damage"]
+	var bad: Array[String] = []
+	for ab: String in GameState.ABILITIES:
+		var a: Dictionary = GameState.ABILITIES[ab]
+		if not EFFECTS.has(a["effect"]) or int(a["ap"]) <= 0 or float(a["value"]) <= 0.0 or not String(a["source"]).begins_with("["):
+			bad.append(ab)
+	var teaching := 0
+	for gid: String in Gear.GEAR:
+		var t: String = Gear.GEAR[gid].get("teaches", "")
+		if t != "" and not GameState.ABILITIES.has(t):
+			bad.append("%s teaches %s" % [gid, t])
+		elif t != "":
+			teaching += 1
+	check(GameState.ABILITIES.size() >= 8 and bad.is_empty() and teaching * 2 > Gear.GEAR.size(),
+		"abilities load with known effects, and most gear teaches a real one (%d abilities, %d of %d pieces teach; bad: %s)" % [GameState.ABILITIES.size(), teaching, Gear.GEAR.size(), bad])
 
 
 func _test_scripts_load() -> void:
@@ -2273,6 +2295,76 @@ func _test_gear_and_crafting() -> void:
 	check(missing == 0, "every recipe names real items")
 
 
+## Abilities learned from gear [G] (combat spec): worn gear lends its ability,
+## AP from victories teaches it for good, saves keep AP and what was learned,
+## and the battle uses the effects that are not plain stats.
+func _test_gear_abilities() -> void:
+	print("[gear abilities]")
+	GameState.new_game()
+	check(GameState.party["rhys"]["ap"] is Dictionary and GameState.party["rhys"]["abilities"] is Array,
+		"a new member starts with no AP and no abilities")
+	# Rhys's Quilted Jerkin lends Girded Loins: +10% max HP until it comes off.
+	var with_hp: int = GameState.stats("rhys")["max_hp"]
+	check(GameState.has_ability("rhys", "girded_loins") and not GameState.learned_abilities("rhys").has("girded_loins"),
+		"the Quilted Jerkin lends Girded Loins while worn")
+	check(GameState.equip("rhys", "breastplate", "") and not GameState.has_ability("rhys", "girded_loins"),
+		"taking the jerkin off takes Girded Loins with it")
+	var base_hp: int = GameState.stats("rhys")["max_hp"]
+	check(with_hp == roundi(base_hp * 1.1), "Girded Loins adds 10%% max HP (%d -> %d)" % [base_hp, with_hp])
+	check(float(GameState.stats("ilka")["prayer_gain"]) >= 0.1, "Ilka's staff lends Without Ceasing (+10% Prayer gain)")
+	GameState.add_item("wicker_buckler")
+	check(GameState.stats("rhys")["stand_window"] == 0 and GameState.equip("rhys", "shield", "wicker_buckler")
+			and GameState.stats("rhys")["stand_window"] == 2, "the Wicker Buckler lends Watchful (+2 Stand Firm ticks)")
+	var lines := GameState.award_ap(7)
+	check(lines.has("Rhys learned Morning Watch!") and GameState.ability_ap("rhys", "watchful") == 7,
+		"AP from a victory learns Morning Watch and builds toward Watchful (%s)" % [lines])
+	lines = GameState.award_ap(3)
+	check(lines.has("Rhys learned Watchful!") and GameState.learned_abilities("rhys").has("watchful"),
+		"reaching the cost learns Watchful for good (%s)" % [lines])
+	GameState.equip("rhys", "shield", "")
+	check(GameState.has_ability("rhys", "watchful") and GameState.stats("rhys")["stand_window"] == 2,
+		"a learned ability stays after the gear comes off")
+	check(GameState.award_ap(0).is_empty(), "no AP, no lessons")
+	# Saves carry AP and abilities; an older save without them loads empty.
+	var troop := GameState.ability_ap("rhys", "through_a_troop")
+	GameState.party["ilka"].erase("ap")
+	GameState.party["ilka"].erase("abilities")
+	GameState.save_game()
+	GameState.new_game()
+	GameState.load_game()
+	check(GameState.learned_abilities("rhys").has("watchful") and GameState.learned_abilities("rhys").has("morning_watch")
+			and GameState.ability_ap("rhys", "through_a_troop") == troop and GameState.party["rhys"]["ap"].get("through_a_troop") is int,
+		"save and load keep AP and learned abilities (Through a Troop %d AP)" % GameState.ability_ap("rhys", "through_a_troop"))
+	check(GameState.party["ilka"]["ap"] is Dictionary and GameState.party["ilka"]["abilities"] is Array,
+		"a save without AP or abilities loads with none")
+	# In battle: Stedfast adds a Ward pip, Through a Troop hits a Broken foe
+	# harder, Second Wind heals on landing a Break, and a fight gives 1 AP.
+	GameState.new_game()
+	GameState.party["rhys"]["abilities"] = ["stedfast", "second_wind"]
+	var battle = BattleScene.instantiate()
+	battle.encounter = "drones_a"
+	battle.auto_return = false
+	battle.all_ai = true
+	add_child(battle)
+	await wait_until(func() -> bool: return battle.is_running(), 3.0)
+	battle.phase = "test"
+	var rhys = battle.party_member("rhys")
+	var ilka = battle.party_member("ilka")
+	var drone = battle.opponents_of(0)[0]
+	check(rhys.ward_pips_max == int(GameState.party["rhys"]["ward_pips"]) + 1, "Stedfast adds a Ward pip (%d)" % rhys.ward_pips_max)
+	drone.apply_break()
+	check(is_equal_approx(rhys.damage_mult_vs(drone), 1.15) and is_equal_approx(ilka.damage_mult_vs(drone), 1.0),
+		"Through a Troop (Rhys's blade) adds 15% damage on a Broken foe, and only for its wearer")
+	rhys.max_hp = 1000
+	rhys.hp = 500
+	drone.last_attacker = rhys
+	battle._credit_break(drone)
+	check(rhys.hp == 550, "Second Wind heals 5%% of max HP on landing a Break (%d)" % rhys.hp)
+	check(battle.victory_ap() == GameState.AP_BATTLE, "an ordinary victory gives %d AP" % GameState.AP_BATTLE)
+	battle.queue_free()
+	await get_tree().process_frame
+
+
 ## Skills, specialties and crafting (story bible, "Skills, specialties and
 ## arts"): SP from battle, ranks that raise stats, specialties that open at
 ## rank 1 of every skill and level with their average, recipes that need them.
@@ -2283,8 +2375,8 @@ func _test_skills() -> void:
 		"Rhys starts with the skills and SP in his file")
 	check(GameState.specialty_level("rhys", "smithing") == 0 and GameState.specialty_level("ilka", "weaving") == 1
 		and GameState.specialty_level("rhys", "engineering") == 0, "a specialty is closed until every one of its skills has a rank")
-	check(GameState.party["rhys"]["hp"] == GameState.stats("rhys")["max_hp"] and GameState.stats("rhys")["max_hp"] == 326,
-		"a new game starts at full HP, counting Rhys's Mineralogy rank (%d / %d)" % [GameState.party["rhys"]["hp"], GameState.stats("rhys")["max_hp"]])
+	check(GameState.party["rhys"]["hp"] == GameState.stats("rhys")["max_hp"] and GameState.stats("rhys")["max_hp"] == 359,
+		"a new game starts at full HP, counting Rhys's Mineralogy rank and his jerkin's Girded Loins, 326 x 1.1 (%d / %d)" % [GameState.party["rhys"]["hp"], GameState.stats("rhys")["max_hp"]])
 	check(GameState.best_specialty("weaving") == [1, "ilka"] and GameState.best_specialty("smithing") == [0, ""], "the party's best crafter is found")
 	check(GameState.skill_cost("rhys", "mineralogy") == 20 and GameState.skill_cost("rhys", "hammer_and_anvil") == 10, "rank n costs n times the skill's cost")
 	var hp0: int = GameState.stats("rhys")["max_hp"]
