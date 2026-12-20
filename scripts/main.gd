@@ -1,6 +1,6 @@
 extends Control
 ## Title screen: the Gates of Hades in firelight behind a gothic menu.
-## New Game, Continue (when a save exists), Options, Quit.
+## New Game, Continue and Load (when a save exists), Options, Quit.
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
@@ -13,6 +13,7 @@ var _time := 0.0
 var _menu: VBoxContainer
 var _options: CampMenu
 var _first: Button
+var _loading := false
 
 
 func _ready() -> void:
@@ -46,16 +47,7 @@ func _ready() -> void:
 	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu.add_theme_constant_override("separation", 12)
 	panel.add_child(_menu)
-	_first = _add_button("New Game", _new_game)
-	var cont := _add_button("Continue", _continue)
-	cont.disabled = not GameState.has_save()
-	if GameState.has_save():
-		var sum := UiTheme.label(GameState.save_summary(), 24, UiTheme.DIM)
-		sum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_menu.add_child(sum)
-		_first = cont
-	_add_button("Options", _open_options)
-	_add_button("Quit", func() -> void: get_tree().quit())
+	_build_main_menu()
 
 	var foot := UiTheme.label("Vertical slice  ·  I. The Gates of Hades        %s / %s to choose" % ["(A)", "Enter"], 24, UiTheme.DIM)
 	foot.anchor_left = 0.0
@@ -69,6 +61,68 @@ func _ready() -> void:
 	add_child(_options)
 	_options.closed.connect(func() -> void: _first.grab_focus())
 	_first.grab_focus()
+
+
+## New Game, Continue (the newest save, autosave included), Load (any slot),
+## Options, Quit.
+func _build_main_menu() -> void:
+	_clear_menu()
+	_first = _add_button("New Game", _new_game)
+	var latest := GameState.latest_slot()
+	var cont := _add_button("Continue", _continue)
+	cont.disabled = latest < 0
+	if latest >= 0:
+		var sum := UiTheme.label("%s:   %s" % [GameState.slot_name(latest), GameState.save_summary(latest)], 24, UiTheme.DIM)
+		sum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sum.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_menu.add_child(sum)
+		_first = cont
+		_add_button("Load", _open_load)
+	_add_button("Options", _open_options)
+	_add_button("Quit", func() -> void: get_tree().quit())
+
+
+func _clear_menu() -> void:
+	for c: Node in _menu.get_children():
+		_menu.remove_child(c)
+		c.queue_free()
+
+
+## The slot list: the autosave and each save slot, empty ones greyed out.
+func _open_load() -> void:
+	_clear_menu()
+	var focus: Button = null
+	for slot: int in range(0, GameState.SLOTS + 1):
+		var sum := GameState.save_summary(slot)
+		var b := _add_button("%s   %s" % [GameState.slot_name(slot), sum if sum != "" else "empty"], _load_slot.bind(slot))
+		b.add_theme_font_size_override("font_size", UiTheme.px(24))
+		b.clip_text = true
+		b.disabled = sum == ""
+		if focus == null and not b.disabled:
+			focus = b
+	var back := _add_button("Back", _close_load)
+	(focus if focus != null else back).grab_focus()
+	_loading = true
+
+
+func _close_load() -> void:
+	_loading = false
+	_build_main_menu()
+	_first.grab_focus()
+
+
+func _load_slot(slot: int) -> void:
+	if _busy:
+		return
+	_busy = true
+	Sfx.play("bell")
+	GameState.continue_game(slot)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _loading and not _busy and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_close_load()
 
 
 func _add_button(text: String, cb: Callable) -> Button:

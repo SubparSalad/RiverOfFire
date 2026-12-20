@@ -141,6 +141,17 @@ than gdparse: `:=` needs a typed right-hand side, so write `var x: float = ...`
 whenever the value comes from an untyped variable, an Array or Dictionary
 element, `duplicate()`, or an `and` / `or` with an untyped operand.
 
+## Saves
+
+`GameState` keeps three save slots and an autosave (slot 0) under
+`user://saves/`, written through a `.tmp` file with the old one kept as
+`.bak`. The autosave runs in `change_scene()` on arriving in town, the world
+map or the field. Every save carries `SAVE_VERSION`: when you add, rename or
+reshape a saved field, bump it and add a step to `GameState._migrate()` (never
+change an old step), and add a check to `_test_save_slots()` in the smoke
+test. Ids a save holds that the content no longer has go to
+`GameState.retired`, not the bin.
+
 ## Content files
 
 Content is moving out of code into resource files under `data/` (content

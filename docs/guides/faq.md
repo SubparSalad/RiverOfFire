@@ -41,7 +41,13 @@ Press M (Back / View on a pad) to toggle the minimap. The camp menu's Log page k
 ## Saves
 
 **How many save slots are there?**
-One. Save from the camp menu (Start / Tab) anywhere outside battle. Continue on the title screen loads it.
+Three, plus an autosave. Save from the camp menu (Start / Tab) anywhere outside battle and pick a slot; the inn's "Record your journey?" saves to the slot you last used. The autosave is written each time the party arrives in a town, the world map or a dungeon (turn it off in Options). On the title screen, **Continue** loads whichever save is newest, autosave included, and **Load** lists every slot.
+
+**Will my save survive an update?**
+Yes. Each save records its version and is brought up to date when it loads. If an update removes an item, piece of gear or quest your save had, it is set aside rather than lost, and comes back if that content returns. A save from a newer build than yours still loads and says "from a newer build" on its slot.
+
+**What if the game closes while saving?**
+The slot's previous save is kept beside it as a `.bak` file until the new one is fully written, and a slot that will not read loads from its `.bak`.
 
 **Where are the save and settings files?**
 In Godot's user data folder for the game:
@@ -53,7 +59,7 @@ In Godot's user data folder for the game:
 
 The game's folder is named after the game; characters that aren't allowed in folder names (such as the colon) may be swapped for an underscore.
 
-The save is `save_1.json`, settings are `settings.cfg`, and logs are in `logs/`.
+Saves are in `saves/`: `slot_1.json` to `slot_3.json` and `autosave.json` (a save from before slots, `save_1.json`, moves into slot 1 the first time the game starts). Settings are `settings.cfg`, and logs are in `logs/`.
 
 ## Performance and graphics
 

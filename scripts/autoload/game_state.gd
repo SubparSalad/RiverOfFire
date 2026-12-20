@@ -21,7 +21,6 @@ const WORLD_SCENE := "res://scenes/world_map.tscn"
 const FIELD_SCENE := "res://scenes/field.tscn"
 const BATTLE_SCENE := "res://scenes/battle.tscn"
 
-const SAVE_PATH := "user://save_1.json"
 const SETTINGS_PATH := "user://settings.cfg"
 
 ## Field encounters: which enemies each field group fights as.
@@ -183,6 +182,7 @@ var settings := {
 	"sfx_volume": 0.8,
 	"preset": "",
 	"retro": false,
+	"autosave": true,
 }
 
 ## True after the last input came from a gamepad; button hints follow it.
@@ -249,6 +249,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	using_pad = Input.get_connected_joypads().size() > 0
 	load_settings()
+	_migrate_legacy_save()
 	debug_mode = OS.get_cmdline_user_args().has("--debug") or OS.get_cmdline_args().has("--debug")
 	get_tree().root.theme = UiTheme.theme()
 	# The root Window's theme does not reach Controls under a CanvasLayer (every
@@ -1096,6 +1097,8 @@ func change_scene(path: String, flash: Color = Color(0, 0, 0)) -> void:
 	get_tree().change_scene_to_file(path)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if path in [TOWN_SCENE, WORLD_SCENE, FIELD_SCENE]:
+		autosave()
 	await fade_in(0.45)
 	_transitioning = false
 
@@ -1221,22 +1224,82 @@ func _load_waystones(d: Dictionary) -> void:
 
 
 # --- saving -----------------------------------------------------------------------
+## Save slots (content scope, quality of life): slot 0 is the autosave, slots
+## 1 to SLOTS are the player's. Each is a JSON file under SAVE_DIR, written to
+## a .tmp file first and renamed over the old one, which is kept as a .bak; a
+## slot whose file will not parse loads from its .bak. Every save carries
+## SAVE_VERSION, and _migrate() brings an older one up step by step. Ids the
+## game no longer knows (items, gear, quests, skills) are set aside in
+## `retired` rather than lost, and come back if the content returns.
 
-func has_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+const SAVE_DIR := "user://saves/"
+## Where the one save slot lived before slots; moved into slot 1 at start.
+const LEGACY_SAVE_PATH := "user://save_1.json"
+const SLOTS := 3
+const AUTO_SLOT := 0
+const SAVE_VERSION := 3
+## The slot the last save or load used: Save at the inn writes here.
+var save_slot := 1
+## Ids from a save that the game no longer has: {"items": {id: n}, "quests": {...}}.
+var retired := {}
+## Set false to keep a run from writing the autosave (tests, the debug room).
+var autosave_enabled := true
 
 
-func save_summary() -> String:
-	if not has_save():
-		return ""
-	var d: Variant = _read_save()
+static func slot_path(slot: int) -> String:
+	if slot == AUTO_SLOT:
+		return SAVE_DIR + "autosave.json"
+	return SAVE_DIR + "slot_%d.json" % slot
+
+
+static func slot_name(slot: int) -> String:
+	return "Autosave" if slot == AUTO_SLOT else "Slot %d" % slot
+
+
+## Moves the save from before slots into slot 1, once.
+func _migrate_legacy_save() -> void:
+	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	if FileAccess.file_exists(LEGACY_SAVE_PATH) and not FileAccess.file_exists(slot_path(1)):
+		DirAccess.copy_absolute(LEGACY_SAVE_PATH, slot_path(1))
+		DirAccess.rename_absolute(LEGACY_SAVE_PATH, LEGACY_SAVE_PATH + ".moved")
+
+
+func has_save(slot: int = -1) -> bool:
+	if slot < 0:
+		return latest_slot() >= 0
+	return FileAccess.file_exists(slot_path(slot)) or FileAccess.file_exists(slot_path(slot) + ".bak")
+
+
+## The slot saved most recently (the autosave included), or -1 if none.
+func latest_slot() -> int:
+	var best := -1
+	var best_at := -1.0
+	for slot: int in range(0, SLOTS + 1):
+		var d: Variant = _read_save(slot)
+		if d is Dictionary:
+			var at: float = float(d.get("saved_at", 0.0))
+			# Saves from before slots have no time: they rank below any that do.
+			if best < 0 or at > best_at:
+				best = slot
+				best_at = at
+	return best
+
+
+## One line for a slot: place, play time, Swallowed rescued. "" if empty.
+func save_summary(slot: int = -1) -> String:
+	if slot < 0:
+		slot = save_slot
+	var d: Variant = _read_save(slot)
 	if not d is Dictionary:
 		return ""
 	var where := String(d.get("place", ""))
 	if where == "":
 		where = place_for(String(d.get("location", "")))
 	var t := int(d.get("play_time", 0.0))
-	return "%s   ·   %d:%02d   ·   Swallowed rescued %d / 412" % [where, t / 3600, (t / 60) % 60, int(d.get("swallowed_rescued", 0))]
+	var line := "%s   ·   %d:%02d   ·   Swallowed rescued %d / 412" % [where, t / 3600, (t / 60) % 60, int(d.get("swallowed_rescued", 0))]
+	if int(d.get("version", 1)) > SAVE_VERSION:
+		line += "   ·   from a newer build"
+	return line
 
 
 ## Where a location is, by name, for saves made before place names were
@@ -1245,9 +1308,10 @@ func place_for(where: String) -> String:
 	return {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(where, "?")
 
 
-func save_game() -> bool:
+func save_data() -> Dictionary:
 	var d := {
-		"version": 2,
+		"version": SAVE_VERSION, "game_version": String(ProjectSettings.get_setting("application/config/version", "")),
+		"saved_at": _stamp(),
 		"party": party, "party_order": party_order, "prayer": prayer, "resolve": resolve,
 		"harvest": harvest, "affection": affection, "act": act,
 		"swallowed_rescued": swallowed_rescued, "defeated": defeated, "door_open": door_open,
@@ -1255,33 +1319,103 @@ func save_game() -> bool:
 		"denarii": denarii, "inventory": inventory, "location": location, "place": place_name,
 		"town_pos": _v3(town_pos), "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
+		"retired": retired,
 	}
 	d["waystones"] = waystones
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	return d
+
+
+## When a save was made, in milliseconds since 1970; strictly rising within a
+## run, so two saves in the same millisecond still order.
+var _last_stamp := 0
+func _stamp() -> int:
+	_last_stamp = maxi(int(Time.get_unix_time_from_system() * 1000.0), _last_stamp + 1)
+	return _last_stamp
+
+
+## Writes a slot (default: the one in use). The old file stays as .bak until
+## the new one is whole.
+func save_game(slot: int = -1) -> bool:
+	if slot < 0:
+		slot = save_slot
+	DirAccess.make_dir_recursive_absolute(SAVE_DIR)
+	var path := slot_path(slot)
+	var f := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(JSON.stringify(d, "\t"))
+	f.store_string(JSON.stringify(save_data(), "\t"))
+	f.close()
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path + ".bak")
+		DirAccess.rename_absolute(path, path + ".bak")
+	if DirAccess.rename_absolute(path + ".tmp", path) != OK:
+		return false
+	if slot != AUTO_SLOT:
+		save_slot = slot
 	return true
 
 
-func load_game() -> bool:
-	var d: Variant = _read_save()
+## Saves to the autosave slot on arriving somewhere (change_scene).
+func autosave() -> bool:
+	if not autosave_enabled or not settings.get("autosave", true):
+		return false
+	return save_game(AUTO_SLOT)
+
+
+func load_game(slot: int = -1) -> bool:
+	if slot < 0:
+		slot = save_slot
+	var d: Variant = _read_save(slot)
 	if not d is Dictionary:
 		return false
+	apply_save(d)
+	if slot != AUTO_SLOT:
+		save_slot = slot
+	return true
+
+
+## Puts a save's data into the game, after _migrate(). Anything the save lacks
+## keeps its new-game value.
+func apply_save(raw: Dictionary) -> void:
+	var d := _migrate(raw)
 	new_game()
-	for id: String in d.get("party", {}):
+	retired = {}
+	var old_retired: Variant = d.get("retired", {})
+	if old_retired is Dictionary:
+		retired = (old_retired as Dictionary).duplicate(true)
+	var saved_party: Dictionary = d.get("party", {})
+	for id: String in saved_party:
 		if not party.has(id) and RECRUITS.has(id):
 			recruit(id)
 	for id: String in party:
-		if d["party"].has(id):
-			for k: String in d["party"][id]:
-				var v: Variant = d["party"][id][k]
+		if saved_party.has(id) and saved_party[id] is Dictionary:
+			var sm: Dictionary = saved_party[id]
+			for k: String in sm:
+				var v: Variant = sm[k]
 				# JSON numbers come back as floats.
 				party[id][k] = int(v) if v is float and party[id].get(k) is int else v
 			var ranks := {}
-			for sid: String in party[id].get("skills", {}):
-				ranks[sid] = int(party[id]["skills"][sid])
+			var saved_skills: Variant = party[id].get("skills", {})
+			if saved_skills is Dictionary:
+				for sid: String in saved_skills:
+					if SKILLS.has(sid):
+						ranks[sid] = int(saved_skills[sid])
+			var base: Dictionary = MEMBERS.get(id, {})
+			var base_skills: Dictionary = base.get("skills", {})
+			for sid: String in base_skills:
+				if not ranks.has(sid):
+					ranks[sid] = int(base_skills[sid])
 			party[id]["skills"] = ranks
+			var equip := {}
+			var saved_equip: Variant = party[id].get("equip", {})
+			if saved_equip is Dictionary:
+				for slot: String in saved_equip:
+					var gid := String(saved_equip[slot])
+					if Gear.GEAR.has(gid):
+						equip[slot] = gid
+					else:
+						_retire("items", gid, 1)
+			party[id]["equip"] = equip
 	prayer = float(d.get("prayer", prayer))
 	resolve = int(d.get("resolve", resolve))
 	harvest = int(d.get("harvest", 0))
@@ -1297,9 +1431,21 @@ func load_game() -> bool:
 	leader_id = String(d.get("leader_id", "rhys"))
 	denarii = int(d.get("denarii", 0))
 	inventory = {}
-	for k: String in d.get("inventory", {}):
-		inventory[k] = int(d["inventory"][k])
+	var saved_inv: Dictionary = d.get("inventory", {})
+	for k: String in saved_inv:
+		if _known_stock(k):
+			inventory[k] = int(saved_inv[k])
+		else:
+			_retire("items", k, int(saved_inv[k]))
+	# Retired stock whose content is back returns to the pack.
+	var ret_items: Dictionary = retired.get("items", {})
+	for k: String in ret_items.keys():
+		if _known_stock(k):
+			add_item(k, int(ret_items[k]))
+			ret_items.erase(k)
 	location = String(d.get("location", "town"))
+	if not location in ["town", "world", "gates"]:
+		location = "town"
 	place_name = String(d.get("place", ""))
 	town_pos = _to_v3(d.get("town_pos", []), TOWN_START)
 	world_pos = _to_v3(d.get("world_pos", []), Vector3.ZERO)
@@ -1307,8 +1453,19 @@ func load_game() -> bool:
 	flags = d.get("flags", {})
 	quests = {}
 	var q: Dictionary = d.get("quests", {})
+	var ret_q: Dictionary = retired.get("quests", {})
+	for k: String in ret_q.keys():
+		if not q.has(k):
+			q[k] = ret_q[k]
+		ret_q.erase(k)
 	for k: String in q:
-		quests[k] = {"stage": int(q[k].get("stage", 0)), "done": bool(q[k].get("done", false))}
+		var entry := {"stage": int(q[k].get("stage", 0)), "done": bool(q[k].get("done", false))}
+		if Quests.QUESTS.has(k) or Quests.UNIQUE_QUESTS.has(k):
+			quests[k] = entry
+		else:
+			if not retired.has("quests"):
+				retired["quests"] = {}
+			retired["quests"][k] = entry
 	if not quests.has("expedition"):
 		quests["expedition"] = {"stage": 0, "done": false}
 	steps_total = float(d.get("steps_total", 0.0))
@@ -1323,19 +1480,65 @@ func load_game() -> bool:
 	for id: Variant in order:
 		if party.has(String(id)):
 			party_order.append(String(id))
-	return true
+	if party_order.is_empty():
+		for id: String in party:
+			party_order.append(id)
+	if not party.has(leader_id) and not party_order.is_empty():
+		leader_id = party_order[0]
+	for k: String in retired.keys():
+		if retired[k] is Dictionary and (retired[k] as Dictionary).is_empty():
+			retired.erase(k)
 
 
-func continue_game() -> void:
-	if load_game():
+## Whether an inventory id is something the game has (item, gear, ammo or material).
+func _known_stock(id: String) -> bool:
+	return ITEMS.has(id) or Gear.GEAR.has(id) or Gear.AMMO.has(id) or Gear.MATERIALS.has(id)
+
+
+func _retire(kind: String, id: String, n: int) -> void:
+	if not retired.has(kind):
+		retired[kind] = {}
+	retired[kind][id] = int(retired[kind].get(id, 0)) + n
+
+
+## Brings a save from an older SAVE_VERSION up to this one, one step at a
+## time. Add a step here whenever the save's shape changes; never change an
+## old step. A save from a newer build loads as it is, best effort.
+static func _migrate(raw: Dictionary) -> Dictionary:
+	var d := raw.duplicate(true)
+	var v := int(d.get("version", 1))
+	if v < 2:
+		# Version 1 kept no act; the slice is Act III.
+		if not d.has("act"):
+			d["act"] = 3
+		v = 2
+	if v < 3:
+		# Version 3 adds saved_at, game_version and retired; nothing to convert.
+		if not d.has("saved_at"):
+			d["saved_at"] = 0.0
+		v = 3
+	d["version"] = maxi(v, int(d.get("version", 1)))
+	return d
+
+
+func continue_game(slot: int = -1) -> void:
+	if slot < 0:
+		slot = latest_slot()
+	if slot >= 0 and load_game(slot):
 		await change_scene(scene_for_location())
 
 
-func _read_save() -> Variant:
-	if not has_save():
-		return null
-	var text := FileAccess.get_file_as_string(SAVE_PATH)
-	return JSON.parse_string(text)
+## The slot's data, or null. Falls back to the .bak if the file is missing or
+## broken (a crash while writing).
+func _read_save(slot: int) -> Variant:
+	var path := slot_path(slot)
+	for p: String in [path, path + ".bak"]:
+		if not FileAccess.file_exists(p):
+			continue
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+		if parsed is Dictionary:
+			return parsed
+	return null
 
 
 static func _v3(v: Vector3) -> Array:

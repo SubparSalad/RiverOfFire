@@ -32,6 +32,13 @@ func _ready() -> void:
 	add_child(title)
 	await _settle(2.5)
 	await _shot("title")
+	# Load: the slot list, with a save in slot 1 and the autosave.
+	GameState.new_game()
+	GameState.save_game(1)
+	GameState.autosave()
+	title._open_load()
+	await _settle(0.4)
+	await _shot("title_load")
 	title.queue_free()
 	await get_tree().process_frame
 
@@ -80,6 +87,9 @@ func _ready() -> void:
 	town.menu._show_page("Craft", false)
 	await _settle(0.3)
 	await _shot("camp_craft")
+	town.menu._show_page("Save", false)
+	await _settle(0.3)
+	await _shot("camp_save")
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
