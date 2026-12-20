@@ -1,6 +1,6 @@
 # Harvest and endings ⚠️
 
-> **Spoilers for the whole game.** The endings below are 🗺️ planned and not in the current build. The first section, [Harvest in the slice](#harvest-in-the-slice-), describes the bookkeeping that is already playable ✅. The rest follows the [story bible](../design/story-bible.md#branching-and-endings).
+> **Spoilers for the whole game.** The endings below are 🗺️ planned and not in the current build. The first section, [Harvest in the slice](#harvest-in-the-slice-), describes the bookkeeping that is already playable ✅, and [Testing endings in the debug room](#testing-endings-in-the-debug-room-) shows how testers can already read every ending's card. The rest follows the [story bible](../design/story-bible.md#branching-and-endings).
 
 The outcome of the war never changes: **the Rider wins in every ending**, because scripture says so (Rev 19:11–21). What you change is what happens to the people: who was brought out, who stood firm, and who ends up beside whom. Across both leads there are **10 named endings** and **more than 120 combinations**.
 
@@ -27,6 +27,22 @@ Nothing in the slice lowers it.
 Affection is also used to choose who speaks first at a big choice (the member closest to the lead), which the full game builds on.
 
 **Resolve.** A separate number from 0 to 100, starting at 60; the bulkhead scene shows it. Praying at a waystone (+10), the first inn night (+5), and sparing a foe (+1) raise it; losing a battle costs 10. The bulkhead in the Gates needs 50.
+
+## Testing endings in the debug room ✅
+
+No ending plays in the slice, but every one of the ten is already in the game as a card, and the game already knows which one your run would reach. Start with `-- --debug` (see the [FAQ](faq.md#testing-and-the-debug-room)), open the camp menu and go to **Debug**, then scroll to **Endings**:
+
+| Control | What it does |
+|---|---|
+| **This run would end:** | Names the ending your run reaches right now, from Harvest, the rescue count, the flags below and who took the Mark. It follows every press on the page. |
+| **Rescued** | Adds 50 of the Swallowed per press, stops at **412**, then wraps to 0. |
+| The ending flags | All four hidden sets found, every secret Fellowship scene seen, the lead took the Mark, the Babylon path, the captive freed, the Eighth Realm entered, the throne taken. Nothing in the slice sets them yet. |
+| **… took the Mark** | One per party member: marks a companion as Marked, which keeps a run out of **Not One Lost** and **Every Tear**. The lead's own Mark is the flag above, so the walking leader's switch here counts only once someone else leads. |
+| One button per ending | Opens that ending's card. |
+
+The card is a parchment page: the ending's name, its path and lead, how it is reached, what happens, its scripture card, the **rescue tier** for your current count, a **companion card** for each member of the party (Marked, or standing firm with a paired epilogue if their highest affection in the party is above **70**, or a solo one), and **the last image**. Press **(B)** / **K** / **Esc** or **Close** to put it away; up and down scroll a long card.
+
+Where the matrix leaves a run without a row, the game fills the gap simply: on the Babylon path the captive decides (freed is **The Eleventh Hour**, refused is **One Hour of Kings**), on the Way any Harvest below zero is **Through Fire**, and all 412 rescued that misses **Not One Lost** is **The Gathered**. The slice has no choice of lead yet, so the walking leader stands in for it: make Ilka the leader (Tactics) to read her route's cards.
 
 ## Harvest: the good and evil system 🗺️
 

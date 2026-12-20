@@ -17,6 +17,8 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
+const Endings := preload("res://scripts/data/endings.gd")
+const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
 
 signal closed
 
@@ -724,6 +726,7 @@ func _page_debug() -> void:
 	add.call("+5 of every material", func(_b: Button) -> void:
 		for mid: String in Gear.MATERIALS:
 			GameState.add_item(mid, 5))
+	_debug_endings(list, add)
 	list.add_child(UiTheme.label("Go to", 26, UiTheme.GOLD, "bold"))
 	for dest: Array in [["Bethabara", "town"], ["The valley", "world"], ["The Gates", "gates"]]:
 		add.call(String(dest[0]), func(_b: Button) -> void:
@@ -732,6 +735,65 @@ func _page_debug() -> void:
 	add.call("Fight the Porter", func(_b: Button) -> void:
 		close()
 		GameState.start_battle("boss_gall", Vector3.ZERO))
+
+
+## The debug room's endings (roadmap phase 1: an ending viewer, so every
+## ending can be tested): the ending this run would reach, the rescue count,
+## the flags and Marks the endings read, and one button per named ending that
+## opens its card. `add` is the debug page's button maker.
+func _debug_endings(list: VBoxContainer, add: Callable) -> void:
+	list.add_child(UiTheme.label("Endings", 26, UiTheme.GOLD, "bold"))
+	var would := UiTheme.label("", 24, UiTheme.PARCHMENT)
+	would.name = "EndingWould"
+	list.add_child(would)
+	var update := func() -> void:
+		var id := Endings.pick(GameState.ending_state())
+		would.text = "This run would end:   %s" % String(Endings.ENDINGS[id]["name"])
+	update.call()
+	add.call("Rescued:   %d   (press: +50, wraps at 412)" % GameState.swallowed_rescued, func(b: Button) -> void:
+		GameState.swallowed_rescued = 0 if GameState.swallowed_rescued >= Endings.RESCUE_TOTAL else mini(Endings.RESCUE_TOTAL, GameState.swallowed_rescued + 50)
+		b.text = "Rescued:   %d   (press: +50, wraps at 412)" % GameState.swallowed_rescued)
+	for f: String in Endings.FLAGS:
+		var what: String = Endings.FLAGS[f]
+		add.call("%s:   %s" % [what, GameState.flags.get(f, false)], func(b: Button) -> void:
+			GameState.flags[f] = not GameState.flags.get(f, false)
+			b.text = "%s:   %s" % [what, GameState.flags[f]])
+	for mid: String in GameState.party_order:
+		var who: String = String(GameState.party[mid]["name"]).split(" ")[0]
+		var flag := "marked_" + mid
+		add.call("%s took the Mark:   %s" % [who, GameState.flags.get(flag, false)], func(b: Button) -> void:
+			GameState.flags[flag] = not GameState.flags.get(flag, false)
+			b.text = "%s took the Mark:   %s" % [who, GameState.flags[flag]])
+	for id: String in Endings.ENDINGS:
+		var e: Dictionary = Endings.ENDINGS[id]
+		var note: String = ("   (%s)" % String(e["note"])) if String(e["note"]) != "" else ""
+		var b: Button = add.call("%s%s   ·   %s" % [String(e["name"]), note, String(e["path_name"])], func(btn: Button) -> void:
+			open_ending(id, btn))
+		b.name = "Ending_" + id
+	# Harvest, Resolve, the party and these flags all change the ending, so
+	# the line above follows every press on the page.
+	for c in list.get_children():
+		if c is Button:
+			(c as Button).pressed.connect(update)
+
+
+## Opens the ending card viewer for ending `id` over the menu, with the
+## current run's state. Closing it gives focus back to `from`.
+func open_ending(id: String, from: Control = null) -> CanvasLayer:
+	var old := get_node_or_null("EndingViewer")
+	if old:
+		remove_child(old)
+		old.queue_free()
+	var v := EndingViewer.new()
+	v.name = "EndingViewer"
+	add_child(v)
+	v.show_ending(id, GameState.ending_state())
+	v.closed.connect(func() -> void:
+		if is_instance_valid(from) and from.is_visible_in_tree():
+			from.grab_focus())
+	# Closing the menu closes the card with it.
+	closed.connect(v.close, CONNECT_ONE_SHOT)
+	return v
 
 
 func _page_tactics() -> void:

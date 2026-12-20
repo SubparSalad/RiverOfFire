@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "in_his_image"
+name = "In His Image"
+path = "serpent"
+path_name = "The Serpent's Promise"
+note = "the true secret ending"
+lead = ""
+harvest_min = -100
+harvest_max = 100
+rescued_min = 0
+rescued_max = 412
+no_marked = false
+requires = PackedStringArray("eighth_realm")
+forbids = PackedStringArray("throne_taken")
+how = "The Serpent's Promise, and the lead refuses the throne: \"I'm not God. I was made in his image.\" (Gen 1:27)"
+summary = "The Eighth Realm breaks apart, and its people are released into the real world. The usual epilogue is replaced by the Book of Deeds itself: every person the lead helped, shown one by one at the moment the lead helped them, each turning to look at the lead. The lead learns the true part of the lie: their choices really did make heaven or hell for other people. What they were never meant to be was God. The last page of the Book is blank, with a pen beside it."
+card = "\"Inasmuch as ye have done it unto one of the least of these my brethren, ye have done it unto me.\" · Matthew 25:40 (KJV)"
+rescue_tier = false
+companion_cards = false
+last_image = "The holy city comes down out of heaven: \"And God shall wipe away all tears from their eyes; and there shall be no more death\" (Rev 21:4)."
+lead_frame = true
+priority = 2
+order = 10
+source = "[S] Gen 1:27 (in the image of God), Matt 25:40 (the least of these), Rev 20:12 (the books opened); [G] the path, the Book of Deeds and the ending (story bible, \"Super secret path: The Serpent's Promise\"; script/endings/30-endings.md)"

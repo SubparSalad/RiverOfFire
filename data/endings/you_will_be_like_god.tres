@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "you_will_be_like_god"
+name = "You Will Be Like God"
+path = "serpent"
+path_name = "The Serpent's Promise"
+note = "secret, the darkest"
+lead = ""
+harvest_min = -100
+harvest_max = 100
+rescued_min = 0
+rescued_max = 412
+no_marked = false
+requires = PackedStringArray("eighth_realm", "throne_taken")
+forbids = PackedStringArray()
+how = "The Serpent's Promise (all twelve Stones of Remembrance, no sorcery relic ever equipped, Harvest -20 to +20 on entering Tartarus), and the lead sits on the throne."
+summary = "The lead is crowned in light, and the realm rearranges itself to worship them. The camera pulls back: the throne stands in the Prince's temple on the Gathering Field, where the man of lawlessness takes his seat in the temple of God (2 Thess 2:4). The lead was the Beast's final Image all along. The party fights across the field to bring them out; the Rider comes, and the light on the throne goes out. No epilogue."
+card = "\"...shewing himself that he is God.\" · 2 Thessalonians 2:4 (KJV)"
+rescue_tier = false
+companion_cards = false
+last_image = "The empty throne, cracked, in the ruined temple, with the sun coming out over it. Then the holy city comes down on a world the lead is not in."
+lead_frame = false
+priority = 1
+order = 9
+source = "[S] Gen 3:5 (ye shall be as gods), 2 Thess 2:4 (shewing himself that he is God), 2 Cor 4:4 (the god of this world); [G] the path, the Eighth Realm and the ending (story bible, \"Super secret path: The Serpent's Promise\"; script/endings/30-endings.md)"

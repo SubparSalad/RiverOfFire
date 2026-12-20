@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_gathered"
+name = "The Gathered"
+path = "way"
+path_name = "The Way"
+note = ""
+lead = ""
+harvest_min = 0
+harvest_max = 100
+rescued_min = 200
+rescued_max = 411
+no_marked = false
+requires = PackedStringArray()
+forbids = PackedStringArray("babylon_path", "eighth_realm")
+how = "Harvest 0 or more. 200 to 411 rescued."
+summary = "Harrowmere is rebuilt. Most windows are lit; the dark houses stand ready, doors unlocked, beds made, for the ones still below. Tobin is home if 300 or more were rescued before the last realm."
+card = ""
+rescue_tier = true
+companion_cards = true
+last_image = "The holy city comes down out of heaven: \"And God shall wipe away all tears from their eyes; and there shall be no more death\" (Rev 21:4)."
+lead_frame = true
+priority = 8
+order = 3
+source = "[G] the ending and its conditions (story bible, \"Branching and endings\"; script/endings/30-endings.md)"

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_second_death"
+name = "The Second Death"
+path = "way"
+path_name = "The Way"
+note = "worst, Way path"
+lead = ""
+harvest_min = -100
+harvest_max = 100
+rescued_min = 0
+rescued_max = 412
+no_marked = false
+requires = PackedStringArray("lead_marked")
+forbids = PackedStringArray("babylon_path", "eighth_realm")
+how = "Any Harvest. The lead's Resolve hits 0 at the Act IV offer and the player accepts the Mark."
+summary = "The lead takes the Mark from Ilsabet's hand. It does not hurt; it does not feel like anything. The party fights on without them, breaks the Image, and the captives get away. Then heaven opens and the Rider comes: white, then black, then silent credits."
+card = "\"If any man worship the beast and his image, and receive his mark in his forehead, or in his hand, the same shall drink of the wine of the wrath of God.\" · Revelation 14:9-10 (KJV)"
+rescue_tier = false
+companion_cards = false
+last_image = "None. White, then black, then silent credits, white on black, with no music; the card comes after them."
+lead_frame = false
+priority = 3
+order = 6
+source = "[S] Rev 14:9-11, 20:14-15 (the mark; the second death); [G] the ending and its conditions (story bible, \"Branching and endings\"; script/endings/30-endings.md)"

@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings)
+data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, endings)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -169,6 +169,8 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/regions/` | `scripts/data/res/region_data.gd` | `WorldTerrain.REGIONS` (the world map's grid tile, encounter area, opening act, passes, dressing per act, builder) |
 | `data/dressings/` | `scripts/data/res/dressing_data.gd` | `WorldTerrain.DRESSINGS` (a region's look for an act: sky, sun, fog, ground, grass, water, locusts, party lamp) |
 | `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place; the layout stays in the scene's builder) |
+| `data/endings/` | `scripts/data/res/ending_data.gd` | `Endings.ENDINGS` (the ten named lead endings: path, lead, Harvest and rescue ranges, flags required and forbidden, no companion Marked, summary, KJV card, last image; `Endings.pick()` takes the first match by `priority`) |
+| `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
@@ -195,13 +197,15 @@ scripts/world/       world map host (world_map.gd), the shared height field and
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
-                     minimap, chatter bubbles
+                     minimap, chatter bubbles, ending card viewer (debug room)
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
-                     places, chatter lines (data only)
+                     places, endings (pick, rescue tier, companion cards),
+                     chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
-                     and their dressings, towns and dungeons as .tres files
+                     and their dressings, towns and dungeons, endings and rescue
+                     tiers as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
@@ -243,3 +247,10 @@ tests/               smoke test, screenshot renderer
   enters the ones in open regions, and `town.gd` and `field.gd` read their
   townsfolk, shop, inn, Fellowship, area and chatter from them. Their layouts
   are still built in those scripts.
+- Endings are data (`data/endings/`, `data/ending_tiers/`, read by
+  `scripts/data/endings.gd`), and `GameState.ending_state()` gives
+  `Endings.pick()` the run: no ending plays yet. The debug room names the
+  ending the run would reach and opens each one's card
+  (`scripts/ui/ending_viewer.gd`). Nothing in the slice sets the ending flags
+  (`Endings.FLAGS`) or a companion's Mark (`marked_<id>`) yet, and with no
+  choice of lead the walking leader stands in for it.

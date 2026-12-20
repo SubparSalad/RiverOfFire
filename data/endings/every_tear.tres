@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ending_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "every_tear"
+name = "Every Tear"
+path = "way"
+path_name = "The Way"
+note = "secret"
+lead = ""
+harvest_min = 100
+harvest_max = 100
+rescued_min = 412
+rescued_max = 412
+no_marked = true
+requires = PackedStringArray("hidden_sets", "secret_fellowship")
+forbids = PackedStringArray("babylon_path", "eighth_realm")
+how = "Harvest +100. All 412 rescued, no companion Marked, all four hidden sets found, every secret Fellowship scene seen."
+summary = "An extended epilogue with a scene for every character, every rescued townsperson and every rival: a walk from door to door through rebuilt Harrowmere on the evening of the Harvest Festival, with the river back, wide and green. It ends by the water at dusk, the whole town lit behind the lead, on Revelation 21:4."
+card = "\"And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.\" · Revelation 21:4 (KJV)"
+rescue_tier = true
+companion_cards = true
+last_image = "The holy city comes down out of heaven: \"And God shall wipe away all tears from their eyes; and there shall be no more death\" (Rev 21:4)."
+lead_frame = true
+priority = 6
+order = 1
+source = "[S] Rev 21:4 (God shall wipe away all tears); [G] the ending, its festival walk and its conditions (story bible, \"Branching and endings\"; script/endings/30-endings.md)"

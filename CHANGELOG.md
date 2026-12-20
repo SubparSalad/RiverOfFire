@@ -7,6 +7,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- **Endings in the debug room.** The debug room names the ending your run would reach, sets the rescue count (+50, up to 412) and the flags and Marks the endings read, and opens a parchment card for each of the ten named endings: what happens, its scripture card, the rescue tier, a companion card for each party member and the last image. No ending plays yet.
 - The camp menu and the save slot name where the party is: the town, the dungeon, or the world map region (the Lake, the Wilderness of Tombs).
 - **A bigger world map.** Two new regions join the valley of the Dry River: **the Lake**, through a pass in the north wall, and **the Wilderness of Tombs**, through a pass in the east wall, each with its own random encounters. Regions load as you near them and unload behind you, and the region's name shows as you cross.
 - **The world changes with the act.** Each region has a look per act: a full river in the Prelude, the green valley in the slice, a dry bed under a smoke-dark sun with locusts on the horizon in Act I, and dust in Act II. Before Act I only the valley is open. Try it from the debug room's **Act** setting.
@@ -34,6 +35,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - Menus and dialogue use wrought-iron frames on dark Ash panels with gold leaf only on the selection, and a parchment frame for reading surfaces.
 
 ### Under the hood
+- The ten named lead endings and the three rescue tiers live in resource files (`data/endings/`, `data/ending_tiers/`), and `scripts/data/endings.gd` picks the ending a run reaches by priority, following the story bible's matrix, with simple marked rules where the matrix leaves a gap. The smoke test checks every ending file, the pick for crafted runs and the ending card viewer.
 - Items, gear, ammunition, crafting materials and recipes, quests, enemies and Uniques, encounter areas, the party's starting stats and gear, field chatter, Fellowship scenes, the Porter's numbers, Bethabara's townsfolk and Lydia's stock now live in resource files under `data/`, so content can be added without touching code (roadmap Phase 1). The smoke test checks every id one file uses in another.
 - The world map is a grid of regions (`data/regions/`) on one shared height field, so neighbours meet without a seam. A streamer builds a region in small steps over several frames as the party nears it and frees it once the party is far away. Each region names its look per act from `data/dressings/`. The smoke test checks the seams, the passes, the streaming and the act looks.
 - Towns and dungeons have their own files (`data/places/`): where each stands on the world map, what entering it does, and what it offers inside (townsfolk, shop, inn price, Fellowship scenes, encounter area, chatter). The world map's slowest build steps are split into smaller batches so a region streams in without a stutter.
