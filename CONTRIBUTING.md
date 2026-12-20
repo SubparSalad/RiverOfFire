@@ -6,10 +6,10 @@ Thanks for helping build *Requiem: The Ten Kings*. This page is the short versio
 
 1. Install **Godot 4.7.2** (standard build, not .NET).
 2. Read [`CLAUDE.md`](CLAUDE.md) and the design document for the area you are touching:
-   - combat → [`docs/combat-spec.md`](docs/design/combat-spec.md)
-   - story, characters, places → [`docs/story-bible.md`](docs/design/story-bible.md)
-   - art, UI, audio → [`docs/style-guide.md`](docs/design/style-guide.md)
-   - content size and roadmap → [`docs/content-scope.md`](docs/design/content-scope.md)
+   - combat → [`docs/design/combat-spec.md`](docs/design/combat-spec.md)
+   - story, characters, places → [`docs/design/story-bible.md`](docs/design/story-bible.md)
+   - art, UI, audio → [`docs/design/style-guide.md`](docs/design/style-guide.md)
+   - content size and roadmap → [`docs/design/content-scope.md`](docs/design/content-scope.md)
 
 ## Workflow
 

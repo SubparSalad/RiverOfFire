@@ -69,10 +69,13 @@ func _ready() -> void:
 	_test_scripts_load()
 	_test_input_map()
 	_test_pixel_art()
+	_test_act_palette_swap()
 	_test_portraits()
+	_test_ui_frames()
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_town()
+	await _test_recruit_fellowship()
 	await _test_world_map()
 	await _test_field()
 	_test_gear_and_crafting()
@@ -156,11 +159,141 @@ func _test_pixel_art() -> void:
 			var c := img.get_pixel(x, y)
 			if c.a > 0.5 and not pal.has(c.to_rgba32() | 0xFF):
 				off += 1
-	check(PixelArt.palette().size() == 64 and off == 0, "sprites use only the 64-colour master palette (%d off)" % off)
+	check(PixelArt.palette().size() == 50 and pal.size() == 50 and off == 0, "sprites use only the 50-colour master palette (%d off)" % off)
+	# Style guide: ten ramps of five steps, dark to light, Life and Sky first;
+	# pure white is reserved and not in the palette.
+	var ramps_ok: bool = PixelArt.RAMP_NAMES.size() == 10 and PixelArt.RAMP_STEPS == 5
+	for r: String in PixelArt.RAMP_NAMES:
+		var steps := PixelArt.ramp(r)
+		for i in range(1, steps.size()):
+			if steps[i].get_luminance() <= steps[i - 1].get_luminance():
+				ramps_ok = false
+	check(ramps_ok, "palette is ten ramps of five steps, each dark to light")
+	check(PixelArt.ramp_color("life", 0).to_html(false) == "0f1a0e" and PixelArt.ramp_color("sky", 4).to_html(false) == "cfe6f5"
+			and PixelArt.ramp_color("holy", 4).to_html(false) == "fffbea", "palette ramps match the style guide (Life, Sky, Holy)")
+	check(not pal.has(Color.WHITE.to_rgba32()), "pure white stays reserved, outside the palette")
 	for id: String in ["ilka", "gall", "drone", "spirit", "veil", "npc_elder", "npc_innkeeper", "npc_merchant",
 			"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]:
 		var s := PixelArt.sheet(id)
 		check(s.has("albedo") and s["albedo"] is Texture2D, "sheet " + id)
+
+
+## Party palette swap per act (style guide, "Characters wear the journey"):
+## the same frames recoloured, still on the master palette, cached per act;
+## below the Gates (Act III) no Life or Sky colour is left on the sprite.
+func _test_act_palette_swap() -> void:
+	print("[act palette swap]")
+	var pal := {}
+	for c: Color in PixelArt.palette():
+		pal[c.to_rgba32() | 0xFF] = true
+	var living := {}
+	for r: String in ["life", "sky"]:
+		for c: Color in PixelArt.ramp(r):
+			living[c.to_rgba32() | 0xFF] = true
+	check(is_same(PixelArt.sheet_for_act("rhys", 0), PixelArt.sheet("rhys")), "act 0 (Prelude, Opening) is the base sheet")
+	for id: String in ["rhys", "ilka", "tamsin", "pell"]:
+		var base: Image = PixelArt.sheet(id)["image"]
+		for act: int in [1, 2, 3, 4]:
+			var s := PixelArt.sheet_for_act(id, act)
+			var img: Image = s["image"]
+			var off := 0
+			var alive := 0
+			var changed := 0
+			for y in range(0, img.get_height(), 2):
+				for x in range(0, img.get_width(), 2):
+					var c := img.get_pixel(x, y)
+					if c.a <= 0.5:
+						continue
+					var k := c.to_rgba32() | 0xFF
+					if not pal.has(k):
+						off += 1
+					if living.has(k):
+						alive += 1
+					if not c.is_equal_approx(base.get_pixel(x, y)):
+						changed += 1
+			check(off == 0 and s["albedo"] is Texture2D and s["hframes"] == 4 and s["vframes"] == 4,
+					"%s act %d swap stays on the palette (%d off)" % [id, act, off])
+			if act >= 3:
+				check(alive == 0 and changed > 200, "%s act %d has no Life or Sky and differs from base (%d changed)" % [id, act, changed])
+			check(is_same(PixelArt.sheet_for_act(id, act), s), "%s act %d swap is cached" % [id, act])
+
+
+func _test_ui_frames() -> void:
+	print("[ui frames]")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	# Style guide, UI style: Ash 1 panels at 90 percent in black wrought-iron
+	# frames with a thin Bronze 3 border; gold leaf only on the selection.
+	var panel: Image = UiT.frame_image("panel")
+	var mid := panel.get_width() / 2
+	var edge: Color = panel.get_pixel(0, mid)
+	var iron_lum := 0.0
+	for x in range(1, 7):
+		iron_lum += panel.get_pixel(x, mid).get_luminance() / 6.0
+	var centre: Color = panel.get_pixel(mid, mid)
+	check(UiT.frame("panel") is StyleBoxTexture, "panel frame is a painted nine-patch")
+	check(edge.get_luminance() < 0.08 and iron_lum < 0.25, "panel has a dark wrought-iron border")
+	var bronze_line := false
+	for x in range(1, 16):
+		var lc: Color = panel.get_pixel(x, mid)
+		if maxf(absf(lc.r - UiT.BRONZE_3.r), maxf(absf(lc.g - UiT.BRONZE_3.g), absf(lc.b - UiT.BRONZE_3.b))) < 0.07:
+			bronze_line = true
+	check(bronze_line, "panel has a thin Bronze 3 inked border inside the iron")
+	check(absf(centre.a - UiT.PANEL_ALPHA) < 0.02 and centre.get_luminance() < 0.1, "panel centre is dark Ash at 90 percent")
+	var gold := func(img: Image) -> int:
+		var count := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				var c: Color = img.get_pixel(x, y)
+				for g: Color in [UiT.HOLY_3, UiT.HOLY_4, UiT.HOLY_5]:
+					if maxf(absf(c.r - g.r), maxf(absf(c.g - g.g), absf(c.b - g.b))) < 0.025:
+						count += 1
+						break
+		return count
+	for k: String in ["panel", "plate", "slot", "button", "button_hot", "button_disabled", "parchment"]:
+		check(gold.call(UiT.frame_image(k)) == 0, "no gold leaf on idle frame '%s'" % k)
+	check(gold.call(UiT.frame_image("button_focus")) > 40, "focused button wears gold leaf")
+	check(gold.call(UiT.frame_image("button_pressed")) > 40, "pressed button wears gold leaf")
+	var th: Theme = UiT.theme()
+	var normal: StyleBox = th.get_stylebox("normal", "Button")
+	var focus: StyleBox = th.get_stylebox("focus", "Button")
+	var hover: StyleBox = th.get_stylebox("hover", "Button")
+	check(focus != normal and focus != hover and focus == UiT.frame("button_focus"), "theme focus style differs from normal and hover")
+	check(normal == UiT.frame("button") and hover == UiT.frame("button_hot"), "theme idle and hover styles are iron")
+	# Legibility: text colours against the panel centre composited over a
+	# near-white scene (worst case for 90 percent opacity), WCAG >= 4.5.
+	var over_black: Color = UiT.PANEL_FILL
+	var over_light: Color = UiT.PANEL_FILL.lerp(UiT.HOLY_5, 1.0 - UiT.PANEL_ALPHA)
+	for pair: Array in [["PARCHMENT", UiT.PARCHMENT], ["GOLD", UiT.GOLD], ["EMBER", UiT.EMBER], ["SKY", UiT.SKY]]:
+		var col: Color = pair[1]
+		check(UiT.contrast(col, over_light) >= 4.5, "%s text reads on a panel (%.1f:1)" % [pair[0], UiT.contrast(col, over_light)])
+	check(UiT.contrast(UiT.DIM, over_black) >= 4.5, "DIM hint text reads on a panel (%.1f:1)" % UiT.contrast(UiT.DIM, over_black))
+	for k: String in UiT.SPEAKERS:
+		var sc: Color = UiT.SPEAKERS[k]
+		check(UiT.contrast(sc, over_black) >= 4.5, "speaker colour for %s reads on a panel" % k)
+	var page: Image = UiT.frame_image("parchment")
+	var paper: Color = page.get_pixel(page.get_width() / 2, page.get_height() / 2)
+	check(paper.get_luminance() > 0.6 and UiT.contrast(UiT.INK, paper) >= 4.5, "parchment reading surface takes dark ink (%.1f:1)" % UiT.contrast(UiT.INK, paper))
+	# Every UI colour is a master-palette step (style guide palette table).
+	var pal: Array[Color] = []
+	for h: String in ["0F1A0E", "233B1C", "3E6B2C", "6E9E3E", "B5D36B", "1B2A44", "2F4C78", "4F7BB0", "86B2DB", "CFE6F5",
+			"0E0D0F", "1F1C1F", "37322F", "5A524A", "8A7F72", "3B2E25", "6B5543", "9C8468", "C7B08E", "E8DCC0",
+			"1E0708", "3E0E10", "6B1A17", "9A2A20", "C4492F", "3A1404", "7A2C06", "C2560D", "EE8A25", "FFD27A",
+			"20170C", "4A361A", "7D5E2D", "B08A45", "DDBE7A", "1D1C06", "45420E", "7C7419", "B9AE2D", "EAE278",
+			"08141C", "12303F", "1F5D70", "3FA3B5", "B8F1F5", "2A2410", "5E5226", "A8954F", "E6D9A0", "FFFBEA"]:
+		pal.append(Color.html(h))
+	var off: Array[String] = []
+	var named := {"PARCHMENT": UiT.PARCHMENT, "GOLD": UiT.GOLD, "EMBER": UiT.EMBER, "BLOOD": UiT.BLOOD, "DIM": UiT.DIM, "SKY": UiT.SKY, "INK": UiT.INK, "GOLD_LEAF": UiT.GOLD_LEAF}
+	for k: String in UiT.SPEAKERS:
+		named[k] = UiT.SPEAKERS[k]
+	for k: String in named:
+		var c: Color = named[k]
+		var hit := false
+		for p: Color in pal:
+			if c.is_equal_approx(p):
+				hit = true
+		if not hit:
+			off.append(k)
+	check(off.is_empty(), "UI colours are master-palette steps %s" % str(off))
 
 
 func _test_items_and_saves() -> void:
@@ -284,6 +417,40 @@ func _test_town() -> void:
 	var toasts := get_tree().get_nodes_in_group("quest_toast")
 	check(toasts.size() >= 1 and (toasts[-1] as Control).anchor_right == 1.0, "the quest toast is centred on screen")
 	town.queue_free()
+	await get_tree().process_frame
+
+
+## The slice's recruits each get one Fellowship scene at the inn (script/side/37-slice-recruits.md).
+func _test_recruit_fellowship() -> void:
+	print("[recruit fellowship]")
+	for member: String in ["pell", "tamsin"]:
+		GameState.new_game()
+		GameState.flags["prologue"] = true
+		GameState.flags["fellowship_inn"] = true
+		GameState.denarii = 100
+		GameState.recruit(member)
+		var flag := "fellowship_%s_1" % member
+		var town = TownScene.instantiate()
+		add_child(town)
+		await wait(0.3)
+		var before := GameState.affection_of(member, "rhys")
+		await town.talk("hosea")
+		check(not town._busy, "rested at the inn with %s" % member)
+		check(GameState.flags.get(flag, false), "%s's inn scene plays on a later rest" % member)
+		check(GameState.affection_of(member, "rhys") == before + 3, "%s's inn scene raises affection by 3 (%d -> %d)" % [member, before, GameState.affection_of(member, "rhys")])
+		await town.talk("hosea")
+		check(GameState.affection_of(member, "rhys") == before + 3, "%s's inn scene does not replay" % member)
+		town.queue_free()
+		await get_tree().process_frame
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	GameState.flags["fellowship_inn"] = true
+	check(TownScript.RECRUIT_SCENES.size() == 2, "there are two recruit inn scenes")
+	var town2 = TownScene.instantiate()
+	add_child(town2)
+	await wait(0.3)
+	check(town2._recruit_scene() == "", "no recruit scene without a recruit in the party")
+	town2.queue_free()
 	await get_tree().process_frame
 
 

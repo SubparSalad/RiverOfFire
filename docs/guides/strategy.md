@@ -83,7 +83,7 @@ The single most important skill in the game.
 
 Both refill **35%** (or **45%** under 30% HP) on a Stand Firm. Lamp Oil restores 40. Nothing regenerates while kneeling in prayer.
 
-**What this means:** Rhys fuels his Arts by staying in the enemy's face; two landed hits pay for most of an Art. Ilka refills by stepping out: about 13 s of not swinging fills her whole pool. The reasoning, with comparisons to other action games, is in [`docs/tuning.md`](../design/tuning.md).
+**What this means:** Rhys fuels his Arts by staying in the enemy's face; two landed hits pay for most of an Art. Ilka refills by stepping out: about 13 s of not swinging fills her whole pool. The reasoning, with comparisons to other action games, is in [`docs/design/tuning.md`](../design/tuning.md).
 
 **Close or far.** Each Art slot holds a close Art and a far Art; the game picks by distance to your target (6 m). Rhys's slot 1 is Arc Lunge both ways: a gap-closer you can use from anywhere.
 

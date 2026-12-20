@@ -7,6 +7,10 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- Harvest (hidden) and affection between each pair of party members, kept in saves; returning the lost ewe and sparing foes raise Harvest, the inn's Fellowship scene draws Rhys and Ilka closer.
+- The Bethabara waystone by the north gate takes you down to the Gates once you have read it, and praying at the Gates waystone after the Porter offers the way home.
+- Inn scenes for Pell ("Junk Run") and Tamsin ("Tamsin's Trail") after each joins, from script chapter 37.
+- A debug room in the camp menu when the game is started with `-- --debug`: party, levels, Harvest, affection, Resolve, flags, supplies, jumps between places and the Porter fight.
 - Random encounters by terrain, enemy families and tiers, four Uniques, gear, ammo, crafting at camp, loot drops and a quest log; Pell and Tamsin can join.
 - Painted portraits in dialogue and menus, a right-side party HUD, a minimap, field chatter bubbles, area banners, a dialogue log and an objective line.
 - **The game script, parts 2 and 3**: Acts II to IV, the endings, the Babylon path, Fellowship and secret Fellowship scenes, Naioth and the side stories.
@@ -14,6 +18,10 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - This changelog, a contributing guide, and issue and pull request templates.
 - A rewritten README with build status, controls, guides and roadmap.
 - **The game script, part 1** in [`script/`](script/README.md): the Prelude, both Openings and Act I (chapters 3 to 10), with continuity notes and a script lint check in CI.
+
+### Art and audio
+- The master palette now matches the style guide: 50 colours, ten ramps of five (Life, Sky, Ash, Bone, Blood, Ember, Bronze, Sulfur, Concord, Holy). Per-act party palette swaps are in place for later acts.
+- Menus and dialogue use wrought-iron frames on dark Ash panels with gold leaf only on the selection, and a parchment frame for reading surfaces.
 
 ### Under the hood
 - The repository is reorganized: design documents in `docs/design/`, player guides in `docs/guides/`, with a `docs/README.md` index. Godot skips `docs/`, `script/` and `tools/` through `.gdignore` files.
