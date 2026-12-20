@@ -670,6 +670,8 @@ func _inn_talk() -> void:
 			["Rhys", "...I'm starting to notice that."],
 			["", "Fellowship  ·  Rhys and Ilka grow closer. Resolve +5."],
 		])
+	elif _recruit_scene() != "":
+		await _play_recruit_scene(_recruit_scene())
 	else:
 		await GameState.say([["", "The party rests. HP and Vigor restored."]])
 	var save := await GameState.choose("Record your journey?", ["Save", "Not now"])
@@ -677,6 +679,58 @@ func _inn_talk() -> void:
 		GameState.save_game()
 		Sfx.play("bell")
 		await GameState.say([["", "Your journey has been recorded."]])
+
+
+## Fellowship at the inn for the slice's recruits [G] (script/side/37-slice-recruits.md).
+## Each plays once, on a later rest, while that recruit is in the party.
+## Order matters: Pell's comes first if both are waiting.
+const RECRUIT_SCENES := {
+	"fellowship_pell_1": {
+		"member": "pell", "with": "rhys",
+		"situation": "Late at night by the inn's fire in Bethabara. Pell, twelve, can't sit still and pesters Rhys, her toy soldier, while Ilka, her big sister in all but blood, eats.",
+		"lines": [
+			["", "That night, Pell can't sit still by the fire."],
+			["Pell", "Rhys. Rhys. Do Concord soldiers sleep in their boots? Is that a rule? Who checks?"],
+			["Rhys", "Nobody checks. You just learn to."],
+			["Pell", "Ilka, he sleeps in his boots. Like a tin soldier in a box. Wind him up and he marches."],
+			["Ilka", "Leave him be, Pell. Eat your soup."],
+			["Pell", "I'm going to make him a key. For his back. A big brass clinkwhistle key."],
+			["Rhys", "...Can it be a small one?"],
+			["", "Fellowship  ·  Pell and Rhys grow closer."],
+		],
+	},
+	"fellowship_tamsin_1": {
+		"member": "tamsin", "with": "rhys",
+		"situation": "Late at night by the inn's fire in Bethabara. Tamsin, a huntress who lost her village of Reedwater, sits with her back to the wall and does not trust Rhys's Concord coat.",
+		"lines": [
+			["", "That night, Tamsin sits with her back to the wall, where she can see the door."],
+			["Rhys", "You can sit nearer the fire. Nobody here bites."],
+			["Tamsin", "You wear their coat. I've watched a fox walk like a dog before. It still takes the hens."],
+			["Rhys", "Fair. Watch me, then. See which way I run."],
+			["Tamsin", "...I will."],
+			["Ilka", "She watched you all through supper, Rhys. That's how she says thank you."],
+			["Tamsin", "It isn't. ...Pass the bread."],
+			["", "Fellowship  ·  Tamsin and Rhys grow closer."],
+		],
+	},
+}
+
+
+## The first recruit scene not yet seen whose recruit is in the party, or "".
+func _recruit_scene() -> String:
+	for flag: String in RECRUIT_SCENES:
+		var sc: Dictionary = RECRUIT_SCENES[flag]
+		var member: String = sc["member"]
+		if GameState.party.has(member) and not GameState.flags.get(flag, false):
+			return flag
+	return ""
+
+
+func _play_recruit_scene(flag: String) -> void:
+	var sc: Dictionary = RECRUIT_SCENES[flag]
+	GameState.flags[flag] = true
+	GameState.change_affection(sc["member"], sc["with"], 3)
+	await GameState.say_banter(flag, sc["situation"], sc["lines"])
 
 
 func _reunion() -> void:

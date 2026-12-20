@@ -105,7 +105,7 @@ tests/                               headless smoke test, screenshot renderer
 
 ### Placeholder art
 
-Every sprite is drawn procedurally in `scripts/visual/pixel_art.gd`, and its normal map is built from the silhouette, so lighting and rim light already behave the way final art will. To drop in real sprite sheets, build the same dictionary (`albedo`, `normal`, `hframes`, `vframes`, `cell`) from imported textures and pass it to `SpriteRig.setup()`. Every sprite is snapped to a 64-colour master palette, painted in three tones per part with a selective outline, and carries an emission map for glowing parts. Character sheets are 4x4 cells of 96x96 px: walk toward camera, walk away, walk sideways, then windup / strike / hurt / cast.
+Every sprite is drawn procedurally in `scripts/visual/pixel_art.gd`, and its normal map is built from the silhouette, so lighting and rim light already behave the way final art will. To drop in real sprite sheets, build the same dictionary (`albedo`, `normal`, `hframes`, `vframes`, `cell`) from imported textures and pass it to `SpriteRig.setup()`. Every sprite is snapped to the 50-colour master palette (10 ramps of 5, from the style guide), painted in three tones per part with a selective outline, and carries an emission map for glowing parts. Character sheets are 4x4 cells of 96x96 px: walk toward camera, walk away, walk sideways, then windup / strike / hurt / cast.
 
 ## Exports
 
