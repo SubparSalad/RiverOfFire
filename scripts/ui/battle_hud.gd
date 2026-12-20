@@ -416,8 +416,8 @@ func _refresh_menu() -> void:
 func _input(event: InputEvent) -> void:
 	if not _menu_open:
 		return
-	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down") \
-			or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+	if InputSetup.tap(event, "move_up") or InputSetup.tap(event, "move_down") \
+			or InputSetup.tap(event, "ui_up") or InputSetup.tap(event, "ui_down"):
 		_menu_index = 1 - _menu_index
 		_refresh_menu()
 	elif event.is_action_pressed("attack") or event.is_action_pressed("ui_accept") or event.is_action_pressed("interact"):

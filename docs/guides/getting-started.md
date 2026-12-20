@@ -47,7 +47,7 @@ The bottom left of the dialogue box shows both buttons while a line waits; **Ski
 | Art slot 1 | LB [L1] | U | Close Art under 6 m, far Art beyond |
 | Art slot 2 | RB [R1] | I | Same rule |
 | Switch character | RT + LB / RB | Q / E | Take control of another member |
-| Change target | Right stick flick | F | |
+| Change target | Right stick flick | F (next), G (previous) | |
 | Nearest target | R3 | R | |
 | Flee (random fights only) | Hold Back / View | Hold L | Hold for 1 second; costs a little money. See [Random encounters](bestiary.md#random-encounters-) |
 

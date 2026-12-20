@@ -2759,7 +2759,39 @@ func _test_core_combat() -> void:
 	check(battle.wisdom_time > 0.0 and rhys.stand_window() == 16, "Wisdom widens the Stand Firm window to 16 ticks")
 	battle.ring.open()
 	check(battle.get_tree().paused, "Prayer ring with a 2-Petition gift pauses the battle")
-	battle.ring.close()
+	# One stick push steps the ring once, however many motion events it sends.
+	battle.ring._opened_ms -= 1000
+	var start_index: int = battle.ring._index
+	for v: float in [0.6, 0.7, 0.8, 0.9, 0.95]:
+		var jm := InputEventJoypadMotion.new()
+		jm.axis = JOY_AXIS_LEFT_Y
+		jm.axis_value = v
+		Input.parse_input_event(jm)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var ring_n: int = battle.ring._entries.size()
+	check(battle.ring._index == (start_index + 1) % ring_n, "one stick push steps the Prayer ring once (%d -> %d of %d)" % [start_index, battle.ring._index, ring_n])
+	var centre := InputEventJoypadMotion.new()
+	centre.axis = JOY_AXIS_LEFT_Y
+	centre.axis_value = 0.0
+	Input.parse_input_event(centre)
+	await get_tree().process_frame
+	# Space is the ring's key and a default ui_accept key: it must close, not cast.
+	var prayer_before: float = battle.prayer
+	var space := InputEventKey.new()
+	space.physical_keycode = KEY_SPACE
+	space.keycode = KEY_SPACE
+	space.pressed = true
+	Input.parse_input_event(space)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not battle.ring.is_open() and is_equal_approx(battle.prayer, prayer_before), "Space closes the Prayer ring without casting")
+	var space_up := space.duplicate()
+	space_up.pressed = false
+	Input.parse_input_event(space_up)
+	await get_tree().process_frame
+	if battle.ring.is_open():
+		battle.ring.close()
 	check(not battle.get_tree().paused, "closing the ring resumes")
 	battle.queue_free()
 	await get_tree().process_frame
