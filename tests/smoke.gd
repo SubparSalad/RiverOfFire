@@ -69,6 +69,7 @@ func _ready() -> void:
 	_test_scripts_load()
 	_test_input_map()
 	_test_pixel_art()
+	_test_act_palette_swap()
 	_test_portraits()
 	_test_items_and_saves()
 	await _test_camp_menu()
@@ -156,11 +157,63 @@ func _test_pixel_art() -> void:
 			var c := img.get_pixel(x, y)
 			if c.a > 0.5 and not pal.has(c.to_rgba32() | 0xFF):
 				off += 1
-	check(PixelArt.palette().size() == 64 and off == 0, "sprites use only the 64-colour master palette (%d off)" % off)
+	check(PixelArt.palette().size() == 50 and pal.size() == 50 and off == 0, "sprites use only the 50-colour master palette (%d off)" % off)
+	# Style guide: ten ramps of five steps, dark to light, Life and Sky first;
+	# pure white is reserved and not in the palette.
+	var ramps_ok: bool = PixelArt.RAMP_NAMES.size() == 10 and PixelArt.RAMP_STEPS == 5
+	for r: String in PixelArt.RAMP_NAMES:
+		var steps := PixelArt.ramp(r)
+		for i in range(1, steps.size()):
+			if steps[i].get_luminance() <= steps[i - 1].get_luminance():
+				ramps_ok = false
+	check(ramps_ok, "palette is ten ramps of five steps, each dark to light")
+	check(PixelArt.ramp_color("life", 0).to_html(false) == "0f1a0e" and PixelArt.ramp_color("sky", 4).to_html(false) == "cfe6f5"
+			and PixelArt.ramp_color("holy", 4).to_html(false) == "fffbea", "palette ramps match the style guide (Life, Sky, Holy)")
+	check(not pal.has(Color.WHITE.to_rgba32()), "pure white stays reserved, outside the palette")
 	for id: String in ["ilka", "gall", "drone", "spirit", "veil", "npc_elder", "npc_innkeeper", "npc_merchant",
 			"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]:
 		var s := PixelArt.sheet(id)
 		check(s.has("albedo") and s["albedo"] is Texture2D, "sheet " + id)
+
+
+## Party palette swap per act (style guide, "Characters wear the journey"):
+## the same frames recoloured, still on the master palette, cached per act;
+## below the Gates (Act III) no Life or Sky colour is left on the sprite.
+func _test_act_palette_swap() -> void:
+	print("[act palette swap]")
+	var pal := {}
+	for c: Color in PixelArt.palette():
+		pal[c.to_rgba32() | 0xFF] = true
+	var living := {}
+	for r: String in ["life", "sky"]:
+		for c: Color in PixelArt.ramp(r):
+			living[c.to_rgba32() | 0xFF] = true
+	check(is_same(PixelArt.sheet_for_act("rhys", 0), PixelArt.sheet("rhys")), "act 0 (Prelude, Opening) is the base sheet")
+	for id: String in ["rhys", "ilka", "tamsin", "pell"]:
+		var base: Image = PixelArt.sheet(id)["image"]
+		for act: int in [1, 2, 3, 4]:
+			var s := PixelArt.sheet_for_act(id, act)
+			var img: Image = s["image"]
+			var off := 0
+			var alive := 0
+			var changed := 0
+			for y in range(0, img.get_height(), 2):
+				for x in range(0, img.get_width(), 2):
+					var c := img.get_pixel(x, y)
+					if c.a <= 0.5:
+						continue
+					var k := c.to_rgba32() | 0xFF
+					if not pal.has(k):
+						off += 1
+					if living.has(k):
+						alive += 1
+					if not c.is_equal_approx(base.get_pixel(x, y)):
+						changed += 1
+			check(off == 0 and s["albedo"] is Texture2D and s["hframes"] == 4 and s["vframes"] == 4,
+					"%s act %d swap stays on the palette (%d off)" % [id, act, off])
+			if act >= 3:
+				check(alive == 0 and changed > 200, "%s act %d has no Life or Sky and differs from base (%d changed)" % [id, act, changed])
+			check(is_same(PixelArt.sheet_for_act(id, act), s), "%s act %d swap is cached" % [id, act])
 
 
 func _test_items_and_saves() -> void:
