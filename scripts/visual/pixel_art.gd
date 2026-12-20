@@ -112,6 +112,27 @@ const FOES := {
 	},
 }
 
+## The Daystar's crew [G] (script 01, the Opening on Rhys's route), painted
+## with the party's rig in the Concord's ship blues: Ensign Dace Tolliver,
+## Rhys's bunkmate, and the crewman pinned under a beam in the burning
+## corridors (1(d)).
+const CREW := {
+	"dace": {
+		"skin": Color8(214, 168, 128), "hair": Color8(196, 150, 84), "hair_long": false,
+		"coat": Color8(52, 66, 112), "coat_len": 18, "under": Color8(214, 208, 196),
+		"trim": Color8(214, 176, 82), "legs": Color8(46, 42, 48), "boots": Color8(28, 24, 28),
+		"mantle": Color(), "belt": Color8(70, 52, 34), "weapon": "blade",
+		"blade": Color8(150, 246, 255), "eyes": Color8(70, 60, 40),
+	},
+	"crewman": {
+		"skin": Color8(200, 156, 120), "hair": Color8(70, 50, 40), "hair_long": false,
+		"coat": Color8(120, 124, 132), "coat_len": 10, "under": Color8(150, 154, 160),
+		"trim": Color8(214, 176, 82), "legs": Color8(84, 88, 96), "boots": Color8(28, 24, 28),
+		"mantle": Color(), "belt": Color8(60, 60, 66), "weapon": "none",
+		"eyes": Color8(50, 50, 60),
+	},
+}
+
 static var _cache := {}
 
 
@@ -127,6 +148,10 @@ static func sheet(id: String) -> Dictionary:
 			result = _character_sheet(CHARACTERS[id], 0.82)
 		"warder", "inquisitor":
 			result = _character_sheet(FOES[id])
+		"dace", "crewman":
+			result = _character_sheet(CREW[id])
+		"fire_drone":
+			result = _fire_drone_sheet()
 		"jackal":
 			result = _jackal_sheet()
 		"ewe":
@@ -1120,6 +1145,54 @@ static func _drone_sheet() -> Dictionary:
 		# Underslung emitter.
 		p.fill(Painter.capsule(Vector2(cx, cy + 10.0), Vector2(cx, cy + 18.0), 4.0, 3.0), dark, 0.3)
 	return _finish(p, 2, 1, Vector2i(cw, ch), 0.03)
+
+
+## Fire-control drone [G] (story dungeon 1, the Daystar): a heavy
+## spider-frame built to fight fires, two foam tanks on its back and a nozzle
+## under its eye, reprogrammed to spray burning foam. Two frames: stand and
+## spray, drawn facing right.
+static func _fire_drone_sheet() -> Dictionary:
+	var cw := 120
+	var ch := 88
+	var p := Painter.new(cw * 2, ch)
+	for f in 2:
+		var cx := f * cw + cw * 0.5
+		var cy := 44.0
+		var hull := Color8(196, 200, 196)
+		var dark := Color8(44, 46, 50)
+		var red := Color8(170, 44, 34)
+		var lift := -2.0 if f == 1 else 0.0
+		# Four jointed legs, the far pair darker.
+		for k: int in [-1, 1]:
+			for far: int in [1, 0]:
+				var hip := Vector2(cx + k * (10.0 - far * 4.0), cy + 6.0 + lift)
+				var knee := Vector2(cx + k * (30.0 - far * 6.0), cy - 6.0 + lift)
+				var foot := Vector2(cx + k * (40.0 - far * 8.0), cy + 38.0)
+				var leg := dark.lightened(0.0 if far == 1 else 0.18)
+				p.fill(Painter.capsule(hip, knee, 4.5, 3.5), leg, -0.4 + far * -0.2)
+				p.fill(Painter.capsule(knee, foot, 3.5, 2.5), leg, -0.3 + far * -0.2)
+				p.ellipse(knee.x, knee.y, 3.5, 3.5, Color8(120, 116, 110), 0.1)
+		# Two foam tanks on its back, warning red.
+		for k: int in [-1, 1]:
+			p.fill(Painter.capsule(Vector2(cx + k * 9.0, cy - 22.0 + lift), Vector2(cx + k * 9.0, cy - 4.0 + lift), 7.0, 7.0), red, 0.2)
+			p.ellipse(cx + k * 9.0, cy - 22.0 + lift, 4.0, 2.0, Color8(230, 120, 60), 0.5)
+		# The armoured body.
+		p.fill(PackedVector2Array([Vector2(cx - 22, cy - 4 + lift), Vector2(cx + 22, cy - 4 + lift), Vector2(cx + 26, cy + 8 + lift),
+			Vector2(cx + 16, cy + 16 + lift), Vector2(cx - 16, cy + 16 + lift), Vector2(cx - 26, cy + 8 + lift)]), hull, 0.4)
+		for s in 5:
+			var hx := cx - 16.0 + s * 7.0
+			p.fill(PackedVector2Array([Vector2(hx, cy + 10 + lift), Vector2(hx + 3.5, cy + 10 + lift), Vector2(hx + 6, cy + 14 + lift), Vector2(hx + 2.5, cy + 14 + lift)]), Color8(220, 180, 60), 0.5, 0.0)
+		# One cold lens, gone red where someone wrote over it.
+		p.ellipse(cx + 8.0, cy + 2.0 + lift, 7.0, 6.0, Color8(24, 20, 22), 0.6)
+		p.ellipse(cx + 8.0, cy + 2.0 + lift, 4.0, 3.5, Color8(255, 70, 46), 0.8, 0.4, 2.5)
+		p.dot(cx + 6.5, cy + 0.5 + lift, Color8(255, 230, 210), 2.5)
+		# The nozzle, and a gout of burning foam on the spray frame.
+		var tip := Vector2(cx + 30.0, cy + 14.0 + lift)
+		p.fill(Painter.capsule(Vector2(cx + 14.0, cy + 12.0 + lift), tip, 4.0, 3.0), dark, 0.5)
+		if f == 1:
+			for g in 4:
+				p.ellipse(tip.x + 6.0 + g * 5.0, tip.y + 1.0 + g * 1.5, 3.5 + g, 3.0 + g * 0.6, Color8(255, 150, 50).lerp(Color8(255, 230, 160), 0.2 * g), 0.9, 0.0, 2.0)
+	return _finish(p, 2, 1, Vector2i(cw, ch), 0.04)
 
 
 ## Unclean spirit: a tattered shade of smoke and rags with ember eyes.

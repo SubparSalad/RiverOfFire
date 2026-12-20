@@ -17,7 +17,8 @@ static var _materials := {}
 
 
 ## kind: "gates" (hell cavern), "town" (night), "world" (dusk over the
-## Dry River), "battle" (same as gates).
+## Dry River), "battle" (same as gates), "ship" (a Concord ship interior,
+## the dungeon kit's Daystar).
 static func make_environment(kind: String = "gates") -> WorldEnvironment:
 	var env := Environment.new()
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
@@ -60,6 +61,26 @@ static func make_environment(kind: String = "gates") -> WorldEnvironment:
 			env.volumetric_fog_anisotropy = 0.6
 			env.adjustment_contrast = 1.06
 			env.adjustment_saturation = 1.12
+		"ship":
+			# A Concord ship interior going wrong (style guide, "The Daystar"):
+			# cold blue-black air, cyan panel light, red emergency strobes and
+			# smoke. The strobes and fires are the scene's own lights.
+			env.background_mode = Environment.BG_COLOR
+			env.background_color = Color(0.012, 0.03, 0.045)
+			env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+			env.ambient_light_color = Color(0.38, 0.56, 0.66)
+			env.ambient_light_energy = 0.38
+			env.tonemap_exposure = 1.1
+			env.glow_intensity = 0.9
+			env.glow_bloom = 0.06
+			env.fog_light_color = Color(0.03, 0.07, 0.1)
+			env.fog_density = 0.016
+			env.volumetric_fog_density = 0.02
+			env.volumetric_fog_albedo = Color(0.55, 0.62, 0.7)
+			env.volumetric_fog_emission = Color(0.012, 0.0, 0.0)
+			env.volumetric_fog_anisotropy = 0.35
+			env.adjustment_contrast = 1.1
+			env.adjustment_saturation = 1.05
 		_:
 			env.background_mode = Environment.BG_COLOR
 			env.background_color = Color(0.016, 0.008, 0.01)

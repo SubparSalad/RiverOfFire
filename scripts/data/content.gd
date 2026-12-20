@@ -31,6 +31,7 @@ extends RefCounted
 ##   data/fish/<id>.tres           FishData   -> fish(), Fishing.FISH (the fishing pool)
 ##   data/collectibles/<id>.tres   CollectibleData -> collectibles(), Collectibles.ALL (Lost Coins and Empty Jars)
 ##   data/coin_rewards/<id>.tres   CoinRewardData -> coin_rewards(), Collectibles.REWARDS (Widow Hanna's rewards)
+##   data/dungeons/<id>.tres       DungeonData -> dungeons(), Dungeons.DUNGEONS (the dungeon kit: rooms, doors, hazards, lights, enemies, beats)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -169,6 +170,11 @@ static func town_layout(id: String) -> Dictionary:
 	if id == "" or not ResourceLoader.exists(path):
 		return {}
 	return load(path).call("to_dict")
+
+
+## Every dungeon built by the dungeon kit (scenes/dungeon.tscn): id -> DungeonData.to_dict().
+static func dungeons() -> Dictionary:
+	return table("dungeons")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().

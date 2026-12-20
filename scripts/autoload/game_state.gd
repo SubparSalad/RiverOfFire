@@ -314,6 +314,7 @@ func new_game() -> void:
 	fish_caught = 0
 	fish_log = {}
 	collected = {}
+	_reset_dungeons()
 	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
@@ -954,7 +955,8 @@ func walk_steps(area: String, terrain: String, meters: float) -> bool:
 
 ## The enemy kinds for the battle about to start.
 func encounter_enemies() -> Array:
-	if current_encounter == "random" or current_encounter.begins_with("u_") or current_encounter.begins_with("quest_"):
+	if current_encounter == "random" or current_encounter.begins_with("u_") or current_encounter.begins_with("quest_") \
+			or Dungeons.is_encounter(current_encounter):
 		return current_formation
 	return ENCOUNTERS.get(current_encounter, ["drone"])
 
@@ -1280,6 +1282,8 @@ func go_to(where: String) -> void:
 			await change_scene(TOWN_SCENE)
 		"world":
 			await change_scene(WORLD_SCENE)
+		"dungeon":
+			await change_scene(DUNGEON_SCENE)
 		_:
 			await change_scene(FIELD_SCENE)
 
@@ -1290,6 +1294,8 @@ func scene_for_location() -> String:
 			return TOWN_SCENE
 		"world":
 			return WORLD_SCENE
+		"dungeon":
+			return DUNGEON_SCENE
 	return FIELD_SCENE
 
 
@@ -1301,6 +1307,8 @@ func start_battle(encounter: String, from_pos: Vector3) -> void:
 		leader_pos = from_pos
 	elif location == "world":
 		world_pos = from_pos
+	elif location == "dungeon":
+		dungeon_pos = from_pos
 	if encounter != "random":
 		encounter_opening = "normal"
 	_snapshot = {"party": party.duplicate(true), "prayer": prayer, "leader_id": leader_id, "inventory": inventory.duplicate(),
@@ -1352,6 +1360,9 @@ func record_battle_result(result: String) -> void:
 		restore_party()
 		if location == "gates":
 			leader_pos = WAYSTONE_POS + Vector3(0, 0, 2.0)
+		elif location == "dungeon":
+			var cp: Vector3 = Dungeons.get_dungeon(dungeon_id).get("checkpoint", Vector3.INF)
+			dungeon_pos = cp
 
 
 func return_to_title() -> void:
@@ -1654,6 +1665,7 @@ func save_game() -> bool:
 	d["fish_caught"] = fish_caught
 	d["fish_log"] = fish_log
 	d["collected"] = collected
+	_save_dungeons(d)
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -1718,6 +1730,7 @@ func load_game() -> bool:
 	_load_waystones(d)
 	_load_fishing(d)
 	_load_collected(d)
+	_load_dungeons(d)
 	var order: Array = d.get("party_order", ["rhys", "ilka"])
 	party_order.clear()
 	for id: Variant in order:
@@ -2202,3 +2215,162 @@ func _build_ui() -> void:
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_ui.add_child(_fade)
+
+
+# --- dungeons -------------------------------------------------------------------------
+## The dungeon kit (scenes/dungeon.tscn, scripts/field/dungeon.gd, files in
+## data/dungeons/): which dungeon the party is in, where its leader stands,
+## and each dungeon's own state (doors, bulkhead timers, beats played, its
+## clock, the party that waited outside), all kept in saves.
+
+const DUNGEON_SCENE := "res://scenes/dungeon.tscn"
+const Dungeons := preload("res://scripts/data/dungeons.gd")
+
+## The dungeon being walked (a data/dungeons/ id), and where its leader
+## stands (Vector3.INF: at its entrance).
+var dungeon_id := ""
+var dungeon_pos := Vector3.INF
+## id -> {"doors": {door id: "open", "shut" or "holding"}, "timers": {door
+## id: seconds left}, "beats": {beat id: true}, "after": {group id: true},
+## "spread": {hazard id: the clock when it began to spread}, "clock":
+## seconds spent inside, "party_before": the party order on the way in}.
+var dungeon_state := {}
+
+
+func _reset_dungeons() -> void:
+	dungeon_id = ""
+	dungeon_pos = Vector3.INF
+	dungeon_state = {}
+
+
+## One dungeon's state, made on first use.
+func dungeon_state_of(id: String) -> Dictionary:
+	if not dungeon_state.has(id) or not dungeon_state[id] is Dictionary:
+		dungeon_state[id] = {}
+	var st: Dictionary = dungeon_state[id]
+	for k: String in ["doors", "timers", "beats", "after", "spread"]:
+		if not st.has(k) or not st[k] is Dictionary:
+			st[k] = {}
+	if not st.has("clock"):
+		st["clock"] = 0.0
+	return st
+
+
+## Enter a dungeon at its start, from a story beat (the Rhys route's start
+## calls start_dungeon("daystar")) or the debug room. Changes the scene.
+func start_dungeon(id: String) -> void:
+	if enter_dungeon(id):
+		await go_to("dungeon")
+
+
+## start_dungeon's bookkeeping, without the scene change (tests): a fresh
+## run, walked by the members the file names when they are in the party (the
+## rest wait outside and come back on the way out). False for an unknown id.
+func enter_dungeon(id: String) -> bool:
+	var d := Dungeons.get_dungeon(id)
+	if d.is_empty():
+		return false
+	dungeon_id = id
+	dungeon_pos = Vector3.INF
+	dungeon_state.erase(id)
+	var st := dungeon_state_of(id)
+	st["party_before"] = Array(party_order)
+	var walkers: Array[String] = []
+	for m: Variant in d.get("party", []):
+		if party.has(String(m)):
+			walkers.append(String(m))
+	if not walkers.is_empty():
+		party_order.assign(walkers)
+		if not walkers.has(leader_id):
+			leader_id = walkers[0]
+	grace_steps = Encounters.GRACE_STEPS
+	return true
+
+
+## Leaving a dungeon by its exit: the exit flag is set, the party that
+## waited outside comes back, and the party is placed where the file sends
+## it. Returns the location to go to ("world", "town", ...); changes no scene
+## (the dungeon scene does). `d` is the dungeon's data (its file by default).
+func leave_dungeon(id: String, d: Dictionary = {}) -> String:
+	if d.is_empty():
+		d = Dungeons.get_dungeon(id)
+	var st := dungeon_state_of(id)
+	var flag := String(d.get("exit_flag", ""))
+	if flag != "":
+		flags[flag] = true
+	var order: Array[String] = []
+	for m: Variant in st.get("party_before", []):
+		if party.has(String(m)):
+			order.append(String(m))
+	if not order.is_empty():
+		party_order.assign(order)
+		if not order.has(leader_id):
+			leader_id = order[0]
+	dungeon_id = ""
+	dungeon_pos = Vector3.INF
+	var to := String(d.get("exit_to", "world"))
+	var at: Vector3 = d.get("exit_pos", Vector3.ZERO)
+	match to:
+		"world":
+			world_pos = Vector3(at.x, 0, at.z)
+		"town":
+			town_pos = at if at != Vector3.ZERO else TOWN_START
+		"gates":
+			leader_pos = at if at != Vector3.ZERO else START_POS
+	location = to
+	grace_steps = Encounters.GRACE_STEPS
+	return to
+
+
+## A dungeon fight: its enemies go in current_formation (the battle reads
+## them for "dungeon:" encounters), then the battle starts.
+func start_dungeon_battle(encounter: String, kinds: Array, from_pos: Vector3) -> void:
+	prepare_dungeon_battle(encounter, kinds)
+	await start_battle(encounter, from_pos)
+
+
+## start_dungeon_battle without the scene change (tests).
+func prepare_dungeon_battle(encounter: String, kinds: Array) -> void:
+	current_encounter = encounter
+	current_formation = kinds.duplicate()
+	encounter_opening = "normal"
+
+
+## Fire and other dungeon hazards: each member still standing loses `share`
+## of their max HP (at least 1), never dropping below 1 HP. Returns the HP
+## lost in all.
+func burn_party(share: float) -> int:
+	var lost := 0
+	for id: String in party_order:
+		var m: Dictionary = party[id]
+		var now := int(m["hp"])
+		if now <= 1:
+			continue
+		var cap := int(stats(id)["max_hp"])
+		var dmg := maxi(1, int(ceil(cap * share)))
+		var after := maxi(1, now - dmg)
+		lost += now - after
+		m["hp"] = after
+	return lost
+
+
+func _save_dungeons(d: Dictionary) -> void:
+	d["dungeon"] = {"id": dungeon_id, "pos": _v3(dungeon_pos) if dungeon_pos.is_finite() else [], "state": dungeon_state}
+
+
+## Dungeon state from a save. A save made inside a dungeon that no longer
+## exists wakes in town.
+func _load_dungeons(d: Dictionary) -> void:
+	_reset_dungeons()
+	var dd: Variant = d.get("dungeon", {})
+	if dd is Dictionary:
+		var saved: Dictionary = dd
+		dungeon_id = String(saved.get("id", ""))
+		var pos: Variant = saved.get("pos", [])
+		if pos is Array and (pos as Array).size() == 3:
+			dungeon_pos = _to_v3(pos, Vector3.INF)
+		var st: Variant = saved.get("state", {})
+		if st is Dictionary:
+			dungeon_state = st
+	if location == "dungeon" and not Dungeons.DUNGEONS.has(dungeon_id):
+		location = "town"

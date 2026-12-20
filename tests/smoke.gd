@@ -21,6 +21,9 @@ const Gear := preload("res://scripts/data/gear.gd")
 const EnemyFighter := preload("res://scripts/battle/enemy_fighter.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const ChatterData := preload("res://scripts/data/chatter.gd")
+const DungeonScene := preload("res://scenes/dungeon.tscn")
+const Dungeons := preload("res://scripts/data/dungeons.gd")
+const DungeonBuilder := preload("res://scripts/field/dungeon_builder.gd")
 
 const SCRIPTS := [
 	"res://scripts/main.gd",
@@ -94,6 +97,10 @@ const SCRIPTS := [
 	"res://scripts/data/res/fish_data.gd",
 	"res://scripts/data/fishing.gd",
 	"res://scripts/ui/fishing.gd",
+	"res://scripts/field/dungeon.gd",
+	"res://scripts/field/dungeon_builder.gd",
+	"res://scripts/data/dungeons.gd",
+	"res://scripts/data/res/dungeon_data.gd",
 ]
 
 var failures: Array[String] = []
@@ -132,6 +139,7 @@ func _ready() -> void:
 	await _test_fellowship_act1()
 	await _test_field()
 	await _test_objective_marker()
+	await _test_dungeon_kit()
 	_test_gear_and_crafting()
 	_test_skills()
 	await _test_act1_crafts()
@@ -263,11 +271,12 @@ func _test_content() -> void:
 	# Enemies, encounter areas, party members and chatter.
 	const Encounters := preload("res://scripts/data/encounters.gd")
 	var orders2 := {
-		"enemies": [EnemyFighter.KINDS.keys(), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder"]],
+		"enemies": [EnemyFighter.KINDS.keys(), ["drone", "spirit", "jackal", "warder", "locust", "inquisitor", "u_waited", "u_tally", "u_again", "u_grinder", "sentry_drone", "fire_drone"]],
 		"areas": [Encounters.AREAS.keys(), ["valley", "crater_rim", "gates", "lake_shore", "tombs"]],
 		"regions": [WorldTerrain.REGIONS.keys(), ["dry_river", "lake", "tombs"]],
 		"dressings": [WorldTerrain.DRESSINGS.keys(), ["full", "dry", "dust", "living"]],
-		"places": [Places.PLACES.keys(), ["bethabara", "gates", "harrowmere"]],
+		"places": [Places.PLACES.keys(), ["bethabara", "gates", "harrowmere", "daystar"]],
+		"dungeons": [Dungeons.DUNGEONS.keys(), ["daystar"]],
 		"town layouts": [Content.town_layouts().keys(), ["bethabara", "harrowmere"]],
 		"members": [GameState.MEMBERS.keys(), ["rhys", "ilka", "tamsin", "pell"]],
 		"recruits": [GameState.RECRUITS.keys(), ["tamsin", "pell"]],
@@ -482,9 +491,15 @@ func _test_content_links() -> void:
 	for id: String in Places.PLACES:
 		var pl: Dictionary = Places.PLACES[id]
 		var reg: Dictionary = WorldTerrain.REGIONS.get(pl["region"], {})
-		if reg.is_empty() or WorldTerrain.tile_of(pl["map_pos"].x, pl["map_pos"].z) != reg["tile"]:
+		# A story dungeon off the map (the Daystar, in the sky) has no
+		# region: it needs its own data/dungeons/ file instead.
+		var off_map: bool = pl["region"] == "" and pl["kind"] == "dungeon"
+		if off_map:
+			if pl["location"] != "dungeon" or _dungeon_of_place(id).is_empty():
+				bad.append("%s: off the map with no dungeon file" % id)
+		elif reg.is_empty() or WorldTerrain.tile_of(pl["map_pos"].x, pl["map_pos"].z) != reg["tile"]:
 			bad.append("%s: not in its region" % id)
-		if not ["town", "gates"].has(pl["location"]) or not ["town", "dungeon"].has(pl["kind"]) or float(pl["enter_radius"]) <= 0.0:
+		if not ["town", "gates", "dungeon"].has(pl["location"]) or not ["town", "dungeon"].has(pl["kind"]) or float(pl["enter_radius"]) <= 0.0:
 			bad.append("%s: location, kind or radius" % id)
 		if pl["area"] != "" and not Encounters.AREAS.has(pl["area"]):
 			bad.append("%s: area %s" % [id, pl["area"]])
@@ -503,6 +518,7 @@ func _test_content_links() -> void:
 	_check_town_layout_links()
 	_check_craft_links()
 	_check_collectible_links()
+	_check_dungeon_links()
 
 
 func _test_scripts_load() -> void:
@@ -3065,6 +3081,280 @@ func _om_v2(v: Variant) -> Vector2:
 		var out: Vector2 = v
 		return out
 	return Vector2.INF
+
+
+## The dungeon file that a place belongs to (Dungeons.DUNGEONS entry), or {}.
+func _dungeon_of_place(place_id: String) -> Dictionary:
+	for id: String in Dungeons.DUNGEONS:
+		if String(Dungeons.DUNGEONS[id].get("place", "")) == place_id:
+			return Dungeons.DUNGEONS[id]
+	return {}
+
+
+## [content links] for the dungeon kit (data/dungeons/): each file names a
+## dungeon place, known enemies, sprites and members, palette colours, its
+## materials, a bulkhead for every timer, and keeps everything it places on
+## its floor grid.
+func _check_dungeon_links() -> void:
+	var bad: Array[String] = []
+	for id: String in Dungeons.DUNGEONS:
+		var d: Dictionary = Dungeons.DUNGEONS[id]
+		var grid := Dungeons.cells(d)
+		var mats: Dictionary = d.get("materials", {})
+		var pl: Dictionary = Places.PLACES.get(String(d.get("place", "")), {})
+		if pl.get("kind", "") != "dungeon" or pl.get("location", "") != "dungeon":
+			bad.append("%s: place %s" % [id, d.get("place", "")])
+		for key: String in mats:
+			var m: Dictionary = mats[key]
+			for f: String in ["a", "b", "mortar", "emit", "glow_color"]:
+				if m.has(f) and not DungeonBuilder.is_color(m[f]):
+					bad.append("%s: material %s.%s" % [id, key, f])
+		for r: Dictionary in d.get("rooms", []):
+			for f: String in ["floor", "wall"]:
+				if r.has(f) and not mats.has(String(r[f])):
+					bad.append("%s: room %s %s" % [id, r.get("id", "?"), f])
+			var rect: Rect2 = r.get("rect", Rect2())
+			if rect.size.x < 1.0 or rect.size.y < 1.0 or rect.position != rect.position.round() or rect.size != rect.size.round():
+				bad.append("%s: room %s is off the metre grid" % [id, r.get("id", "?")])
+		var spots: Array = [["entrance", d.get("entrance", Vector3.INF)], ["checkpoint", d.get("checkpoint", Vector3.INF)]]
+		for g: Dictionary in d.get("enemies", []):
+			spots.append(["group %s" % g.get("id", "?"), g.get("pos", Vector3.INF)])
+			for p: Vector3 in g.get("patrol", []):
+				spots.append(["group %s patrol" % g.get("id", "?"), p])
+			if (g.get("enemies", []) as Array).is_empty():
+				bad.append("%s: group %s fights no one" % [id, g.get("id", "?")])
+			for k: String in g.get("enemies", []):
+				var parts := k.split("@")
+				if not EnemyFighter.KINDS.has(parts[0]) or (parts.size() > 1 and not EnemyFighter.TIERS.has(parts[1])):
+					bad.append("%s: group %s enemy %s" % [id, g.get("id", "?"), k])
+				elif g.get("boss", false) and not EnemyFighter.KINDS[parts[0]].get("boss", false):
+					bad.append("%s: boss group %s fights %s, which is no boss" % [id, g.get("id", "?"), k])
+			if not PixelArt.sheet(String(g.get("sprite", "drone"))).has("albedo"):
+				bad.append("%s: group %s sprite" % [id, g.get("id", "?")])
+			if g.get("boss", false) and not g.get("trigger", null) is Rect2:
+				bad.append("%s: boss group %s has no trigger" % [id, g.get("id", "?")])
+		var door_kinds := {}
+		for door: Dictionary in d.get("doors", []):
+			spots.append(["door %s" % door.get("id", "?"), door.get("pos", Vector3.INF)])
+			door_kinds[String(door.get("id", ""))] = String(door.get("kind", ""))
+			if not ["plain", "bulkhead", "resolve"].has(String(door.get("kind", ""))):
+				bad.append("%s: door %s kind" % [id, door.get("id", "?")])
+			if String(door.get("kind", "")) == "bulkhead" and float(door.get("timer", 0.0)) <= 0.0:
+				bad.append("%s: bulkhead %s has no timer" % [id, door.get("id", "?")])
+		for b: Dictionary in d.get("beats", []):
+			if not b.get("rect", null) is Rect2:
+				bad.append("%s: beat %s has no rect" % [id, b.get("id", "?")])
+			var timer := String(b.get("start_timer", ""))
+			if timer != "" and door_kinds.get(timer, "") != "bulkhead":
+				bad.append("%s: beat %s starts %s, which is no bulkhead" % [id, b.get("id", "?"), timer])
+		for it: Dictionary in d.get("interactables", []):
+			spots.append(["%s %s" % [it.get("kind", "?"), it.get("id", "?")], it.get("pos", Vector3.INF)])
+			if not ["console", "waystone", "exit"].has(String(it.get("kind", ""))):
+				bad.append("%s: interactable %s kind" % [id, it.get("id", "?")])
+		for hz: Dictionary in d.get("hazards", []):
+			spots.append(["hazard %s" % hz.get("id", "?"), Dungeons.hazard_center(hz)])
+			if float(hz.get("dps", 0.0)) <= 0.0:
+				bad.append("%s: hazard %s does no harm" % [id, hz.get("id", "?")])
+		for gl: Dictionary in d.get("goals", []):
+			spots.append(["goal %s" % gl.get("until", "?"), gl.get("pos", Vector3.INF)])
+		for gu: Dictionary in d.get("guests", []):
+			spots.append(["guest %s" % gu.get("id", "?"), gu.get("stay_at", Vector3.INF)])
+			if not PixelArt.sheet(String(gu.get("id", ""))).has("albedo"):
+				bad.append("%s: guest %s sprite" % [id, gu.get("id", "?")])
+		for m: String in d.get("party", []):
+			if not GameState.MEMBERS.has(m):
+				bad.append("%s: party member %s" % [id, m])
+		for sp: Array in spots:
+			var at: Vector3 = sp[1]
+			if not at.is_finite() or not Dungeons.on_floor(grid, at):
+				bad.append("%s: %s is off the floor" % [id, sp[0]])
+		if not ["world", "town", "gates"].has(String(d.get("exit_to", ""))) or String(d.get("exit_flag", "")) == "":
+			bad.append("%s: way out" % id)
+	check(bad.is_empty(), "every dungeon names its place, known enemies, sprites and colours, a bulkhead for each timer, and keeps all it places on its floor (bad: %s)" % [bad])
+
+
+## The dungeon kit (content scope, "Story dungeons"): the Daystar's file
+## builds its rooms, walls, doors, hazards, lights, enemy groups, boss and
+## guest in scenes/dungeon.tscn; fire hurts over time but never kills; the
+## timed bulkhead holds, shuts and blocks; the boss's room starts its fight
+## in the dungeon's arena; the won fight's lines open the pod deck; the
+## escape pod leaves; and the dungeon's state survives a save.
+func _test_dungeon_kit() -> void:
+	print("[dungeon kit]")
+	GameState.new_game()
+	# The debug room walks each dungeon and starts its boss fight.
+	GameState.debug_mode = true
+	var dbg := CampMenu.new()
+	add_child(dbg)
+	dbg.open()
+	await get_tree().process_frame
+	dbg._show_page("Debug", false)
+	await get_tree().process_frame
+	var go_btn := dbg.find_child("Dungeon_daystar", true, false) as Button
+	var boss_btn := dbg.find_child("DungeonBoss_daystar", true, false) as Button
+	check(go_btn != null and go_btn.text.contains("Go to: the Daystar") and boss_btn != null and boss_btn.text.contains("Fight the fire-control drone"),
+		"the debug room goes to the Daystar and starts the fire-control drone's fight")
+	dbg.close()
+	dbg.queue_free()
+	GameState.debug_mode = false
+	await get_tree().process_frame
+	var d := Dungeons.get_dungeon("daystar")
+	check(not d.is_empty() and Places.PLACES.get("daystar", {}).get("kind", "") == "dungeon", "the Daystar is a dungeon file with its place")
+	check(GameState.enter_dungeon("daystar") and GameState.party_order.size() == 1 and GameState.party_order[0] == "rhys"
+		and GameState.leader_id == "rhys", "the Daystar is walked by Rhys alone (%s)" % [GameState.party_order])
+	var st0 := GameState.dungeon_state_of("daystar")
+	st0["entered"] = true
+	var scene = DungeonScene.instantiate()
+	scene.auto_battle = false
+	scene.auto_leave = false
+	add_child(scene)
+	await wait(0.3)
+	check(scene.dungeon_id == "daystar" and GameState.location == "dungeon" and GameState.place_name == "The Daystar",
+		"the dungeon scene builds the file GameState names")
+	var floors: Node = scene.get_node_or_null("Floors")
+	var walls: Node = scene.get_node_or_null("Walls")
+	check(floors != null and floors.get_child_count() == (d["rooms"] as Array).size(), "every room and corridor has its floor")
+	check(walls != null and walls.get_child_count() >= 20 and walls.get_child(0) is StaticBody3D,
+		"walls rise around the rooms and block (%d)" % (walls.get_child_count() if walls else 0))
+	check(scene.doors.has("aft_bulkhead") and scene.doors.has("pod_lift") and scene.hazards.size() == (d["hazards"] as Array).size()
+		and scene.lights.size() == (d["lights"] as Array).size() and scene.get_node("Props").get_child_count() == (d["props"] as Array).size(),
+		"doors, fire, lights and dressing are built (%d hazards, %d lights)" % [scene.hazards.size(), scene.lights.size()])
+	check(scene.enemies.size() == 3 and scene.boss != null and scene.guests.size() == 1 and scene.followers.is_empty(),
+		"three enemy groups patrol, the boss waits, and Dace walks along as a guest")
+	check(scene.leader.position.distance_to(d["entrance"]) < 1.0, "the party enters on the bridge")
+	await wait_until(func() -> bool: return scene.state["beats"].has("tutorial") and not scene.busy(), 3.0)
+	check(scene.state["beats"].has("tutorial"), "the bridge plays its [SYSTEM] notes once")
+	# Keep the rest about the kit: the patrols stay away from the leader.
+	for e in scene.enemies:
+		e.grace = 999.0
+	await wait(0.4)
+
+	# Fire hurts while the leader stands in it, over time, never below 1 HP.
+	var cap: int = GameState.stats("rhys")["max_hp"]
+	GameState.restore_party()
+	scene.leader.position = Vector3(10, 0, 0)
+	await wait(1.2)
+	var hp_after: int = GameState.party["rhys"]["hp"]
+	check(hp_after < cap - 1 and hp_after > 1, "fire burns the party over time (%d of %d)" % [hp_after, cap])
+	GameState.party["rhys"]["hp"] = 3
+	GameState.burn_party(0.5)
+	GameState.burn_party(0.5)
+	check(GameState.party["rhys"]["hp"] == 1, "fire never drops a member below 1 HP")
+	scene.leader.position = Vector3(0, 0, 8)
+	GameState.restore_party()
+	await wait(0.6)
+	var hp_safe: int = GameState.party["rhys"]["hp"]
+	check(hp_safe == cap, "out of the fire, no burn")
+	var vent: Dictionary = Dungeons.by_id(d["hazards"], "vent_1")
+	var spread: Dictionary = Dungeons.by_id(d["hazards"], "duct_spread")
+	check(Dungeons.hazard_lit(vent, 0.5) and not Dungeons.hazard_lit(vent, 2.0), "vents pulse: they burn, then gutter")
+	check(is_equal_approx(Dungeons.hazard_radius(spread, 0.0), 0.5) and is_equal_approx(Dungeons.hazard_radius(spread, 300.0), 1.4),
+		"a duct fire spreads up to its limit")
+	scene.state["clock"] = 2.0
+	scene._update_hazards()
+	var low: float = scene.hazards["vent_1"].get_node("Flame0").scale.x
+	scene.state["clock"] = 0.5
+	scene._update_hazards()
+	var high: float = scene.hazards["vent_1"].get_node("Flame0").scale.x
+	check(low < 0.5 and high > 0.9, "a pulsing vent's flames gutter and flare (%.2f, %.2f)" % [low, high])
+
+	# The bulkhead: the junction starts Ys's twenty seconds; then it shuts
+	# for good, pushes the leader clear and blocks the corridor.
+	scene.leader.position = Vector3(0, 0, 0)
+	await wait_until(func() -> bool: return scene.door_state("aft_bulkhead") == "holding" and not scene.busy(), 3.0)
+	check(scene.door_state("aft_bulkhead") == "holding" and scene.state["timers"].get("aft_bulkhead", 0.0) > 15.0,
+		"the junction starts the bulkhead's timer")
+	await wait(0.4)
+	check(String(scene._timer_label.text).contains("shuts in"), "the HUD counts the bulkhead down (%s)" % scene._timer_label.text)
+	var res0 := GameState.resolve
+	await scene.apply_effect({"resolve": 3, "flag": "crewman_saved", "timer": -9.0})
+	var left: float = scene.state["timers"]["aft_bulkhead"]
+	check(left < 11.5 and left > 5.0 and GameState.resolve == res0 + 3 and GameState.flags.get("crewman_saved", false),
+		"lifting the beam costs the timer nine seconds and raises Resolve (%.1f left)" % left)
+	scene.leader.position = Vector3(0, 0, -30)
+	scene.state["timers"]["aft_bulkhead"] = 0.2
+	await wait(0.8)
+	var shape: CollisionShape3D = scene.doors["aft_bulkhead"].get_node("Shape")
+	check(scene.door_state("aft_bulkhead") == "shut" and not shape.disabled, "the bulkhead shuts when its time runs out")
+	check(scene.leader.position.z > -29.5, "a shutting bulkhead pushes the leader out of the doorway (z %.2f)" % scene.leader.position.z)
+	scene.leader.position = Vector3(0, 0, -27)
+	scene.leader.scripted_dir = Vector3(0, 0, -1)
+	await wait(1.0)
+	scene.leader.scripted_dir = Vector3.ZERO
+	check(scene.leader.position.z > -30.0, "the shut bulkhead blocks the corridor (z %.2f)" % scene.leader.position.z)
+	check(scene.door_state("pod_lift") == "shut" and not scene.doors["pod_lift"].get_node("Shape").disabled, "the pod lift stays shut while the drone stands")
+
+	# The medical station heals; the boss's room starts its fight.
+	scene.leader.position = Vector3(-8, 0, -38.4)
+	GameState.party["rhys"]["hp"] = 10
+	var near: Dictionary = scene._nearby()
+	check(near.get("it", {}).get("id", "") == "medical", "the medical station can be used")
+	if not near.is_empty():
+		await scene.use(near["it"])
+	check(GameState.party["rhys"]["hp"] == cap, "the medical station restores HP")
+	scene.leader.position = Vector3(0, 0, -44)
+	await wait_until(func() -> bool: return scene.requested_battle != "", 3.0)
+	scene.leader.position = Vector3(-8, 0, -38.4)
+	var enc := Dungeons.encounter_id("daystar", "boss")
+	check(scene.requested_battle == enc and GameState.current_encounter == enc and GameState.current_formation == ["fire_drone"],
+		"walking into engineering starts the fire-control drone's fight (%s)" % scene.requested_battle)
+	_check_minimap(scene, 6)
+
+	# The dungeon's state survives a save made inside it.
+	GameState.dungeon_pos = Vector3(-8, 0, -38.4)
+	check(GameState.save_game(), "a save inside the dungeon writes")
+	GameState.new_game()
+	check(GameState.load_game() and GameState.location == "dungeon" and GameState.dungeon_id == "daystar"
+		and String(GameState.dungeon_state_of("daystar")["doors"].get("aft_bulkhead", "")) == "shut"
+		and GameState.dungeon_state_of("daystar")["beats"].has("bulkhead") and GameState.dungeon_pos.distance_to(Vector3(-8, 0, -38.4)) < 0.1,
+		"a save keeps the dungeon, its doors, beats and the leader's place")
+	scene.queue_free()
+	await get_tree().process_frame
+
+	# The boss: a sprayer in the Daystar's arena; three Breaks rupture its tanks.
+	GameState.current_encounter = enc
+	GameState.current_formation = ["fire_drone"]
+	var battle = BattleScene.instantiate()
+	battle.encounter = enc
+	battle.auto_return = false
+	battle.all_ai = true
+	add_child(battle)
+	await wait(0.3)
+	var drone = battle.enemies[0] if not battle.enemies.is_empty() else null
+	check(battle.enemies.size() == 1 and drone.ai == "sprayer" and drone.data.get("boss", false) and drone.display_name == "Fire-Control Drone",
+		"the boss fight is the fire-control drone alone")
+	if drone != null:
+		var hp0: int = drone.hp
+		for i in 3:
+			drone.broken.emit(drone)
+		check(drone.ruptured() and drone.hp < hp0, "the third Break ruptures its tanks (%d -> %d HP)" % [hp0, drone.hp])
+	battle.queue_free()
+	await get_tree().process_frame
+	GameState.record_battle_result("victory")
+	check(GameState.defeated.get(enc, false), "the won fight is recorded")
+
+	# Back in the dungeon: the after-fight lines, Dace's choice, the lift open.
+	scene = DungeonScene.instantiate()
+	scene.auto_battle = false
+	scene.auto_leave = false
+	add_child(scene)
+	await wait_until(func() -> bool: return GameState.flags.get("daystar_drone_down", false) and not scene.busy(), 8.0)
+	check(scene.boss == null and GameState.flags.get("daystar_drone_down", false) and GameState.flags.get("dace_promise", false),
+		"after the drone: the lever, and Dace's choice")
+	await wait(0.4)
+	check(scene.door_state("pod_lift") == "open", "the lift to the pod deck opens")
+	var dace = scene.guests[0] if not scene.guests.is_empty() else null
+	check(dace != null and dace.leader == null and dace.position.distance_to(d["guests"][0]["stay_at"]) < 0.5, "Dace stays at the lever")
+	scene.leader.position = Vector3(-21.6, 0, -49)
+	var pod: Dictionary = scene._nearby()
+	check(pod.get("it", {}).get("id", "") == "pod", "the escape pod can be launched")
+	if not pod.is_empty():
+		await scene.use(pod["it"])
+	check(scene.left_to == "world" and GameState.location == "world" and GameState.flags.get("daystar_fallen", false)
+		and GameState.flags.get("ys_carried", false) and GameState.party_order.size() == 2 and GameState.dungeon_id == "",
+		"the escape pod leaves: the Daystar falls, Ys comes along, the party is whole again")
+	scene.queue_free()
+	await get_tree().process_frame
 
 
 func _test_gear_and_crafting() -> void:

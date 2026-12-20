@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fire_drone"
+name = "Fire-Control Drone"
+family = "concord"
+ai = "sprayer"
+hp = 1100
+atk = 32
+defense = 6
+speed = 1.6
+experience = 320
+pips = 3
+hover = 0.0
+boss = true
+moves = {"foam": {"windup": 44, "reach": 5.5, "arc": 70.0, "power": 1.2, "ward": 30.0, "burn": 4.0, "burn_power": 0.25, "radius": 1.6, "cooldown": [1.8, 2.8]}, "stomp": {"windup": 36, "reach": 3.0, "power": 1.4, "ward": 40.0, "knockback": 4.0}, "rupture_breaks": 3, "rupture_damage": 0.3}
+money = [60, 60]
+drops = [["iron_scrap", 1.0]]
+order = 21
+source = "[G] the boss of story dungeon 1 (content scope, \"Story dungeons\"): a heavy spider-frame built to fight fires, reprogrammed to spray burning foam; its tanks rupture after three Breaks (script/01-opening-rhys.md 1(d))"

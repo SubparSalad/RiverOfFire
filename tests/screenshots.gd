@@ -9,6 +9,7 @@ const BattleScene := preload("res://scenes/battle.tscn")
 const TitleScene := preload("res://scenes/main.tscn")
 const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
+const DungeonScene := preload("res://scenes/dungeon.tscn")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const TownScript := preload("res://scripts/town/town.gd")
 
@@ -353,6 +354,7 @@ func _ready() -> void:
 	await _shot("field_gates")
 	field.queue_free()
 	await get_tree().process_frame
+	await _dungeon_shots()
 
 	# Harrowmere on a Sabbath in the Opening (script 02, 2(c)), green and
 	# whole: the square with its well, the stalls and the chapel; then the
@@ -399,10 +401,59 @@ func _ready() -> void:
 	get_tree().quit(0)
 
 
+## The dungeon kit: the Daystar's burning corridor (a vent flaring, the
+## warders' patrol, alarm strobes over cyan strips), the frame thirty
+## bulkhead holding on its timer with the crewman pinned under his beam, and
+## the fire-control drone's fight in the Daystar's own arena.
+func _dungeon_shots() -> void:
+	GameState.new_game()
+	GameState.enter_dungeon("daystar")
+	var ds: Dictionary = GameState.dungeon_state_of("daystar")
+	ds["entered"] = true
+	ds["beats"] = {"tutorial": true, "bulkhead": true, "crewman": true}
+	var dungeon = DungeonScene.instantiate()
+	dungeon.auto_battle = false
+	add_child(dungeon)
+	await get_tree().process_frame
+	for e in dungeon.enemies:
+		e.grace = 999.0
+	_dungeon_stand(dungeon, Vector3(-1.5, 0, 26))
+	await _settle(2.0)
+	dungeon.state["clock"] = 1.6
+	await _shot("dungeon_daystar")
+	_dungeon_stand(dungeon, Vector3(1.2, 0, -18.5))
+	dungeon.start_timer("aft_bulkhead")
+	dungeon.state["timers"]["aft_bulkhead"] = 14.0
+	await _settle(1.2)
+	dungeon.state["clock"] = 0.3
+	await _shot("dungeon_daystar_bulkhead")
+	dungeon.queue_free()
+	await get_tree().process_frame
+	GameState.prepare_dungeon_battle("dungeon:daystar:boss", ["fire_drone"])
+	var fight = BattleScene.instantiate()
+	fight.encounter = "dungeon:daystar:boss"
+	fight.auto_return = false
+	add_child(fight)
+	await _settle(2.5)
+	await _shot("battle_fire_drone")
+	fight.queue_free()
+	await get_tree().process_frame
+
+
+## Stand the dungeon's party at a point, its guest close behind, the camera set.
+func _dungeon_stand(dungeon: Node, at: Vector3) -> void:
+	dungeon.leader.position = at
+	dungeon.leader.seed_trail(Vector3(0, 0, 1))
+	for g in dungeon.guests:
+		g.position = at + Vector3(0.9, 0, 1.4)
+	dungeon._place_camera(true)
+
+
 ## Every sprite sheet on one dark sheet at 2x, nearest-neighbour.
 func _sprite_sheets() -> void:
 	var ids := ["rhys", "ilka", "tamsin", "pell", "warder", "inquisitor", "jackal", "locust", "ewe", "gall", "drone", "spirit", "npc_elder", "npc_innkeeper", "npc_merchant",
-		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler", "npc_widow", "npc_farmer", "npc_farmwife", "npc_harper", "npc_amos"]
+		"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler", "npc_widow", "npc_farmer", "npc_farmwife", "npc_harper", "npc_amos",
+		"dace", "crewman", "fire_drone"]
 	var imgs: Array[Image] = []
 	var w := 0
 	var h := 0

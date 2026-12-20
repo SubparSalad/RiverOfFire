@@ -14,6 +14,8 @@ const BossGall := preload("res://scripts/battle/boss_gall.gd")
 const BattleHud := preload("res://scripts/ui/battle_hud.gd")
 const PrayerRing := preload("res://scripts/ui/prayer_ring.gd")
 const PixelFont := preload("res://scripts/ui/pixel_font.gd")
+const Dungeons := preload("res://scripts/data/dungeons.gd")
+const DungeonBuilder := preload("res://scripts/field/dungeon_builder.gd")
 
 signal battle_finished(result: String)
 
@@ -78,7 +80,8 @@ var _flee_t := 0.0
 func _ready() -> void:
 	if encounter == "":
 		encounter = GameState.current_encounter
-	var dynamic := encounter == "random" or encounter.begins_with("u_") or encounter.begins_with("quest_")
+	var dynamic := encounter == "random" or encounter.begins_with("u_") or encounter.begins_with("quest_") \
+		or Dungeons.is_encounter(encounter)
 	if encounter == "" or (not dynamic and not GameState.ENCOUNTERS.has(encounter)):
 		encounter = "drones_a"
 	_base_time_scale = Engine.time_scale
@@ -106,9 +109,12 @@ func _exit_tree() -> void:
 func _intro() -> void:
 	phase = "intro"
 	var unique = _unique_enemy()
+	var named = _named_boss()
 	if boss:
 		hud.announce("TADDEUS GALL  ·  THE PORTER", 2.0)
 		hud.bark("Ilka", "Rhys, that's not an angel. Let me get close enough to see through it.")
+	elif named != null:
+		hud.announce(String(named.display_name).to_upper(), 2.0)
 	elif unique != null:
 		hud.announce(unique.display_name.to_upper(), 2.0)
 	elif GameState.encounter_opening == "ambush" and encounter == "random":
@@ -132,6 +138,8 @@ func is_running() -> bool:
 # --- arena ------------------------------------------------------------------------
 
 func _build_arena() -> void:
+	if Dungeons.is_encounter(encounter) and _build_dungeon_arena():
+		return
 	add_child(EnvBuilder.make_environment())
 	EnvBuilder.sun(self)
 	EnvBuilder.ground(self, Vector2(60, 50), Vector3(0, 0, -4))
@@ -148,6 +156,16 @@ func _build_arena() -> void:
 		add_child(EnvBuilder.embers(Vector3(0, 0.5, -6), Vector3(12, 0.5, 5), 120))
 	for p: Vector3 in [Vector3(-13, 0, -8), Vector3(13, 0, -8), Vector3(-13, 0, 7), Vector3(13, 0, 7)]:
 		_braziers.append(EnvBuilder.brazier(self, p, p.z < 0.0 and Graphics.want("shadows_many")))
+
+
+## A dungeon fight (encounter "dungeon:<id>:<group>") is fought in its
+## dungeon's look: the file's "arena" (scripts/field/dungeon_builder.gd).
+func _build_dungeon_arena() -> bool:
+	var d := Dungeons.get_dungeon(Dungeons.parse_encounter(encounter)[0])
+	if d.is_empty():
+		return false
+	DungeonBuilder.build_arena(self, d)
+	return true
 
 
 func clamp_to_arena(p: Vector3, r: float) -> Vector3:
@@ -218,6 +236,14 @@ func _spawn_enemies() -> void:
 					e.hitstun = 2.5
 					if e.sprite:
 						e.sprite.flash(Color(1, 1, 1), 0.8, 2.0)
+
+
+## A dungeon's boss in this fight (its enemy file says "boss"), or null.
+func _named_boss():
+	for e in enemies:
+		if is_instance_valid(e) and e.get("data") is Dictionary and e.data.get("boss", false):
+			return e
+	return null
 
 
 func _unique_enemy():

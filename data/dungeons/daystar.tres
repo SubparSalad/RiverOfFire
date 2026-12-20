@@ -1,0 +1,108 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/dungeon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "daystar"
+place = "daystar"
+card = "THE DAYSTAR, FALLING"
+environment = "ship"
+materials = {"deck": {"pattern": 6, "scale": 0.5, "a": "ash:2", "b": "ash:1", "mortar": "ash:0", "grime": 0.55, "bump": 1.3, "metallic": 0.45, "roughness": 0.6},
+"panel": {"pattern": 6, "scale": 0.35, "a": "concord:4", "b": "ash:4", "mortar": "concord:1", "grime": 0.6, "bump": 1.0, "metallic": 0.25, "roughness": 0.55},
+"scorched": {"pattern": 6, "scale": 0.35, "a": "ash:3", "b": "ash:1", "mortar": "ash:0", "grime": 0.85, "bump": 1.2, "metallic": 0.2, "roughness": 0.8},
+"duct": {"pattern": 6, "scale": 0.6, "a": "ash:2", "b": "concord:1", "mortar": "ash:0", "grime": 0.8, "bump": 1.6, "metallic": 0.5, "roughness": 0.6},
+"bulkhead": {"flat": true, "a": "ash:1", "metallic": 0.7, "roughness": 0.5},
+"stripe": {"flat": true, "a": "sulfur:3", "roughness": 0.7},
+"trim": {"flat": true, "a": "bronze:3", "metallic": 0.85, "roughness": 0.35},
+"screen": {"flat": true, "a": "concord:0", "emit": "concord:3", "energy": 2.4},
+"glass": {"flat": true, "a": "sky:0", "emit": "sky:3", "energy": 1.4},
+"core": {"flat": true, "a": "concord:1", "emit": "concord:3", "energy": 3.0},
+"pod_green": {"flat": true, "a": "life:0", "emit": "life:3", "energy": 2.5}}
+rooms = [{"id": "bridge", "name": "The bridge", "rect": Rect2(-8, 34, 16, 12), "floor": "deck", "wall": "panel", "height": 5.0},
+{"id": "main_corridor", "name": "Main corridor", "rect": Rect2(-3, 6, 6, 28), "floor": "deck", "wall": "panel", "height": 4.0},
+{"id": "junction", "name": "Frame thirty", "rect": Rect2(-7, -6, 14, 12), "floor": "deck", "wall": "scorched", "height": 4.5},
+{"id": "aft_corridor", "name": "Aft corridor", "rect": Rect2(-3, -36, 6, 30), "floor": "deck", "wall": "scorched", "height": 4.0},
+{"id": "crawlway", "name": "Maintenance crawlway", "rect": Rect2(7, -2, 6, 4), "floor": "duct", "wall": "duct", "height": 3.0},
+{"id": "crawlway_aft", "name": "Maintenance crawlway", "rect": Rect2(10, -40, 3, 38), "floor": "duct", "wall": "duct", "height": 3.0},
+{"id": "engineering", "name": "Engineering", "rect": Rect2(-10, -56, 20, 20), "floor": "deck", "wall": "scorched", "height": 6.0},
+{"id": "lift", "name": "Lift to the pod deck", "rect": Rect2(-14, -50, 4, 4), "floor": "deck", "wall": "panel", "height": 4.0},
+{"id": "pod_bay", "name": "Escape-pod bay", "rect": Rect2(-26, -56, 12, 14), "floor": "deck", "wall": "panel", "height": 5.0}]
+cutaway = 1.1
+doors = [{"id": "aft_bulkhead", "kind": "bulkhead", "pos": Vector3(0, 0, -30), "axis": "x", "width": 6.0, "height": 4.0, "timer": 20.0, "label": "Frame thirty bulkhead"},
+{"id": "pod_lift", "kind": "plain", "pos": Vector3(-10, 0, -48), "axis": "z", "width": 4.0, "height": 3.6, "opens_on": "daystar_drone_down", "label": "Lift to the pod deck"}]
+hazards = [{"id": "vent_1", "kind": "fire", "rect": Rect2(-3, 27, 3, 2), "dps": 0.08, "period": 3.0, "on": 1.4, "offset": 0.0},
+{"id": "vent_2", "kind": "fire", "rect": Rect2(0, 16, 3, 2), "dps": 0.08, "period": 3.0, "on": 1.4, "offset": 1.5},
+{"id": "wreck", "kind": "fire", "pos": Vector3(4.5, 0, -3.5), "radius": 1.5, "dps": 0.06},
+{"id": "aft_band", "kind": "fire", "rect": Rect2(-3, -23, 6, 2), "dps": 0.08, "period": 2.6, "on": 1.2, "offset": 0.4},
+{"id": "duct_1", "kind": "fire", "pos": Vector3(10, 0, 0), "radius": 1.0, "dps": 0.06},
+{"id": "duct_2", "kind": "fire", "rect": Rect2(10, -14, 3, 2), "dps": 0.08, "period": 2.4, "on": 1.4, "offset": 0.0},
+{"id": "duct_spread", "kind": "fire", "pos": Vector3(11.5, 0, -31), "radius": 0.5, "spread": 0.02, "max_radius": 1.4, "dps": 0.06},
+{"id": "core_fire", "kind": "fire", "pos": Vector3(-6, 0, -42), "radius": 1.3, "dps": 0.06}]
+lights = [{"kind": "screen", "pos": Vector3(-5, 1.6, 37.2), "energy": 1.2, "range": 5.0},
+{"kind": "screen", "pos": Vector3(5, 1.6, 37.2), "energy": 1.2, "range": 5.0},
+{"kind": "strip", "pos": Vector3(0, 4.6, 34.4), "energy": 1.6, "range": 9.0},
+{"kind": "strip", "pos": Vector3(-2.7, 3.4, 30), "energy": 1.3, "range": 7.0, "rot_y": 90.0},
+{"kind": "strip", "pos": Vector3(2.7, 3.4, 22), "energy": 1.3, "range": 7.0, "rot_y": 90.0},
+{"kind": "strip", "pos": Vector3(-2.7, 3.4, 14), "energy": 1.3, "range": 7.0, "rot_y": 90.0, "flicker": true},
+{"kind": "alarm", "pos": Vector3(0, 3.7, 8), "energy": 2.4, "range": 11.0},
+{"kind": "alarm", "pos": Vector3(-6.5, 4.2, 0), "energy": 2.6, "range": 12.0},
+{"kind": "strip", "pos": Vector3(6.7, 3.8, -4), "energy": 1.1, "range": 7.0, "rot_y": 90.0, "flicker": true},
+{"kind": "alarm", "pos": Vector3(0, 3.7, -14), "energy": 2.4, "range": 11.0},
+{"kind": "strip", "pos": Vector3(2.7, 3.4, -20), "energy": 1.1, "range": 7.0, "rot_y": 90.0, "flicker": true},
+{"kind": "alarm", "pos": Vector3(0, 3.7, -27), "energy": 2.4, "range": 10.0},
+{"kind": "strip", "pos": Vector3(12.7, 2.6, -6), "energy": 1.0, "range": 6.0, "rot_y": 90.0, "flicker": true},
+{"kind": "alarm", "pos": Vector3(11.5, 2.8, -22), "energy": 2.2, "range": 9.0},
+{"kind": "strip", "pos": Vector3(10.3, 2.6, -34), "energy": 1.0, "range": 6.0, "rot_y": 90.0},
+{"kind": "alarm", "pos": Vector3(-9, 5.5, -38), "energy": 2.8, "range": 14.0},
+{"kind": "alarm", "pos": Vector3(9, 5.5, -55), "energy": 2.8, "range": 14.0},
+{"kind": "screen", "pos": Vector3(0, 3.0, -49.6), "energy": 3.0, "range": 12.0},
+{"kind": "strip", "pos": Vector3(-20, 4.6, -55.7), "energy": 1.4, "range": 9.0},
+{"kind": "green", "pos": Vector3(-22.6, 2.6, -49), "energy": 1.6, "range": 5.0}]
+props = [{"kind": "console", "pos": Vector3(-5, 0, 38), "size": Vector3(3, 1.0, 0.9)},
+{"kind": "console", "pos": Vector3(5, 0, 38), "size": Vector3(3, 1.0, 0.9)},
+{"kind": "console", "pos": Vector3(-7, 0, 42), "size": Vector3(2.4, 1.0, 0.9), "rot_y": 90.0},
+{"kind": "console", "pos": Vector3(7, 0, 42), "size": Vector3(2.4, 1.0, 0.9), "rot_y": -90.0},
+{"kind": "chair", "pos": Vector3(0, 0, 43)},
+{"kind": "glass", "pos": Vector3(-5.5, 2.4, 34.35), "size": Vector3(4.6, 2.6, 0.08)},
+{"kind": "glass", "pos": Vector3(5.5, 2.4, 34.35), "size": Vector3(4.6, 2.6, 0.08)},
+{"kind": "crate", "pos": Vector3(2.1, 0, 30), "size": Vector3(1.2, 1.0, 1.2)},
+{"kind": "conduit", "pos": Vector3(-2.7, 2.6, 19), "size": Vector3(0.2, 0.2, 6.0)},
+{"kind": "crate", "pos": Vector3(-2.0, 0, 9), "size": Vector3(1.4, 1.2, 1.2)},
+{"kind": "beam", "pos": Vector3(4.5, 0, -3.5), "size": Vector3(3.4, 0.6, 0.6), "rot_y": 25.0},
+{"kind": "crate", "pos": Vector3(-5.5, 0, -4.5), "size": Vector3(1.4, 1.0, 1.4)},
+{"kind": "beam", "pos": Vector3(-1.2, 0, -16.5), "size": Vector3(3.6, 0.5, 0.5), "rot_y": -20.0},
+{"kind": "person", "pos": Vector3(-1.9, 0, -16.2), "sheet": "crewman"},
+{"kind": "conduit", "pos": Vector3(2.7, 2.4, -25), "size": Vector3(0.2, 0.2, 5.0)},
+{"kind": "pipe", "pos": Vector3(12.7, 2.2, -20), "size": Vector3(0.3, 0.3, 36.0)},
+{"kind": "core", "pos": Vector3(0, 0, -52), "size": Vector3(3.0, 6.0, 3.0)},
+{"kind": "lever", "pos": Vector3(5, 0, -51)},
+{"kind": "console", "pos": Vector3(-6, 0, -53), "size": Vector3(2.6, 1.0, 0.9)},
+{"kind": "console", "pos": Vector3(-8, 0, -36.9), "size": Vector3(2.4, 1.0, 0.8)},
+{"kind": "console", "pos": Vector3(8.5, 0, -46), "size": Vector3(2.4, 1.0, 0.9), "rot_y": -90.0},
+{"kind": "pod", "pos": Vector3(-24, 0, -45), "size": Vector3(2.4, 3.0, 2.4), "rot_y": 90.0},
+{"kind": "pod", "pos": Vector3(-24, 0, -49), "size": Vector3(2.4, 3.0, 2.4), "rot_y": 90.0, "mat": "pod_green"},
+{"kind": "pod", "pos": Vector3(-24, 0, -53), "size": Vector3(2.4, 3.0, 2.4), "rot_y": 90.0},
+{"kind": "rack", "pos": Vector3(-17, 0, -55), "size": Vector3(3.0, 1.6, 0.8)},
+{"kind": "frame", "pos": Vector3(-17, 1.6, -55)}]
+enemies = [{"id": "warders", "enemies": ["warder", "warder"], "sprite": "warder", "pos": Vector3(0, 0, 22), "patrol": [Vector3(-1.5, 0, 24), Vector3(1.5, 0, 24), Vector3(1.5, 0, 20), Vector3(-1.5, 0, 20)], "before": [["Warder", "Kade? The Marshal's boy? Nobody said the Marshal's boy was aboard."], ["Warder 2", "Nobody said anything. Just make sure it lands."], ["Rhys", "Make sure what lands?"]], "after": [["Dace", "Rhys. Rhys, they're ours. They're Concord."], ["Rhys", "I know."], ["Dace", "Why would Concord drop a Concord ship?"]], "source": "script/01-opening-rhys.md 1(d), the first fight: two warders"},
+{"id": "sentries", "enemies": ["sentry_drone", "sentry_drone"], "sprite": "drone", "pos": Vector3(0, 0, 11), "patrol": [Vector3(-2, 0, 11), Vector3(2, 0, 11)], "source": "[G] ship sentries in the main corridor"},
+{"id": "duct_watch", "enemies": ["sentry_drone", "warder"], "sprite": "drone", "pos": Vector3(11.5, 0, -22), "patrol": [Vector3(11.5, 0, -17), Vector3(11.5, 0, -27)], "source": "[G] the crawlway's watch, the price of the long way round"},
+{"id": "boss", "boss": true, "enemies": ["fire_drone"], "sprite": "fire_drone", "pos": Vector3(0, 0, -45), "trigger": Rect2(-10, -56, 20, 16.5), "before": [["Ys", "That unit is not under my control, Ensign. Someone has written over it. The writing is very good."]], "after": [["Rhys", "Ys. If I pull this, what happens?"], ["Ys", "The ship will level for approximately ninety seconds. We will not crash on the town of Harrowmere. We will crash on the dry riverbed eleven kilometres west of it."], ["Rhys", "Is there anything on the riverbed?"], ["Ys", "Only the Wellspring rig."], ["Ys", "Ensign. The Keystone's flight path has been locked from inside its crate. It is steering the ship. It is steering the ship to the rig. I believe that was always the destination."], ["Rhys", "That's... that's not a coupling, is it."], ["Ys", "I do not know what it is. I know it is warm, and getting warmer."], ["", "Rhys pulls the lever. The deck groans level."], ["Dace", "Rhys. You go. I'll hold the lever."], ["Rhys", "No. Escape pods are two decks up, we both..."], ["Dace", "I've got a hole in me the size of your manual collection. Go. Paperwork with gravity."]], "after_choice": {"question": "Dace holds the lever.", "options": ["\"I'll come back for you.\"", "Stay with him until Ys orders you out.", "Salute him."], "effects": [{"resolve": -2, "flag": "dace_promise", "lines": [["Dace", "No you won't. Go on."]]}, {"resolve": 2, "flag": "dace_stayed", "affection": ["rhys", "dace", 100]}, {"flag": "dace_saluted", "lines": [["", "Dace salutes back, badly."], ["Dace", "Get out of here, Ensign."]]}]}, "sets": "daystar_drone_down", "source": "script/01-opening-rhys.md 1(d) the boss, and 1(e) after the fight"}]
+interactables = [{"id": "medical", "kind": "console", "pos": Vector3(-8, 0, -38.2), "radius": 1.8, "prompt": "Use the emergency medical station", "restore": true, "lines": [["", "An emergency medical station, still running on its backup cell. HP and Battery restored."]], "source": "[G]"},
+{"id": "pod", "kind": "exit", "pos": Vector3(-21.6, 0, -49), "radius": 2.6, "prompt": "Launch the escape pod", "requires": "daystar_drone_down", "sets": "ys_carried", "lines": [["Ys", "Ensign. Before you launch. Please take me with you."], ["Rhys", "What?"], ["Ys", "The maintenance frame in the pod rack. Plug its cable into the panel. I will put what I can of myself into it. It will not be all of me. It will be... enough to be useful."], ["", "Rhys yanks a squat maintenance frame off the rack, a box on four legs with a single lens, and jams its cable into the panel. The lens flickers, then glows."], ["Ys", "Transfer partial. I am... less. But I am here. Launch, Ensign."], ["", "The pod launches."], ["", "The Daystar comes down out of the sky burning, a long white streak over the Cradle, like a star falling. It hits the riverbed beside the Concord rig. The ground flashes. Then nothing. Then smoke rises out of the ground, black and huge, and the sun goes dark."]], "cards": ["~\"And I saw a star fall from heaven unto the earth: and to him was given the key of the bottomless pit.\"\n\nRevelation 9:1"], "source": "script/01-opening-rhys.md 1(f), the fall; the card is [S] Rev 9:1 (KJV)"}]
+beats = [{"id": "tutorial", "rect": Rect2(-8, 34, 16, 12), "lines": [["", "Combat. Attack with the phase-blade. Dodge through fire. Hold Stand Firm just before a hit."], ["", "Tech Arts. Rhys's Concord combat arts run on the Battery. Pick an art in the camp menu and fire it with its shortcut."]], "source": "script/01-opening-rhys.md 1(d), the two [SYSTEM] notes"},
+{"id": "bulkhead", "rect": Rect2(-7, -6, 14, 9), "start_timer": "aft_bulkhead", "lines": [["Ys", "Ensign. I can hold this door for twenty seconds. After that, the fire suppression in frame thirty will vent the corridor of air. I recommend running."], ["Rhys", "Recommendation noted."], ["Ys", "It was not a joke, Ensign. I do not have the capacity for jokes at this moment."]], "source": "script/01-opening-rhys.md 1(d), the timed bulkhead"},
+{"id": "crewman", "rect": Rect2(-3, -19, 6, 4), "choice": {"question": "A crewman is trapped under a beam. The bulkhead timer is running.", "options": ["Stop and lift the beam.", "Keep running. \"We'll come back.\""], "effects": [{"resolve": 3, "flag": "crewman_saved", "timer": -9.0}, {"resolve": -3, "flag": "crewman_left", "lines": [["Dace", "...We're not coming back, are we."]]}]}, "source": "script/01-opening-rhys.md 1(d), the crewman under the beam (one of the nine survivors of The Ensign's Crew)"}]
+entrance = Vector3(0, 0, 40)
+entrance_back = Vector3(0, 0, 1)
+checkpoint = Vector3(0, 0, 39)
+goals = [{"until": "daystar_drone_down", "pos": Vector3(0, 0, -45)}, {"until": "daystar_fallen", "pos": Vector3(-21.6, 0, -49)}]
+party = ["rhys"]
+guests = [{"id": "dace", "name": "Dace", "stay_flag": "daystar_drone_down", "stay_at": Vector3(5, 0, -49.6)}]
+exit_flag = "daystar_fallen"
+exit_to = "world"
+exit_pos = Vector3(0, 0, 0)
+arena = {"floor": "deck", "wall": "scorched", "fires": 3}
+order = 1
+source = "[G] the Daystar, the Concord flagship, falling: story dungeon 1, Rhys's Opening (content scope, \"Story dungeons\"; script/01-opening-rhys.md 1(d)-(f)); its name after [S] Isa 14:12 (reading that verse as Satan is [T]), its fall after [S] Rev 9:1"
