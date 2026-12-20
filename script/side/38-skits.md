@@ -14,7 +14,7 @@ format key.
 
 Each skit names where it can be offered, who must be in the party, and the
 story flags it needs or that end it. They are in the build word for word,
-one file each in `data/skits/`. See [Continuity](../continuity.md), B9.
+one file each in `data/skits/`. See [Continuity](../continuity.md), B11.
 
 | # | Skit | Where | Who | Offered |
 | --- | --- | --- | --- | --- |
