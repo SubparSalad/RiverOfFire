@@ -7,6 +7,8 @@ extends CanvasLayer
 ## - Ward pips (iron shields) float over every enemy; Broken shows a countdown
 ## - barks, announcements, skill names, results, and the Retry menu
 ## Sizes are set for the 1920 x 1080 layout so they stay legible at 1280 x 800.
+## Numbers and short tags (HP, Ward, Vigor, Prayer, the pips) are set in the
+## chunky pixel font (pixel_font.gd); names and sentences stay in EB Garamond.
 
 signal defeat_choice(choice: String)
 
@@ -14,7 +16,10 @@ const RED := Color(0.77, 0.29, 0.18)
 const BLUE := Color(0.25, 0.64, 0.71)
 const GOLD := Color(0.87, 0.75, 0.48)
 const BONE := Color(0.91, 0.86, 0.75)
+## Idle Ward pips: Ash 5.
+const PIP_GREY := Color("#8A7F72")
 const Portraits := preload("res://scripts/visual/portraits.gd")
+const PixelFont := preload("res://scripts/ui/pixel_font.gd")
 
 var battle
 
@@ -73,15 +78,15 @@ func setup(b) -> void:
 	mrow.add_child(mv)
 	_main_name = GameState.label("", 36, GOLD)
 	mv.add_child(_main_name)
-	_main_hp_text = GameState.label("", 30, BONE)
+	_main_hp_text = PixelFont.label("", PixelFont.HUD_SCALE, BONE)
 	mv.add_child(_main_hp_text)
 	_main_hp = GameState.bar(RED, Vector2(580, 26))
 	mv.add_child(_main_hp)
-	_main_vg_text = GameState.label("", 28, BONE)
+	_main_vg_text = PixelFont.label("", PixelFont.HUD_SCALE, BONE)
 	mv.add_child(_main_vg_text)
 	_main_vg = GameState.bar(BLUE, Vector2(580, 16))
 	mv.add_child(_main_vg)
-	_prayer_text = GameState.label("PRAYER", 28, GOLD)
+	_prayer_text = PixelFont.label("PRAYER", PixelFont.HUD_SCALE, GOLD)
 	mv.add_child(_prayer_text)
 	var ph := HBoxContainer.new()
 	ph.add_theme_constant_override("separation", 6)
@@ -118,13 +123,23 @@ func setup(b) -> void:
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		col.add_theme_constant_override("separation", 3)
 		row.add_child(col)
+		# Name in EB Garamond, HP in the pixel font beside it.
+		var top := HBoxContainer.new()
+		top.add_theme_constant_override("separation", 12)
+		col.add_child(top)
 		var l := GameState.label("", 26, BONE)
-		col.add_child(l)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		top.add_child(l)
+		var num := PixelFont.label("", PixelFont.HUD_SCALE, BONE)
+		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		top.add_child(num)
 		var hp := GameState.bar(RED, Vector2(0, 12))
 		col.add_child(hp)
 		var vg := GameState.bar(BLUE, Vector2(0, 7))
 		col.add_child(vg)
-		_ally_rows.append({"fighter": f, "label": l, "hp": hp, "vg": vg, "card": card})
+		_ally_rows.append({"fighter": f, "label": l, "num": num, "hp": hp, "vg": vg, "card": card})
 
 	# Controls help, bottom right.
 	_help = GameState.label("", 26, Color(0.78, 0.69, 0.56))
@@ -152,7 +167,7 @@ func setup(b) -> void:
 	_boss_box.add_child(bn)
 	_boss_bar = GameState.bar(RED, Vector2(0, 24))
 	_boss_box.add_child(_boss_bar)
-	_boss_pips = GameState.label("", 30, Color(0.65, 0.62, 0.58))
+	_boss_pips = PixelFont.label("", PixelFont.HUD_SCALE, PIP_GREY)
 	_boss_pips.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_box.add_child(_boss_pips)
 	_boss_state = GameState.label("", 28, BONE)
@@ -224,17 +239,23 @@ func _process(_delta: float) -> void:
 	for row: Dictionary in _ally_rows:
 		var f = row["fighter"]
 		var lab: Label = row["label"]
+		var num: Label = row["num"]
 		row["card"].visible = f != c
 		row["card"].modulate = Color(1, 1, 1) if f.is_alive() else Color(0.55, 0.45, 0.45)
-		lab.text = "%s   %d / %d%s" % [f.display_name, f.hp, f.max_hp, "" if f.is_alive() else "  (down)"]
+		lab.text = f.display_name
+		num.text = "%d / %d" % [f.hp, f.max_hp] if f.is_alive() else "(down)"
 		row["hp"].max_value = f.max_hp
 		row["hp"].value = f.hp
 		row["vg"].max_value = f.max_vigor
 		row["vg"].value = f.vigor
 	for i in 3:
 		_prayer_bars[i].value = clampf(battle.prayer - i * 100.0, 0.0, 100.0)
-	var wis := "   Wisdom %ds" % ceil(battle.wisdom_time) if battle.wisdom_time > 0.0 else ""
-	_prayer_text.text = "PRAYER   %d / 300   (%d Petitions)%s" % [int(battle.prayer), battle.petitions(), wis]
+	# The three bars show the Petitions; while Wisdom runs, its timer takes
+	# their note's place so the line fits the panel in the pixel font.
+	var note: String = "(%d Petitions)" % battle.petitions()
+	if battle.wisdom_time > 0.0:
+		note = "Wisdom %ds" % ceil(battle.wisdom_time)
+	_prayer_text.text = "PRAYER  %d / 300  %s" % [int(battle.prayer), note]
 
 	if not battle.all_ai:
 		var lines: Array[String] = []
@@ -282,22 +303,17 @@ func _update_pips() -> void:
 			continue
 		var l: Label3D = _pip_labels.get(e)
 		if l == null:
-			l = Label3D.new()
-			l.font_size = 44
-			l.outline_size = 10
-			l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			l.no_depth_test = true
-			l.pixel_size = 0.008
+			l = PixelFont.label_3d("", PixelFont.PIP_SCALE, PIP_GREY)
 			l.position = Vector3(0, (e.sprite.height if e.sprite else 2.0) + 0.9, 0)
 			e.add_child(l)
 			_pip_labels[e] = l
 		l.visible = e.is_alive()
 		if e.is_broken():
 			l.text = "BROKEN %.1f" % e.broken_time
-			l.modulate = GOLD
+			l.modulate = PixelFont.snap(GOLD)
 		else:
 			l.text = pips_text(e)
-			l.modulate = Color(0.65, 0.62, 0.58)
+			l.modulate = PixelFont.snap(PIP_GREY)
 
 
 func petition_filled(_count: int) -> void:

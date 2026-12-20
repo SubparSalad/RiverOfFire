@@ -232,6 +232,17 @@ func _ready() -> void:
 	rb.add_child(Fx.tech_burst(rb.party[0].position))
 	await _settle(0.25)
 	await _shot("battle_effects")
+	# Damage and heal numbers in the chunky pixel font: a hit, a critical, a
+	# Break, a wound on the party and a heal.
+	const PF := preload("res://scripts/ui/pixel_font.gd")
+	var foes: Array = rb.enemies.filter(func(e) -> bool: return is_instance_valid(e))
+	var hits := [["128", PF.HIT], ["342!", PF.CRIT], ["BREAK", PF.CRIT]]
+	for i in mini(foes.size(), hits.size()):
+		rb.popup_number(foes[i], hits[i][0], hits[i][1])
+	rb.popup_number(rb.party[0], "37", PF.HURT)
+	rb.popup_number(rb.party[1], "+64", PF.HEAL)
+	await _settle(0.2)
+	await _shot("battle_numbers")
 	rb.queue_free()
 	await get_tree().process_frame
 

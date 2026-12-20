@@ -197,10 +197,10 @@ scripts/world/       world map host (world_map.gd), the shared height field and
                      builder per region in regions/
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
-scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
-                     minimap, chatter bubbles, ending card viewer (debug room),
-                     objective marker (each scene's objective_target() turns
-                     the stage target into a point)
+scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
+                     Prayer ring, minimap, chatter bubbles, ending card viewer
+                     (debug room), objective marker (each scene's
+                     objective_target() turns the stage target into a point)
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      places, endings (pick, rescue tier, companion cards),
                      waystones, chatter lines (data only)
@@ -230,7 +230,11 @@ tests/               smoke test, screenshot renderer
   6 percent larger through `UiTheme.px()`), Uncial Antiqua for titles
   (`UiTheme.title_label`). EB Garamond has no stars, check marks or circles:
   use the diamonds (◆ ◇) it has; the smoke test fails on any missing glyph.
-  Still missing: the chunky pixel font for damage numbers and the HUD.
+  Numbers use the game's own chunky pixel font (`scripts/ui/pixel_font.gd`,
+  a bitmap `FontFile` painted from a glyph table at first use, outlined in
+  Ash 1, scaled by whole numbers only): damage and heal popups, the Ward
+  pips and the battle HUD's HP, Vigor, Prayer and Ward lines; names and
+  sentences stay in EB Garamond.
 - The per-act party palette swap (`PixelArt.sheet_for_act(id, act)`, data in
   `PixelArt.ACT_SWAPS`) is worn by party walkers and party fighters through
   `GameState.party_look()`: the slice is Act III (`GameState.act`), in Act II
