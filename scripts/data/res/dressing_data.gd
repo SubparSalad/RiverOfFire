@@ -46,6 +46,10 @@ extends Resource
 ## guide: off in daylight, lit once smoke darkens the sun).
 @export var locusts := false
 @export var party_lamp := true
+## Its music and ambience bed (assets/audio/music/, assets/audio/ambience/;
+## Music.TRACKS and Music.BEDS). "" keeps what is playing.
+@export var music := ""
+@export var ambience := ""
 ## File order (lower first).
 @export var order := 0
 ## Story source tag (CLAUDE.md rule 1).

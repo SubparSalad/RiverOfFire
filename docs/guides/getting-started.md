@@ -10,7 +10,7 @@ From the **title screen**:
 |---|---|
 | New Game | Starts in Bethabara on the evening before the descent |
 | Continue | Loads your save (one slot) |
-| Options | Graphics preset, retro filter, volume, AI dialogue |
+| Options | Graphics preset, retro filter, sound effects, music and ambience volume, AI dialogue |
 | Quit | Exits to the desktop |
 
 ## Controls ✅
@@ -108,7 +108,7 @@ Open it with Start / Tab anywhere outside battle. The panel beside the party nam
 | Status | See stats and the six Armor of God slots |
 | Tactics | Set how each AI ally fights (see [Party tactics](tactics.md)) |
 | Gifts and Arts | See each member's gifts, costs and Art loadout |
-| Options | Graphics preset, retro filter, volume, AI dialogue and API key |
+| Options | Graphics preset, retro filter, sound effects, music and ambience volume, AI dialogue and API key |
 | Save | Save to the single slot. The slot names where you saved: the town, the dungeon or the world map region |
 
 ## Your first battle ✅

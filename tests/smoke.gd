@@ -112,6 +112,7 @@ func _ready() -> void:
 	_test_party_look()
 	_test_portraits()
 	_test_ui_frames()
+	_test_audio()
 	await _test_flame_cursor()
 	_test_fonts()
 	_test_items_and_saves()
@@ -793,6 +794,45 @@ func _test_ui_frames() -> void:
 		if not hit:
 			off.append(k)
 	check(off.is_empty(), "UI colours are master-palette steps %s" % str(off))
+
+
+func _test_audio() -> void:
+	print("[audio]")
+	for b: String in ["Master", "Music", "SFX", "Ambience", "Voice", "UI"]:
+		check(AudioServer.get_bus_index(b) != -1, "audio bus %s exists" % b)
+	check(AudioServer.get_bus_effect_count(AudioServer.get_bus_index("SFX")) > 0, "the SFX bus carries the realm reverb")
+	Sfx.set_bus_volume("Music", 0.5)
+	check(absf(Sfx.bus_volume("Music") - 0.5) < 0.01, "the Music bus volume can be set (%.2f)" % Sfx.bus_volume("Music"))
+	Sfx.set_bus_volume("Music", 0.0)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "a bus at 0 percent is muted")
+	Sfx.set_bus_volume("Music", float(GameState.settings["music_volume"]))
+	for id: String in Sfx.FILES:
+		check(Sfx.streams.get(id) is AudioStreamWAV and (Sfx.streams[id] as AudioStreamWAV).data.size() > 0
+			and ResourceLoader.exists(Sfx.SFX_DIR + id + ".wav"), "sound effect %s loads from its file" % id)
+	for id: String in Music.TRACKS:
+		var t := Music.stream(Music.MUSIC_DIR, id)
+		check(t is AudioStreamOggVorbis and t.get_length() > 3.0, "music track %s loads" % id)
+		if t is AudioStreamOggVorbis:
+			check((t as AudioStreamOggVorbis).loop == (id not in Music.STINGS), "music track %s loops unless it is a sting" % id)
+	for id: String in Music.BEDS:
+		var a := Music.stream(Music.AMBIENCE_DIR, id)
+		check(a is AudioStreamOggVorbis and (a as AudioStreamOggVorbis).loop and a.get_length() > 20.0, "ambience bed %s loads and loops" % id)
+	for pid: String in Places.PLACES:
+		var p: Dictionary = Places.PLACES[pid]
+		check(p.get("music", "") == "" or p["music"] in Music.TRACKS, "place %s names a real music track" % pid)
+		check(p.get("ambience", "") == "" or p["ambience"] in Music.BEDS, "place %s names a real ambience bed" % pid)
+	for did: String in WorldTerrain.DRESSINGS:
+		var d: Dictionary = WorldTerrain.DRESSINGS[did]
+		check(d.get("music", "") in Music.TRACKS and d.get("ambience", "") in Music.BEDS, "dressing %s has music and ambience" % did)
+	check(Music.battle_track("boss_gall", 3) == "boss" and Music.battle_track("random", 0) == "battle_prelude"
+		and Music.battle_track("random", 2) == "battle", "battles pick the boss, Prelude or dark battle track")
+	Music.area(Places.PLACES.get("bethabara", {}))
+	check(Music.track == "town" and Music.bed == "town", "Bethabara plays the town music over the town bed")
+	Music.area({})
+	check(Music.track == "town", "a place with no music keeps what plays")
+	Music.play("")
+	Music.ambience("")
+	check(Music.track == "" and Music.bed == "", "music and ambience fade to silence")
 
 
 func _test_items_and_saves() -> void:

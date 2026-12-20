@@ -33,5 +33,7 @@ water = "full"
 water_color = Color(0.18, 0.36, 0.42, 0.86)
 locusts = false
 party_lamp = false
+music = "prelude"
+ambience = "meadow"
 order = 1
 source = "[S] geography: the Euphrates basin green and flowing before it dries (story bible, The surface); the look is the style guide's Prelude, a full river between green banks"

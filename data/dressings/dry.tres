@@ -33,5 +33,7 @@ water = "dry"
 water_color = Color(0.2, 0.38, 0.45, 0.82)
 locusts = true
 party_lamp = true
+music = "dry"
+ambience = "wind_dry"
 order = 2
 source = "[S] the great river dried up, Rev 16:12, and smoke from the pit darkens the sun, Rev 9:2; the locusts spare the grass and every green thing, Rev 9:4"

@@ -59,6 +59,8 @@ func _ready() -> void:
 	GameState.place_name = PLACE.get("name", "The Gates of Hades")
 	GameState.flags["descended"] = true
 	_rng.seed = 7
+	Music.area(PLACE)
+	Sfx.set_reverb(0.8)
 	GameState.quest_complete("expedition")
 	if not GameState.boss_defeated:
 		GameState.quest_start("the_seal")

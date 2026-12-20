@@ -59,6 +59,8 @@ func _ready() -> void:
 	GameState.location = "town"
 	GameState.place_name = PLACE.get("name", "Bethabara")
 	_rng.seed = 31
+	Music.area(PLACE)
+	Sfx.set_reverb(0.1)
 	_build_world()
 	_spawn_people()
 	_spawn_party()

@@ -878,6 +878,19 @@ func _page_options() -> void:
 		vol.text = "Sound effects:   %d%%" % int(round(v * 100))
 		Sfx.play("bell"))
 	_content.add_child(vol)
+	for pair: Array in [["Music", "music_volume", "Music"], ["Ambience", "ambience_volume", "Ambience"]]:
+		var bus: String = pair[2]
+		var key: String = pair[1]
+		var label: String = pair[0]
+		var b := UiTheme.button("%s:   %d%%" % [label, int(round(Sfx.bus_volume(bus) * 100))], 30)
+		b.pressed.connect(func() -> void:
+			var v := Sfx.bus_volume(bus) + 0.1
+			if v > 1.01:
+				v = 0.0
+			Sfx.set_bus_volume(bus, v)
+			s[key] = v
+			b.text = "%s:   %d%%" % [label, int(round(v * 100))])
+		_content.add_child(b)
 
 	_content.add_child(UiTheme.label("AI dialogue", 32, UiTheme.GOLD, "bold"))
 	var ai := UiTheme.button("AI-written NPC and party dialogue:   %s" % ("On" if s["ai_dialogue"] else "Off"), 30)
