@@ -106,6 +106,16 @@ var MEMBERS: Dictionary = Content.members()
 ## companion is met"): the members not marked founding, same fields as MEMBERS.
 var RECRUITS: Dictionary = _recruits()
 
+## Skills and specialties (story bible, "Skills, specialties and arts"), from
+## res://data/skills/ and res://data/specialties/. Members spend SP on skill
+## ranks; a specialty opens when all its skills reach rank 1, and recipes
+## need someone in the party with their specialty at the recipe's level.
+var SKILLS: Dictionary = Content.skills()
+var SPECIALTIES: Dictionary = Content.specialties()
+const SKILL_MAX := 10
+## SP each member earns per point of battle EXP (before EXP charms).
+const SP_PER_EXP := 0.1
+
 ## The Armor of God (story bible): six named slots. Shown on the status page.
 const ARMOR_SLOTS := ["Belt of Truth", "Breastplate of Righteousness", "Shoes of Readiness",
 	"Shield of Faith", "Helmet of Salvation", "Sword of the Spirit"]
@@ -267,6 +277,8 @@ func new_game() -> void:
 	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
+	# Start at full HP, counting what skills and gear add.
+	restore_party()
 	quest_start("expedition")
 	_snapshot = {}
 
@@ -289,6 +301,7 @@ func _member(id: String) -> Dictionary:
 		"def": d["def"], "faith": d["faith"], "speed": d["speed"], "level": d["level"], "exp": 0,
 		"gifts": (d["gifts"] as Array).duplicate(), "max_vigor": pool, "vigor": pool,
 		"art_resource": d["art_resource"], "tactic": d["tactic"], "ward_pips": d["ward_pips"], "equip": {}, "ammo": "",
+		"skills": (d["skills"] as Dictionary).duplicate(), "sp": d["sp"],
 	}
 
 
@@ -313,8 +326,8 @@ func recruit(id: String) -> bool:
 		lvl = maxi(lvl, int(party[mid]["level"]))
 	while int(party[id]["level"]) < lvl:
 		_level_up(party[id])
-	party[id]["hp"] = party[id]["max_hp"]
 	_equip_starting(id)
+	party[id]["hp"] = stats(id)["max_hp"]
 	party_order.append(id)
 	# A new friend starts warm with everyone who brought them in.
 	for mid: String in party_order:
@@ -354,7 +367,95 @@ func stats(id: String) -> Dictionary:
 		out["encounter_rate"] *= float(g.get("encounter_rate", 1.0))
 		out["exp_rate"] *= float(g.get("exp_rate", 1.0))
 		out["stand_window"] += int(g.get("stand_window", 0))
+	# Each skill rank raises its stat (data/skills/).
+	var stat_keys := {"hp": "max_hp", "atk": "atk", "def": "def", "faith": "faith", "speed": "speed"}
+	for sid: String in m.get("skills", {}):
+		var sk: Dictionary = SKILLS.get(sid, {})
+		var key: String = stat_keys.get(sk.get("stat", ""), "")
+		if key == "":
+			continue
+		var bonus: float = float(sk["per_rank"]) * skill_rank(id, sid)
+		if key == "speed":
+			out["speed"] += bonus
+		else:
+			out[key] += roundi(bonus)
 	return out
+
+
+# --- skills and specialties --------------------------------------------------------
+
+func skill_rank(id: String, sid: String) -> int:
+	if not party.has(id):
+		return 0
+	return int(party[id].get("skills", {}).get(sid, 0))
+
+
+## SP for a member's next rank of a skill (rank n costs the skill's cost x n),
+## or -1 at the top rank.
+func skill_cost(id: String, sid: String) -> int:
+	var r := skill_rank(id, sid)
+	if r >= SKILL_MAX or not SKILLS.has(sid):
+		return -1
+	return int(SKILLS[sid]["cost"]) * (r + 1)
+
+
+## Spends SP on the next rank. Returns false if it can't be afforded.
+func raise_skill(id: String, sid: String) -> bool:
+	var cost := skill_cost(id, sid)
+	if cost < 0 or not party.has(id) or int(party[id].get("sp", 0)) < cost:
+		return false
+	var m: Dictionary = party[id]
+	m["sp"] = int(m.get("sp", 0)) - cost
+	if not m.has("skills"):
+		m["skills"] = {}
+	m["skills"][sid] = skill_rank(id, sid) + 1
+	return true
+
+
+## A member's level in a specialty: 0 while any of its skills is at rank 0,
+## otherwise the average of their ranks, rounded down.
+func specialty_level(id: String, spec: String) -> int:
+	if not SPECIALTIES.has(spec):
+		return 0
+	var total := 0
+	var needs: Array = SPECIALTIES[spec]["skills"]
+	for sid: String in needs:
+		var r := skill_rank(id, sid)
+		if r <= 0:
+			return 0
+		total += r
+	return floori(float(total) / needs.size())
+
+
+## The specialty id a recipe's craft names ("Smithing" -> "smithing"), or "".
+func specialty_of(craft_name: String) -> String:
+	for spec: String in SPECIALTIES:
+		if String(SPECIALTIES[spec]["name"]) == craft_name:
+			return spec
+	return ""
+
+
+## The party's best level in a specialty and who holds it: [level, member id].
+func best_specialty(spec: String) -> Array:
+	var best := [0, ""]
+	for id: String in party_order:
+		var lv := specialty_level(id, spec)
+		if lv > int(best[0]):
+			best = [lv, id]
+	return best
+
+
+## Why a recipe can't be made now, or "" if it can.
+func craft_block(rid: String) -> String:
+	var r: Dictionary = Gear.RECIPES[rid]
+	var spec := specialty_of(String(r["craft"]))
+	var need := int(r.get("level", 1))
+	if spec != "" and int(best_specialty(spec)[0]) < need:
+		return "Needs %s %d." % [r["craft"], need]
+	for k: String in r["needs"]:
+		if item_count(k) < int(r["needs"][k]):
+			return "Missing materials."
+	return ""
 
 
 ## The whole party's charm effect on one key (encounter_rate multiplies).
@@ -438,11 +539,7 @@ func _equip_starting_ammo(id: String) -> void:
 
 
 func can_craft(rid: String) -> bool:
-	var r: Dictionary = Gear.RECIPES[rid]
-	for k: String in r["needs"]:
-		if item_count(k) < int(r["needs"][k]):
-			return false
-	return true
+	return craft_block(rid) == ""
 
 
 func craft(rid: String) -> bool:
@@ -716,6 +813,8 @@ func award_exp(amount: int) -> Array[String]:
 	for id: String in party:
 		var m: Dictionary = party[id]
 		m["exp"] += int(amount * float(stats(id)["exp_rate"]))
+		if amount > 0:
+			m["sp"] = int(m.get("sp", 0)) + maxi(1, int(amount * SP_PER_EXP))
 		var need: int = m["level"] * 40
 		while m["exp"] >= need:
 			m["exp"] -= need
@@ -939,6 +1038,10 @@ func load_game() -> bool:
 				var v: Variant = d["party"][id][k]
 				# JSON numbers come back as floats.
 				party[id][k] = int(v) if v is float and party[id].get(k) is int else v
+			var ranks := {}
+			for sid: String in party[id].get("skills", {}):
+				ranks[sid] = int(party[id]["skills"][sid])
+			party[id]["skills"] = ranks
 	prayer = float(d.get("prayer", prayer))
 	resolve = int(d.get("resolve", resolve))
 	harvest = int(d.get("harvest", 0))

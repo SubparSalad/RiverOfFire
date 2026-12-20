@@ -1,6 +1,6 @@
 # Engineering ✅ 🗺️
 
-> ✅ playable · 🗺️ planned. A few recipes of this craft are playable in the current main build (0.4.0 plus the Unreleased changes), through the camp menu's **Craft** page. They need no skills yet. Everything else on this page is from the design documents and may change.
+> ✅ playable · 🗺️ planned. A few recipes of this craft are playable in the current main build (0.4.0 plus the Unreleased changes), through the camp menu's **Craft** page. Each needs someone in the party with this specialty open, at the level shown (see [Skills](skills.md#in-the-build-)). Everything else on this page is from the design documents and may change.
 
 Rebuilt Concord technology.
 
@@ -13,13 +13,15 @@ Rebuilt Concord technology.
 | **Used for** | Battle tools, Battery cells and Ys's frame modules. |
 | **Leads to** | Writing + Engineering → **Scribe's Press**; Engineering + Smithing → **Restoration** |
 
+**In the build:** Pell joins with Engineering 1 (Concord Tech 1, Tools and Wiring 2). Rhys starts with Concord Tech 2 and needs one rank of Tools and Wiring.
+
 ## Recipes in the build ✅
 
-Materials drop from enemies (see [Items](../items.md#loot-and-drops-)); Lamp Oil is sold at Lydia's stall. No skills are needed yet.
+Materials drop from enemies (see [Items](../items.md#loot-and-drops-)); Lamp Oil is sold at Lydia's stall. **Level** is the specialty level someone in the party needs.
 
-| Recipe | Makes | Needs |
-|---|---|---|
-| Powder Kegs | 10 Powder Kegs for Pell (blast, ×1.6 power) | 1 Iron Scrap, 1 Lamp Oil |
+| Recipe | Level | Makes | Needs |
+|---|---|---|---|
+| Powder Kegs | 1 | 10 Powder Kegs for Pell (blast, ×1.6 power) | 1 Iron Scrap, 1 Lamp Oil |
 
 ## Recipes named in the design 🗺️
 

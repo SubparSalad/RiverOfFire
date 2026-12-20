@@ -70,6 +70,13 @@ func _ready() -> void:
 	town.menu._show_page("Quests", false)
 	await _settle(0.3)
 	await _shot("camp_quests")
+	# Rhys trains Hammer and Anvil, which opens Smithing beside Ilka's
+	# Weaving and Pell's Engineering.
+	GameState.raise_skill("rhys", "hammer_and_anvil")
+	town.menu._status_member = 0
+	town.menu._show_page("Skills", false)
+	await _settle(0.3)
+	await _shot("camp_skills")
 	town.menu._show_page("Craft", false)
 	await _settle(0.3)
 	await _shot("camp_craft")

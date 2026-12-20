@@ -7,6 +7,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- **Skills and specialties.** Battles now give SP, which you spend on skill ranks on the camp menu's new **Skills** page. Each rank raises a stat. Smithing, Weaving and Engineering open when all their skills reach rank 1, and every recipe needs one of them at a set level. Ilka starts with Weaving, Pell joins with Engineering, Tamsin joins with Smithing, and Rhys can open Smithing with his first 20 SP.
 - Harvest (hidden) and affection between each pair of party members, kept in saves; returning the lost ewe and sparing foes raise Harvest, the inn's Fellowship scene draws Rhys and Ilka closer.
 - The Bethabara waystone by the north gate takes you down to the Gates once you have read it, and praying at the Gates waystone after the Porter offers the way home.
 - Inn scenes for Pell ("Junk Run") and Tamsin ("Tamsin's Trail") after each joins, from script chapter 37.

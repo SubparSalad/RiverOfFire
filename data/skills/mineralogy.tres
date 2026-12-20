@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "mineralogy"
+name = "Mineralogy"
+group = "wisdom"
+stat = "hp"
+per_rank = 6.0
+cost = 10
+desc = "Knowing ore by its weight and colour, and where it runs in the rock. +6 max HP a rank."
+order = 1
+source = "[G] after [S] Job 28:1-2, \"Surely there is a vein for the silver... Iron is taken out of the earth\""

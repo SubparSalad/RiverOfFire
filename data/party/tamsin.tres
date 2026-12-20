@@ -18,5 +18,7 @@ gifts = []
 art_resource = "vigor"
 tactic = "stay_back_support"
 starting = {"weapon": "reed_bow", "belt": "rope_girdle", "shoes": "sandals", "helmet": "felt_cap"}
+skills = {"mineralogy": 1, "hammer_and_anvil": 1}
+sp = 20
 order = 3
 source = "[G] Tamsin Reed, recruit (story bible, the cast)"

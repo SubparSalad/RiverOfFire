@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hammer_and_anvil"
+name = "Hammer and Anvil"
+group = "handcraft"
+stat = "atk"
+per_rank = 1.0
+cost = 10
+desc = "Working hot metal with a sure stroke. +1 Attack a rank."
+order = 4
+source = "[G] after [S] Isa 41:7, \"he that smootheth with the hammer him that smote the anvil\""

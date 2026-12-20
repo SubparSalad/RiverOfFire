@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "color_sense"
+name = "Color Sense"
+group = "senses"
+stat = "speed"
+per_rank = 0.05
+cost = 10
+desc = "Blue, purple and scarlet: telling dyes apart by lamplight. +0.05 Speed a rank."
+order = 3
+source = "[G] after [S] Exod 35:35, \"in blue, and in purple, in scarlet, and in fine linen\""

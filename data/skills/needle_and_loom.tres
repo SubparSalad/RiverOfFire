@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "needle_and_loom"
+name = "Needle and Loom"
+group = "handcraft"
+stat = "def"
+per_rank = 1.0
+cost = 10
+desc = "Spinning, weaving and stitching cloth that holds. +1 Defense a rank."
+order = 5
+source = "[G] after [S] Exod 35:35, \"of the embroiderer... and of the weaver\""

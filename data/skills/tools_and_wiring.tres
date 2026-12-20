@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skill_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tools_and_wiring"
+name = "Tools and Wiring"
+group = "handcraft"
+stat = "atk"
+per_rank = 1.0
+cost = 10
+desc = "Splicing, soldering and rewiring salvage. +1 Attack a rank."
+order = 6
+source = "[G] salvage work on Concord machines"

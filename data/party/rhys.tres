@@ -18,5 +18,7 @@ gifts = ["wisdom"]
 art_resource = "battery"
 tactic = "attack_nearest"
 starting = {"weapon": "phase_blade", "breastplate": "quilted_jerkin", "shoes": "sandals"}
+skills = {"concord_tech": 2, "mineralogy": 1}
+sp = 20
 order = 1
 source = "[G] Rhys Kade, co-lead (story bible, the cast)"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/specialty_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "engineering"
+name = "Engineering"
+skills = PackedStringArray("concord_tech", "tools_and_wiring")
+desc = "Rebuilt Concord tech: bombs, drones and battery cells."
+order = 3
+source = "[G] Concord salvage (story bible, Layer 2)"
