@@ -44,10 +44,11 @@ helmet off, close-cropped hair, a face that has never once looked surprised.)*
 
 **SABLE:** *(to the sky)* Why would you build a machine like that.
 
-*(The MARINE SERGEANT from the Wellspring rig is behind Juno. If the lead let him
-go in Chapter 09:)*
+{If the lead let the marine sergeant go in Chapter 09}
+*(The MARINE SERGEANT from the Wellspring rig is behind Juno.)*
 
-**MARINE SERGEANT:** Captain. *(low)* That's the Ensign from the rig. The *Daystar* one. He let me go when he didn't have to. He's straight, ma'am.
+**MARINE SERGEANT:** Captain. *(low)* That's the Ensign from the rig. The *Daystar* one. He let us go when he didn't have to. He's straight, ma'am.
+{End}
 
 **JUNO:** *(she looks at Rhys for a long moment)* Ensign Kade. You're dead.
 

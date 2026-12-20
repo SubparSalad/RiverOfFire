@@ -123,8 +123,8 @@ work. Each finished section gives a small permanent stat bonus.
 | The Water Gate | The weavers | Stone, cloth | +Evasion | "We hung the purple on it. Lydia sent it." |
 | The Horse Gate | The smiths | Iron, iron, iron | +Attack | **JOSS** *(if he has come up to Ebenhold)*: "Good hinges. *(beat)* Gates that open." |
 | The East Gate | The keepers of the east gate | Stone, timber | +Speed | "We can see the sun come up over it." |
-| The Inspection Gate | The council | Stone, paper | +Discernment | **COUNCILLOR PRAXA:** "We argued about it for a week. Then we built it in a day." |
-| The Tower of the Ovens | The bakers | Brick | +Cooking | "Bread for the builders. Every morning." |
+| The gate Miphkad (the muster gate) | The council | Stone, paper | +Discernment | **COUNCILLOR PRAXA:** "We argued about it for a week. Then we built it in a day." |
+| The tower of the furnaces | The bakers | Brick | +Cooking | "Bread for the builders. Every morning." |
 | The Broad Wall | Everybody | Everything | All of the above, small | **ABIEL:** "It's finished. *(beat)* We'll have to find something else to argue about." |
 
 ---

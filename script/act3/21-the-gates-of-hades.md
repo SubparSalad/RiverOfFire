@@ -85,6 +85,15 @@ HOSEA.)*
 
 (Post-conversation) **LYDIA:** I said I'd not take it, and I didn't. Look at me. Still selling. Still purple.
 
+{If Lydia took the Mark in "The Seller of Purple"}
+*(The stall is run by Lydia's two women, PHOEBE and TABITHA. Lydia is not there.
+The purple is still on the rail.)*
+
+**PHOEBE:** She went down to Port Cassia for the mark. For us. *(beat)* She sends money. We don't spend it.
+
+**TABITHA:** Bread and balm. Have a look. *(beat)* She'd want you to have a look.
+{End}
+
 ---
 
 ## 21(e) BETHABARA · BY THE INN · JOSS
