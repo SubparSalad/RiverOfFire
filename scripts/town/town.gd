@@ -627,7 +627,7 @@ func _prologue() -> void:
 	_busy = true
 	GameState.flags["prologue"] = true
 	await GameState.story_cards([
-		"~\"And the earth opened its mouth and swallowed them up, with their households.\"\nNumbers 16:32",
+		"~\"And the earth opened her mouth, and swallowed them up, and their houses.\"\nNumbers 16:32",
 		"Centuries from now, the Concord rules the stars from its shining cities.\nEarth, the Cradle, was abandoned long ago. Its survivors keep the old faith in poor walled towns, and call it the Way.",
 		"Ten blazing seraphs came down out of the sky over the Cradle, promising to heal the land.\nSome towns knelt to them.",
 		"Seven days ago the ground opened under Harrowmere, a town of the Way on the Dry River.\nFour hundred and twelve people went down into the earth alive.",

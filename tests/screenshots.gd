@@ -28,10 +28,25 @@ func _ready() -> void:
 
 	_sprite_sheets()
 
+	# A save on disk, so the menu shows Continue and New Game asks first.
+	GameState.new_game()
+	GameState.save_game()
 	var title = TitleScene.instantiate()
 	add_child(title)
-	await _settle(2.5)
+	await _settle(2.0)
+	await _shot("title_epigraph")
+	await _settle(4.2)
+	await _shot("title_reveal")
+	title.skip_intro()
+	await _settle(1.0)
 	await _shot("title")
+	title.open_menu()
+	await _settle(0.6)
+	await _shot("title_menu")
+	title._buttons[title._buttons.size() - 3].grab_focus()
+	title._new_game()
+	await _settle(0.4)
+	await _shot("title_confirm")
 	title.queue_free()
 	await get_tree().process_frame
 
