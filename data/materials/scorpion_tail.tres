@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scorpion_tail"
+name = "Scorpion Tail"
+desc = "From the wilderness of fiery serpents and scorpions (Deut 8:15)."
+order = 22
+source = "[G] after [S] Deut 8:15"

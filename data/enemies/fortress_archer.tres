@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fortress_archer"
+name = "Fortress Archer"
+family = "marked"
+ai = "shooter"
+sheet = "inquisitor"
+hp = 393
+atk = 82
+defense = 14
+speed = 2.6
+experience = 439
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 0.7, 0.5, 1.0)
+money = [17, 39]
+drops = [["flint", 0.4], ["mark_shard", 0.2]]
+order = 130
+source = "[G] Jericho's Walls (content scope, Proposed)"
+act = "II"
+level = 34
+rank = "common"
+habitat = ["Jericho's Walls"]
+weak = ["mercy", "stand_firm"]
+resist = []
+inflicts = []
+behaviour = ["cover", "rally"]
+lore = "Shoots from the walls of a fortress whose name it never learned."

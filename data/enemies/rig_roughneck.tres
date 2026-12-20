@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "rig_roughneck"
+name = "Rig Roughneck"
+family = "concord"
+ai = "brute"
+sheet = "warder"
+hp = 306
+atk = 48
+defense = 12
+speed = 3.0
+experience = 75
+pips = 3
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 0.7, 0.5, 1.0)
+money = [12, 27]
+drops = [["iron_scrap", 0.5], ["flint", 0.3]]
+order = 113
+source = "[G] a Concord rig worker"
+act = "I"
+level = 15
+rank = "common"
+habitat = ["the Wellspring rig"]
+weak = ["mercy"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["yield"]
+lore = "A Wellspring driller with a pipe wrench. Paid by the metre, not by the question."

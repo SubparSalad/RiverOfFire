@@ -1,0 +1,79 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "rig_overseer"
+name = "Rig Overseer"
+title = "Master of the Wellspring"
+kind = "mid"
+act = "I"
+place = "The Wellspring rig"
+place_id = ""
+family = "concord"
+level = 17
+hp = 1040
+atk = 36
+defense = 8
+speed = 1.9
+pips = 6
+experience = 470
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Smoke vents darken the screen; the lamp shows his wind-ups."
+phases = [{
+"at": 1.0,
+"note": "Fights from a crane cab with a pipe hook",
+"adds": []
+}, {
+"at": 0.5,
+"note": "Opens every vent; the arena goes dark",
+"adds": ["vent_hound"]
+}]
+moves = [{
+"id": "hook",
+"name": "Pipe Hook",
+"kind": "sweep",
+"power": 1.2,
+"ward": 35,
+"windup": 48,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "vent",
+"name": "Open the Vents",
+"kind": "channel",
+"power": 0,
+"ward": 0,
+"windup": 90,
+"counter": false,
+"phase": 2,
+"note": "Darkness for 8 s"
+}, {
+"id": "crush",
+"name": "Crane Drop",
+"kind": "area",
+"power": 1.8,
+"ward": 60,
+"windup": 80,
+"counter": false,
+"phase": 2,
+"note": "A shadow marks where the load falls"
+}]
+adds = ["rig_roughneck", "vent_hound"]
+weak = ["crushing"]
+resist = []
+inflicts = ["stun"]
+money = [42, 42]
+drops = [["concord_cell", 1.0], ["iron_scrap", 1.0]]
+reward = ""
+start_line = ""
+end_line = ""
+lore = "Runs the Wellspring for the Concord and Taddeus Gall. Knows every vent by its sound."
+order = 3
+source = "[G] the Wellspring rig (content scope)"

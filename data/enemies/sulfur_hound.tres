@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sulfur_hound"
+name = "Sulfur Hound"
+family = "beast"
+ai = "lunger"
+sheet = "jackal"
+hp = 564
+atk = 164
+defense = 11
+speed = 5.0
+experience = 1535
+pips = 1
+hover = 0.0
+lunge_speed = 11.0
+windup = 28
+tint = Color(1.0, 0.95, 0.5, 1.0)
+money = [12, 38]
+drops = [["sulfur", 0.45]]
+order = 156
+source = "[G] after [S] Rev 21:8"
+act = "III"
+level = 76
+rank = "common"
+habitat = ["the Shore of the Lake of Fire"]
+weak = ["ranged"]
+resist = ["fire"]
+inflicts = ["burn"]
+behaviour = ["swarm", "charge"]
+lore = "Runs the burning shore (Rev 21:8) and herds the swallowed toward the water."

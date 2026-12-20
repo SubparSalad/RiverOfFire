@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "quarantine_sentry"
+name = "Quarantine Sentry"
+family = "concord"
+ai = "brute"
+sheet = "drone"
+hp = 1068
+atk = 137
+defense = 43
+speed = 2.4
+experience = 1463
+pips = 4
+hover = 0.0
+tint = Color(1.0, 1.0, 1.0, 1.0)
+money = [52, 112]
+drops = [["concord_cell", 0.5], ["drone_coil", 0.4]]
+order = 168
+source = "[G] the Daystar deep decks (content scope, Proposed)"
+act = "optional"
+level = 45
+rank = "elite"
+habitat = ["The Daystar deep decks"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = ["stun"]
+behaviour = ["shield", "summon"]
+lore = "Guards Ys's memory core. Ys knows its patrol by heart, from the inside."

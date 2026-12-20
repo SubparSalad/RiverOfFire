@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "boar_tusk"
+name = "Boar Tusk"
+desc = "Curved and yellow; the boar out of the wood wastes the vine (Ps 80:13)."
+order = 20
+source = "[G] after [S] Ps 80:13"

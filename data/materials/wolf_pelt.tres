@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "wolf_pelt"
+name = "Wolf Pelt"
+desc = "Grey, thick, from a wolf of the evening (Jer 5:6)."
+order = 27
+source = "[G] after [S] Jer 5:6"

@@ -1,0 +1,93 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "seren_valloux"
+name = "Seren Valloux"
+title = "The Quiet Saint"
+kind = "king"
+act = "III"
+place = "Sheol"
+place_id = ""
+family = "concord"
+level = 50
+hp = 5560
+atk = 103
+defense = 22
+speed = 1.9
+pips = 10
+experience = 11890
+poise = 0.85
+radiance = true
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "She steals the party's skills one at a time; characters with high affection call each other's names and restore them."
+phases = [{
+"at": 1.0,
+"note": "Seraph disguise; steals one Art every 30 s",
+"adds": []
+}, {
+"at": 0.66,
+"note": "The map redraws mid-fight",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Steals two at once; the minimap fades",
+"adds": []
+}]
+moves = [{
+"id": "hush",
+"name": "Hush",
+"kind": "steal",
+"power": 0.8,
+"ward": 30,
+"windup": 50,
+"counter": true,
+"phase": 1,
+"note": "Takes one Art slot until a name is called"
+}, {
+"id": "still",
+"name": "Stillwater",
+"kind": "area",
+"power": 1.4,
+"ward": 50,
+"windup": 80,
+"counter": false,
+"phase": 1,
+"note": "Forgetting on all within 6 m"
+}, {
+"id": "veil",
+"name": "Grey Veil",
+"kind": "projectile",
+"power": 1.1,
+"ward": 30,
+"windup": 44,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "silence",
+"name": "The Quiet",
+"kind": "channel",
+"power": 2.0,
+"ward": 80,
+"windup": 240,
+"counter": false,
+"phase": 3,
+"note": "Silence on the party unless she is hit 8 times"
+}]
+adds = ["stillwater_acolyte"]
+weak = ["discernment", "light"]
+resist = []
+inflicts = ["forgetting", "silence"]
+money = [265, 265]
+drops = [["grave_dust", 1.0]]
+reward = "Sheol's waystone; the found companion (Pell or Calder) rejoins"
+start_line = "Wouldn't it be kinder not to remember?"
+end_line = ""
+lore = "Sells Stillwater implants that erase grief, and memory with it."
+order = 14
+source = "[G] Seren Valloux (story bible)"

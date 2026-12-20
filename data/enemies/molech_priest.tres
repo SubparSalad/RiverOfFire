@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "molech_priest"
+name = "Priest of Molech"
+family = "marked"
+ai = "caster"
+sheet = "inquisitor"
+hp = 806
+atk = 154
+defense = 25
+speed = 2.8
+experience = 2104
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 0.6, 0.4, 1.0)
+money = [40, 91]
+drops = [["mark_shard", 0.4], ["ash_cloth", 0.3]]
+order = 146
+source = "[G] after [S] Jer 7:31; Lev 18:21"
+act = "III"
+level = 61
+rank = "common"
+habitat = ["Gehenna"]
+weak = ["mercy", "discernment"]
+resist = ["fire"]
+inflicts = ["burn", "doubt"]
+behaviour = ["rally", "heat"]
+lore = "Keeps the rite at Topheth that God never commanded, neither came it into His heart (Jer 7:31)."

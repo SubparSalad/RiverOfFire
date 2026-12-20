@@ -1,0 +1,69 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ophir_behemoth"
+name = "Behemoth-Class Excavator"
+title = "Of the Mines of Ophir"
+kind = "optional"
+act = "optional"
+place = "The Mines of Ophir"
+place_id = ""
+family = "concord"
+level = 64
+hp = 9550
+atk = 142
+defense = 28
+speed = 1.9
+pips = 10
+experience = 27700
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "A cart chase: it digs after the party through three tunnels, then turns to fight."
+phases = [{
+"at": 1.0,
+"note": "The chase",
+"adds": []
+}, {
+"at": 0.5,
+"note": "Cornered; it turns",
+"adds": []
+}]
+moves = [{
+"id": "drill",
+"name": "Drill",
+"kind": "lunge",
+"power": 2.0,
+"ward": 70,
+"windup": 60,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "cave",
+"name": "Cave-In",
+"kind": "area",
+"power": 1.8,
+"ward": 60,
+"windup": 90,
+"counter": false,
+"phase": 2,
+"note": ""
+}]
+adds = ["ophir_excavator"]
+weak = ["crushing"]
+resist = []
+inflicts = ["knockdown"]
+money = [448, 448]
+drops = [["iron_scrap", 1.0]]
+reward = "Gold of Ophir, the top smithing ore"
+start_line = ""
+end_line = ""
+lore = "Named by the Concord for Behemoth, whose bones are as tubes of brass (Job 40:15-18). It is only a machine."
+order = 34
+source = "[G] after [S] Job 40:15-18; 1 Kgs 9:28"

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "unbinder_cultist"
+name = "Unbinder Cultist"
+family = "concord"
+ai = "caster"
+sheet = "inquisitor"
+hp = 951
+atk = 182
+defense = 30
+speed = 2.8
+experience = 2984
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(0.55, 0.55, 0.65, 1.0)
+money = [47, 106]
+drops = [["dark_chain_link", 0.3], ["ash_cloth", 0.3]]
+order = 154
+source = "[G] after [T] 1 Enoch's Watchers"
+act = "III"
+level = 71
+rank = "common"
+habitat = ["Tartarus"]
+weak = ["mercy", "discernment"]
+resist = []
+inflicts = ["doubt", "silence"]
+behaviour = ["heal", "yield"]
+lore = "Believes the prisoners below are gods in chains. The darkness does not argue."

@@ -1,0 +1,93 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "halloran_crane"
+name = "Halloran Crane"
+title = "The Last Loyal"
+kind = "king"
+act = "III"
+place = "the Shore of the Lake of Fire"
+place_id = ""
+family = "marked"
+level = 80
+hp = 12200
+atk = 174
+defense = 30
+speed = 1.9
+pips = 12
+experience = 46280
+poise = 0.85
+radiance = true
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "The hardest king: on the sulfur shore, guarding the last of the swallowed, he tries to drag party members into the lake with him."
+phases = [{
+"at": 1.0,
+"note": "Seraph disguise; guards the captives",
+"adds": []
+}, {
+"at": 0.66,
+"note": "Drags: a purple grab toward the lake",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Wades in himself; the shore burns",
+"adds": []
+}]
+moves = [{
+"id": "blade",
+"name": "Chancellor's Blade",
+"kind": "melee",
+"power": 1.5,
+"ward": 50,
+"windup": 42,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "drag",
+"name": "Drag Under",
+"kind": "grab",
+"power": 2.6,
+"ward": 100,
+"windup": 60,
+"counter": false,
+"phase": 2,
+"note": "Cannot be countered; dodge or be pulled"
+}, {
+"id": "sulfur",
+"name": "Burning Sulfur",
+"kind": "area",
+"power": 1.8,
+"ward": 60,
+"windup": 80,
+"counter": false,
+"phase": 2,
+"note": ""
+}, {
+"id": "loyal",
+"name": "Last Loyalty",
+"kind": "channel",
+"power": 3.0,
+"ward": 120,
+"windup": 300,
+"counter": false,
+"phase": 3,
+"note": "Hit him 10 times or the whole shore burns"
+}]
+adds = ["marked_legionary"]
+weak = ["discernment", "mercy"]
+resist = ["fire"]
+inflicts = ["burn", "knockdown"]
+money = [560, 560]
+drops = [["sulfur", 1.0]]
+reward = "The last of the swallowed are freed; the climb to the surface"
+start_line = "He is worth it. You'll see. Everyone will."
+end_line = ""
+lore = "The Prince's chancellor and his most devoted servant."
+order = 24
+source = "[G] Halloran Crane (story bible); the lake after [S] Rev 19:20"

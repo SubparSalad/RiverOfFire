@@ -1,0 +1,93 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lahmi"
+name = "Lahmi"
+title = "Of the Anakim"
+kind = "raid"
+act = "optional"
+place = "The Dry River"
+place_id = ""
+family = "beast"
+level = 82
+hp = 19690
+atk = 206
+defense = 31
+speed = 1.9
+pips = 12
+experience = 76980
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "A roaming giant on the world map. It sees the party from far off; fight it in the open where its sweeps can be read."
+phases = [{
+"at": 1.0,
+"note": "Sweeps and stomps",
+"adds": []
+}, {
+"at": 0.66,
+"note": "Throws rock",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Enraged: faster, bigger",
+"adds": []
+}]
+moves = [{
+"id": "sweep",
+"name": "Sweep",
+"kind": "sweep",
+"power": 1.6,
+"ward": 60,
+"windup": 54,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "stomp",
+"name": "Stomp",
+"kind": "area",
+"power": 1.4,
+"ward": 50,
+"windup": 70,
+"counter": false,
+"phase": 1,
+"note": ""
+}, {
+"id": "rock",
+"name": "Rock Throw",
+"kind": "projectile",
+"power": 2.0,
+"ward": 80,
+"windup": 80,
+"counter": true,
+"phase": 2,
+"note": ""
+}, {
+"id": "charge",
+"name": "Charge",
+"kind": "lunge",
+"power": 2.2,
+"ward": 80,
+"windup": 66,
+"counter": true,
+"phase": 3,
+"note": ""
+}]
+adds = []
+weak = ["stand_firm", "ranged"]
+resist = ["stun"]
+inflicts = ["knockdown"]
+money = [902, 902]
+drops = [["lion_mane", 1.0]]
+reward = "Ilka's sling"
+start_line = ""
+end_line = ""
+lore = "The brother of Goliath, the staff of whose spear was like a weaver's beam."
+order = 45
+source = "[S] 1 Chr 20:5; the fight [G]"

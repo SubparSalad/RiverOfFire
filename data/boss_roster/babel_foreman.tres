@@ -1,0 +1,69 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "babel_foreman"
+name = "The Foreman Construct"
+title = "Of the tower"
+kind = "optional"
+act = "optional"
+place = "The Tower of Babel ruin"
+place_id = ""
+family = "concord"
+level = 40
+hp = 6000
+atk = 88
+defense = 18
+speed = 1.9
+pips = 10
+experience = 9400
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Its orders are scrambled text; tongues or interpretation reads which hand it will swing."
+phases = [{
+"at": 1.0,
+"note": "Lays brick walls across the room",
+"adds": ["babel_laborer"]
+}, {
+"at": 0.5,
+"note": "Throws brick",
+"adds": []
+}]
+moves = [{
+"id": "brick",
+"name": "Brick for Stone",
+"kind": "projectile",
+"power": 1.4,
+"ward": 40,
+"windup": 44,
+"counter": true,
+"phase": 1,
+"note": "Gen 11:3"
+}, {
+"id": "wall",
+"name": "Build",
+"kind": "summon",
+"power": 0,
+"ward": 0,
+"windup": 60,
+"counter": false,
+"phase": 1,
+"note": ""
+}]
+adds = ["babel_laborer"]
+weak = ["crushing"]
+resist = []
+inflicts = ["silence"]
+money = [280, 280]
+drops = [["iron_scrap", 1.0]]
+reward = "Interpreter's Ring; a lost-language codex"
+start_line = ""
+end_line = ""
+lore = "Still building a tower whose top may reach unto heaven (Gen 11:4)."
+order = 30
+source = "[G] after [S] Gen 11:1-9"

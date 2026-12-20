@@ -1,0 +1,69 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "familiar_of_endor"
+name = "The Medium's Familiar"
+title = "Of Endor"
+kind = "optional"
+act = "optional"
+place = "Cave of Endor"
+place_id = ""
+family = "spirit"
+level = 33
+hp = 5060
+atk = 74
+defense = 12
+speed = 1.9
+pips = 10
+experience = 6040
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Burning the relics around the cave weakens it; each relic left standing heals it."
+phases = [{
+"at": 1.0,
+"note": "Feeds on the relics",
+"adds": ["familiar_spirit"]
+}, {
+"at": 0.5,
+"note": "The relics are ash; it panics",
+"adds": []
+}]
+moves = [{
+"id": "whisper",
+"name": "Whisper",
+"kind": "projectile",
+"power": 1.1,
+"ward": 30,
+"windup": 40,
+"counter": true,
+"phase": 1,
+"note": "Doubt"
+}, {
+"id": "rise",
+"name": "Rise",
+"kind": "summon",
+"power": 0,
+"ward": 0,
+"windup": 60,
+"counter": false,
+"phase": 1,
+"note": ""
+}]
+adds = ["familiar_spirit"]
+weak = ["fire", "psalm_of_rest"]
+resist = ["physical"]
+inflicts = ["doubt", "vigor_drain"]
+money = [231, 231]
+drops = [["ectoplasm", 1.0]]
+reward = "Harvest restored; a relic-burning recipe"
+start_line = ""
+end_line = ""
+lore = "The spirit of a woman that hath a familiar spirit at Endor (1 Sam 28:7). It is not Samuel, and it does not pretend well."
+order = 31
+source = "[G] after [S] 1 Sam 28:7; Lev 19:31"

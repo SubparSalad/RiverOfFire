@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "stillwater_acolyte"
+name = "Stillwater Acolyte"
+family = "concord"
+ai = "caster"
+sheet = "inquisitor"
+hp = 641
+atk = 121
+defense = 20
+speed = 2.8
+experience = 1271
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(0.85, 0.9, 1.0, 1.0)
+money = [32, 73]
+drops = [["concord_cell", 0.2], ["ash_cloth", 0.3]]
+order = 138
+source = "[G] Seren Valloux's Stillwater implants (story bible)"
+act = "III"
+level = 49
+rank = "common"
+habitat = ["Sheol"]
+weak = ["mercy", "discernment"]
+resist = []
+inflicts = ["forgetting", "doubt"]
+behaviour = ["heal", "yield"]
+lore = "Wears a Stillwater implant and smiles. It does not remember why it is here."

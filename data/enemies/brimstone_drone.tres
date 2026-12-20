@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "brimstone_drone"
+name = "Brimstone Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 896
+atk = 191
+defense = 33
+speed = 2.6
+experience = 2963
+pips = 2
+hover = 1.0
+tint = Color(1.0, 0.95, 0.5, 1.0)
+money = [39, 91]
+drops = [["sulfur", 0.4], ["concord_cell", 0.3]]
+order = 158
+source = "[G] after [S] Rev 19:20"
+act = "III"
+level = 78
+rank = "common"
+habitat = ["the Shore of the Lake of Fire"]
+weak = ["crushing", "beams"]
+resist = ["fire"]
+inflicts = ["burn"]
+behaviour = ["hover", "explode"]
+lore = "Sprays burning sulfur. The lake beside it is empty and waiting (Rev 19:20)."

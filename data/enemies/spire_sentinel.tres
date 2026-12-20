@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "spire_sentinel"
+name = "Spire Sentinel"
+family = "concord"
+ai = "brute"
+sheet = "warder"
+hp = 789
+atk = 100
+defense = 32
+speed = 2.4
+experience = 668
+pips = 4
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 1.0, 1.0, 1.0)
+money = [37, 80]
+drops = [["concord_cell", 0.35], ["iron_scrap", 0.5]]
+order = 127
+source = "[G] a Concord machine"
+act = "II"
+level = 32
+rank = "elite"
+habitat = ["Aurelion's spire"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["shield"]
+lore = "White enamel, gold trim, and a hammer behind its back."

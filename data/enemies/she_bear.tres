@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "she_bear"
+name = "She-Bear"
+family = "beast"
+ai = "lunger"
+sheet = "jackal"
+hp = 492
+atk = 78
+defense = 19
+speed = 3.0
+experience = 291
+pips = 3
+hover = 0.0
+tint = Color(1.0, 0.7, 0.5, 1.0)
+money = [22, 49]
+drops = [["bear_claw", 0.45], ["wolf_pelt", 0.2]]
+order = 121
+source = "[G] after [S] 2 Kgs 2:24"
+act = "II"
+level = 27
+rank = "common"
+habitat = ["the Hill Country"]
+weak = ["stand_firm"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["charge"]
+lore = "Two she bears came out of the wood (2 Kgs 2:24). Do not mock the prophet in these hills."

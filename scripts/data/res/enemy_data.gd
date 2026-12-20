@@ -40,8 +40,42 @@ extends Resource
 @export var drops: Array = []
 ## File order (lower first).
 @export var order := 0
+
+@export_group("Bestiary")
+## The act the enemy first appears in: prelude, opening, I, II, III, IV or
+## optional (content scope, "Act structure").
+@export var act := ""
+## Target level of the places it lives (combat spec, "Growth curves"); its
+## numbers above were scaled for this level (docs/design/tuning.md, "Roster").
+@export var level := 1
+## common, captain (4 to 6 pips, meant to lead a formation) or elite.
+@export var rank := "common"
+## Where it lives: place ids, regions or dungeon names (content scope).
+@export var habitat: Array = []
+## What it is weak to: crushing, beams, fire, psalm_of_rest, discernment,
+## light, mercy, seal, ranged (combat spec, "Enemy factions").
+@export var weak: Array = []
+## What it shrugs off, in the same words.
+@export var resist: Array = []
+## Statuses it inflicts (combat spec, "Status effects").
+@export var inflicts: Array = []
+## Behaviour tags on top of the base AI, for the act threads to wire up
+## (see BEHAVIOURS in scripts/data/bestiary.gd).
+@export var behaviour: Array = []
+## The bestiary page, in the game's voice.
+@export_multiline var lore := ""
 ## Story source tag (CLAUDE.md rule 1).
 @export var source := "[G]"
+
+
+## The bestiary page: what the camp menu and the act threads read. Kept
+## apart from to_dict() so the fighter's table keeps its old shape.
+func bestiary_entry() -> Dictionary:
+	return {
+		"id": id, "name": name, "family": family, "ai": ai, "act": act, "level": level, "rank": rank,
+		"unique": unique, "habitat": habitat.duplicate(), "weak": weak.duplicate(), "resist": resist.duplicate(),
+		"inflicts": inflicts.duplicate(), "behaviour": behaviour.duplicate(), "lore": lore, "source": source,
+	}
 
 
 ## The dictionary shape enemy_fighter.gd has always read. Optional keys are

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "dark_chain_link"
+name = "Gloom Chain Link"
+desc = "One link of a jailer's chain, cold as the dark it held (2 Pet 2:4)."
+order = 34
+source = "[G] after [S] 2 Pet 2:4"

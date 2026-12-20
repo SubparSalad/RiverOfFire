@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "thicket_lion"
+name = "Thicket Lion"
+family = "beast"
+ai = "lunger"
+sheet = "jackal"
+hp = 470
+atk = 50
+defense = 14
+speed = 3.0
+experience = 135
+pips = 5
+hover = 0.0
+tint = Color(1.0, 0.9, 0.55, 1.0)
+money = [28, 56]
+drops = [["lion_mane", 0.6], ["jackal_hide", 0.4]]
+order = 109
+source = "[G] after [S] Jer 4:7"
+act = "I"
+level = 14
+rank = "captain"
+habitat = ["the Lake", "the Wilderness of Tombs"]
+weak = ["stand_firm", "ranged"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["captain", "charge"]
+lore = "The lion is come up from his thicket (Jer 4:7). Jackals follow it for the leftovers."

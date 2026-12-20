@@ -1,0 +1,93 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lucan_rusk"
+name = "Lucan Rusk"
+title = "The Swarm-Herald"
+kind = "king"
+act = "III"
+place = "The Abyss"
+place_id = ""
+family = "marked"
+level = 68
+hp = 9040
+atk = 145
+defense = 25
+speed = 1.9
+pips = 11
+experience = 28210
+poise = 0.85
+radiance = true
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "He tries to lead the locusts; he has no seal, so they turn on him mid-fight and Torment opens his Ward."
+phases = [{
+"at": 1.0,
+"note": "Seraph disguise; the swarm obeys",
+"adds": []
+}, {
+"at": 0.66,
+"note": "The swarm turns on him; Torment breaks his Ward every 6 s",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Begs to die and cannot (Rev 9:6)",
+"adds": []
+}]
+moves = [{
+"id": "herd",
+"name": "Herd the Swarm",
+"kind": "summon",
+"power": 0,
+"ward": 0,
+"windup": 60,
+"counter": false,
+"phase": 1,
+"note": ""
+}, {
+"id": "lash",
+"name": "Herald's Lash",
+"kind": "sweep",
+"power": 1.4,
+"ward": 50,
+"windup": 48,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "swarm",
+"name": "Swarm",
+"kind": "area",
+"power": 1.6,
+"ward": 40,
+"windup": 80,
+"counter": false,
+"phase": 1,
+"note": "Harms only the unsealed: the party is safe from its Torment"
+}, {
+"id": "plead",
+"name": "Plead",
+"kind": "channel",
+"power": 0,
+"ward": 0,
+"windup": 180,
+"counter": false,
+"phase": 3,
+"note": "No damage; he begs"
+}]
+adds = ["abyss_locust", "bio_legionary"]
+weak = ["seal", "discernment", "torment"]
+resist = []
+inflicts = ["torment"]
+money = [421, 421]
+drops = [["locust_wing", 1.0]]
+reward = "The Abyss's waystone"
+start_line = "They'll follow me. They have to."
+end_line = "Let me die. Why won't it let me die?"
+lore = "Commander of the Concord's bio-legions. In those days shall men seek death, and shall not find it (Rev 9:6)."
+order = 20
+source = "[G] Lucan Rusk (story bible) after [S] Rev 9:4-6"

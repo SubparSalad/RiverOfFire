@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "rig_overseer_guard"
+name = "Overseer's Guard"
+family = "concord"
+ai = "brute"
+sheet = "warder"
+hp = 545
+atk = 58
+defense = 16
+speed = 3.0
+experience = 212
+pips = 5
+hover = 0.0
+humanoid = true
+tint = Color(0.8, 0.82, 0.85, 1.0)
+money = [34, 68]
+drops = [["iron_scrap", 0.6], ["concord_cell", 0.2]]
+order = 115
+source = "[G] a Concord rig officer"
+act = "I"
+level = 17
+rank = "captain"
+habitat = ["the Wellspring rig"]
+weak = ["crushing"]
+resist = []
+inflicts = ["stun"]
+behaviour = ["captain", "shield"]
+lore = "Shield and shock baton. It leads the rig's patrols and calls the drones in."

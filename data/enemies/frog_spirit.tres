@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "frog_spirit"
+name = "Frog Spirit"
+family = "spirit"
+ai = "caster"
+sheet = "spirit"
+hp = 1114
+atk = 214
+defense = 35
+speed = 2.8
+experience = 4156
+pips = 2
+hover = 0.0
+tint = Color(0.75, 1.0, 0.7, 1.0)
+money = [54, 123]
+drops = [["ectoplasm", 0.6]]
+order = 160
+source = "[S] Rev 16:13-16"
+act = "IV"
+level = 82
+rank = "common"
+habitat = ["the Gathering Field", "Megiddo's Edge"]
+weak = ["psalm_of_rest", "discernment"]
+resist = ["physical"]
+inflicts = ["doubt", "silence"]
+behaviour = ["summon", "hover"]
+lore = "Three unclean spirits like frogs, the spirits of devils working miracles, gathering the kings to battle (Rev 16:13-14)."

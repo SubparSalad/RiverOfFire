@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "beast_soldier"
+name = "Soldier of the Beast"
+family = "marked"
+ai = "brute"
+sheet = "warder"
+hp = 1468
+atk = 241
+defense = 59
+speed = 3.0
+experience = 3846
+pips = 3
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 0.9, 0.55, 1.0)
+money = [69, 152]
+drops = [["mark_shard", 0.5], ["iron_scrap", 0.3]]
+order = 161
+source = "[G] after [S] Rev 19:19"
+act = "IV"
+level = 83
+rank = "common"
+habitat = ["the Gathering Field"]
+weak = ["mercy"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["rally", "yield"]
+lore = "Gathered together to make war against him that sat on the horse (Rev 19:19). It does not know how this ends; the party does."

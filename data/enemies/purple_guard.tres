@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "purple_guard"
+name = "Purple Guard"
+family = "concord"
+ai = "brute"
+sheet = "warder"
+hp = 883
+atk = 143
+defense = 35
+speed = 3.0
+experience = 1312
+pips = 3
+hover = 0.0
+humanoid = true
+tint = Color(0.85, 0.6, 1.0, 1.0)
+money = [43, 95]
+drops = [["purple_cloth", 0.4], ["iron_scrap", 0.3]]
+order = 139
+source = "[G] after [S] Luke 16:19"
+act = "III"
+level = 52
+rank = "common"
+habitat = ["The Great Chasm"]
+weak = ["mercy"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["shield", "yield"]
+lore = "The rich man's house guard, clothed in purple and fine linen (Luke 16:19), paid to hold a crossing that cannot be made."

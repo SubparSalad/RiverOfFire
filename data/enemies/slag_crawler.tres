@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "slag_crawler"
+name = "Slag Crawler"
+family = "concord"
+ai = "lunger"
+sheet = "drone"
+hp = 428
+atk = 123
+defense = 8
+speed = 5.0
+experience = 858
+pips = 1
+hover = 0.0
+lunge_speed = 11.0
+windup = 28
+tint = Color(1.0, 0.6, 0.4, 1.0)
+money = [9, 29]
+drops = [["slag_iron", 0.4], ["drone_coil", 0.2]]
+order = 144
+source = "[G] a Concord foundry machine"
+act = "III"
+level = 59
+rank = "common"
+habitat = ["Gehenna"]
+weak = ["crushing", "beams"]
+resist = ["fire"]
+inflicts = ["burn"]
+behaviour = ["heat", "explode"]
+lore = "A furnace-cleaning machine that leaves burning slag where it crawls."

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "familiar_spirit"
+name = "Familiar Spirit"
+family = "spirit"
+ai = "lunger"
+sheet = "spirit"
+hp = 307
+atk = 87
+defense = 7
+speed = 3.3
+experience = 334
+pips = 1
+hover = 0.6
+tint = Color(0.55, 0.55, 0.65, 1.0)
+money = [0, 10]
+drops = [["ectoplasm", 0.5]]
+order = 128
+source = "[G] after [S] Lev 19:31; 1 Sam 28:7"
+act = "II"
+level = 32
+rank = "common"
+habitat = ["the Cave of Endor"]
+weak = ["fire", "psalm_of_rest"]
+resist = ["physical"]
+inflicts = ["vigor_drain", "doubt"]
+behaviour = ["vigor_drain", "summon"]
+lore = "Regard not them that have familiar spirits (Lev 19:31). It rises from the relics; burn the relics."

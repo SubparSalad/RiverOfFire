@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "mark_scanner"
+name = "Mark Scanner"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 271
+atk = 56
+defense = 10
+speed = 2.6
+experience = 161
+pips = 2
+hover = 1.0
+tint = Color(1.0, 0.9, 0.55, 1.0)
+money = [11, 25]
+drops = [["drone_coil", 0.3], ["mark_shard", 0.2]]
+order = 117
+source = "[G] the Mark after [S] Rev 13:16-17"
+act = "II"
+level = 22
+rank = "common"
+habitat = ["Port Cassia's undercity"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = ["stun"]
+behaviour = ["hover", "summon"]
+lore = "Reads every hand and forehead. An unmarked face makes it call the patrol."

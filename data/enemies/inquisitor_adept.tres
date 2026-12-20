@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "inquisitor_adept"
+name = "Inquisitor Adept"
+family = "marked"
+ai = "caster"
+sheet = "inquisitor"
+hp = 414
+atk = 77
+defense = 13
+speed = 2.8
+experience = 411
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 0.9, 0.55, 1.0)
+money = [20, 45]
+drops = [["mark_shard", 0.3], ["ash_cloth", 0.3]]
+order = 125
+source = "[G] the Concord's Sorcery (combat spec)"
+act = "II"
+level = 30
+rank = "common"
+habitat = ["Aurelion's spire"]
+weak = ["mercy", "stand_firm"]
+resist = []
+inflicts = ["silence"]
+behaviour = ["rally", "heal", "yield"]
+lore = "Trained in the Concord's grey sorcery and its paperwork, in that order."

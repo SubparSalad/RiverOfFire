@@ -18,6 +18,8 @@ extends RefCounted
 ##   NpcData.mutters               -> mutters(), Chatter.TOWNSFOLK
 ##   data/fellowship/<flag>.tres   FellowshipData -> fellowship(place), the town's FELLOWSHIP
 ##   data/bosses/<id>.tres         BossData   -> loaded by the king's script (boss_gall.gd)
+##   data/boss_roster/<id>.tres    BossProfileData -> boss_roster(), Bestiary.BOSSES (every boss of the game)
+##   EnemyData.bestiary_entry()    -> bestiary(), Bestiary.ENEMIES (every enemy's page)
 ##   data/skills/<id>.tres         SkillData  -> skills(), GameState.SKILLS
 ##   data/specialties/<id>.tres    SpecialtyData -> specialties(), GameState.SPECIALTIES
 ##   data/regions/<id>.tres        RegionData -> regions(), WorldTerrain.REGIONS
@@ -97,6 +99,19 @@ static func unique_quests() -> Dictionary:
 
 static func enemies() -> Dictionary:
 	return table("enemies")
+
+
+## Enemy id -> its bestiary page (EnemyData.bestiary_entry()), in order.
+static func bestiary() -> Dictionary:
+	var out := {}
+	for r: Resource in _by_order(load_dir(ROOT.path_join("enemies"))):
+		out[String(r.get("id"))] = r.call("bestiary_entry")
+	return out
+
+
+## Boss id -> its design sheet (BossProfileData), in order.
+static func boss_roster() -> Dictionary:
+	return table("boss_roster")
 
 
 static func areas() -> Dictionary:

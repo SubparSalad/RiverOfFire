@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bio_legionary"
+name = "Bio-Legionary"
+family = "marked"
+ai = "shooter"
+sheet = "inquisitor"
+hp = 734
+atk = 156
+defense = 27
+speed = 2.6
+experience = 1948
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(0.75, 1.0, 0.7, 1.0)
+money = [32, 75]
+drops = [["mark_shard", 0.3], ["concord_cell", 0.3]]
+order = 150
+source = "[G] Lucan Rusk's bio-legions (story bible)"
+act = "III"
+level = 65
+rank = "common"
+habitat = ["The Abyss"]
+weak = ["mercy"]
+resist = []
+inflicts = []
+behaviour = ["rally", "cover"]
+lore = "One of Lucan Rusk's bio-legions. It has no seal, and the locusts know."

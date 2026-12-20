@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "purple_cloth"
+name = "Purple Cloth"
+desc = "Dyed fine linen from the Purple King's house guard (Luke 16:19)."
+order = 31
+source = "[G] after [S] Luke 16:19"

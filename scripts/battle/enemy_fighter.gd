@@ -100,6 +100,9 @@ func setup_kind(k: String) -> void:
 		sprite.set_rim(Color(0.9, 0.35, 0.9), 1.2)
 	else:
 		sprite.set_rim(Color(0.77, 0.29, 0.18), 1.1)
+	# A kind that shares another's sheet (the roster) tells itself apart by tint.
+	if tier != "unique" and data.has("tint"):
+		sprite.set_tint(data["tint"])
 	_cd = randf_range(0.8, 2.0)
 	_strafe = 1.0 if randf() < 0.5 else -1.0
 

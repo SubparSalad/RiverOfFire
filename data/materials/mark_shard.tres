@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "mark_shard"
+name = "Mark Shard"
+desc = "A cracked sliver of the Mark's light-ink, dark now. Nobody should want it."
+order = 26
+source = "[G] the Mark after [S] Rev 13:16-17"

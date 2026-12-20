@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "grave_dust"
+name = "Grave Dust"
+desc = "Grey dust of the land of forgetfulness. It makes the hands forget their work (Ps 88:12)."
+order = 29
+source = "[G] after [S] Ps 88:12"

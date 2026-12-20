@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "gath_clone"
+name = "Gittite Clone"
+family = "concord"
+ai = "brute"
+sheet = "warder"
+hp = 1218
+atk = 199
+defense = 49
+speed = 3.0
+experience = 2599
+pips = 3
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 0.7, 0.5, 1.0)
+money = [58, 128]
+drops = [["iron_scrap", 0.5], ["concord_cell", 0.3]]
+order = 166
+source = "[G] the Champion of Gath (content scope)"
+act = "optional"
+level = 70
+rank = "common"
+habitat = ["The Cave of Adullam"]
+weak = ["crushing", "ranged"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["charge"]
+lore = "A Concord clone grown from bones dug up at Gath. Big, and it was never asked."

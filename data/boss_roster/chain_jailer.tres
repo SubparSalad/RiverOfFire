@@ -1,0 +1,79 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "chain_jailer"
+name = "Chain-Jailer"
+title = "Tartarus's keeper"
+kind = "mid"
+act = "III"
+place = "Tartarus"
+place_id = ""
+family = "concord"
+level = 71
+hp = 3820
+atk = 137
+defense = 32
+speed = 1.9
+pips = 6
+experience = 12560
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Fought in living darkness; lamps the party sets down mark where it can be seen."
+phases = [{
+"at": 1.0,
+"note": "Swings chains from the dark",
+"adds": []
+}, {
+"at": 0.5,
+"note": "Snuffs lamps",
+"adds": []
+}]
+moves = [{
+"id": "chain",
+"name": "Chain Lash",
+"kind": "sweep",
+"power": 1.5,
+"ward": 50,
+"windup": 50,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "bind",
+"name": "Bind",
+"kind": "grab",
+"power": 1.8,
+"ward": 60,
+"windup": 50,
+"counter": false,
+"phase": 2,
+"note": ""
+}, {
+"id": "snuff",
+"name": "Snuff",
+"kind": "channel",
+"power": 0,
+"ward": 0,
+"windup": 60,
+"counter": false,
+"phase": 2,
+"note": ""
+}]
+adds = ["chain_construct"]
+weak = ["light", "crushing"]
+resist = ["ranged"]
+inflicts = ["stun"]
+money = [177, 177]
+drops = [["dark_chain_link", 1.0]]
+reward = ""
+start_line = ""
+end_line = ""
+lore = "A construct built to guard what God already bound (2 Pet 2:4; Jude 6)."
+order = 21
+source = "[G] after [S] 2 Pet 2:4; Jude 6"

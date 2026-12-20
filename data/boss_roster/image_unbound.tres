@@ -1,0 +1,93 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "image_unbound"
+name = "The Image, Unbound"
+title = "Every voice it was given"
+kind = "superboss"
+act = "optional"
+place = "the Gathering Field (hidden)"
+place_id = ""
+family = "concord"
+level = 99
+hp = 33030
+atk = 277
+defense = 46
+speed = 1.9
+pips = 12
+experience = 161900
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Hidden superboss: with all 12 Stones of Remembrance and Ys in the party, strip the Image's governor first. Winning changes the last line of the credits."
+phases = [{
+"at": 1.0,
+"note": "The story fight at full strength",
+"adds": []
+}, {
+"at": 0.66,
+"note": "Every voice at once",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Overclock",
+"adds": []
+}]
+moves = [{
+"id": "bow",
+"name": "Bow or Die",
+"kind": "beam",
+"power": 2.4,
+"ward": 90,
+"windup": 60,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "voices",
+"name": "Every Voice",
+"kind": "summon",
+"power": 0,
+"ward": 0,
+"windup": 50,
+"counter": false,
+"phase": 2,
+"note": ""
+}, {
+"id": "stamp",
+"name": "Stamp",
+"kind": "area",
+"power": 2.8,
+"ward": 110,
+"windup": 80,
+"counter": false,
+"phase": 1,
+"note": ""
+}, {
+"id": "breath",
+"name": "Given Breath",
+"kind": "channel",
+"power": 3.4,
+"ward": 140,
+"windup": 240,
+"counter": false,
+"phase": 3,
+"note": ""
+}]
+adds = ["image_drone"]
+weak = ["crushing", "beams"]
+resist = ["gifts"]
+inflicts = ["stun", "knockdown"]
+money = [1485, 1485]
+drops = []
+reward = "The changed last line of the credits"
+start_line = ""
+end_line = ""
+lore = "The Image with its governor stripped. The Rider's victory stays where scripture puts it."
+order = 37
+source = "[G] hidden superboss chain (content scope, Proposed)"

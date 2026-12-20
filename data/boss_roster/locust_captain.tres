@@ -1,0 +1,69 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "locust_captain"
+name = "Locust Captain"
+title = "Crowned like gold"
+kind = "mid"
+act = "III"
+place = "The Abyss"
+place_id = ""
+family = "beast"
+level = 65
+hp = 3470
+atk = 124
+defense = 24
+speed = 1.9
+pips = 6
+experience = 10250
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Fought on scaffold between freefall drops; it dives across the gap."
+phases = [{
+"at": 1.0,
+"note": "Leads a swarm",
+"adds": ["abyss_locust"]
+}, {
+"at": 0.5,
+"note": "Dives across the gap",
+"adds": []
+}]
+moves = [{
+"id": "sting",
+"name": "Sting",
+"kind": "lunge",
+"power": 1.5,
+"ward": 40,
+"windup": 40,
+"counter": true,
+"phase": 1,
+"note": ""
+}, {
+"id": "dive",
+"name": "Chariot Dive",
+"kind": "lunge",
+"power": 2.0,
+"ward": 70,
+"windup": 70,
+"counter": true,
+"phase": 2,
+"note": "Wings like the sound of chariots (Rev 9:9)"
+}]
+adds = ["abyss_locust"]
+weak = ["seal", "ranged"]
+resist = []
+inflicts = ["torment"]
+money = [162, 162]
+drops = [["locust_wing", 1.0]]
+reward = ""
+start_line = ""
+end_line = ""
+lore = "The largest of the locusts, with a crown like gold (Rev 9:7). It answers to Abaddon, not to the Concord."
+order = 19
+source = "[S] Rev 9:7-11; the fight [G]"

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ophir_excavator"
+name = "Ophir Cart Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 697
+atk = 148
+defense = 26
+speed = 2.6
+experience = 1748
+pips = 2
+hover = 1.0
+tint = Color(1.0, 0.9, 0.55, 1.0)
+money = [31, 72]
+drops = [["iron_scrap", 0.5], ["concord_cell", 0.3]]
+order = 167
+source = "[G] after [S] 1 Kgs 9:28"
+act = "optional"
+level = 62
+rank = "common"
+habitat = ["The Mines of Ophir"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = ["knockdown"]
+behaviour = ["charge"]
+lore = "Hauls gold of Ophir (1 Kgs 9:28) and rams anything on the rails."

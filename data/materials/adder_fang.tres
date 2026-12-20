@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "adder_fang"
+name = "Adder Fang"
+desc = "Still wet. Tread on the adder, the psalm says, not pick it up (Ps 91:13)."
+order = 21
+source = "[G] after [S] Ps 91:13"

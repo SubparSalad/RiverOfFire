@@ -1,0 +1,93 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ilsabet_kade"
+name = "Ilsabet Kade"
+title = "The False Prophet"
+kind = "final"
+act = "IV"
+place = "the Gathering Field"
+place_id = ""
+family = "marked"
+level = 86
+hp = 12830
+atk = 208
+defense = 33
+speed = 1.9
+pips = 12
+experience = 53090
+poise = 0.85
+radiance = false
+win = "defeat"
+survive_time = 0.0
+tuning = ""
+gimmick = "Shield the fleeing captives while fighting; she cannot be saved, and her end is fixed (Rev 19:20)."
+phases = [{
+"at": 1.0,
+"note": "Gentle words; two horns like a lamb",
+"adds": []
+}, {
+"at": 0.66,
+"note": "She speaks like a dragon (Rev 13:11)",
+"adds": []
+}, {
+"at": 0.33,
+"note": "Calls fire down from heaven (Rev 13:13)",
+"adds": []
+}]
+moves = [{
+"id": "word",
+"name": "Lamb's Word",
+"kind": "beam",
+"power": 1.2,
+"ward": 40,
+"windup": 40,
+"counter": true,
+"phase": 1,
+"note": "Doubt on hit"
+}, {
+"id": "dragon",
+"name": "Dragon's Voice",
+"kind": "area",
+"power": 2.0,
+"ward": 80,
+"windup": 80,
+"counter": false,
+"phase": 2,
+"note": ""
+}, {
+"id": "fire",
+"name": "Fire from Heaven",
+"kind": "area",
+"power": 2.6,
+"ward": 100,
+"windup": 120,
+"counter": false,
+"phase": 3,
+"note": "Red circles first; the captives must be clear"
+}, {
+"id": "sign",
+"name": "Great Wonders",
+"kind": "summon",
+"power": 0,
+"ward": 0,
+"windup": 60,
+"counter": false,
+"phase": 2,
+"note": ""
+}]
+adds = ["frog_spirit", "beast_soldier"]
+weak = ["discernment"]
+resist = ["gifts"]
+inflicts = ["doubt", "burn"]
+money = [584, 584]
+drops = []
+reward = "Rhys's last scene with his mother"
+start_line = "Rhys. Come home."
+end_line = ""
+lore = "Rhys's mother. Two horns like a lamb, and she spoke as a dragon (Rev 13:11)."
+order = 27
+source = "[S] Rev 13:11-14, 19:20; the fight [G]"

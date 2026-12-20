@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "grey_wanderer"
+name = "Grey Wanderer"
+family = "spirit"
+ai = "lunger"
+sheet = "spirit"
+hp = 424
+atk = 121
+defense = 9
+speed = 3.3
+experience = 770
+pips = 1
+hover = 0.6
+tint = Color(0.7, 0.7, 0.7, 1.0)
+money = [0, 15]
+drops = [["grave_dust", 0.4], ["ectoplasm", 0.3]]
+order = 135
+source = "[G] after [S] Ps 88:12"
+act = "III"
+level = 46
+rank = "common"
+habitat = ["Sheol"]
+weak = ["psalm_of_rest", "light"]
+resist = ["physical"]
+inflicts = ["forgetting", "vigor_drain"]
+behaviour = ["vigor_drain", "hide"]
+lore = "An unclean spirit loose in the land of forgetfulness (Ps 88:12). The shades of the dead do not move; this does."

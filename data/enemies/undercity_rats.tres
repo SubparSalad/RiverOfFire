@@ -1,0 +1,34 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "undercity_rats"
+name = "Undercity Rats"
+family = "beast"
+ai = "lunger"
+sheet = "locust"
+hp = 145
+atk = 56
+defense = 2
+speed = 4.4
+experience = 132
+pips = 1
+hover = 0.8
+lunge_speed = 12.0
+windup = 22
+tint = Color(0.7, 0.7, 0.7, 1.0)
+money = [0, 7]
+drops = [["reed_bundle", 0.2]]
+order = 126
+source = "[G] after [S] 1 Sam 6:5"
+act = "II"
+level = 30
+rank = "common"
+habitat = ["Port Cassia's undercity", "Aurelion's undercity"]
+weak = ["fire"]
+resist = []
+inflicts = ["poison"]
+behaviour = ["swarm"]
+lore = "Images of mice that mar the land (1 Sam 6:5). These are not images."

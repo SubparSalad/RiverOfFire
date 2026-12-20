@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "salvage_drone"
+name = "Salvage Drone"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 160
+atk = 32
+defense = 6
+speed = 2.6
+experience = 33
+pips = 2
+hover = 1.0
+tint = Color(0.8, 0.82, 0.85, 1.0)
+money = [5, 12]
+drops = [["drone_coil", 0.35], ["concord_cell", 0.15]]
+order = 110
+source = "[G] a Concord machine"
+act = "I"
+level = 11
+rank = "common"
+habitat = ["the Daystar wreck"]
+weak = ["crushing", "beams"]
+resist = []
+inflicts = []
+behaviour = ["hover", "flee"]
+lore = "Picks the wreck clean for the Concord. Runs when you come for its haul."

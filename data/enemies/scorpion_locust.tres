@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "scorpion_locust"
+name = "Scorpion-Tailed Locust"
+family = "beast"
+ai = "lunger"
+sheet = "locust"
+hp = 1581
+atk = 205
+defense = 64
+speed = 2.4
+experience = 3531
+pips = 4
+hover = 0.0
+tint = Color(1.0, 0.9, 0.55, 1.0)
+money = [77, 165]
+drops = [["locust_wing", 0.6], ["scorpion_tail", 0.4]]
+order = 149
+source = "[S] Rev 9:9-10"
+act = "III"
+level = 66
+rank = "elite"
+habitat = ["The Abyss"]
+weak = ["seal", "crushing"]
+resist = []
+inflicts = ["torment"]
+behaviour = ["charge", "hover"]
+lore = "They had tails like unto scorpions, and there were stings in their tails (Rev 9:10). Wings like the sound of chariots (Rev 9:9)."

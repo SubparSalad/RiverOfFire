@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "mercy_orderly"
+name = "Mercy Orderly"
+family = "marked"
+ai = "caster"
+sheet = "inquisitor"
+hp = 462
+atk = 87
+defense = 14
+speed = 2.8
+experience = 549
+pips = 2
+hover = 0.0
+humanoid = true
+tint = Color(1.0, 1.0, 1.0, 1.0)
+money = [22, 51]
+drops = [["balm", 0.2], ["mark_shard", 0.2]]
+order = 129
+source = "[G] Aelis Corve's hospital-ship (story bible)"
+act = "II"
+level = 34
+rank = "common"
+habitat = ["the hospital-ship Mercy"]
+weak = ["mercy"]
+resist = []
+inflicts = ["stun"]
+behaviour = ["heal", "rally", "yield"]
+lore = "Mends the Marked and only the Marked. A kind face, and it knows exactly what it is doing."

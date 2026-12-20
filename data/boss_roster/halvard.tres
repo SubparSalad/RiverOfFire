@@ -1,0 +1,65 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/boss_profile_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "halvard"
+name = "Admiral Oren Halvard"
+title = "The Sword of Dawn"
+kind = "unwinnable"
+act = "I"
+place = "The Wellspring rig"
+place_id = ""
+family = "concord"
+level = 18
+hp = 10910
+atk = 67
+defense = 9
+speed = 1.9
+pips = 12
+experience = 5350
+poise = 0.85
+radiance = true
+win = "lose"
+survive_time = 90.0
+tuning = ""
+gimmick = "Unwinnable: the fight ends after 90 s or when the party is Down, and the story goes on."
+phases = [{
+"at": 1.0,
+"note": "The seraph with the flaming sword",
+"adds": []
+}]
+moves = [{
+"id": "sword",
+"name": "Flaming Sword",
+"kind": "sweep",
+"power": 2.0,
+"ward": 80,
+"windup": 50,
+"counter": true,
+"phase": 1,
+"note": "A stolen image of the cherub's sword (Gen 3:24)"
+}, {
+"id": "turn",
+"name": "Turning Blade",
+"kind": "area",
+"power": 1.6,
+"ward": 60,
+"windup": 70,
+"counter": false,
+"phase": 1,
+"note": "The sword turns every way"
+}]
+adds = []
+weak = []
+resist = ["physical", "gifts"]
+inflicts = ["burn"]
+money = [450, 450]
+drops = []
+reward = "None: the Prince kills Halvard before any rematch"
+start_line = "Kneel, and I'll let you watch."
+end_line = ""
+lore = "Commander of the Concord navy, Ilsabet's old second. His seraph carries a flaming sword stolen from the image of Eden's gate."
+order = 4
+source = "[G] the uprooted three (story bible); the sword after [S] Gen 3:24"

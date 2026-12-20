@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/material_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "slag_iron"
+name = "Slag Iron"
+desc = "Foundry iron run off from the fires of Topheth."
+order = 32
+source = "[G] Topheth after [S] Jer 7:31"
