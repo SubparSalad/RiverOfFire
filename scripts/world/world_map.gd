@@ -41,6 +41,7 @@ const FishingGame := preload("res://scripts/ui/fishing.gd")
 ## How close the party must stand to a fishing spot to cast there.
 const FISHING_RADIUS := 2.6
 const HiddenFinds := preload("res://scripts/field/hidden_finds.gd")
+const SideStories := preload("res://scripts/data/side_stories.gd")
 
 const TOWN_POS := DryRiver.TOWN_POS
 const CRATER_POS := DryRiver.CRATER_POS
@@ -253,6 +254,7 @@ func redress() -> void:
 	streamer.build_now(region)
 	streamer.update(leader.position)
 	_find_places()
+	_refresh_spots()
 	if _title != null:
 		_title.text = region_name()
 	_show_look(terrain.dressing_of(region), true)
@@ -429,6 +431,11 @@ func random_battle() -> void:
 
 func _refresh_spots() -> void:
 	spots.clear()
+	# Side stories (scripts/data/side_stories.gd): their stage points here.
+	SideStories.open_due(GameState, "world")
+	var stories := SideStories.spots(GameState, "world")
+	for qid: String in stories:
+		spots["story:" + qid] = [stories[qid]["title"], stories[qid]["pos"], stories[qid]["prompt"]]
 	if GameState.quest_active("lost_ewe", 0):
 		spots["ewe"] = ["A lost ewe", EWE_POS, "Pick up the ewe"]
 	if GameState.boss_defeated and not GameState.party.has("tamsin"):
@@ -452,6 +459,18 @@ func _refresh_spots() -> void:
 				rig.play([0, 1], 1.5)
 			"tamsin":
 				_camp(root)
+			_:
+				_story_mark(root)
+
+
+## A side story's point: a small warm light over a cairn, so it reads from afar.
+func _story_mark(root: Node3D) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = UiTheme.GOLD
+	light.light_energy = 1.6
+	light.omni_range = 5.0
+	light.position.y = 1.4
+	root.add_child(light)
 
 
 ## Tamsin's camp: a lean-to, a fire, and the huntress herself.
@@ -488,6 +507,9 @@ func use_spot(id: String) -> void:
 			])
 		"tamsin":
 			await _tamsin_talk()
+		_:
+			if id.begins_with("story:"):
+				await SideStories.play(GameState, id.substr(6))
 	_refresh_spots()
 	_busy = false
 

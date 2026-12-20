@@ -175,7 +175,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/materials/` | `scripts/data/res/material_data.gd` | `Gear.MATERIALS` |
 | `data/recipes/` | `scripts/data/res/recipe_data.gd` | `Gear.RECIPES` (the Craft page) |
 | `data/fish/` | `scripts/data/res/fish_data.gd` | `Fishing.FISH` (`scripts/data/fishing.gd`: the fish pool, each fish's material, waters (`lake`, `stream`), weight and the Fishing level it needs; the window and pool rules are constants beside it) |
-| `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log; each stage's entry in `targets` is where the objective marker points: `place:`, `spot:`, `region:`, `npc:<town>/<id>` or `pos:<location>:x,z`, see `scripts/ui/objective_marker.gd`) |
+| `data/quests/`, `data/quests/uniques/` | `scripts/data/res/quest_data.gd` | `Quests.QUESTS`, `Quests.UNIQUE_QUESTS` (the quest log; each stage's entry in `targets` is where the objective marker points: `place:`, `spot:`, `region:`, `npc:<town>/<id>` or `pos:<location>:x,z`, see `scripts/ui/objective_marker.gd`). A quest with `scenes` is a side story that plays from its file alone (`scripts/data/side_stories.gd`: a scene per stage at its `pos:` point, `requires`, `opens`, acts, `reward`); scenes call `SideStories.open_due`, `near` and `play` |
 | `data/enemies/` | `scripts/data/res/enemy_data.gd` | `EnemyFighter.KINDS` (Commons and Uniques; tiers stay rules in code) |
 | `data/areas/` | `scripts/data/res/area_data.gd` | `Encounters.AREAS` (area level and weighted formations) |
 | `data/party/` | `scripts/data/res/member_data.gd` | `GameState.MEMBERS` and `RECRUITS` (starting stats, gifts, tactic, starting gear) |
@@ -354,7 +354,7 @@ tests/               smoke test, screenshot renderer
   `GameState.start_dungeon("daystar")` once the lead choice exists. Rhys walks it
   alone (`party`), and Dace is a guest who does not fight (no party member file
   yet). The escape pod leaves for the world map (`exit_to`, `exit_pos`) until
-  the Chapter 03 crash site exists. `script/continuity.md` B11 lists the rest.
+  the Chapter 03 crash site exists. `script/continuity.md` B13 lists the rest.
   (`Endings.FLAGS`) or a companion's Mark (`marked_<id>`) yet. The lead is
   `GameState.lead`, chosen on New Game (the title's lead choice) and saved.
 - The game script's scenes (chapters 00 to 10) play only from the debug
