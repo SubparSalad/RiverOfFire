@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "marks_on_the_wall"
+title = "Marks on the Wall"
+place = ""
+members = []
+requires = ["boss_defeated"]
+forbids = []
+lines = [["", "Far below the gates, in a grey place where sounds go soft, a boy scratches at the rock with a stone."], ["Nell", "What are you drawing?"], ["Tobin", "Not drawing. Marking. A line for every turn they make us take. So Ilka can follow."], ["Nell", "Who's Ilka?"], ["Tobin", "My sister. She's coming."], ["Nell", "Nobody comes down here. The man with the lamp said.", "?"], ["Tobin", "The man with the lamp doesn't know Ilka."], ["Tobin", "\"I will lift up mine eyes unto the hills, from whence cometh my help.\" She taught me that. You say it when you're low down."], ["Nell", "...Will you teach me it?"], ["Tobin", "Here. Hold the stone. You do the next one."]]
+order = 50
+source = "[G] cutaway M-05 \"Marks on the Wall\" (script/side/39-cutaways.md); [S] Ps 121:1 (KJV, quoted by Tobin); [G] Tobin's marks (Chapter 21(l), Widow Ada; Chapter 28), Nell"
+location = "Sheol, the Land of Forgetfulness"
+backdrop = "below"

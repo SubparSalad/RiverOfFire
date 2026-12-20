@@ -23,6 +23,8 @@ const SPEAKERS := {
 	"Elder Miriam": "npc_elder", "Hosea": "npc_innkeeper", "Lydia": "npc_merchant",
 	"Bram": "npc_child", "Joss": "npc_deserter", "Hannah": "npc_hannah", "Ezra": "npc_kneeler",
 	"Widow Ada": "npc_ada", "Taddeus Gall": "gall",
+	# Cutaways (data/cutaways/): people the party is not with.
+	"Tobin": "tobin", "Nell": "nell", "Halloran Crane": "crane",
 }
 
 ## Extra features per face: age (child / adult / old), hood, goggles,
@@ -41,6 +43,9 @@ const LOOKS := {
 	"npc_kneeler": {"age": "adult"},
 	"npc_ada": {"age": "old", "shawl": true},
 	"gall": {"age": "old", "stubble": true, "scar": true, "collar": true, "broad": true},
+	"tobin": {"age": "child"},
+	"nell": {"age": "child", "shawl": true},
+	"crane": {"age": "old", "collar": true},
 }
 
 ## Colours for faces that have no sprite of their own.
@@ -51,6 +56,20 @@ const EXTRA := {
 	"gall": {"skin": Color8(196, 156, 128), "hair": Color8(150, 150, 150), "hair_long": false,
 		"coat": Color8(40, 40, 48), "under": Color8(90, 90, 96), "trim": Color8(214, 176, 82),
 		"mantle": Color(), "eyes": Color8(90, 100, 110)},
+	# Tobin Venn, Ilka's brother [G]: her dark hair, a shepherd boy's wool,
+	# grey with Sheol's dust.
+	"tobin": {"skin": Color8(214, 170, 136), "hair": Color8(52, 36, 28), "hair_long": false,
+		"coat": Color8(110, 96, 80), "under": Color8(150, 136, 112), "trim": Color8(120, 100, 76),
+		"mantle": Color(), "eyes": Color8(70, 54, 40)},
+	# Nell [G], a swallowed Harrowmere girl beside him.
+	"nell": {"skin": Color8(200, 152, 116), "hair": Color8(150, 92, 48), "hair_long": true,
+		"coat": Color8(96, 84, 74), "under": Color8(140, 126, 106), "trim": Color8(110, 90, 70),
+		"mantle": Color8(120, 70, 56), "eyes": Color8(60, 48, 36)},
+	# Halloran Crane, the Last Loyal [G]: the Prince's chancellor, black and
+	# Concord gold.
+	"crane": {"skin": Color8(200, 168, 146), "hair": Color8(214, 210, 200), "hair_long": false,
+		"coat": Color8(24, 22, 28), "under": Color8(60, 58, 66), "trim": Color8(214, 176, 82),
+		"mantle": Color(), "eyes": Color8(120, 130, 140)},
 }
 
 ## Party members, whose portraits wear the act's palette swap like their

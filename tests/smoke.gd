@@ -1534,9 +1534,26 @@ func _test_skits() -> void:
 			if line.size() > 2 and not Skits.EMOTES.has(String(line[2])):
 				bad.append("%s: emote %s" % [id, line[2]])
 	check(bad.is_empty(), "[content links] every skit's members, speakers, place and emotes are known (%s)" % [bad])
+	check(Skits.CUTAWAYS.size() >= 5, "cutaways load from data/cutaways/ (%d)" % Skits.CUTAWAYS.size())
+	bad.clear()
+	for id: String in Skits.CUTAWAYS:
+		var ct: Dictionary = Skits.CUTAWAYS[id]
+		if Skits.SKITS.has(id):
+			bad.append("%s: id also a skit" % id)
+		if String(ct["location"]) == "" or not SkitPlayer.BACKDROPS.has(String(ct["backdrop"])):
+			bad.append("%s: location or backdrop" % id)
+		if not ["", "town", "world", "gates"].has(String(ct["place"])) or not String(ct["source"]).begins_with("["):
+			bad.append("%s: place or source tag" % id)
+		for line: Array in ct["lines"]:
+			if String(line[0]) != "" and Portraits.for_speaker(String(line[0])) == null:
+				bad.append("%s: %s has no portrait" % [id, line[0]])
+			if line.size() > 2 and not Skits.EMOTES.has(String(line[2])):
+				bad.append("%s: emote %s" % [id, line[2]])
+	check(bad.is_empty(), "[content links] every cutaway has a location, a backdrop and a portrait for each speaker (%s)" % [bad])
 	GameState.new_game()
 	GameState.flags["prologue"] = true
-	check(Skits.available(GameState, "town") == "green_things", "arriving in Bethabara offers Green Things (%s)" % Skits.available(GameState, "town"))
+	check(Skits.all_available(GameState, "town").has("green_things") and not Skits.SKITS.keys().slice(0, Skits.SKITS.keys().find("green_things")).any(func(k: String) -> bool: return Skits.can_play(GameState, k, "town")),
+		"arriving in Bethabara offers Green Things first among skits (%s)" % [Skits.all_available(GameState, "town")])
 	check(Skits.available(GameState, "gates") == "", "the Gates offer nothing before entering them")
 	check(not Skits.can_play(GameState, "the_key", "town"), "a skit waits for its members")
 	GameState.recruit("pell")
@@ -1552,7 +1569,13 @@ func _test_skits() -> void:
 	await wait(0.6)
 	var prompt = town._hud.get_node_or_null("SkitPrompt")
 	check(prompt != null, "Bethabara has the skit prompt")
+	check(Skits.available(GameState, "town") == "the_goats", "a cutaway is offered before a skit (%s)" % Skits.available(GameState, "town"))
+	check(String(Skits.entry("the_goats")["location"]) != "" and Skits.seen_flag("the_goats") == "cutaway_the_goats", "a cutaway has its own seen flag")
 	if prompt:
+		prompt.refresh()
+		check(prompt.offered == "the_goats" and String(prompt._text.text).begins_with("◆  Meanwhile: The Goats"), "the prompt offers the cutaway as Meanwhile (%s)" % prompt._text.text)
+		await prompt.play_offered()
+		check(GameState.flags.get("cutaway_the_goats", false) and not GameState.flags.has("skit_the_goats"), "playing the cutaway marks it seen")
 		prompt.refresh()
 		check(prompt.offered == "green_things" and prompt._plate.visible, "the prompt shows the skit on offer")
 		check(String(prompt._text.text).contains("Green Things") and String(prompt._text.text).contains(GameState.btn("skit")), "the prompt names the skit and its button (%s)" % prompt._text.text)
@@ -1577,6 +1600,15 @@ func _test_skits() -> void:
 	check(p.speaking == "Pell" and p.emote == "!" and p._emote_label.visible, "the speaker is lit and the line's emote shows")
 	check((p.busts["Tamsin"] as TextureRect).flip_h and not (p.busts["Pell"] as TextureRect).flip_h, "busts on the right face left")
 	p.queue_free()
+	var c = SkitPlayer.new()
+	add_child(c)
+	c.setup("the_crane_line")
+	check(c.cutaway and c.card != null and c._root.get_node_or_null("Backdrop") != null, "a cutaway opens on a card over a painted backdrop")
+	check(c.busts.has("Taddeus Gall") and c.busts.has("Halloran Crane"), "a cutaway stands busts for people outside the party")
+	c.queue_free()
+	GameState.flags["reunion"] = true
+	check(not Skits.can_play(GameState, "the_goats", "town") and Skits.condition(GameState, "reunion"), "a cutaway ends with its story step")
+	GameState.flags.erase("reunion")
 	GameState.recruit("tamsin")
 	var player_was := GameState.auto_advance
 	await SkitPlayer.play(self, "the_bow")

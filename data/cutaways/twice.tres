@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "twice"
+title = "Twice"
+place = "town"
+members = []
+requires = ["descended"]
+forbids = ["reunion"]
+lines = [["", "The chapel is empty. Elder Miriam kneels by the bench with the short leg."], ["Elder Miriam", "Lord, I said I'd pray twice for the girl. Once for me, and once for Miriam Venn."], ["Elder Miriam", "This is the second one. Her mother's. Miriam would have asked you to keep her safe."], ["Elder Miriam", "...You never kept any of us safe from everything. You kept us. So keep her."], ["Elder Miriam", "And the Concord boy. He walks like he's never stood on ground before."], ["", "She stays on her knees a long while after, saying nothing, which is also a prayer."]]
+order = 40
+source = "[G] cutaway M-04 \"Twice\" (script/side/39-cutaways.md); [G] Elder Miriam's promise to pray twice (Chapter 21(b)); [S] 1 Thess 5:17 (pray without ceasing, alluded to)"
+location = "The chapel, Bethabara"
+backdrop = "dusk"

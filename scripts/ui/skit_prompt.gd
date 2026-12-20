@@ -66,7 +66,7 @@ func refresh() -> void:
 	offered = "" if _blocked() else Skits.available(GameState, place)
 	_plate.visible = offered != ""
 	if offered != "":
-		_text.text = "◆  Skit: %s     %s" % [Skits.SKITS[offered]["title"], GameState.btn("skit")]
+		_text.text = "◆  %s: %s     %s" % ["Meanwhile" if Skits.is_cutaway(offered) else "Skit", Skits.entry(offered)["title"], GameState.btn("skit")]
 		if was != offered:
 			Sfx.play("tick", 1.6, -12.0)
 

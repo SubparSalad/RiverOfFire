@@ -146,6 +146,23 @@ func _ready() -> void:
 	GameState._dlg_waiting = false
 	GameState.dialogue_finished.emit()
 	await _settle(0.6)
+	# A cutaway: the Meanwhile card, then the Porter's rig below.
+	GameState.auto_advance = false
+	SkitPlayerScript.play(town, "the_crane_line")
+	await _settle(0.5)
+	await _shot("cutaway_card")
+	await _settle(1.8)
+	for i in 2:
+		await get_tree().process_frame
+		GameState._dlg_waiting = false
+		GameState.dialogue_finished.emit()
+		await get_tree().process_frame
+	await _settle(0.8)
+	await _shot("cutaway")
+	GameState.auto_advance = true
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.6)
 	town.leader.position = TownScript.WAYSTONE + Vector3(-1.2, 0, 2.2)
 	town.leader.seed_trail(Vector3(0, 0, 1))
 	town._place_camera(true)

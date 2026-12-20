@@ -43,6 +43,18 @@ Skits are short party conversations you choose to watch. When one is on offer, a
 | The Gates of Hades | 4 | After entering the hall, after reading the waystone, with Pell, and after the Porter |
 | Anywhere | 1 | With both Pell and Tamsin in the party |
 
+## Cutaways ✅
+
+Cutaways are optional scenes that cut away to people the party is not with, at that moment, somewhere else. They are offered on the same plate as skits, which says **Meanwhile:** and the title, and they play with the same button. Each opens on a card naming where it happens. Like skits, they never play by themselves and each plays once. Three of them are only offered until you bring the twelve home, and one only until you reach the gates.
+
+| Cutaway | Offered | Who |
+|---|---|---|
+| The Goats | In Bethabara, until the twelve come home | Bram |
+| The Lamp in the Window | In Bethabara after the first night at the inn, until the twelve come home | Hosea and Lydia |
+| Twice | In Bethabara after you first go below, until the twelve come home | Elder Miriam |
+| The Crane Line | In the Gates, before you reach the gates | The Porter and the Prince's chancellor |
+| Marks on the Wall | Anywhere, after the Porter falls | Tobin and Nell |
+
 ## Planned content 🗺️
 
 Nothing below is in the current build yet. In the full game the slice's quests above are joined by the following.

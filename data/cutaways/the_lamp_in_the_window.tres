@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_lamp_in_the_window"
+title = "The Lamp in the Window"
+place = "town"
+members = []
+requires = ["fellowship_inn"]
+forbids = ["reunion"]
+lines = [["", "The common room is empty. Hosea stacks the bowls. Lydia counts coins at the end of the table."], ["Lydia", "You fed them for nothing again."], ["Hosea", "I fed them. The nothing was their part."], ["Lydia", "Half of Harrowmere is sleeping in your hayloft, Hosea. Your cellar won't see the winter out."], ["Hosea", "\"And the barrel of meal wasted not, neither did the cruse of oil fail.\" The widow at Zarephath fed a prophet on her last handful. I've got more than a handful."], ["Lydia", "...You are a terrible businessman."], ["Hosea", "My mother was worse. Light the lamp in the window, would you? They'll want to see the way back."]]
+order = 20
+source = "[G] cutaway M-02 \"The Lamp in the Window\" (script/side/39-cutaways.md); [S] 1 Kgs 17:16 (KJV, quoted by Hosea); [G] Hosea's free soup (Chapter 21(c)), Lydia's stall moved from Ebenhold (21(a))"
+location = "Hosea's inn, after closing"
+backdrop = "dusk"

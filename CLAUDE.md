@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (skits, items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
+data/            content as Godot resource files (skits, cutaways, items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -173,6 +173,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 | `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
 | `data/skits/` | `scripts/data/res/skit_data.gd` | `Skits.SKITS` (`scripts/data/skits.gd`: optional party chat; place, members, flags required and forbidden, lines with emotes; offered by `scripts/ui/skit_prompt.gd` in each scene's HUD and played by `scripts/ui/skit_player.gd` through `GameState.say()`; seen flag `skit_<id>`; lines word for word in `script/side/38-skits.md`) |
+| `data/cutaways/` | `scripts/data/res/skit_data.gd` | `Skits.CUTAWAYS` (optional "Meanwhile..." scenes: the skit shape with no members needed, plus `location` for the opening card and `backdrop` (`green`, `dusk`, `below`, `concord`); offered before skits by the same prompt and played by the same player; seen flag `cutaway_<id>`; speakers need a portrait in `Portraits.SPEAKERS`; lines word for word in `script/side/39-cutaways.md`) |
 | `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's, walls, gates, lamps, trees, grass, exits; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,

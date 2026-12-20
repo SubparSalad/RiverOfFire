@@ -4,6 +4,10 @@ extends CanvasLayer
 ## lit and lifted and the rest wait in shadow, and the lines run through
 ## GameState.say(), so fast-forward, skip and the log work as in any scene.
 ## Busts on the right half face left, toward the others.
+##
+## A cutaway ("Meanwhile...", data/cutaways/) plays the same way, but first
+## a card names where it happens, and a painted backdrop in the scene's
+## light hides the field: the party is somewhere else.
 
 const Skits := preload("res://scripts/data/skits.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
@@ -13,8 +17,21 @@ const BUST := Vector2(288, 360)
 const LIT := Color(1, 1, 1, 1)
 const SHADOW := Color(0.42, 0.40, 0.46, 1)
 const LIFT := 16.0
+## Cutaway backdrops, top to bottom, from the master palette (style guide).
+## Life and Sky only light the surface; "below" is ember under ash.
+const BACKDROPS := {
+	"green": [Color("#4F7BB0"), Color("#86B2DB"), Color("#3E6B2C")],
+	"dusk": [Color("#1B2A44"), Color("#2F4C78"), Color("#1F1C1F")],
+	"below": [Color("#0E0D0F"), Color("#1E0708"), Color("#7A2C06")],
+	"concord": [Color("#08141C"), Color("#12303F"), Color("#1F5D70")],
+}
+const CARD_TIME := 1.6
 
 var skit_id := ""
+## True for a cutaway.
+var cutaway := false
+## The "Meanwhile..." card (cutaways only).
+var card: Control
 ## speaker name -> TextureRect.
 var busts := {}
 ## The speaker lit now (tests).
@@ -30,7 +47,7 @@ var _root: Control
 
 ## Plays a skit over the current scene and marks it seen. Await it.
 static func play(host: Node, id: String) -> void:
-	var sk: Dictionary = Skits.SKITS.get(id, {})
+	var sk: Dictionary = Skits.entry(id)
 	if sk.is_empty():
 		return
 	var p = load("res://scripts/ui/skit_player.gd").new()
@@ -43,7 +60,8 @@ func setup(id: String) -> void:
 	skit_id = id
 	name = "SkitPlayer"
 	layer = 45
-	_lines = Skits.SKITS[id]["lines"]
+	cutaway = Skits.is_cutaway(id)
+	_lines = Skits.entry(id)["lines"]
 	_build()
 
 
@@ -53,11 +71,14 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.modulate.a = 0.0
 	add_child(_root)
-	var dim := ColorRect.new()
-	dim.color = Color(UiTheme.ASH_1, 0.62)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_root.add_child(dim)
+	if cutaway:
+		_root.add_child(_backdrop(String(Skits.entry(skit_id).get("backdrop", "dusk"))))
+	else:
+		var dim := ColorRect.new()
+		dim.color = Color(UiTheme.ASH_1, 0.62)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_root.add_child(dim)
 	_root.add_child(UiTheme.vignette())
 	# The title on a plate at the top: "Skit" small, its name in the title face.
 	var plate := PanelContainer.new()
@@ -70,10 +91,10 @@ func _build() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 18)
 	plate.add_child(row)
-	var tag := UiTheme.label("Skit", 26, UiTheme.DIM, "italic")
+	var tag := UiTheme.label("Meanwhile" if cutaway else "Skit", 26, UiTheme.DIM, "italic")
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(tag)
-	var title := UiTheme.title_label(String(Skits.SKITS[skit_id]["title"]), 40)
+	var title := UiTheme.title_label(String(Skits.entry(skit_id)["title"]), 40)
 	title.name = "SkitTitle"
 	row.add_child(title)
 	# The busts, in order of first line.
@@ -109,14 +130,73 @@ func _build() -> void:
 	_emote_label.name = "Emote"
 	_emote_label.visible = false
 	_root.add_child(_emote_label)
+	if cutaway:
+		_build_card()
+
+
+## A painted sky for a cutaway: a three-stop gradient and the vignette.
+func _backdrop(kind: String) -> Control:
+	var stops: Array = BACKDROPS.get(kind, BACKDROPS["dusk"])
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	g.colors = PackedColorArray(stops)
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill_from = Vector2(0.5, 0.0)
+	tex.fill_to = Vector2(0.5, 1.0)
+	tex.width = 8
+	tex.height = 256
+	var r := TextureRect.new()
+	r.name = "Backdrop"
+	r.texture = tex
+	r.stretch_mode = TextureRect.STRETCH_SCALE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## The opening card: "Meanwhile..." and where, over black.
+func _build_card() -> void:
+	card = Control.new()
+	card.name = "MeanwhileCard"
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(card)
+	var black := ColorRect.new()
+	black.color = UiTheme.ASH_1
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(black)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_CENTER)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	card.add_child(box)
+	var m := UiTheme.label("Meanwhile...", 34, UiTheme.DIM, "italic")
+	m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(m)
+	var where := UiTheme.title_label(String(Skits.entry(skit_id).get("location", "")), 56)
+	where.name = "CardLocation"
+	where.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(where)
 
 
 func run() -> void:
 	GameState.hide_portrait = true
 	GameState.line_shown.connect(_on_line)
-	var t := create_tween()
-	t.tween_property(_root, "modulate:a", 1.0, 0.25)
 	Sfx.play("tick", 1.4, -6.0)
+	if cutaway:
+		card.modulate.a = 0.0
+		var ci := create_tween()
+		ci.tween_property(card, "modulate:a", 1.0, 0.3)
+		await get_tree().create_timer(0.05 if GameState.auto_advance else CARD_TIME).timeout
+		_root.modulate.a = 1.0
+		var co := create_tween()
+		co.tween_property(card, "modulate:a", 0.0, 0.4)
+	else:
+		var t := create_tween()
+		t.tween_property(_root, "modulate:a", 1.0, 0.25)
 	await GameState.say(_lines)
 	GameState.flags[Skits.seen_flag(skit_id)] = true
 	if GameState.line_shown.is_connected(_on_line):

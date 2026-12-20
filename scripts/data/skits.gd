@@ -7,6 +7,9 @@ const Content := preload("res://scripts/data/content.gd")
 
 ## id -> {title, place, members, requires, forbids, lines, order, source}.
 static var SKITS: Dictionary = Content.table("skits")
+## Cutaways ("Meanwhile..."), the same shape plus location and backdrop,
+## from res://data/cutaways/. Their ids must not clash with a skit's.
+static var CUTAWAYS: Dictionary = Content.table("cutaways")
 
 ## Emote balloons a line may carry, as in the script's format key.
 ## Drawn in EB Garamond, which has no hearts or notes: the diamond stands in.
@@ -15,7 +18,16 @@ const EMOTES := {"!": "!", "?": "?", "...": "...", "sweat": "~", "heart": "◆",
 
 ## The flag set once a skit has played.
 static func seen_flag(id: String) -> String:
-	return "skit_" + id
+	return ("cutaway_" if CUTAWAYS.has(id) else "skit_") + id
+
+
+## A skit's or a cutaway's entry ({} when neither).
+static func entry(id: String) -> Dictionary:
+	return CUTAWAYS.get(id, SKITS.get(id, {}))
+
+
+static func is_cutaway(id: String) -> bool:
+	return CUTAWAYS.has(id)
 
 
 ## True when a story condition holds. Most are plain GameState.flags; a few
@@ -39,7 +51,7 @@ static func condition(gs: Node, name: String) -> bool:
 
 ## Whether one skit can be offered now at a place.
 static func can_play(gs: Node, id: String, where: String) -> bool:
-	var sk: Dictionary = SKITS.get(id, {})
+	var sk: Dictionary = entry(id)
 	if sk.is_empty():
 		return false
 	var flags: Dictionary = gs.get("flags")
@@ -61,8 +73,12 @@ static func can_play(gs: Node, id: String, where: String) -> bool:
 	return true
 
 
-## The skit on offer at a place now ("" when none): the lowest order first.
+## The scene on offer at a place now ("" when none): a cutaway before a
+## skit, each the lowest order first.
 static func available(gs: Node, where: String) -> String:
+	for id: String in CUTAWAYS:
+		if can_play(gs, id, where):
+			return id
 	for id: String in SKITS:
 		if can_play(gs, id, where):
 			return id
@@ -72,7 +88,7 @@ static func available(gs: Node, where: String) -> String:
 ## Every skit that could be offered at a place now, in order.
 static func all_available(gs: Node, where: String) -> Array[String]:
 	var out: Array[String] = []
-	for id: String in SKITS:
+	for id: String in CUTAWAYS.keys() + SKITS.keys():
 		if can_play(gs, id, where):
 			out.append(id)
 	return out

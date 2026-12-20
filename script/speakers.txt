@@ -215,3 +215,6 @@ THE ONE WHO MARRIES THEM
 # Gates of Hades variants
 PHOEBE
 TABITHA
+# Cutaways
+HALLORAN CRANE
+NELL
