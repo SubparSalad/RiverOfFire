@@ -17,6 +17,8 @@ var _first: Button
 
 func _ready() -> void:
 	_build_backdrop()
+	Music.play("title")
+	Music.ambience("")
 	add_child(UiTheme.vignette())
 
 	var title_box := VBoxContainer.new()

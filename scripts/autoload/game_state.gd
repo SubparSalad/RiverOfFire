@@ -181,6 +181,10 @@ var settings := {
 	"ai_dialogue": false,
 	"api_key": "",
 	"sfx_volume": 0.8,
+	"music_volume": 0.7,
+	"ambience_volume": 0.8,
+	"voice_volume": 0.9,
+	"ui_volume": 0.8,
 	"preset": "",
 	"retro": false,
 }
@@ -1361,6 +1365,8 @@ func load_settings() -> void:
 	if settings["retro"]:
 		Graphics.retro_filter = true
 	Sfx.volume = settings["sfx_volume"]
+	for b: String in ["music", "ambience", "voice", "ui"]:
+		Sfx.set_bus_volume("UI" if b == "ui" else b.capitalize(), float(settings[b + "_volume"]))
 
 
 func save_settings() -> void:

@@ -44,6 +44,10 @@ extends Resource
 ## A town's layout (data/town_layouts/): its buildings, props, walls and
 ## gates, lamps, trees, exits and waystone. "" for a dungeon.
 @export var layout := ""
+## Its music and ambience bed (assets/audio/music/, assets/audio/ambience/;
+## Music.TRACKS and Music.BEDS). "" keeps what is playing.
+@export var music := ""
+@export var ambience := ""
 ## File order (lower first).
 @export var order := 0
 ## Story source tag (CLAUDE.md rule 1).

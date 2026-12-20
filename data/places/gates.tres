@@ -19,5 +19,7 @@ quest = "expedition"
 quest_stage = 2
 area = "gates"
 chatter = "gates"
+music = "gates"
+ambience = "furnace"
 order = 2
 source = "[S] the gates of Hades, Matt 16:18; the realm as a place is [T]; the crater over Harrowmere is [G]"

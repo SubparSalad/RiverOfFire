@@ -33,5 +33,7 @@ water = "stream"
 water_color = Color(0.2, 0.38, 0.45, 0.82)
 locusts = false
 party_lamp = true
+music = "prelude"
+ambience = "meadow"
 order = 4
 source = "[G] the slice's surface: green meadows and a thin stream in the Dry River's bed before the Gates"

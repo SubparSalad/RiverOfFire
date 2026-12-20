@@ -190,7 +190,8 @@ in `script/continuity.md`.
 ```
 scenes/              main (title), town, world_map, field (the Gates), battle
 scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
-                     Graphics (presets), Sfx, AIDialogue (optional Claude lines)
+                     Graphics (presets), Sfx (effects and the audio buses), Music
+                     (music and ambience beds), AIDialogue (optional Claude lines)
 scripts/town/        Bethabara (built from its data/town_layouts/ file) and its NPCs
 scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
@@ -216,7 +217,8 @@ shaders/             sprite, triplanar surfaces, rock, lava, flame
 docs/design/         design documents
 docs/guides/         player guides
 script/              the full game script, one file per chapter
-tools/               lint_script.py (script checks)
+tools/               lint_script.py (script checks), audio/ (music.py and sfx.py
+                     render every file in assets/audio/)
 tests/               smoke test, screenshot renderer
 ```
 
@@ -258,6 +260,14 @@ tests/               smoke test, screenshot renderer
   builds any town from its file; `EXIT_Z` and `WAYSTONE` stay constants that
   the smoke test checks against it); the Gates' field is still built in
   `field.gd`.
+- Audio is original and rendered offline, like the art (rule 8):
+  `tools/audio/music.py` and `tools/audio/sfx.py` write `assets/audio/`, and
+  `assets/audio/CREDITS.md` records each file's source and license (CC0). A
+  place or dressing names its `music` and `ambience` (`Music.area()`); battles
+  pick their own track (`Music.battle_track()`). Buses: Master, Music, SFX,
+  Ambience, Voice, UI, made by `Sfx.make_buses()`; set one with
+  `Sfx.set_bus_volume(bus, linear)` (settings keep `<bus>_volume`). Nothing
+  plays on Voice yet, and the realm tracks below the Gates are still to come.
 - Endings are data (`data/endings/`, `data/ending_tiers/`, read by
   `scripts/data/endings.gd`), and `GameState.ending_state()` gives
   `Endings.pick()` the run: no ending plays yet. The debug room names the

@@ -83,6 +83,7 @@ func _ready() -> void:
 		encounter = "drones_a"
 	_base_time_scale = Engine.time_scale
 	prayer = GameState.prayer
+	Music.battle(encounter)
 	_build_arena()
 	_spawn_party()
 	_spawn_enemies()
@@ -863,6 +864,7 @@ func _on_died(who) -> void:
 			if who.get("tier") == "unique":
 				hud.bark(who.display_name, String(who.data.get("end", "")))
 	if who.team == 1 and who != boss:
+		Sfx.play("enemy_down", randf_range(0.9, 1.1), -3.0)
 		# A bound method, not a lambda: if the battle ends first and frees the
 		# enemy, Godot drops the connection instead of calling a freed capture.
 		get_tree().create_timer(0.7).timeout.connect(who.queue_free)
@@ -889,6 +891,7 @@ func _end(result: String) -> void:
 		GameState.party[f.member_id]["vigor"] = int(f.vigor)
 	GameState.prayer = prayer
 	if result == "victory":
+		Music.sting("victory")
 		var total := _exp_earned
 		var ups := GameState.award_exp(total)
 		var lines: Array[String] = ["EXP  +%d" % total]

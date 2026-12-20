@@ -33,5 +33,7 @@ water = "dry"
 water_color = Color(0.2, 0.38, 0.45, 0.82)
 locusts = false
 party_lamp = true
+music = "dry"
+ambience = "wind_dry"
 order = 3
 source = "[G] style guide, Act II: the Cradle under a dust-brown haze, its fields browned and dead"

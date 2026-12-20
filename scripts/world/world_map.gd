@@ -108,6 +108,7 @@ func _ready() -> void:
 	_show_look(terrain.dressing_of(region), true)
 	_place_camera(true)
 	GameState.area_banner(region_name())
+	Sfx.set_reverb(0.0)
 
 
 ## Where the party starts: where it left the map, or Bethabara's gate if
@@ -155,6 +156,7 @@ func _build_sky() -> void:
 
 ## Show a dressing's sky and light: at once, or blending over a second or two.
 func _show_look(look: Dictionary, snap: bool) -> void:
+	Music.area(look)
 	_look_to = {}
 	for k: String in LOOK_KEYS:
 		if look.has(k):
