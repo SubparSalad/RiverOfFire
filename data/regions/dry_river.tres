@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "dry_river"
+name = "Valley of the Dry River"
+tile = Vector2i(0, 0)
+area = "valley"
+opens_act = 0
+passes = [{"side": "north", "at": 6.0, "width": 6.0}, {"side": "east", "at": -12.0, "width": 6.0}]
+dressings = PackedStringArray("full", "dry", "dust", "living", "dust")
+greenery = 1.0
+builder = "dry_river"
+rng_seed = 77
+order = 1
+source = "[S] the river dried up, Rev 16:12; Bethabara beyond Jordan, John 1:28; the valley and its name are [G]"

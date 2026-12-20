@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/region_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lake"
+name = "The Lake"
+tile = Vector2i(0, -1)
+area = "lake_shore"
+opens_act = 1
+passes = [{"side": "south", "at": 6.0, "width": 6.0}]
+dressings = PackedStringArray("full", "dry", "dust", "living", "dust")
+greenery = 0.9
+builder = "lake"
+rng_seed = 153
+order = 2
+source = "[S] the sea of Chinnereth, Num 34:11, the lake of Gennesaret, Luke 5:1; the region's name is [G]"

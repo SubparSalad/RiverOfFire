@@ -1,0 +1,37 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/dressing_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "dust"
+name = "Dust"
+sky_top = Color(0.48, 0.42, 0.34, 1)
+sky_horizon = Color(0.7, 0.6, 0.46, 1)
+cloud_lit = Color(0.8, 0.7, 0.56, 1)
+cloud_shade = Color(0.45, 0.4, 0.34, 1)
+cloud_cover = 0.62
+sun_color = Color(1, 0.8, 0.6, 1)
+sun_energy = 1.0
+ambient_energy = 0.55
+fog_color = Color(0.6, 0.54, 0.44, 1)
+fog_density = 0.01
+saturation = 0.6
+meadow_dark = Color(0.32, 0.28, 0.16, 1)
+meadow_light = Color(0.46, 0.4, 0.24, 1)
+meadow_gold = Color(0.56, 0.48, 0.28, 1)
+riverbed = Color(0.5, 0.44, 0.34, 1)
+road = Color(0.52, 0.45, 0.33, 1)
+grass = 0.3
+grass_a = Color(0.48, 0.42, 0.22, 1)
+grass_b = Color(0.62, 0.54, 0.3, 1)
+flowers = 0.0
+scrub_dark = Color(0.34, 0.3, 0.18, 1)
+scrub_light = Color(0.42, 0.36, 0.22, 1)
+dead_trees = 0.6
+water = "dry"
+water_color = Color(0.2, 0.38, 0.45, 0.82)
+locusts = false
+party_lamp = true
+order = 3
+source = "[G] style guide, Act II: the Cradle under a dust-brown haze, its fields browned and dead"

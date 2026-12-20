@@ -150,6 +150,19 @@ func _ready() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 
+	# The streamed regions beyond the valley's passes, and the act looks.
+	for shot: Array in [["world_lake", Vector3(-22, 0, -138), 3], ["world_tombs", Vector3(120, 0, -4), 3],
+			["world_dry", Vector3(-30, 0, 18), 1], ["world_prelude", Vector3(-4, 0, -2), 0]]:
+		GameState.act = shot[2]
+		GameState.world_pos = shot[1]
+		world = WorldScene.instantiate()
+		add_child(world)
+		await _settle(2.5)
+		await _shot(shot[0])
+		world.queue_free()
+		await get_tree().process_frame
+	GameState.act = 3
+
 	# A random encounter with the new enemy classes and all four members.
 	GameState.new_game()
 	GameState.recruit("pell")

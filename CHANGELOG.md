@@ -7,6 +7,8 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 ## [Unreleased]
 
 ### Added
+- **A bigger world map.** Two new regions join the valley of the Dry River: **the Lake**, through a pass in the north wall, and **the Wilderness of Tombs**, through a pass in the east wall, each with its own random encounters. Regions load as you near them and unload behind you, and the region's name shows as you cross.
+- **The world changes with the act.** Each region has a look per act: a full river in the Prelude, the green valley in the slice, a dry bed under a smoke-dark sun with locusts on the horizon in Act I, and dust in Act II. Before Act I only the valley is open. Try it from the debug room's **Act** setting.
 - **Skills and specialties.** Battles now give SP, which you spend on skill ranks on the camp menu's new **Skills** page. Each rank raises a stat. Smithing, Weaving and Engineering open when all their skills reach rank 1, and every recipe needs one of them at a set level. Ilka starts with Weaving, Pell joins with Engineering, Tamsin joins with Smithing, and Rhys can open Smithing with his first 20 SP.
 - Harvest (hidden) and affection between each pair of party members, kept in saves; returning the lost ewe and sparing foes raise Harvest, the inn's Fellowship scene draws Rhys and Ilka closer.
 - The Bethabara waystone by the north gate takes you down to the Gates once you have read it, and praying at the Gates waystone after the Porter offers the way home.
@@ -32,6 +34,7 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 
 ### Under the hood
 - Items, gear, ammunition, crafting materials and recipes, quests, enemies and Uniques, encounter areas, the party's starting stats and gear, field chatter, Fellowship scenes, the Porter's numbers, Bethabara's townsfolk and Lydia's stock now live in resource files under `data/`, so content can be added without touching code (roadmap Phase 1). The smoke test checks every id one file uses in another.
+- The world map is a grid of regions (`data/regions/`) on one shared height field, so neighbours meet without a seam. A streamer builds a region in small steps over several frames as the party nears it and frees it once the party is far away. Each region names its look per act from `data/dressings/`. The smoke test checks the seams, the passes, the streaming and the act looks.
 - The repository is reorganized: design documents in `docs/design/`, player guides in `docs/guides/`, with a `docs/README.md` index. Godot skips `docs/`, `script/` and `tools/` through `.gdignore` files.
 - Other games are no longer named anywhere in the repository; the design intent is described in neutral terms instead.
 
