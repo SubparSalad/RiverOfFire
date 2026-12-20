@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sentry_drone"
+name = "Ship Sentry"
+family = "concord"
+ai = "shooter"
+sheet = "drone"
+hp = 140
+atk = 30
+defense = 5
+speed = 2.8
+experience = 34
+pips = 2
+hover = 0.7
+tint = Color(0.78, 0.95, 1.0, 1.0)
+money = [4, 10]
+drops = [["iron_scrap", 0.3]]
+order = 20
+source = "[G] a Concord ship's security drone aboard the Daystar, its orders written over (script/01-opening-rhys.md 1(d))"

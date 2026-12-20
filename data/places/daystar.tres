@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/place_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "daystar"
+name = "The Daystar"
+kind = "dungeon"
+region = ""
+map_pos = Vector3(0, 0, 0)
+enter_radius = 1.0
+prompt = ""
+marker_color = Color(0.25, 0.64, 0.71, 1)
+location = "dungeon"
+arrive = Vector3(0, 0, 40)
+order = 10
+source = "[G] the Daystar, the Concord flagship that falls in Rhys's Opening (script/01-opening-rhys.md); its name after [S] Isa 14:12, and reading that verse as Satan is [T]; its fall after [S] Rev 9:1"

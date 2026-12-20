@@ -19,6 +19,9 @@ const Quests := preload("res://scripts/data/quests.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const Endings := preload("res://scripts/data/endings.gd")
 const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
+const Dungeons := preload("res://scripts/data/dungeons.gd")
+const Places := preload("res://scripts/data/places.gd")
+const DungeonContent := preload("res://scripts/data/content.gd")
 
 signal closed
 
@@ -735,6 +738,35 @@ func _page_debug() -> void:
 	add.call("Fight the Porter", func(_b: Button) -> void:
 		close()
 		GameState.start_battle("boss_gall", Vector3.ZERO))
+	_debug_dungeons(add)
+
+
+## The debug room's dungeons (the dungeon kit, data/dungeons/): walk each
+## one from its entrance, and fight its boss straight away (the fight returns
+## to the dungeon). `add` is the debug page's button maker.
+func _debug_dungeons(add: Callable) -> void:
+	for id: String in Dungeons.DUNGEONS:
+		var d: Dictionary = Dungeons.DUNGEONS[id]
+		var where := String(Places.PLACES.get(String(d.get("place", id)), {}).get("name", id.capitalize()))
+		var go: Button = add.call("Go to: %s" % where.replace("The ", "the "), func(_b: Button) -> void:
+			close()
+			GameState.start_dungeon(id))
+		go.name = "Dungeon_" + id
+		var g := Dungeons.boss_group(d)
+		if g.is_empty():
+			continue
+		var kinds: Array = g.get("enemies", [])
+		var boss_name := "boss"
+		if not kinds.is_empty():
+			boss_name = String(DungeonContent.enemies().get(String(kinds[0]), {}).get("name", "boss")).to_lower()
+		# The party comes back a few steps short of where the boss stood.
+		var at: Vector3 = g.get("pos", Vector3.ZERO)
+		var fight: Button = add.call("Fight the %s" % boss_name, func(_b: Button) -> void:
+			close()
+			if GameState.enter_dungeon(id):
+				GameState.location = "dungeon"
+				GameState.start_dungeon_battle(Dungeons.encounter_id(id, String(g.get("id", "boss"))), kinds, at + Vector3(0, 0, 4)))
+		fight.name = "DungeonBoss_" + id
 
 
 ## The debug room's endings (roadmap phase 1: an ending viewer, so every
