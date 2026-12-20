@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_bow"
+title = "The Bow"
+place = ""
+members = ["pell", "tamsin"]
+requires = []
+forbids = []
+lines = [["Pell", "Can I hold your bow?"], ["Tamsin", "No."], ["Pell", "Can I hold an arrow?"], ["Tamsin", "No."], ["Pell", "Can I make an arrow that blows up?", "!"], ["Tamsin", "...", "..."], ["Tamsin", "How big a bang?"], ["Pell", "Ha! I knew it!", "note"]]
+order = 80
+source = "[G] skit K-08 \"The Bow\" (script/side/38-skits.md)"

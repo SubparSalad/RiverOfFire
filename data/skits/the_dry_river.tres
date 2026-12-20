@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_dry_river"
+title = "The Dry River"
+place = "world"
+members = ["rhys", "ilka"]
+requires = []
+forbids = ["descended"]
+lines = [["Ilka", "When I was small this was water. Real water. Boats. My father fished it."], ["Rhys", "The Wellspring rig is upstream. We drew on it for twelve years."], ["Ilka", "\"And the water thereof was dried up.\" Revelation sixteen. We used to read it and wonder how a river that big could ever go dry."], ["Rhys", "...I used to read the output charts. Every quarter the line went up and everyone cheered.", "..."], ["Ilka", "You didn't know."], ["Rhys", "Nobody asked. That isn't the same thing."]]
+order = 50
+source = "[G] skit K-05 \"The Dry River\" (script/side/38-skits.md); [S] Rev 16:12 (KJV, quoted by Ilka); [G] the Wellspring dried the river (story bible, Earth)"

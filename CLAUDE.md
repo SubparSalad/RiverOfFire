@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
+data/            content as Godot resource files (skits, items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -172,6 +172,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/endings/` | `scripts/data/res/ending_data.gd` | `Endings.ENDINGS` (the ten named lead endings: path, lead, Harvest and rescue ranges, flags required and forbidden, no companion Marked, summary, KJV card, last image; `Endings.pick()` takes the first match by `priority`) |
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 | `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
+| `data/skits/` | `scripts/data/res/skit_data.gd` | `Skits.SKITS` (`scripts/data/skits.gd`: optional party chat; place, members, flags required and forbidden, lines with emotes; offered by `scripts/ui/skit_prompt.gd` in each scene's HUD and played by `scripts/ui/skit_player.gd` through `GameState.say()`; seen flag `skit_<id>`; lines word for word in `script/side/38-skits.md`) |
 | `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's, walls, gates, lamps, trees, grass, exits; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
@@ -199,7 +200,7 @@ scripts/world/       world map host (world_map.gd), the shared height field and
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
-                     Prayer ring, minimap, chatter bubbles, ending card viewer
+                     Prayer ring, minimap, chatter bubbles, skit prompt and player, ending card viewer
                      (debug room), objective marker (each scene's
                      objective_target() turns the stage target into a point)
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,

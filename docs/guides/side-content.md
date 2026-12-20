@@ -32,6 +32,17 @@ Open the camp menu's **Quests** page to see them. Quests are either **Main** (th
 | Again | Retry the same boss three times | Band of Patience (charm) |
 | The Grinder | Win 50 random fights in the valley while 10 levels above it | Humility Band (charm) |
 
+## Skits ✅
+
+Skits are short party conversations you choose to watch. When one is on offer, a plate at the bottom left of the screen says **Skit:** and its title. Press **Y** [Triangle] or **T** to watch it: the speakers' busts stand over the scene and the one talking is lit. Skits never play by themselves, never change the story and each plays once, so there is nothing to lose by walking on. Some are only offered in one place, with a recruit in the party, or until a story step has passed (the two about the green valley end once you go below).
+
+| Where | How many | Notes |
+|---|---|---|
+| Bethabara | 5 | One on arrival, one after the first night at the inn, one with Pell after her inn scene, one with Tamsin, one after you bring the twelve home |
+| The valley | 3 | One before the descent, one each with Pell and Tamsin |
+| The Gates of Hades | 4 | After entering the hall, after reading the waystone, with Pell, and after the Porter |
+| Anywhere | 1 | With both Pell and Tamsin in the party |
+
 ## Planned content 🗺️
 
 Nothing below is in the current build yet. In the full game the slice's quests above are joined by the following.

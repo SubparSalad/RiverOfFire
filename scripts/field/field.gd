@@ -19,6 +19,7 @@ const TownScript := preload("res://scripts/town/town.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
+const SkitPrompt := preload("res://scripts/ui/skit_prompt.gd")
 const Places := preload("res://scripts/data/places.gd")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
 
@@ -470,6 +471,9 @@ func _build_hud() -> void:
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup(PLACE.get("chatter", "gates"), leader, _walkers, {})
+	var skits := SkitPrompt.new()
+	_hud.add_child(skits)
+	skits.setup(PLACE.get("chatter", "gates"), func() -> bool: return _busy)
 	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98

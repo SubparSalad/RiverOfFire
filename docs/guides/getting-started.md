@@ -25,6 +25,7 @@ The game is built for a controller. Labels are Xbox / Steam Deck, with PlayStati
 | Talk, examine, enter a place | A [Cross] | E |
 | Camp menu | Start / Menu | Tab / Esc |
 | Minimap on / off | Back / View | M |
+| Watch a skit (when the Skit plate shows) | Y [Triangle] | T |
 | Confirm / cancel in menus | A / B | J or Enter / K or Esc |
 
 ### In dialogue

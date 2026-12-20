@@ -96,6 +96,7 @@ blocks.
 | 35 | [Side Stories](side/35-side-stories.md) | All | Hand-written side quests |
 | 36 | [More Side Stories](side/36-more-side-stories.md) | All | The harvest towns, Ebenhold's walls, Vesper, the Valley of Dry Bones, Adullam |
 | 37 | [Slice Recruits](side/37-slice-recruits.md) | Slice only (Act III debug-start) | Pell's Junk Run and Tamsin's Trail, the build's way in for Pell (Chapter 04 in the full game) and Tamsin (Chapter 12), and their inn Fellowship scenes |
+| 38 | [Skits](side/38-skits.md) | All, optional | Short party conversations the player chooses to watch |
 
 ## Checking the script
 

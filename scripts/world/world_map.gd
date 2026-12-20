@@ -25,6 +25,7 @@ const SpriteRig := preload("res://scripts/visual/sprite_rig.gd")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
+const SkitPrompt := preload("res://scripts/ui/skit_prompt.gd")
 const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
 const WorldStreamer := preload("res://scripts/world/world_streamer.gd")
 const DryRiver := preload("res://scripts/world/regions/dry_river.gd")
@@ -756,6 +757,9 @@ func _build_hud() -> void:
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup("world", leader, _walkers, {})
+	var skits := SkitPrompt.new()
+	_hud.add_child(skits)
+	skits.setup("world", func() -> bool: return _busy)
 	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98

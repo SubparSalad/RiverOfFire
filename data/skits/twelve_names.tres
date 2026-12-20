@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "twelve_names"
+title = "Twelve Names"
+place = "town"
+members = ["rhys", "ilka"]
+requires = ["reunion"]
+forbids = []
+lines = [["Rhys", "Hannah. Ada. Bram's mother is Hannah. Ada held the bucket rope."], ["Ilka", "You're learning their names."], ["Rhys", "In the fleet they gave us casualty numbers. You never had to learn a name.", "..."], ["Ilka", "And now?"], ["Rhys", "Now there are twelve, and I want all twelve. And then the four hundred."], ["Ilka", "Not one lost, Rhys.", "heart"], ["Rhys", "Not one."]]
+order = 130
+source = "[G] skit K-13 \"Twelve Names\" (script/side/38-skits.md)"

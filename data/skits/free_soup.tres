@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "free_soup"
+title = "Free Soup"
+place = "town"
+members = ["rhys", "ilka"]
+requires = ["fellowship_inn"]
+forbids = []
+lines = [["Rhys", "Hosea didn't charge for the soup. I've been trying to work out the catch."], ["Ilka", "There isn't one."], ["Rhys", "There's always one. On Aurelion even the air has a meter.", "?"], ["Ilka", "\"Freely ye have received, freely give.\" Matthew ten, verse eight. He's not being clever. He's being obedient."], ["Rhys", "...So I just eat it."], ["Ilka", "You just eat it. And tomorrow you carry his water up from the spring, because you want to, not because you owe him."], ["Rhys", "That sounds like a catch.", "sweat"], ["Ilka", "That's called being a neighbour."]]
+order = 20
+source = "[G] skit K-02 \"Free Soup\" (script/side/38-skits.md); [S] Matt 10:8 (KJV, quoted by Ilka); [G] Hosea's free soup (Chapter 21(c))"

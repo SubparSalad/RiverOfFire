@@ -126,6 +126,26 @@ func _ready() -> void:
 	chat.bubble(town.followers[0], "Like something that isn't burning.", Color(0.6, 0.8, 1.0))
 	await _settle(0.5)
 	await _shot("town_chatter")
+	# A skit on offer (the plate at the bottom left), then playing: the busts
+	# over the dimmed town, Ilka lit with her emote.
+	var skit_prompt = town._hud.get_node("SkitPrompt")
+	skit_prompt.refresh()
+	await _settle(0.3)
+	await _shot("town_skit_prompt")
+	GameState.auto_advance = false
+	var SkitPlayerScript := load("res://scripts/ui/skit_player.gd")
+	SkitPlayerScript.play(town, "green_things")
+	for i in 4:
+		await get_tree().process_frame
+		GameState._dlg_waiting = false
+		GameState.dialogue_finished.emit()
+		await get_tree().process_frame
+	await _settle(0.8)
+	await _shot("town_skit")
+	GameState.auto_advance = true
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.6)
 	town.leader.position = TownScript.WAYSTONE + Vector3(-1.2, 0, 2.2)
 	town.leader.seed_trail(Vector3(0, 0, 1))
 	town._place_camera(true)

@@ -6,6 +6,8 @@ extends Node
 
 signal dialogue_finished
 signal choice_made(index: int)
+## Each line of a say() as it shows (the skit player follows it).
+signal line_shown(speaker: String, text: String)
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
@@ -194,12 +196,14 @@ const BUTTONS := {
 	"switch": ["Q / E", "RT + LB/RB"], "target": ["F / R", "R-stick / R3"],
 	"move": ["WASD", "Stick"], "confirm": ["J / Enter", "(A)"], "cancel": ["K / Esc", "(B)"],
 	"menu": ["Tab / Esc", "(Start)"], "flee": ["Hold L", "Hold (Back)"], "minimap": ["M", "(Back)"],
-	"fast_forward": ["Ctrl", "(RB)"], "skip_scene": ["Backspace", "(Back)"],
+	"fast_forward": ["Ctrl", "(RB)"], "skip_scene": ["Backspace", "(Back)"], "skit": ["T", "(Y)"],
 }
 
 ## Tests set this so dialogue advances by itself.
 var auto_advance := false
 var dialogue_active := false
+## While a skit plays its busts stand over the scene, so the box shows none.
+var hide_portrait := false
 ## Every line said this session, newest last (the camp menu's Log page).
 var dialogue_log: Array = []
 const LOG_MAX := 200
@@ -1428,6 +1432,7 @@ func _show_line(speaker: String, text: String) -> bool:
 	_dlg_speaker.text = speaker
 	_dlg_speaker.add_theme_color_override("font_color", UiTheme.speaker_color(speaker))
 	_show_portrait(speaker)
+	line_shown.emit(speaker, text)
 	_dlg_text.text = text
 	var narration := speaker == ""
 	_dlg_text.add_theme_font_override("font", UiTheme.font("italic" if narration else "regular"))
@@ -1509,7 +1514,7 @@ func _reveal_line() -> void:
 ## The speaker's painted portrait stands at the left of the box, classic JRPG style;
 ## the text moves over to make room. Narration and unknown speakers get none.
 func _show_portrait(speaker: String) -> void:
-	var tex: Texture2D = Portraits.for_speaker(speaker)
+	var tex: Texture2D = null if hide_portrait else Portraits.for_speaker(speaker)
 	var changed: bool = _dlg_portrait.texture != tex
 	_dlg_portrait.texture = tex
 	_dlg_portrait.visible = tex != null
