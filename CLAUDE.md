@@ -168,13 +168,15 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/bosses/` | `scripts/data/res/boss_data.gd` | the king's script (`BossGall.NUM`: HP, Ward, phase timings, move power; see `docs/design/tuning.md`) |
 | `data/regions/` | `scripts/data/res/region_data.gd` | `WorldTerrain.REGIONS` (the world map's grid tile, encounter area, opening act, passes, dressing per act, builder) |
 | `data/dressings/` | `scripts/data/res/dressing_data.gd` | `WorldTerrain.DRESSINGS` (a region's look for an act: sky, sun, fog, ground, grass, water, locusts, party lamp) |
+| `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place; the layout stays in the scene's builder) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
 reads them as before. Files point at each other by id; the smoke test's
 `[content links]` checks every link (formation enemies, drops, starting gear,
 gifts, chatter speakers, Fellowship pairs, specialty skills, recipe
-specialties, region areas, dressings and passes), so a broken id fails CI
+specialties, region areas, dressings and passes, and each place's region,
+area, quest, shop, townsfolk and Fellowship place), so a broken id fails CI
 instead of a fight. Dialogue that depends on story flags (town talk, barks, the
 Swallowed) stays in code for now; a line moved into `data/` keeps its place
 in `script/continuity.md`.
@@ -195,11 +197,11 @@ scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
 scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
                      minimap, chatter bubbles
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
-                     chatter lines (data only)
+                     places, chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
-                     and their dressings as .tres files
+                     and their dressings, towns and dungeons as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
@@ -234,5 +236,10 @@ tests/               smoke test, screenshot renderer
   one region's file needs the same pass on the facing side of its neighbour
   (the smoke test checks both). Region builders place everything in world
   coordinates under their own node, and long work goes in separate steps
-  (or in `more`, for steps that need an earlier step's result). Towns and
-  dungeon entrances are still the valley's own `PLACES` in `world_map.gd`.
+  (or in `more`, for steps that need an earlier step's result); a step that
+  scatters many points runs in batches of `Region.SAMPLE_BATCH` and puts
+  itself back in `more` until done. The streamer's `stats` keep the slowest
+  step's name. Towns and dungeons are `data/places/` files: the world map
+  enters the ones in open regions, and `town.gd` and `field.gd` read their
+  townsfolk, shop, inn, Fellowship, area and chatter from them. Their layouts
+  are still built in those scripts.

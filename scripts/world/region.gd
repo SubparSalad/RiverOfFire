@@ -20,6 +20,8 @@ const ROWS := 14
 ## The cliff line inside the mountain wall.
 const CLIFF := 60.0
 const ROCK := Color(0.42, 0.38, 0.32)
+## Grass sampling tries per build step: a step that samples more runs again.
+const SAMPLE_BATCH := 4000
 
 signal built
 

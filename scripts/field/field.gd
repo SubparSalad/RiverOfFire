@@ -19,6 +19,11 @@ const TownScript := preload("res://scripts/town/town.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
+const Places := preload("res://scripts/data/places.gd")
+
+## This dungeon's file (data/places/gates.tres): its name, encounter area and
+## chatter place.
+static var PLACE: Dictionary = Places.PLACES.get("gates", {})
 
 const GATES_Z := -50.0
 const DOOR_Z := -22.0
@@ -49,6 +54,7 @@ var _last_pos := Vector3.INF
 
 func _ready() -> void:
 	GameState.location = "gates"
+	GameState.place_name = PLACE.get("name", "The Gates of Hades")
 	GameState.flags["descended"] = true
 	_rng.seed = 7
 	GameState.quest_complete("expedition")
@@ -211,7 +217,7 @@ func _track_steps() -> void:
 	_last_pos = p
 	if moved > 2.0 or moved < 0.001:
 		return
-	if GameState.walk_steps("gates", terrain_at(p), moved):
+	if GameState.walk_steps(PLACE.get("area", "gates"), terrain_at(p), moved):
 		_busy = true
 		GameState.start_battle("random", leader.position)
 
@@ -454,7 +460,7 @@ func _build_hud() -> void:
 	mm.markers_fn = _minimap_markers
 	var chatter := Chatter.new()
 	add_child(chatter)
-	chatter.setup("gates", leader, _walkers, {})
+	chatter.setup(PLACE.get("chatter", "gates"), leader, _walkers, {})
 	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98

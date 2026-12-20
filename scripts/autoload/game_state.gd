@@ -147,6 +147,9 @@ var denarii := 0
 var inventory := {}
 ## Where the party is: "town", "world" or "gates" (the field scene).
 var location := "town"
+## The name of where the party is, for the camp menu and the save slot: the
+## town or dungeon's name (data/places/), or the world map region's.
+var place_name := ""
 var town_pos := TOWN_START
 var world_pos := Vector3.ZERO
 var play_time := 0.0
@@ -259,6 +262,7 @@ func new_game() -> void:
 	denarii = 120
 	inventory = {"bread": 4, "balm": 1, "oil": 2, "myrrh": 1}
 	location = "town"
+	place_name = ""
 	town_pos = TOWN_START
 	world_pos = Vector3.ZERO
 	play_time = 0.0
@@ -1001,9 +1005,17 @@ func save_summary() -> String:
 	var d: Variant = _read_save()
 	if not d is Dictionary:
 		return ""
-	var where: String = {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(d.get("location", ""), "?")
+	var where := String(d.get("place", ""))
+	if where == "":
+		where = place_for(String(d.get("location", "")))
 	var t := int(d.get("play_time", 0.0))
 	return "%s   ·   %d:%02d   ·   Swallowed rescued %d / 412" % [where, t / 3600, (t / 60) % 60, int(d.get("swallowed_rescued", 0))]
+
+
+## Where a location is, by name, for saves made before place names were
+## kept (and for scenes that have not set one yet).
+func place_for(where: String) -> String:
+	return {"town": "Bethabara", "world": "The Dry River", "gates": "The Gates of Hades"}.get(where, "?")
 
 
 func save_game() -> bool:
@@ -1013,7 +1025,7 @@ func save_game() -> bool:
 		"harvest": harvest, "affection": affection, "act": act,
 		"swallowed_rescued": swallowed_rescued, "defeated": defeated, "door_open": door_open,
 		"boss_defeated": boss_defeated, "leader_pos": _v3(leader_pos), "leader_id": leader_id,
-		"denarii": denarii, "inventory": inventory, "location": location,
+		"denarii": denarii, "inventory": inventory, "location": location, "place": place_name,
 		"town_pos": _v3(town_pos), "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
@@ -1060,6 +1072,7 @@ func load_game() -> bool:
 	for k: String in d.get("inventory", {}):
 		inventory[k] = int(d["inventory"][k])
 	location = String(d.get("location", "town"))
+	place_name = String(d.get("place", ""))
 	town_pos = _to_v3(d.get("town_pos", []), TOWN_START)
 	world_pos = _to_v3(d.get("world_pos", []), Vector3.ZERO)
 	play_time = float(d.get("play_time", 0.0))
