@@ -60,11 +60,12 @@ func ground_color(x: float, z: float, h: float) -> Color:
 func steps() -> Array[Callable]:
 	var out := terrain_steps()
 	out.append_array([build_walls.bind("sand"), _tombs, _boulders, _trees, _points, pass_markers, locust_swarms])
+	out.append(build_waystones)
 	return out
 
 
 func clear(p: Vector3, pad: float = 0.0) -> bool:
-	return track_dist(p.x, p.z) > 4.0 + pad and clear_of_passes(p, pad)
+	return track_dist(p.x, p.z) > 4.0 + pad and clear_of_passes(p, pad) and clear_of_waystones(p, pad)
 
 
 func _track_point(i: int, t: float) -> Vector3:

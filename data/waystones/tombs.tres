@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "tombs"
+name = "The tombs track"
+location = "world"
+position = Vector3(104, 0, -11.5)
+region = "tombs"
+arrive = Vector3(0, 0, 2.5)
+order = 5
+source = "[S] the passengers that pass through the land set up a sign by a man's bone, Ezek 39:15; the waystone on the tombs track is [G]"

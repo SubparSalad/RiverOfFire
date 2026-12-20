@@ -171,6 +171,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/places/` | `scripts/data/res/place_data.gd` | `Places.PLACES` (towns and dungeons: map entrance and prompt, arrival point, quest stage set on entering, encounter area, chatter, townsfolk folder, shop, inn price, Fellowship place; the layout stays in the scene's builder) |
 | `data/endings/` | `scripts/data/res/ending_data.gd` | `Endings.ENDINGS` (the ten named lead endings: path, lead, Harvest and rescue ranges, flags required and forbidden, no companion Marked, summary, KJV card, last image; `Endings.pick()` takes the first match by `priority`) |
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
+| `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
@@ -200,12 +201,12 @@ scripts/ui/          theme, flame cursor, camp menu, battle HUD, Prayer ring,
                      minimap, chatter bubbles, ending card viewer (debug room)
 scripts/data/        content loader, resource scripts (res/), gear, quests, encounters,
                      places, endings (pick, rescue tier, companion cards),
-                     chatter lines (data only)
+                     waystones, chatter lines (data only)
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
                      and their dressings, towns and dungeons, endings and rescue
-                     tiers as .tres files
+                     tiers, waystones as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame

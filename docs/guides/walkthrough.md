@@ -83,7 +83,7 @@ Gall tears out of the harness and flees up the crane line. **Twelve of the swall
 - **Ezra** gets up off his knees.
 - A reunion scene plays.
 
-**The return route.** Once the Porter is beaten, praying at the waystone in the Gates also offers **Return to Bethabara**, so you need not walk back. In Bethabara, the waystone by the north gate now reads **Descend to the Gates** and takes you straight down again.
+**The return route.** Once the Porter is beaten, praying at the waystone in the Gates also offers **Return to Bethabara**, so you need not walk back. In Bethabara, the waystone by the north gate now reads **Descend to the Gates** and takes you straight down again. Waystones on the world map work the same way: pray at one to attune it, then **Travel** between attuned waystones (see the atlas, [Waystones and fast travel](atlas.md#waystones-and-fast-travel)).
 
 **Tamsin.** The quest **Tamsin's Trail** begins when the Porter falls. Her camp is in the north woods of the world map (the minimap marks it with a gold star). She asks you to hunt the **jackal pack's leader** in the eastern scrub, east of the stream. A Leader jackal with two more jackals stands there, visible, so you can walk up to it. Beat it, return to Tamsin's camp, and she **joins the party**.
 

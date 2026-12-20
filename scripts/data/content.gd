@@ -25,6 +25,7 @@ extends RefCounted
 ##   data/places/<id>.tres         PlaceData  -> places(), Places.PLACES (towns and dungeons)
 ##   data/endings/<id>.tres        EndingData -> endings(), Endings.ENDINGS (the named lead endings)
 ##   data/ending_tiers/<id>.tres   EndingTierData -> ending_tiers(), Endings.TIERS (rescue tiers)
+##   data/waystones/<id>.tres      WaystoneData -> waystones(), Waystones.WAYSTONES (fast travel)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -130,6 +131,11 @@ static func endings() -> Dictionary:
 
 static func ending_tiers() -> Dictionary:
 	return table("ending_tiers")
+
+
+## Pilgrim's waystones [G]: where each stands, in order of the Travel list.
+static func waystones() -> Dictionary:
+	return table("waystones")
 
 
 ## Every party member, leads first: id -> MemberData.to_dict().

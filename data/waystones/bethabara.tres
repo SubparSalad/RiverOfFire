@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/waystone_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bethabara"
+name = "Bethabara"
+location = "town"
+position = Vector3(5.5, 0, -19)
+region = ""
+arrive = Vector3(0, 0, 2.5)
+order = 1
+source = "[S] a stone set up for a pillar, Jacob's at Bethel, Gen 28:18-22; Bethabara's pilgrim waystone by the north gate is [G]"

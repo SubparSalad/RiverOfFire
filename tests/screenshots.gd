@@ -171,6 +171,18 @@ func _ready() -> void:
 		await get_tree().process_frame
 	GameState.act = 3
 
+	# Waystone fast travel: the party beside the valley's waystone on the
+	# pilgrim road, attuned (pale blue on the minimap), with its prompt.
+	const Waystones := preload("res://scripts/data/waystones.gd")
+	GameState.attune_waystone("dry_river")
+	GameState.world_pos = Waystones.arrival("dry_river")
+	world = WorldScene.instantiate()
+	add_child(world)
+	await _settle(2.5)
+	await _shot("world_waystone")
+	world.queue_free()
+	await get_tree().process_frame
+
 	# A random encounter with the new enemy classes and all four members.
 	GameState.new_game()
 	GameState.recruit("pell")

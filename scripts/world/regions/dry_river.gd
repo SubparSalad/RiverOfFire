@@ -57,6 +57,7 @@ func steps() -> Array[Callable]:
 	var out := terrain_steps()
 	out.append_array([_stream, _bethabara_model, _crater_model, _mesas_and_walls, _boulders, _stream_trees, _groves,
 		_woods, _shingle, _scrub, _meadow_points, _road, pass_markers, locust_swarms])
+	out.append(build_waystones)
 	return out
 
 
@@ -95,7 +96,7 @@ func clear(p: Vector3, pad: float = 0.0) -> bool:
 	for spot: Vector3 in [TAMSIN_CAMP, EWE_POS, PACK_POS]:
 		if p.distance_to(spot) <= 4.0 + pad:
 			return false
-	return clear_of_passes(p, pad)
+	return clear_of_passes(p, pad) and clear_of_waystones(p, pad)
 
 
 # --- build steps ------------------------------------------------------------------------

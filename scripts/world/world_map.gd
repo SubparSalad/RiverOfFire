@@ -30,6 +30,11 @@ const WorldStreamer := preload("res://scripts/world/world_streamer.gd")
 const DryRiver := preload("res://scripts/world/regions/dry_river.gd")
 
 const Places := preload("res://scripts/data/places.gd")
+const Waystones := preload("res://scripts/data/waystones.gd")
+## How close the party must stand to a waystone to pray at it.
+const WAYSTONE_RADIUS := 3.2
+## The world map's waystones (data/waystones/), id -> waystone.
+static var STONES: Dictionary = Waystones.in_location("world")
 
 const TOWN_POS := DryRiver.TOWN_POS
 const CRATER_POS := DryRiver.CRATER_POS
@@ -503,6 +508,7 @@ func _process(delta: float) -> void:
 	_track_steps(delta)
 	var near := _nearest_place()
 	var spot := _spot_near()
+	var stone := _waystone_near()
 	var label := ""
 	var action := ""
 	if spot != "":
@@ -511,6 +517,9 @@ func _process(delta: float) -> void:
 	elif near != "":
 		label = places[near]["map_label"]
 		action = places[near]["prompt"]
+	elif stone != "":
+		label = STONES[stone]["name"]
+		action = "Pray at the waystone"
 	_place_label.text = label
 	_prompt.text = "" if action == "" or _busy or not GameState.can_interact() \
 		else "%s  %s" % [GameState.btn("interact"), action]
@@ -554,6 +563,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if near != "":
 			get_viewport().set_input_as_handled()
 			enter(near)
+			return
+		var stone := _waystone_near()
+		if stone != "":
+			get_viewport().set_input_as_handled()
+			pray_at_waystone(stone)
 
 
 ## Walk into a town or a dungeon: its file says where the party appears
@@ -569,6 +583,74 @@ func enter(id: String) -> void:
 	else:
 		GameState.leader_pos = p["arrive"]
 	await GameState.go_to(p["location"])
+
+
+# --- waystones -------------------------------------------------------------------------
+
+## The world map waystone the party stands beside (in an open region), or "".
+func _waystone_near() -> String:
+	for id: String in STONES:
+		var p: Vector3 = STONES[id]["position"]
+		if Vector2(p.x - leader.position.x, p.z - leader.position.z).length() < WAYSTONE_RADIUS \
+				and terrain.is_open(STONES[id]["region"]):
+			return id
+	return ""
+
+
+## Pray at a pilgrim's waystone [G]: the first prayer attunes it, and from
+## it the party can travel to any other attuned waystone open in this act.
+## The narration is the Gates' own later-visit line (script 21(j)).
+func pray_at_waystone(id: String) -> void:
+	_busy = true
+	var first := GameState.attune_waystone(id)
+	await GameState.say([["", "The waystone is warm under their hands."]])
+	if first:
+		GameState.area_banner("Waystone attuned")
+	var dest := await GameState.waystone_menu(id)
+	if dest != "":
+		var stays := await travel_to_waystone(dest)
+		if not stays:
+			return
+	_busy = false
+
+
+## Travel to a waystone. On the world map the party just moves there (the
+## land around it is built first, behind a fade); a town or the Gates
+## changes the scene. True when the party stays on this map.
+func travel_to_waystone(id: String) -> bool:
+	if not Waystones.WAYSTONES.has(id):
+		return true
+	if Waystones.WAYSTONES[id]["location"] != "world":
+		GameState.travel_to_waystone(id)
+		return false
+	await GameState.fade_out(0.35)
+	jump_to(Waystones.arrival(id))
+	await GameState.fade_in(0.45)
+	return true
+
+
+## Put the party at a point on the map at once: the region under it is
+## built now, the streamer loads its neighbours, and the camera, the look
+## and the region's name follow.
+func jump_to(at: Vector3) -> void:
+	leader.position = _y(at)
+	leader.seed_trail(Vector3(0, 0, 1))
+	var slot := 1
+	for f in followers:
+		if is_instance_valid(f):
+			f.position = _y(leader.position + Vector3(0, 0, slot * 1.3))
+		slot += 1
+	_last_ok = leader.position
+	_last_pos = Vector3.INF
+	var here := terrain.region_at(at.x, at.z)
+	streamer.update(leader.position)
+	if here != "":
+		streamer.build_now(here)
+		if here != region:
+			_enter_region(here)
+		_show_look(terrain.dressing_of(here), true)
+	_place_camera(true)
+	GameState.world_pos = Vector3(leader.position.x, 0, leader.position.z)
 
 
 # --- HUD ----------------------------------------------------------------------------
@@ -588,6 +670,10 @@ func _minimap_markers() -> Array:
 	for e in enemies:
 		if is_instance_valid(e):
 			out.append([(e as Node3D).global_position, Color(0.9, 0.25, 0.2), "star"])
+	# Waystones in open regions: pale blue once attuned, grey before.
+	for id: String in STONES:
+		if terrain.is_open(STONES[id]["region"]):
+			out.append([STONES[id]["position"], Color(0.65, 0.8, 1.0) if GameState.waystone_attuned(id) else Color(0.5, 0.52, 0.56), "dot"])
 	return out
 
 

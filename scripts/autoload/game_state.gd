@@ -278,6 +278,7 @@ func new_game() -> void:
 	current_formation = []
 	encounter_opening = "normal"
 	uniques = {}
+	waystones.clear()
 	party_order.assign(party.keys())
 	for id: String in party:
 		_equip_starting(id)
@@ -1016,6 +1017,113 @@ func fade_in(time: float = 0.45) -> void:
 	await t.finished
 
 
+# --- waystones ----------------------------------------------------------------------
+## Pilgrim's waystones [G] (data/waystones/; content scope, Phase 1: waystone
+## fast travel). Praying at one attunes it, and from any attuned waystone
+## the party can travel to the others that are open in this act.
+
+const Waystones := preload("res://scripts/data/waystones.gd")
+const WorldTerrain := preload("res://scripts/world/world_terrain.gd")
+
+## Attuned waystone ids, in the order they were attuned.
+var waystones: Array[String] = []
+
+
+func waystone_attuned(id: String) -> bool:
+	return waystones.has(id)
+
+
+## Attune a waystone. True the first time; false if it already was, or the
+## id is unknown.
+func attune_waystone(id: String) -> bool:
+	if waystones.has(id) or not Waystones.WAYSTONES.has(id):
+		return false
+	waystones.append(id)
+	return true
+
+
+## Can the party travel to this waystone in this act? A world map waystone
+## needs its region open (data/regions/ opens_act); Bethabara's always; the
+## Gates' once the party has gone down or prayed there.
+func waystone_open(id: String) -> bool:
+	var w: Dictionary = Waystones.WAYSTONES.get(id, {})
+	match String(w.get("location", "")):
+		"world":
+			return WorldTerrain.opens_in(String(w.get("region", "")), act)
+		"town":
+			return true
+		"gates":
+			return bool(flags.get("descended", false)) or waystone_attuned(id)
+	return false
+
+
+## Where the party can travel from a waystone: every other attuned
+## waystone that is open in this act, in file order.
+func waystone_destinations(from_id: String) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in Waystones.WAYSTONES:
+		if id != from_id and waystone_attuned(id) and waystone_open(id):
+			out.append(id)
+	return out
+
+
+## The Travel list at a waystone: "Not now" first (the safe default on a
+## pad), then each destination by name, leaving out the ids in skip (a
+## waystone whose own choice already offers that road). Returns the chosen
+## waystone's id, or "" to stay. Shows nothing when there is nowhere to go.
+func waystone_menu(from_id: String, skip: Array = []) -> String:
+	var dest: Array[String] = []
+	for id: String in waystone_destinations(from_id):
+		if not skip.has(id):
+			dest.append(id)
+	if dest.is_empty():
+		return ""
+	var options: Array = ["Not now"]
+	for id: String in dest:
+		options.append(String(Waystones.WAYSTONES[id]["name"]))
+	var pick := await choose("Travel to which waystone?", options)
+	if pick <= 0 or pick > dest.size():
+		return ""
+	return dest[pick - 1]
+
+
+## Arriving at a waystone: sets where the party appears in its scene (the
+## stone plus its arrive offset) and returns that scene's location ("town",
+## "world" or "gates"), or "" for an unknown id. Changes no scene.
+func waystone_arrival(id: String) -> String:
+	if not Waystones.WAYSTONES.has(id):
+		return ""
+	var at: Vector3 = Waystones.arrival(id)
+	var where := String(Waystones.WAYSTONES[id]["location"])
+	match where:
+		"town":
+			town_pos = at
+		"world":
+			world_pos = Vector3(at.x, 0, at.z)
+		"gates":
+			leader_pos = at
+	return where
+
+
+## Travel to a waystone in another scene.
+func travel_to_waystone(id: String) -> void:
+	var where := waystone_arrival(id)
+	if where != "":
+		await go_to(where)
+
+
+## Attuned waystones from a save. Saves made before waystones were kept
+## count the Gates' as attuned once the party has prayed there.
+func _load_waystones(d: Dictionary) -> void:
+	waystones.clear()
+	var list: Variant = d.get("waystones", [])
+	if list is Array:
+		for v: Variant in list:
+			attune_waystone(String(v))
+	if flags.get("waystone_seen", false):
+		attune_waystone("gates_camp")
+
+
 # --- saving -----------------------------------------------------------------------
 
 func has_save() -> bool:
@@ -1052,6 +1160,7 @@ func save_game() -> bool:
 		"town_pos": _v3(town_pos), "world_pos": _v3(world_pos), "play_time": play_time, "flags": flags,
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
+	d["waystones"] = waystones
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		return false
@@ -1112,6 +1221,7 @@ func load_game() -> bool:
 	for k: String in af:
 		area_fights[k] = int(af[k])
 	uniques = d.get("uniques", {})
+	_load_waystones(d)
 	var order: Array = d.get("party_order", ["rhys", "ilka"])
 	party_order.clear()
 	for id: Variant in order:

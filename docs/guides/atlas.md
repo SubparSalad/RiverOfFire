@@ -15,6 +15,20 @@ The world has three layers: **the Cradle** (Earth's surface, nine regions plus t
 
 The world map is one connected land. Only the regions near you are built, so walking through a pass loads the next region a little at a time and lets the one behind go; the region's name comes up as you cross. Each region also changes its look with the act: a full river between green banks in the Prelude, the green valley of the slice in Act III, a dry, cracked bed under a smoke-darkened sun with locusts on the horizon in Act I, and dust-brown haze in Act II. Before Act I the passes are closed, and only the valley is open. The debug room's **Act** setting shows each look in place.
 
+### Waystones and fast travel
+
+Pilgrims' waystones (a stone set up as a marker, as Jacob set up his at Bethel, Gen 28:18-22 **[S]**; the waystones and travel between them are the game's **[G]**) stand at five places in the current build:
+
+| Waystone | Where |
+|---|---|
+| **Bethabara** | By the north gate |
+| **The pilgrim road** | In the valley, beside the road from Bethabara's gate toward the crater |
+| **The Gates' camp** | In the Gates of Hades, left of the path near the start |
+| **The Lake landing** | On the Lake's west shore, beside the jetty |
+| **The tombs track** | On the track through the Wilderness of Tombs |
+
+Press A beside a waystone to pray at it. The first prayer **attunes** it (a banner says so), and the minimap shows attuned waystones in pale blue and the others in grey. From any attuned waystone you can choose **Travel** and pick another attuned waystone; the list's first choice, **Not now**, keeps you where you are. Only waystones in regions open in this act are offered (before Act I that is the valley alone), and the Gates' camp once the party has gone down. Bethabara's waystone keeps its own **Descend** to the Gates and adds **Travel** once another waystone is attuned; the Gates' waystone offers Travel after the Porter falls, beside the return route. Attuned waystones are kept in your save; an older save counts the Gates' waystone as attuned if you prayed there.
+
 Bethabara is the slice's town and isn't in the original town list. The [content scope](../design/content-scope.md#changes-the-slice-needs) adds it as a fourteenth town, a town of the Way where the lead rests before the Gates in Act III. Bethabara is where John baptized (John 1:28) **[S]**.
 
 ---
@@ -133,4 +147,4 @@ Four per Cradle region, like R's Unique Spots. Each gives SP, an item or a codex
 
 ## Getting around 🗺️
 
-Fast travel between waystones, an objective marker, a dialogue log, and later the **donkey mount** (the Beast of Burden super specialty, Zech 9:9). From Act III you can return to the surface from the Gates between descents, so the whole Cradle stays open.
+Fast travel between waystones (in the current build, see [Waystones and fast travel](#waystones-and-fast-travel)), an objective marker, a dialogue log, and later the **donkey mount** (the Beast of Burden super specialty, Zech 9:9). From Act III you can return to the surface from the Gates between descents, so the whole Cradle stays open.

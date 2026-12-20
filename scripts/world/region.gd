@@ -11,6 +11,7 @@ extends Node3D
 
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
+const Waystones := preload("res://scripts/data/waystones.gd")
 
 const TILE := 140.0
 const HALF := 70.0
@@ -22,6 +23,8 @@ const CLIFF := 60.0
 const ROCK := Color(0.42, 0.38, 0.32)
 ## Grass sampling tries per build step: a step that samples more runs again.
 const SAMPLE_BATCH := 4000
+## Scatter keeps this far from a waystone, so the party can stand beside it.
+const WAYSTONE_CLEAR := 6.0
 
 signal built
 
@@ -37,6 +40,10 @@ var is_built := false
 ## Steps a step adds as it runs (the grass, once its points are known). The
 ## streamer runs them right after the step that added them.
 var more: Array[Callable] = []
+
+## This region's waystones (data/waystones/), found on first use.
+var _stones: Array[Vector3] = []
+var _stones_found := false
 
 static var _terrain_mat: StandardMaterial3D
 static var _strip_index: PackedInt32Array
@@ -58,6 +65,7 @@ func setup(region_id: String, region: Dictionary, look: Dictionary, world_terrai
 func steps() -> Array[Callable]:
 	var out := terrain_steps()
 	out.append(build_walls)
+	out.append(build_waystones)
 	return out
 
 
@@ -247,6 +255,53 @@ func clear_of_passes(p: Vector3, pad: float = 0.0) -> bool:
 		if along < w and across < 26.0:
 			return false
 	return true
+
+
+## Is a point clear of this region's waystones (so scatter leaves room
+## round them)?
+func clear_of_waystones(p: Vector3, pad: float = 0.0) -> bool:
+	if not _stones_found:
+		_stones_found = true
+		var list := Waystones.in_region(id)
+		for wid: String in list:
+			var at: Vector3 = list[wid]["position"]
+			_stones.append(at)
+	for at: Vector3 in _stones:
+		if Vector2(p.x - at.x, p.z - at.z).length() < WAYSTONE_CLEAR + pad:
+			return false
+	return true
+
+
+## The pilgrim's waystones [G] that stand in this region (data/waystones/):
+## a worn stone on an ashlar footing with a faint blue light at its crown,
+## like the Gates' and Bethabara's, on the ground. Each is a StaticBody3D
+## named "Waystone_<id>" in the "waystone" group; the world map prompts the
+## party to pray at it.
+func build_waystones() -> void:
+	var list := Waystones.in_region(id)
+	for wid: String in list:
+		var at: Vector3 = list[wid]["position"]
+		var body := StaticBody3D.new()
+		body.name = "Waystone_" + wid
+		body.position = _y(at) + Vector3(0, -0.15, 0)
+		body.add_to_group("waystone")
+		add_child(body)
+		EnvBuilder.box(body, Vector3(1.5, 0.45, 1.5), Vector3(0, 0.22, 0), "ashlar")
+		var stone := EnvBuilder.cylinder(body, 0.32, 0.56, 2.0, Vector3(0, 1.45, 0), "waystone", 6)
+		stone.rotation.y = 0.4
+		var shape := CollisionShape3D.new()
+		var cs := CylinderShape3D.new()
+		cs.radius = 0.7
+		cs.height = 2.4
+		shape.shape = cs
+		shape.position.y = 1.2
+		body.add_child(shape)
+		var light := OmniLight3D.new()
+		light.light_color = Color(0.65, 0.8, 1.0)
+		light.light_energy = 1.2
+		light.omni_range = 5.0
+		light.position.y = 2.6
+		body.add_child(light)
 
 
 ## A gold place name over a pass, naming the region beyond.
