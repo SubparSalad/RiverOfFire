@@ -2,37 +2,37 @@
 
 Dec 5, 2026 · @d
 
-Combat in Requiem keeps Star Ocean: The Second Story's real-time arena battles almost unchanged: four fighters on a small 3D field, you drive one, AI drives three, and a pause ring holds everything else. It also takes the remaster's (Second Story R) Break, Just Counter, Bonus Gauge, Assault Actions and back attacks. Magic becomes Gifts paid from a shared Prayer meter, gear goes into the six Armor of God slots, and the Mark and the Seal change who and what you fight. The look and sound follow Diablo II: Resurrected: dark, gothic, torchlit, heavy.
+Combat in Requiem keeps the real-time arena battles of the classic PS1-era action JRPG: four fighters on a small 3D field, you drive one, AI drives three, and a pause ring holds everything else. It adds the features modern remasters of the genre brought in: a Break gauge, a perfect-dodge counter, a tiered bonus gauge, benched allies who strike from the D-pad, and back attacks. Magic becomes Gifts paid from a shared Prayer meter, gear goes into the six Armor of God slots, and the Mark and the Seal change who and what you fight. The look and sound follow dark gothic action RPGs: dark, torchlit, heavy.
 
 ## Overview and pillars
 
 Every rule in this spec serves one of five pillars. When a tuning call is unclear, pick the option that serves the higher pillar.
 
 1. **Hands on the sword.** The player is always moving and hitting in real time. Menus pause, but nothing important requires them.
-2. **A party, not a hero.** Three AI allies must play well on their own, and the bench still fights through Assault Actions (renamed **Called to Aid**).
+2. **A party, not a hero.** Three AI allies must play well on their own, and the bench still fights through **Called to Aid**.
 3. **Endurance pays.** Taking hits for each other, standing firm and refusing to flee fill the Prayer meter. Faith in this game is never a spell list (story bible: "prayer is not a vending machine").
 4. **Readable at PS1 resolution.** Every enemy attack has a telegraph you can see at 240 lines on a Steam Deck, and every reward has a sound.
 5. **The dark is heavy.** Hits land with weight, light is scarce, and victory feels like survival, not triumph.
 
-### Name map from Star Ocean to Requiem
+### Requiem's names for the genre's systems
 
-| Star Ocean 2 / R | Requiem | Why |
+| Genre system | Requiem | Why |
 | --- | --- | --- |
-| Symbology / Heraldry (spells) | Gifts | The party prays; Sorcery belongs to the enemy |
+| Spells | Gifts | The party prays; Sorcery belongs to the enemy |
 | MP | Vigor (VG) | Personal stamina for Arts; Sorcery drains it |
-| Killer Moves / Special Arts | Arts | Same system, sword and sling techniques |
-| Combo Link | Linked Arts | Double-press to chain two Arts |
-| Break / shields | Break / Ward pips | Same system |
-| Just Counter | Stand Firm | "Having done all, to stand" (Eph 6:13) |
-| Bonus Gauge | Hymn Gauge | Three tiers, bonuses set by formation |
-| Assault Actions | Called to Aid | Benched companions on the D-pad |
-| Back attack / first strike | Surprised / Ambush | Same system, tied to Shoes of Readiness |
+| Special moves | Arts | Sword and sling techniques |
+| Combo chaining | Linked Arts | Double-press to chain two Arts |
+| Break gauge / shields | Break / Ward pips | Empty the shields to open the enemy up |
+| Perfect-dodge counter | Stand Firm | "Having done all, to stand" (Eph 6:13) |
+| Tiered bonus gauge | Hymn Gauge | Three tiers, bonuses set by formation |
+| Benched-ally strikes | Called to Aid | Benched companions on the D-pad |
+| Back attack / first strike | Surprised / Ambush | Tied to Shoes of Readiness |
 | Equipment slots | Armor of God (6 slots) | Story bible |
-| Leader and Raid enemies | Captains and Hosts | Same system |
+| Leader and raid enemies | Captains and Hosts | Elite enemies that lead a group |
 
 ## Battle flow
 
-Enemies are visible on the field (the R model, not PS1 random encounters), and touching one starts a battle on a small arena cut from the local terrain. A battle ends in Victory, Defeat (with Retry), or Flee.
+Enemies are visible on the field (as modern remasters of the genre do, not hidden random encounters), and touching one starts a battle on a small arena cut from the local terrain. A battle ends in Victory, Defeat (with Retry), or Flee.
 
 &#91;embedded content: battle flow · 3 starts, 3 endings\]
 
@@ -62,7 +62,7 @@ Retry restarts the same battle from its opening state; Defeat can also return to
 
 ### Fleeing
 
-- **Flee** is in the Command ring. Every party member runs for the nearest edge; a character who has fled cannot be controlled, so control passes to the next one (this matches SO2R).
+- **Flee** is in the Command ring. Every party member runs for the nearest edge; a character who has fled cannot be controlled, so control passes to the next one (the genre's usual rule).
 - Escape takes **4.0 s minus 0.02 s per point of SPD** (minimum 1.5 s) of not being hit. A hit resets that character's timer. When all living members have escaped, the battle ends with no rewards.
 - Bosses, kings and scripted fights cannot be fled.
 
@@ -70,8 +70,8 @@ Retry restarts the same battle from its opening state; Defeat can also return to
 
 - Victory when every enemy is down. Characters cheer for 1.5 s (one line of bark each, skippable with A).
 - Rewards screen: EXP, currency (Concord credits before the Mark, barter goods after, per the story bible economy), item drops, Art proficiency gains, Hymn tier bonuses.
-- **Prayer carries over at 50%** of its value at battle end, rounded down to the nearest 10. The Hymn Gauge carries over fully (as in SO2R).
-- Downed allies revive at 1 HP after battle (SO2 rule). Vigor is not restored.
+- **Prayer carries over at 50%** of its value at battle end, rounded down to the nearest 10. The Hymn Gauge carries over fully.
+- Downed allies revive at 1 HP after battle (the genre's classic rule). Vigor is not restored.
 
 ### Defeat and Retry
 
@@ -81,7 +81,7 @@ Retry restarts the same battle from its opening state; Defeat can also return to
 
 ## Controls
 
-The game is built controller-first: every action is reachable from a standard pad with no mouse, and the Steam Deck uses the same layout plus optional back grips. Labels below are Xbox / Steam Deck, with PlayStation in brackets. The layout follows SO2R's (attack on a face button, Arts on the shoulders, Assault Actions on the D-pad, a hold-to-switch modifier) so Star Ocean players are at home.
+The game is built controller-first: every action is reachable from a standard pad with no mouse, and the Steam Deck uses the same layout plus optional back grips. Labels below are Xbox / Steam Deck, with PlayStation in brackets. The layout follows the genre's modern standard (attack on a face button, Arts on the shoulders, benched allies on the D-pad, a hold-to-switch modifier) so players of classic action JRPGs are at home.
 
 ### Battle mapping
 
@@ -130,7 +130,7 @@ WASD move, J attack, K backstep, U and I for Art slots, Space Prayer ring, Tab C
 
 ### Control modes
 
-As in SO2, chosen in Settings and changeable at any time:
+As in the classic action JRPGs, chosen in Settings and changeable at any time:
 
 - **Active (default).** Free movement, auto-target nearest, camera follows the controlled character.
 - **Semi-Active.** Free movement, but you lock targets yourself.
@@ -149,7 +149,7 @@ The core loop is: close in, chain basic hits into Arts, strip the enemy's Ward p
 | Stat | Meaning |
 | --- | --- |
 | HP | Health. At 0 the character is Down |
-| VG (Vigor) | Pays for Arts. At 0 the character is also Down (the SO2 "MP death" rule); enemy Sorcery and some unclean spirits drain it |
+| VG (Vigor) | Pays for Arts. At 0 the character is also Down (the classic "MP death" rule); enemy Sorcery and some unclean spirits drain it |
 | ATK | Physical power |
 | DEF | Physical defense |
 | FTH (Faith) | Power of gifts and healing |
@@ -167,9 +167,9 @@ The core loop is: close in, chain basic hits into Arts, strip the enemy's Ward p
 
 ### Basic attack
 
-- Pressing A with a target farther than the weapon's reach makes the character **run to the target and strike** (the SO2 behavior). Pressing again during the swing queues the next hit (input buffer: 10 frames).
+- Pressing A with a target farther than the weapon's reach makes the character **run to the target and strike** (the classic genre behavior). Pressing again during the swing queues the next hit (input buffer: 10 frames).
 - Each weapon class has a **3-hit chain**; the third hit has 1.5x power and knockback 1.5 m. Hit 1 and 2 can be cancelled into an Art or a Backstep on frames marked *cancel* in the move data.
-- Ranged characters (Ilka's sling, Ys, Tamsin, Juno) have a **far basic attack** used when the target is past 6 m, as in SO2. Melee characters use a short gap-closer instead.
+- Ranged characters (Ilka's sling, Ys, Tamsin, Juno) have a **far basic attack** used when the target is past 6 m. Melee characters use a short gap-closer instead.
 
 | Weapon | Users | Hit 1 / 2 / 3 power | Reach | Ward damage per hit |
 | --- | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ The core loop is: close in, chain basic hits into Arts, strip the enemy's Ward p
 
 ### Arts (killer moves)
 
-- Each character equips **2 Art slots** (LB, RB). Each slot holds a **close Art** and a **far Art**; the one that fires depends on the target's distance (6 m threshold), exactly as SO2 did.
+- Each character equips **2 Art slots** (LB, RB). Each slot holds a **close Art** and a **far Art**; the one that fires depends on the target's distance (6 m threshold).
 - Arts cost Vigor, play a fixed animation, and have an **aftercast** (recovery frames) during which the user is open.
 - **Proficiency.** Each Art counts uses up to 999. At 50 / 150 / 300 / 600 uses it gains +10% power and -5% Vigor cost per tier (max +40% / -20%). Show the tier as a small roman numeral on the slot.
 - **Linked Arts.** From mid-Act I (skill *Cord of Three*, Eccl 4:12), each slot can hold a second Art. Pressing the slot button again during the first Art's link window (the last 20 frames before its aftercast) skips the aftercast and fires the second Art. Both Vigor costs apply; the second Art gets **+15% power**. A late skill allows a third link (power +25%). AI allies link only when *Link Arts* is allowed in their tactics.
@@ -215,7 +215,7 @@ Rhys starts the game with Concord combat techniques, not gifts, and they run on 
 - **Party Break.** Party members have Ward too (base 3 pips, more from the Shield of Faith). If the controlled character is Broken, they are stunned for **1.5 s** and the Hymn Gauge drops to 0 (the R rule).
 - Ward damage multipliers: basic attacks 1.0x, Arts that are tagged *Crushing* 2.0x, gifts 0.5x, Stand Firm removes exactly one pip.
 
-### Stand Firm (Just Counter)
+### Stand Firm
 
 - Every enemy attack that can be countered flashes **red for 12 frames before its hitbox goes active**, with a short metallic ring. Unblockable grabs flash purple and cannot be countered.
 - Press B: the character backsteps over **22 frames**. If an enemy hitbox would connect during **frames 1 to 10**, it is a Stand Firm. If it connects during frames 11 to 22, it is a **failed Stand**: normal damage, a 0.8 s stagger, and the Hymn Gauge drops to 0. A backstep with no hit is just a backstep.
@@ -225,7 +225,7 @@ Rhys starts the game with Concord combat techniques, not gifts, and they run on 
 
 ### Guarding and evasion
 
-There is no general Guard button, true to Star Ocean. Amos's tower shield gives him a passive frontal block (40% chance to block a frontal physical hit for 0 damage). Evasion is a stat roll (see Formulas), and the backstep itself has no invulnerability unless it is a Stand Firm.
+There is no general Guard button, true to the genre. Amos's tower shield gives him a passive frontal block (40% chance to block a frontal physical hit for 0 damage). Evasion is a stat roll (see Formulas), and the backstep itself has no invulnerability unless it is a Stand Firm.
 
 ### Status effects
 
@@ -242,7 +242,7 @@ There is no general Guard button, true to Star Ocean. Amos's tower shield gives 
 
 ## Prayer, gifts and the Hymn Gauge
 
-Gifts replace Star Ocean's spells. They are paid from one **Prayer meter shared by the whole party**, which fills only by enduring: taking hits, covering allies, standing firm and staying in the fight. Gifts cannot be spammed, because the meter fills slowly and every gift has its own cooldown. Arts (sword techniques) stay on personal Vigor, so the two economies never compete.
+Gifts replace the genre's spells. They are paid from one **Prayer meter shared by the whole party**, which fills only by enduring: taking hits, covering allies, standing firm and staying in the fight. Gifts cannot be spammed, because the meter fills slowly and every gift has its own cooldown. Arts (sword techniques) stay on personal Vigor, so the two economies never compete.
 
 ### The Prayer meter
 
@@ -266,7 +266,7 @@ Prayer does **not** rise from dealing damage or defeating enemies. Endurance, no
 
 - Open the **Prayer ring** (X) or fire a shortcut (LT + face button). Pick the gift and target.
 - The character **kneels and prays** for the gift's channel time (0.4 to 2.0 s). A hit during the channel interrupts it, refunds 50% of the Prayer spent and starts a 3 s cooldown, unless the gift is tagged *Steadfast*.
-- **Pause rule (from SO2R's fix).** Opening the ring with only 1 Petition gifts available slows the battle to 10%. Gifts costing 2 or 3 Petitions fully pause the battle while the ring is open, and a 3 Petition gift plays a 1.5 s close-up (skippable in Settings).
+- **Pause rule.** Opening the ring with only 1 Petition gifts available slows the battle to 10%. Gifts costing 2 or 3 Petitions fully pause the battle while the ring is open, and a 3 Petition gift plays a 1.5 s close-up (skippable in Settings).
 - Each gift has a **personal cooldown** of 8 to 40 s after it resolves.
 - AI allies cast gifts only from the list the player allows in Tactics, and only when the meter has at least 1 Petition left over after the cost (players get the last Petition).
 
@@ -302,7 +302,7 @@ Casting out spirits is never a gift and never appears in this list. It happens o
 - Radiance returns after 20 s or at each phase change. The fight design is about creating openings for the person holding Discernment (the AI prioritises casting it when *Discern kings* is set).
 - If no one in the active party has Discernment, a scripted line from a benched ally tells the player to bring them in. Ilka is always on the roster, and the Swap command (see Party AI) brings her in, so the fight is never locked.
 
-### Hymn Gauge (Bonus Gauge)
+### Hymn Gauge
 
 - Three tiers, filled by **Hymn spheres** (10 per tier). Spheres come from: defeating an enemy (+1), a critical hit (+0.25), a Break (+1), defeating a Broken enemy (+2 more), an Ambush (+1).
 - The gauge carries between battles. It drops to 0 when the controlled character is Broken, Downed, fails a Stand Firm, or the party is Surprised.
@@ -310,7 +310,7 @@ Casting out spirits is never a gift and never appears in this list. It happens o
 
 ## Party AI, formations and Called to Aid
 
-The three allies you are not controlling run on a **utility AI** steered by one tactic per character, a list of allowed gifts and Arts, and two thresholds, as in SO2's strategy menu. Affection between pairs adds Cover and Zeal, which makes relationships visible in battle. Benched companions join through Called to Aid on the D-pad.
+The three allies you are not controlling run on a **utility AI** steered by one tactic per character, a list of allowed gifts and Arts, and two thresholds, as in the classic strategy menus. Affection between pairs adds Cover and Zeal, which makes relationships visible in battle. Benched companions join through Called to Aid on the D-pad.
 
 ### Tactics (per character)
 
@@ -324,7 +324,7 @@ The three allies you are not controlling run on a **utility AI** steered by one 
 | Stay Back and Support | Stays 8 to 12 m behind the leader; heals and buffs first |
 | Protect the Weak | Stays near the ally with the lowest HP percentage; Covers them |
 | Save Vigor | Never uses Arts; basic attacks only |
-| Heal Only | Only gifts and items, never attacks (Ilka, Tamsin, Calder only, like Rena's "recover friends only") |
+| Heal Only | Only gifts and items, never attacks (Ilka, Tamsin, Calder only) |
 | Avoid Enemies | Keeps away from all enemies; used to keep a character alive |
 
 Each character also has: **Allowed gifts** (checkboxes), **Allowed Arts** and *Link Arts* on or off, **Heal threshold** (default: heal an ally under 40% HP), and **Item use** (none, healing only, any).
@@ -377,7 +377,7 @@ Six formations ship at launch. More come in later updates, some unlocked through
 
 A **Swap** command in the Command ring exchanges one active member for a benched one. The newcomer enters at the arena edge after 2 s; 15 s cooldown; not allowed while Surprised. This keeps fights like the kings' (which need Discernment) from locking out a player who left Ilka on the bench.
 
-### Called to Aid (Assault Actions)
+### Called to Aid
 
 - The party roster holds up to 8. The **4 benched** members are assigned to D-pad Up, Right, Down and Left in the Party menu.
 - Pressing a direction makes that companion run in, perform one action, and leave (about 2 s on screen). They cannot be hit.
@@ -485,7 +485,7 @@ w\_move is the per-hit Ward value (basic hits 10 to 35 from the weapon table; Ar
 ### Vigor
 
 - Art cost: 8 to 40 Vigor at level 1, scaling with Art tier, reduced by proficiency (up to -20%).
-- Regeneration: **none in battle** by default (SO2 rule). Sources: Stand Firm (20% or 30%), Psalm of Rest, items.
+- Regeneration: **none in battle** by default (the classic rule). Sources: Stand Firm (20% or 30%), Psalm of Rest, items.
 - Sorcery drain: enemy Sorcery deals Vigor damage = power x 100 / (100 + RES) instead of, or as well as, HP damage. Vigor at 0 means Down.
 
 ### Growth curves (levels 1 to 99)
@@ -538,11 +538,11 @@ Other characters scale these by role: Tank (Amos) HP x1.3, DEF x1.4, SPD x0.8. S
 
 ## Presentation: camera, art, sound and UI
 
-Battles should look like a PS1 game lit and colored like Diablo II: Resurrected: low-resolution, low-poly arenas under a single warm light source in deep darkness, with heavy, physical sound and sparse, mournful music. This is a direction for an original look, not a copy of Blizzard assets, layouts or music.
+Battles should look like a PS1-era game lit and colored like a modern remaster of a dark gothic action RPG: low-resolution, low-poly arenas under a single warm light source in deep darkness, with heavy, physical sound and sparse, mournful music. This is a direction for an original look, not a copy of any other game's assets, layouts or music.
 
 ### Camera
 
-- Fixed three-quarter view, about **50 degrees down**, like SO2 and like Diablo's isometric feel. It frames the controlled character slightly below center and zooms between 14 m and 22 m wide to keep every combatant on screen.
+- Fixed three-quarter view, about **50 degrees down**, like the classic action JRPGs and the isometric feel of gothic action RPGs. It frames the controlled character slightly below center and zooms between 14 m and 22 m wide to keep every combatant on screen.
 - Camera never rotates in battle (keeps 8-direction sprites readable). Shake on big hits: 0.3% to 0.6% of screen height, 0.15 s.
 - **Hit-stop:** 3 frames on basic hits, 5 on Arts, 8 on a Break, 12 on a Stand Firm. Time briefly slows to 30% for 0.25 s on Break.
 
@@ -551,7 +551,7 @@ Battles should look like a PS1 game lit and colored like Diablo II: Resurrected:
 - **Light is the palette.** Each arena has one main warm light (torch, brazier, furnace glow, the party's lamp) and falls to near-black at the edges. Characters carry a small lamp light so they never vanish. Gehenna is lit from below in orange; Tartarus has only the lamp.
 - **Color.** Desaturated browns, iron greys and bone, with rare saturated accents: blood red for danger and the red Stand Firm flash, burnished gold for the party's gifts and Prayer, sick violet for Sorcery. The kings' seraph disguises are the only clean, bright white in the game, which makes them read as wrong.
 - **PS1 rendering.** The PS1 feel (vertex snapping, nearest-neighbor textures, light dithering, color banding) is a set of stylistic shaders on a modern renderer, not a low resolution. Each one is a toggle and scales with resolution, so the game looks the same at 800p and at 4K (see Graphics presets).
-- **Sprites.** Characters and most enemies are 8-direction sprites pre-rendered from 3D models (the method both SO2 and Diablo II used), rendered at four times their on-screen size at 1080p so they stay sharp at 4K. Bosses and kings are low-poly 3D.
+- **Sprites.** Characters and most enemies are 8-direction sprites pre-rendered from 3D models (the method many late-1990s games used), rendered at four times their on-screen size at 1080p so they stay sharp at 4K. Bosses and kings are low-poly 3D.
 - **Gifts look different from Sorcery.** Gifts are quiet and warm: a kneeling pose, a column of gold dust, a soft bell. Sorcery is loud and wrong: violet smoke, sigils, distorted voices. This makes the story's "gifts are not spells" visible.
 - **Gore** is limited to blood sprays and dark stains (Teen-rating level); no dismemberment.
 
@@ -583,7 +583,7 @@ The look comes from art direction (palette, color grading, light placement, fog 
 
 ### Music
 
-- Inspired by Matt Uelmen's Diablo scores in mood and instruments, all original: slow fingerpicked or bowed acoustic guitar, cello and viola drones, hand percussion, ambient field textures (wind, dripping, distant bells), and a small choir for bosses. Avoid bright brass fanfares except at true angelic moments.
+- Sparse, acoustic and mournful, all original: slow fingerpicked or bowed acoustic guitar, cello and viola drones, hand percussion, ambient field textures (wind, dripping, distant bells), and a small choir for bosses. Avoid bright brass fanfares except at true angelic moments.
 - **Normal battle theme** in three stems tied to the Hymn Gauge: tier 0 is percussion and drone; tier 1 adds the guitar or cello melody; tier 2 adds a counter-line; tier 3 brings in the choir. Stems crossfade in 1 s at the bar line.
 - **King themes:** each of the ten kings has a motif that starts as a beautiful, consonant hymn (the disguise) and turns dissonant when Discernment exposes them. Exposure switches stems instantly.
 - **Victory** is not a fanfare: a short, tired resolution on guitar and a bell (3 s). Defeat is silence and one low string note.
@@ -596,7 +596,7 @@ The look comes from art direction (palette, color grading, light placement, fog 
 - **Hymn Gauge:** three candles beside the Prayer bar; each tier lights one.
 - **Enemies:** name, HP bar and Ward pips (small iron shields) over the targeted enemy only; others show only Ward pips. Broken enemies show a cracked shield icon and a countdown ring.
 - **Called to Aid:** a cross of four small portraits around a D-pad icon on the left, greyed during cooldown with a radial timer.
-- **Ring menus** (Prayer and Command) open around the controlled character, as in SO2, on an iron and parchment ring. Items, gifts and costs are in a gothic serif face; use an open-licensed font (for example, one under the SIL Open Font License).
+- **Ring menus** (Prayer and Command) open around the controlled character, on an iron and parchment ring. Items, gifts and costs are in a gothic serif face; use an open-licensed font (for example, one under the SIL Open Font License).
 - Damage numbers: white normal, gold crit, red for damage taken by the party, violet for Vigor drain.
 
 ## Godot implementation notes
@@ -648,11 +648,5 @@ The battle runs as its own scene on a fixed **60 Hz physics tick**, with every n
 
 ## Sources
 
-- [Star Ocean: The Second Story design reference](https://claude.ai/artifact/EDGRuKmbDUJMA5wRWDytJp) (project doc, from Prima's guide and RPG Site)
 - [Requiem: The Ten Kings story bible](https://claude.ai/artifact/DvBSKADvhJfaj3EY1nUtAS)
-- [SO2R FAQ, mechanics and tips](https://steamah.com/star-ocean-the-second-story-r-faq-mechanics-and-tips/): Break, Just Counter frames (22 frame backstep, window to frame 14), Bonus Gauge resets, Assault Action damage cap
-- [Altema SO2R battle guide (Japanese)](https://altema.jp/starocean2/battle): back attacks on the field, controls, Bonus Gauge, Assault Actions on the D-pad
-- [RPG Site Assault Action guide](https://www.rpgsite.net/feature/15011-star-ocean-the-second-story-r-assault-action-guide)
-- [Combo Link list for SO2R](https://www.gamenguides.com/list-of-combo-link-in-star-ocean-the-second-story-r): double-press to chain two arts, skipping aftercast
-- [Official SO2R gameplay trailer](https://square-enix-games.com/home/star-ocean-second-story-r-gameplay-trailer) (video)
-- [Diablo 2: Resurrected interview, "we're not trying to fix Diablo 2"](https://www.pcgamesn.com/diablo-2-resurrected/fix-diablo-2) and [Matt Uelmen interview](https://www.shacknews.com/article/60997/from-tristram-to-torchlight-an?page=2) for art and music direction
+- Genre research (published guides, interviews and frame data on classic action JRPGs and gothic action RPGs) is kept outside the repository, so no other game is named here.

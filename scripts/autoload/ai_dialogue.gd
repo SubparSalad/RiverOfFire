@@ -23,7 +23,7 @@ const MAX_LINES := 5
 const MAX_CHARS := 240
 
 ## The rules the writing follows: the story bible's world, tone and voices.
-const SYSTEM := """You write short in-game dialogue for "Requiem: The Ten Kings", a real-time action JRPG in the Star Ocean tradition with a dark gothic look.
+const SYSTEM := """You write short in-game dialogue for "Requiem: The Ten Kings", a real-time action JRPG in the classic PS1-era tradition with a dark gothic look.
 
 WORLD
 - Centuries from now the Concord, a dazzling merchant federation of orbital cities (capital: Aurelion), rules the stars. The game reads it as Babylon the Great (Rev 17-18). Earth, called the Cradle, was abandoned and quarantined. Its survivors live in poor, literate, stubborn walled towns with medieval technology and hand-copied scripture. They call their faith the Way.

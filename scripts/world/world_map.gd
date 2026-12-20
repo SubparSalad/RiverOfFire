@@ -3,7 +3,7 @@ extends Node3D
 ## Harrowmere, the last living country before the descent. Near the crater
 ## the meadows burn out to ash and dead trees: the dark showing through.
 ##
-## A Star Ocean style overworld: a high camera over a small-scale landscape,
+## A classic action JRPG overworld: a high camera over a small-scale landscape,
 ## the party walking it as a column, places marked by miniature models you
 ## walk into. Bethabara sits on its plateau to the south west; the crater
 ## where the market fell smokes to the north east; the Concord's sky city

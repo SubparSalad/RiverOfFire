@@ -3,7 +3,7 @@ extends Node3D
 ## afternoon. The prologue is the last green, living place the party sees:
 ## every realm below is darker than the one before.
 ##
-## The hub of the slice, in the Star Ocean manner: walk the party around,
+## The hub of the slice, in the classic action JRPG manner: walk the party around,
 ## talk to people (AI-written lines when that option is on), buy supplies
 ## from Lydia, rest and save at Hosea's inn (with a Fellowship scene the
 ## first night), and leave by the north gate onto the world map.
@@ -19,6 +19,9 @@ const Chatter := preload("res://scripts/ui/chatter.gd")
 
 const EXIT_Z := -25.0
 const INN_COST := 10
+## The town's waystone by the north gate [G]: once the party has prayed at the
+## Gates' waystone, it carries them straight back down (script 21(m), return routes).
+const WAYSTONE := Vector3(5.5, 0, -19.0)
 
 ## id: [sprite sheet, name, position, persona for AI dialogue]
 const PEOPLE := {
@@ -94,9 +97,10 @@ func _build_world() -> void:
 	_chapel(Vector3(16, 0, -5))
 	_well(Vector3(0, 0, -2))
 	_stall(Vector3(-2, 0, -15.5))
+	_waystone()
 	_walls()
 	# Lamp posts and torches.
-	for p: Vector3 in [Vector3(-5, 0, 4), Vector3(5, 0, 4), Vector3(-5, 0, -9), Vector3(5, 0, -9), Vector3(-2.5, 0, -22), Vector3(2.5, 0, -22)]:
+	for p: Vector3 in [Vector3(-5, 0, 4), Vector3(5, 0, 4), Vector3(-5, 0, -9), Vector3(5, 0, -9), Vector3(-2.5, 0, -22), Vector3(2.5, 0, -23)]:
 		_lamp_post(p)
 	_greenery()
 
@@ -290,6 +294,48 @@ func _well(pos: Vector3) -> void:
 	EnvBuilder.solid(root, Vector3(2.6, 2, 2.6), Vector3(0, 1, 0))
 
 
+func _waystone() -> void:
+	var body := StaticBody3D.new()
+	body.position = WAYSTONE
+	body.add_to_group("waystone")
+	add_child(body)
+	EnvBuilder.box(body, Vector3(1.4, 0.35, 1.4), Vector3(0, 0.17, 0), "ashlar")
+	var stone := EnvBuilder.cylinder(body, 0.3, 0.52, 1.9, Vector3(0, 1.3, 0), "waystone", 6)
+	stone.rotation.y = 0.5
+	var shape := CollisionShape3D.new()
+	var cs := CylinderShape3D.new()
+	cs.radius = 0.6
+	cs.height = 2.0
+	shape.shape = cs
+	shape.position.y = 1.0
+	body.add_child(shape)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.65, 0.8, 1.0)
+	light.light_energy = 1.2
+	light.omni_range = 5.0
+	light.position.y = 2.3
+	body.add_child(light)
+
+
+func _near_waystone() -> bool:
+	return leader.position.distance_to(WAYSTONE) < 2.6
+
+
+## Down the return route to the Gates' waystone, once it has been found.
+func waystone_travel() -> void:
+	_busy = true
+	if not GameState.flags.get("waystone_seen", false):
+		await GameState.say([["", "A pilgrim's waystone, its top worn smooth by hands. The road it marks runs north, to the crater."]])
+		_busy = false
+		return
+	var pick := await GameState.choose("Take the return route down to the Gates' waystone?", ["Descend", "Not now"])
+	if pick == 0:
+		GameState.leader_pos = GameState.WAYSTONE_POS + Vector3(0, 0, 2.5)
+		GameState.go_to("gates")
+		return
+	_busy = false
+
+
 func _stall(pos: Vector3) -> void:
 	var root := Node3D.new()
 	root.position = pos
@@ -430,6 +476,8 @@ func _nearest_person() -> String:
 func _update_prompt() -> void:
 	var near := "" if _busy or not GameState.can_interact() else _nearest_person()
 	_prompt.text = "" if near == "" else "%s  Talk to %s" % [GameState.btn("interact"), people[near].display_name]
+	if near == "" and not _busy and GameState.can_interact() and _near_waystone():
+		_prompt.text = "%s  %s" % [GameState.btn("interact"), "Descend to the Gates" if GameState.flags.get("waystone_seen", false) else "Read the waystone"]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -443,6 +491,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if near != "":
 			get_viewport().set_input_as_handled()
 			talk(near)
+		elif _near_waystone():
+			get_viewport().set_input_as_handled()
+			waystone_travel()
 
 
 # --- conversations --------------------------------------------------------------------
@@ -535,6 +586,8 @@ func _bram_talk() -> void:
 	await _say("bram", _bram_lines())
 	if GameState.quest_active("lost_ewe", 1):
 		GameState.quest_complete("lost_ewe")
+		# Going after the one (Luke 15:4) [S] sows toward the Way.
+		GameState.change_harvest(3)
 		GameState.denarii += 60
 		GameState.add_item("olive_token")
 		await GameState.say([
@@ -608,6 +661,7 @@ func _inn_talk() -> void:
 	if not GameState.flags.get("fellowship_inn", false):
 		GameState.flags["fellowship_inn"] = true
 		GameState.change_resolve(5)
+		GameState.change_affection("rhys", "ilka", 3)
 		await GameState.say_banter("fellowship_inn", "Late at night by the inn's fire, over Hosea's free soup, the evening before they go down into the crater.", [
 			["", "That night, by the inn's fire."],
 			["Ilka", "You eat like a soldier. Elbows out, guarding the bowl."],
@@ -616,6 +670,8 @@ func _inn_talk() -> void:
 			["Rhys", "...I'm starting to notice that."],
 			["", "Fellowship  ·  Rhys and Ilka grow closer. Resolve +5."],
 		])
+	elif _recruit_scene() != "":
+		await _play_recruit_scene(_recruit_scene())
 	else:
 		await GameState.say([["", "The party rests. HP and Vigor restored."]])
 	var save := await GameState.choose("Record your journey?", ["Save", "Not now"])
@@ -623,6 +679,58 @@ func _inn_talk() -> void:
 		GameState.save_game()
 		Sfx.play("bell")
 		await GameState.say([["", "Your journey has been recorded."]])
+
+
+## Fellowship at the inn for the slice's recruits [G] (script/side/37-slice-recruits.md).
+## Each plays once, on a later rest, while that recruit is in the party.
+## Order matters: Pell's comes first if both are waiting.
+const RECRUIT_SCENES := {
+	"fellowship_pell_1": {
+		"member": "pell", "with": "rhys",
+		"situation": "Late at night by the inn's fire in Bethabara. Pell, twelve, can't sit still and pesters Rhys, her toy soldier, while Ilka, her big sister in all but blood, eats.",
+		"lines": [
+			["", "That night, Pell can't sit still by the fire."],
+			["Pell", "Rhys. Rhys. Do Concord soldiers sleep in their boots? Is that a rule? Who checks?"],
+			["Rhys", "Nobody checks. You just learn to."],
+			["Pell", "Ilka, he sleeps in his boots. Like a tin soldier in a box. Wind him up and he marches."],
+			["Ilka", "Leave him be, Pell. Eat your soup."],
+			["Pell", "I'm going to make him a key. For his back. A big brass clinkwhistle key."],
+			["Rhys", "...Can it be a small one?"],
+			["", "Fellowship  ·  Pell and Rhys grow closer."],
+		],
+	},
+	"fellowship_tamsin_1": {
+		"member": "tamsin", "with": "rhys",
+		"situation": "Late at night by the inn's fire in Bethabara. Tamsin, a huntress who lost her village of Reedwater, sits with her back to the wall and does not trust Rhys's Concord coat.",
+		"lines": [
+			["", "That night, Tamsin sits with her back to the wall, where she can see the door."],
+			["Rhys", "You can sit nearer the fire. Nobody here bites."],
+			["Tamsin", "You wear their coat. I've watched a fox walk like a dog before. It still takes the hens."],
+			["Rhys", "Fair. Watch me, then. See which way I run."],
+			["Tamsin", "...I will."],
+			["Ilka", "She watched you all through supper, Rhys. That's how she says thank you."],
+			["Tamsin", "It isn't. ...Pass the bread."],
+			["", "Fellowship  ·  Tamsin and Rhys grow closer."],
+		],
+	},
+}
+
+
+## The first recruit scene not yet seen whose recruit is in the party, or "".
+func _recruit_scene() -> String:
+	for flag: String in RECRUIT_SCENES:
+		var sc: Dictionary = RECRUIT_SCENES[flag]
+		var member: String = sc["member"]
+		if GameState.party.has(member) and not GameState.flags.get(flag, false):
+			return flag
+	return ""
+
+
+func _play_recruit_scene(flag: String) -> void:
+	var sc: Dictionary = RECRUIT_SCENES[flag]
+	GameState.flags[flag] = true
+	GameState.change_affection(sc["member"], sc["with"], 3)
+	await GameState.say_banter(flag, sc["situation"], sc["lines"])
 
 
 func _reunion() -> void:
@@ -713,6 +821,7 @@ func _minimap_markers() -> Array:
 		var col := UiTheme.GOLD if quest else (Color(0.62, 0.42, 0.85) if id == "lydia" else UiTheme.PARCHMENT)
 		out.append([n.global_position, col, "star" if quest else "dot"])
 	out.append([Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"])
+	out.append([WAYSTONE, Color(0.65, 0.8, 1.0), "dot"])
 	return out
 
 

@@ -4,13 +4,13 @@ This folder is the complete script of the game: every story scene, its dialogue
 and its stage directions, from the Prelude to the last ending card. It is written
 to be read on GitHub, one chapter per file, in story order.
 
-The script follows the story bible (`docs/story-bible.md`) and the content scope
-(`docs/content-scope.md`). Where the script settles something the bible leaves
+The script follows the story bible (`docs/design/story-bible.md`) and the content scope
+(`docs/design/content-scope.md`). Where the script settles something the bible leaves
 open, the choice is listed in [Continuity notes](continuity.md).
 
 ## How to read it
 
-The layout is the one Star Ocean: The Second Story's script used, adapted for
+The layout is the classic PS1-era JRPG script format, adapted for
 Markdown: numbered chapters by place and visit, lettered sub-scenes by area,
 conditions in braces, numbered choices with their effects written right next to
 them, and a repeatable one-liner after each conversation.
@@ -25,7 +25,7 @@ them, and a repeatable one-liner after each conversation.
 | `> **CHOICE**` and a numbered list | The player picks. Each option lists what it changes: `→ Ilka Affection +3`, `→ Harvest −5`, `→ Resolve +5 (party)` |
 | `1a.` `1b.` | Follow-up choices under option 1 |
 | `(Post-conversation)` | What the character says if you talk to them again |
-| `PARTY SPLIT` / `PARTY REGROUP` | Start and end of a Fellowship scene (Private Action) |
+| `PARTY SPLIT` / `PARTY REGROUP` | Start and end of a Fellowship scene |
 | `[CARD]` | A full-screen caption card |
 | `[BATTLE]` | A fight starts. The line names the fight. |
 | `[CODEX]` | A codex entry unlocks |
@@ -90,11 +90,12 @@ blocks.
 | 29 | [The Gathering Field](act4/29-the-gathering-field.md) | IV | Megiddo's Edge, the Field |
 | 30 | [Endings](endings/30-endings.md) | Endings | Every ending, rescue tier, companion card |
 | 31 | [The Babylon Path](branches/31-the-babylon-path.md) | II to IV | The evil branch and the eleventh hour |
-| 32 | [Fellowship Scenes](fellowship/32-fellowship.md) | All | Private Actions by region |
+| 32 | [Fellowship Scenes](fellowship/32-fellowship.md) | All | Fellowship scenes by region |
 | 33 | [Secret Fellowship Scenes](fellowship/33-secret-fellowship.md) | All | The seven hidden scenes |
 | 34 | [Naioth](side/34-naioth.md) | Optional | The tutorial school |
 | 35 | [Side Stories](side/35-side-stories.md) | All | Hand-written side quests |
 | 36 | [More Side Stories](side/36-more-side-stories.md) | All | The harvest towns, Ebenhold's walls, Vesper, the Valley of Dry Bones, Adullam |
+| 37 | [Slice Recruits](side/37-slice-recruits.md) | Slice only (Act III debug-start) | Pell's Junk Run and Tamsin's Trail, the build's way in for Pell (Chapter 04 in the full game) and Tamsin (Chapter 12), and their inn Fellowship scenes |
 
 ## Checking the script
 

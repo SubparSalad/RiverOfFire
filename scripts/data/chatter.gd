@@ -1,6 +1,6 @@
 extends RefCounted
 ## Chatter: short lines the party trade while walking, and townsfolk who
-## talk as you pass, shown in bubbles over their heads (SO2's field banter).
+## talk as you pass, shown in bubbles over their heads (classic JRPG field banter).
 ## All lines are [G], written in each speaker's voice from the story bible's
 ## cast table. Scripture quoted here is KJV with the reference beside it.
 ##

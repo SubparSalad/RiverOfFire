@@ -6,39 +6,57 @@ the request and update this file in the same change.
 
 ## What the game is
 
-**Requiem: The Ten Kings** is a real-time action JRPG in the Star Ocean: The
-Second Story tradition. Hand-pixeled sprites move through lit 3D scenes, the
+**Requiem: The Ten Kings** is a real-time action JRPG in the classic PS1-era
+tradition. Hand-pixeled sprites move through lit 3D scenes, the
 party fights together in real time, and the descent runs through seven realms
 of hell named in scripture. Built with **Godot 4.7.2** (standard build, not
 .NET, Forward+), shipping on **Linux and Windows (Steam)**, with full
 **controller and Steam Deck** support.
 
 The look: the prologue is a **green, sunlit, living world**, and the art gets
-darker with every step toward hell. Below ground it is Diablo-dark gothic
-(warm, scarce light sources in low-lit stone), never a copy of any Diablo
+darker with every step toward hell. Below ground it is dark gothic (warm,
+scarce light sources in low-lit stone), never a copy of any other game's
 asset.
+
+## Repository layout
+
+```
+project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
+scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
+docs/design/     design documents, the source of truth (below)
+docs/guides/     player guides, one page per topic, plus crafting/
+script/          the full game script, one Markdown file per chapter
+tools/           lint_script.py
+.github/         CI workflows, issue and pull request templates
+README.md, CHANGELOG.md, CONTRIBUTING.md, CLAUDE.md
+```
+
+`docs/`, `script/` and `tools/` each hold a `.gdignore`, so Godot does not
+scan them. Moving a file means fixing every relative link to it; the README,
+the guides and the script link to each other.
 
 ## Design documents (source of truth)
 
 | File | What it decides |
 |---|---|
-| `docs/story-bible.md` | Premise, tone pillars, cosmology, the seven realms, the ten kings, the cast, Fellowship, Harvest, Discernment, the Swallowed |
-| `docs/combat-spec.md` | Battle rules: buttons, Stand Firm, Ward and Break, Arts, Prayer and Gifts, AI tactics, bosses, the build order |
-| `docs/style-guide.md` | Master palette, lighting per realm, sprite and UI rules, audio |
-| `docs/content-scope.md` | Full-game size: regions, towns, dungeons, cast, hours |
-| `docs/tuning.md` | Combat numbers (regen, cooldowns, boss timings) and the games they were compared with |
+| `docs/design/story-bible.md` | Premise, tone pillars, cosmology, the seven realms, the ten kings, the cast, Fellowship, Harvest, Discernment, the Swallowed |
+| `docs/design/combat-spec.md` | Battle rules: buttons, Stand Firm, Ward and Break, Arts, Prayer and Gifts, AI tactics, bosses, the build order |
+| `docs/design/style-guide.md` | Master palette, lighting per realm, sprite and UI rules, audio |
+| `docs/design/content-scope.md` | Full-game size: regions, towns, dungeons, cast, hours |
+| `docs/design/tuning.md` | Combat numbers (regen, cooldowns, boss timings) and the games they were compared with |
 
-These are copies of the Claude Docs the owner edits. The live versions are:
+They live in `docs/design/` and are copies of the Claude Docs the owner edits. The live versions are:
 story bible https://claude.ai/artifact/DvBSKADvhJfaj3EY1nUtAS, combat spec
 https://claude.ai/artifact/1ke6s9YQDsExcjFePYm7Qb, style guide
 https://claude.ai/artifact/LWyvRTp2xznZtExPEf9nna, content scope
 https://claude.ai/artifact/FeACwZNzm9DzbZNZ5fiaTe. If you can read the live
-doc and it has changed, refresh the copy in `docs/` in the same PR.
+doc and it has changed, refresh the copy in `docs/design/` in the same PR, and
+replace any other game's name in it with neutral wording (rule 7) as you copy.
 
 ## The game script
 
-`script/` holds the whole game script, one Markdown file per chapter, in the
-Star Ocean 2 script format (see `script/README.md` for the format key, the
+`script/` holds the whole game script, one Markdown file per chapter, in a
+classic JRPG script format (see `script/README.md` for the format key, the
 LEAD/CO-LEAD convention and the [S]/[T]/[G] tags). It follows the story bible
 and the content scope. Rules when touching dialogue:
 
@@ -73,8 +91,14 @@ and the content scope. Rules when touching dialogue:
 6. **Never commit API keys or secrets.** The optional AI dialogue reads the
    key from Options (saved to `user://settings.cfg`, outside the repo) or from
    `ANTHROPIC_API_KEY`. A Steam build must go through a proxy, not player keys.
-7. **Original work only.** Borrow Star Ocean's structure and Diablo's mood,
-   never their names, characters, art, music, UI frames or fonts.
+7. **Original work only, and no other game named.** Borrow the structure of
+   classic PS1-era action JRPGs and the mood of gothic action RPGs, never
+   another game's names, characters, art, music, UI frames or fonts. Do not
+   name other games, their studios or their trademarked terms anywhere in the
+   repository (docs, guides, script, code comments, file names). Describe the
+   design intent instead: "classic action JRPG", "gothic action RPG", "modern
+   remaster of the genre". Hardware and platform names (PS1-era, Xbox and
+   PlayStation button glyphs, Steam Deck) are fine.
 8. **Art is procedural for now** (no external asset hosts are reachable from
    the build machines). Sprites are painted in `scripts/visual/pixel_art.gd`,
    materials in `shaders/` and `scripts/visual/env_builder.gd`. Real sprite
@@ -87,6 +111,8 @@ and the content scope. Rules when touching dialogue:
 - **Standing rule from the owner: once a build passes all its CI checks, merge
   it into `main`.** `main` must always open and run in Godot.
 - Commit messages end with the attribution lines the session gives you.
+- When a change is visible to players, add a line under **Unreleased** in
+  `CHANGELOG.md` and update the guide in `docs/guides/` that covers it.
 
 ## Running and testing
 
@@ -95,6 +121,7 @@ godot --path .                                   # play (title screen)
 godot --headless --path . --import               # first import
 godot --headless --path . res://tests/smoke.tscn # smoke test, exits 1 on any failed check
 godot --path . res://tests/screenshots.tscn -- --out=/tmp/shots --prefix=hd
+godot --path . -- --debug                         # play with the debug room in the camp menu
 ```
 
 CI (`.github/workflows/build.yml`) runs on every push: import, smoke test (it
@@ -128,7 +155,8 @@ scripts/data/        gear, quests, encounters, chatter lines (data only)
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
-docs/                design documents
+docs/design/         design documents
+docs/guides/         player guides
 script/              the full game script, one file per chapter
 tools/               lint_script.py (script checks)
 tests/               smoke test, screenshot renderer
@@ -136,9 +164,16 @@ tests/               smoke test, screenshot renderer
 
 ## Known gaps against the docs
 
-- The code palette is 64 colours (10 ramps x 6 + 4). The style guide now
-  specifies 50 colours (10 ramps x 5, including Life and Sky). Migrate
-  `PALETTE_HEX` in `pixel_art.gd` and the palette test together.
-- UI frames are stone and bronze; the style guide asks for parchment panels in
-  wrought-iron frames with gold leaf only on the selection.
-- Party sprites do not yet get a palette swap per act.
+- UI frames (`scripts/ui/ui_theme.gd`) follow the style guide: Ash 1 panels
+  at 90 percent with a Bronze 3 inked border and olive corners in riveted
+  wrought iron, gold leaf only on focus and pressed, a "parchment" frame with
+  INK text for reading surfaces. Still missing: the small flame cursor on the
+  selection, and the Garamond body and Uncial display fonts (Liberation Serif
+  stands in).
+- The per-act party palette swap exists (`PixelArt.sheet_for_act(id, act)`,
+  data in `PixelArt.ACT_SWAPS`), but no scene uses it yet; party sprites
+  still show their base colours in every act.
+- The player guides in `docs/guides/` were written against the 0.4.0 slice.
+  Later features (random encounters, gear and ammo, crafting, the quest log,
+  recruits, portraits, the minimap, field chatter, the dialogue log) are not
+  yet described there, and the crafting guide still calls crafting planned.
