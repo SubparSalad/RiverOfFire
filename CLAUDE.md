@@ -23,7 +23,7 @@ asset.
 ```
 project.godot, export_presets.cfg, icon.svg   Godot project (stays at the root)
 scenes/ scripts/ shaders/ assets/ tests/      game source and its tests (res:// paths)
-data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, endings)
+data/            content as Godot resource files (items, gear, recipes, skills, specialties, quests, enemies, areas, party, chatter, Fellowship, bosses, townsfolk, shops, regions, dressings, places, town layouts, endings, waystones)
 docs/design/     design documents, the source of truth (below)
 docs/guides/     player guides, one page per topic, plus crafting/
 script/          the full game script, one Markdown file per chapter
@@ -172,6 +172,7 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/endings/` | `scripts/data/res/ending_data.gd` | `Endings.ENDINGS` (the ten named lead endings: path, lead, Harvest and rescue ranges, flags required and forbidden, no companion Marked, summary, KJV card, last image; `Endings.pick()` takes the first match by `priority`) |
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 | `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
+| `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's, walls, gates, lamps, trees, grass, exits; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
 `quests.gd`, `encounters.gd`, `chatter.gd` and `enemy_fighter.gd`), so code
@@ -179,7 +180,7 @@ reads them as before. Files point at each other by id; the smoke test's
 `[content links]` checks every link (formation enemies, drops, starting gear,
 gifts, chatter speakers, Fellowship pairs, specialty skills, recipe
 specialties, region areas, dressings and passes, and each place's region,
-area, quest, shop, townsfolk and Fellowship place), so a broken id fails CI
+area, quest, shop, townsfolk, Fellowship place and layout, and each town layout's place, keepers, kinds and exits), so a broken id fails CI
 instead of a fight. Dialogue that depends on story flags (town talk, barks, the
 Swallowed) stays in code for now; a line moved into `data/` keeps its place
 in `script/continuity.md`.
@@ -190,7 +191,7 @@ in `script/continuity.md`.
 scenes/              main (title), town, world_map, field (the Gates), battle
 scripts/autoload/    GameState (party, items, flow, saves, dialogue), InputSetup,
                      Graphics (presets), Sfx, AIDialogue (optional Claude lines)
-scripts/town/        Bethabara and its NPCs
+scripts/town/        Bethabara (built from its data/town_layouts/ file) and its NPCs
 scripts/world/       world map host (world_map.gd), the shared height field and
                      passes (world_terrain.gd), the region streamer
                      (world_streamer.gd), the region base (region.gd) and one
@@ -207,8 +208,8 @@ scripts/data/        content loader, resource scripts (res/), gear, quests, enco
 data/                items, gear, ammo, materials, recipes, skills, specialties, quests, enemies,
                      encounter areas, party members, chatter, Fellowship scenes,
                      the Porter's numbers, townsfolk, shops, world map regions
-                     and their dressings, towns and dungeons, endings and rescue
-                     tiers, waystones as .tres files
+                     and their dressings, towns and dungeons, town layouts,
+                     endings and rescue tiers, waystones as .tres files
 scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
@@ -252,8 +253,11 @@ tests/               smoke test, screenshot renderer
   itself back in `more` until done. The streamer's `stats` keep the slowest
   step's name. Towns and dungeons are `data/places/` files: the world map
   enters the ones in open regions, and `town.gd` and `field.gd` read their
-  townsfolk, shop, inn, Fellowship, area and chatter from them. Their layouts
-  are still built in those scripts.
+  townsfolk, shop, inn, Fellowship, area and chatter from them. Bethabara's
+  layout now comes from `data/town_layouts/` (`town.gd`'s `_build_world()`
+  builds any town from its file; `EXIT_Z` and `WAYSTONE` stay constants that
+  the smoke test checks against it); the Gates' field is still built in
+  `field.gd`.
 - Endings are data (`data/endings/`, `data/ending_tiers/`, read by
   `scripts/data/endings.gd`), and `GameState.ending_state()` gives
   `Endings.pick()` the run: no ending plays yet. The debug room names the
