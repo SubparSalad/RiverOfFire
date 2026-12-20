@@ -1,6 +1,28 @@
-# Crafting: Bezalel's Craft 🗺️
+# Crafting: Bezalel's Craft
 
-> Crafting is **planned**; it is not in the current build (0.4.0). This guide follows the [story bible](../../design/story-bible.md#skills-specialties-and-arts) and the [content scope](../../design/content-scope.md#skills-specialties-and-recipes), and will be updated with real numbers as each craft is built.
+> **A first slice of crafting is playable ✅** in the current main build (0.4.0 plus the Unreleased changes): the camp menu's **Craft** page, nine recipes, and the materials enemies drop. The skills, specialties, talents, tools and masterworks below are still **planned 🗺️**. This guide follows the [story bible](../../design/story-bible.md#skills-specialties-and-arts) and the [content scope](../../design/content-scope.md#skills-specialties-and-recipes), and will be updated with real numbers as each craft is built.
+
+## What you can craft now ✅
+
+Open the camp menu (Start / Tab) and choose **Craft**. It works anywhere the camp menu opens: town, the world map and the Gates. Each line shows the craft, what it makes and what it needs; pick a recipe you can afford and the materials are spent and the product goes to your pack. Recipes you cannot afford are greyed out. There are no skills to train, no tools and no chance of failure yet: the **craft name** on each line is the specialty the recipe will belong to in the full game.
+
+| Recipe | Craft | Makes | Needs |
+|---|---|---|---|
+| Flint Stones | [Smithing](smithing.md) | 20 Flint Stones (Ilka) | 2 Flint |
+| Iron Shot | [Smithing](smithing.md) | 20 Iron Shot (Ilka) | 2 Iron Scrap |
+| Barbed Arrows | [Smithing](smithing.md) | 20 Barbed Arrows (Tamsin) | 1 Reed Bundle, 1 Iron Scrap |
+| Bronze Helm | [Smithing](smithing.md) | 1 Bronze Helm (Fine) | 4 Iron Scrap, 1 Locust Wing |
+| Almond Rod | [Smithing](smithing.md) | 1 Almond Rod (Masterwork, Ilka) | 2 Ashen Cloth, 2 Locust Wing, 2 Iron Scrap |
+| Fire Arrows | [Weaving](weaving.md) | 20 Fire Arrows (Tamsin) | 1 Reed Bundle, 1 Lamp Oil |
+| Leather Girdle | [Weaving](weaving.md) | 1 Leather Girdle (Fine) | 3 Jackal Hide |
+| Pilgrim Boots | [Weaving](weaving.md) | 1 Pilgrim Boots (Fine) | 2 Jackal Hide, 1 Iron Scrap |
+| Powder Kegs | [Engineering](engineering.md) | 10 Powder Kegs (Pell) | 1 Iron Scrap, 1 Lamp Oil |
+
+Materials (Iron Scrap, Jackal Hide, Reed Bundle, Flint, Locust Wing, Ashen Cloth) drop from enemies; see [Items and equipment](../items.md#loot-and-drops-) for which enemy drops what. Lamp Oil is bought at Lydia's stall. The finished gear and ammunition are described in [Items](../items.md#gear-).
+
+**Not yet:** cooking, compounding, writing, engraving, music, husbandry and fishing have no recipes in the build, and the Sabbath rule below is not enforced.
+
+## The planned system 🗺️
 
 Item creation is named for **Bezalel**, the craftsman God filled "with skill, with intelligence, with knowledge, and with all craftsmanship" (Exod 31:1–5) **[S]**. It follows the genre's classic three layers.
 

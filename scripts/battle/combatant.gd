@@ -77,10 +77,10 @@ func _ready() -> void:
 	collision_mask = 1
 
 
-func make_sprite(sheet_id: String, pixel_size: float = 0.045, shadow: float = 0.45) -> void:
+func make_sprite(sheet_id: String, pixel_size: float = 0.045, shadow: float = 0.45, act: int = 0) -> void:
 	sprite = SpriteRig.new()
 	add_child(sprite)
-	sprite.setup(PixelArt.sheet(sheet_id), pixel_size, shadow)
+	sprite.setup(PixelArt.sheet_for_act(sheet_id, act), pixel_size, shadow)
 
 
 func set_state(s: String) -> void:

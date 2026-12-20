@@ -87,6 +87,12 @@ static func _shadow_material() -> StandardMaterial3D:
 
 
 ## Float the sprite above its shadow (drones, spirits).
+
+## Swap the colour sheet in place (same frames and normals): the per-act
+## party palette uses this so a walker can change look without a rebuild.
+func set_albedo(sheet: Dictionary) -> void:
+	material.set_shader_parameter("albedo_tex", sheet["albedo"])
+
 func set_hover(amount: float) -> void:
 	_hover = amount
 

@@ -102,6 +102,13 @@ func _ready() -> void:
 	town._place_camera(true)
 	await _settle(1.0)
 	await _shot("town_waystone")
+	# The same spot after the first descent: the party wears Act III (scorched,
+	# no Life or Sky), against town_waystone's Act II road dust.
+	GameState.flags["descended"] = true
+	get_tree().call_group("party_walker", "refresh_look")
+	await _settle(0.3)
+	await _shot("town_party_scorched")
+	GameState.flags.erase("descended")
 	town.queue_free()
 	await get_tree().process_frame
 

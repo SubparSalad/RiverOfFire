@@ -49,6 +49,7 @@ var _last_pos := Vector3.INF
 
 func _ready() -> void:
 	GameState.location = "gates"
+	GameState.flags["descended"] = true
 	_rng.seed = 7
 	GameState.quest_complete("expedition")
 	if not GameState.boss_defeated:

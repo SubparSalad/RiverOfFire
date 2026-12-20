@@ -1,6 +1,6 @@
-# Weaving 🗺️
+# Weaving ✅ 🗺️
 
-> ✅ playable · 🗺️ planned. Crafting is not in the current build (0.4.0); everything on this page is from the design documents and may change.
+> ✅ playable · 🗺️ planned. A few recipes of this craft are playable in the current main build (0.4.0 plus the Unreleased changes), through the camp menu's **Craft** page. They need no skills yet. Everything else on this page is from the design documents and may change.
 
 Cloth, light armour and camp gear.
 
@@ -12,7 +12,17 @@ Cloth, light armour and camp gear.
 | **Recipes** | About 25 |
 | **Used for** | Light armour and the Coat of Many Colors. |
 
-## Recipes named in the design
+## Recipes in the build ✅
+
+Materials drop from enemies (see [Items](../items.md#loot-and-drops-)); Lamp Oil is sold at Lydia's stall. No skills are needed yet.
+
+| Recipe | Makes | Needs |
+|---|---|---|
+| Fire Arrows | 20 Fire Arrows for Tamsin (burn for 3 s) | 1 Reed Bundle, 1 Lamp Oil |
+| Leather Girdle | A Fine belt (Defense +3, HP +20) | 3 Jackal Hide |
+| Pilgrim Boots | Fine shoes (Defense +2, Speed +0.3) | 2 Jackal Hide, 1 Iron Scrap |
+
+## Recipes named in the design 🗺️
 
 | Recipe | Effect | Basis |
 |---|---|---|

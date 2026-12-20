@@ -1,10 +1,34 @@
-# Harvest and endings 🗺️ ⚠️
+# Harvest and endings ⚠️
 
-> **Spoilers for the whole game.** None of this is in the current build (0.4.0). It follows the [story bible](../design/story-bible.md#branching-and-endings).
+> **Spoilers for the whole game.** The endings below are 🗺️ planned and not in the current build. The first section, [Harvest in the slice](#harvest-in-the-slice-), describes the bookkeeping that is already playable ✅. The rest follows the [story bible](../design/story-bible.md#branching-and-endings).
 
 The outcome of the war never changes: **the Rider wins in every ending**, because scripture says so (Rev 19:11–21). What you change is what happens to the people: who was brought out, who stood firm, and who ends up beside whom. Across both leads there are **10 named endings** and **more than 120 combinations**.
 
-## Harvest: the good and evil system
+## Harvest in the slice ✅
+
+The slice already keeps Harvest and affection in the background and saves them, but nothing in it reads them yet: no scene, ending or menu shows them. They exist so that a long playthrough is already recording how you played.
+
+**Harvest.** One hidden number for the party, from **−100 to +100**, starting at **0**. It is never shown outside the debug room. In the slice only two things move it, both toward the Way:
+
+| Act | Harvest |
+|---|---|
+| Return the lost ewe to Bram (Luke 15:4 **[S]**: leave the ninety-nine and go after the one) | **+3** |
+| Spare a Marked enemy that yields in battle (Matt 5:7 **[S]**) | **+2** each (and Resolve +1) |
+
+Nothing in the slice lowers it.
+
+**Affection.** One number from **0 to 100** for each pair of party members, saved in the game. Rhys and Ilka start at **20**. A companion who joins starts at **10** with everyone already in the party. What raises it:
+
+| Act | Affection |
+|---|---|
+| The first night's Fellowship scene at Hosea's inn | Rhys and Ilka **+3** (and Resolve +5) |
+| A recruit's inn scene (Pell, then Tamsin; see [Characters](characters.md#pell-and-tamsin-in-the-slice-)) | That recruit and Rhys **+3** |
+
+Affection is also used to choose who speaks first at a big choice (the member closest to the lead), which the full game builds on.
+
+**Resolve.** A separate number from 0 to 100, starting at 60; the bulkhead scene shows it. Praying at a waystone (+10), the first inn night (+5), and sparing a foe (+1) raise it; losing a battle costs 10. The bulkhead in the Gates needs 50.
+
+## Harvest: the good and evil system 🗺️
 
 *"Whatever one sows, that will he also reap"* (Gal 6:7) **[S]**.
 

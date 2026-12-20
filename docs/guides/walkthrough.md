@@ -6,7 +6,7 @@ Part 1 is a complete route through the playable slice. Part 2 outlines the full 
 
 ## Part 1: The vertical slice ✅
 
-Expected time: 30 to 45 minutes. Party: **Rhys Kade** (level 12, Concord phase-blade) and **Ilka Venn** (level 12, staff and sling). You start with 120 denarii, 4 Barley Loaves, 1 Balm of Gilead, 2 Lamp Oil and 1 Myrrh. Resolve starts at 60.
+Expected time: 30 to 45 minutes. Party: **Rhys Kade** (level 12, Concord phase-blade) and **Ilka Venn** (level 12, staff and sling). **Pell** and **Tamsin** can join along the way (steps 1, 2 and 5). You start with 120 denarii, 4 Barley Loaves, 1 Balm of Gilead, 2 Lamp Oil and 1 Myrrh. Resolve starts at 60.
 
 ### 1. Bethabara, the evening before
 
@@ -22,6 +22,9 @@ Talk to everyone. Nobody is required, but each one helps:
 | **Bram** | Near the square | A nine-year-old whose mother **Hannah** (red shawl) was swallowed. Ilka promises to find her |
 | **Joss** | Near the inn | A Concord deserter. **Read this one:** he explains that the Porter's light is a projector (Discernment exposes it) and that stepping back at a red flash makes the hit miss (Stand Firm) |
 | **Ezra** | North street, kneeling | Kneels toward the seraph light. His lines change after the boss |
+| **Pell** | In town; the minimap marks her with a gold star | A twelve-year-old scavenger who wants **3 Iron Scrap** from Concord machines. Starts the quest **Pell's Junk Run** (see below) |
+
+**Two quests start here.** Talk to Bram: a ewe named Dulcie has strayed (**The Lost Ewe**). Talk to Pell: she wants three Iron Scrap (**Pell's Junk Run**). Both are Optional quests; follow them in the camp menu's **Quests** page. Neither blocks the story.
 
 **Shopping at Lydia's.** You have 120 denarii.
 
@@ -32,22 +35,31 @@ Talk to everyone. Nobody is required, but each one helps:
 | Lamp Oil | 25 | Restores 40 Vigor or Battery |
 | Myrrh | 90 | Revives a fallen ally at half HP |
 
-Recommended: one more **Balm of Gilead** (40) and two **Barley Loaves** (24). Keep about 10 denarii for the inn on the way home, or spend it all: Hosea gives you the bed free if you are short.
+Lydia sells only the four consumables. Gear comes from drops and crafting (see [Items](items.md#gear-)). Recommended: one more **Balm of Gilead** (40) and two **Barley Loaves** (24). Keep about 10 denarii for the inn on the way home, or spend it all: Hosea gives you the bed free if you are short.
 
 **Rest at Hosea's inn** (10 denarii) before you leave. The first night plays a **Fellowship scene** between Rhys and Ilka by the fire, which gives **Resolve +5**. Then **save** from the camp menu.
 
 Leave by the **north gate**.
 
+The **north gate** also holds a **waystone**. Before you have prayed at the waystone in the Gates it only describes the road; afterwards it carries you straight down (see the return route below).
+
 ### 2. The Dry River
 
-The world map. Bethabara sits on its plateau to the south west; **Harrowmere Crater** lies up the river. A band of warders (an unclean spirit and a rig drone) roams the riverbed: you can avoid them or fight them for experience. Once beaten, they stay gone. Walk into the crater's ring and press A to descend.
+The world map. Bethabara sits on its plateau to the south west; **Harrowmere Crater** lies up the river. Fights here are **random encounters**: they begin as you walk, and more often off the roads (see [Random encounters](bestiary.md#random-encounters-)). The ground around Bethabara is safe. Near the crater the dark has broken through and the enemy groups get tougher: pit locusts and Marked inquisitors appear.
+
+Things to do on the way:
+
+- **The Lost Ewe.** With the quest active, a ewe is caught in a thornbush by the stream. Pick her up, then carry her home to Bram in Bethabara for **60 denarii** and an **Olive-Leaf Token** (a charm, Max HP +40). Going after the one raises **Harvest** by 3 (see [Harvest and endings](endings.md#harvest-in-the-slice-)).
+- **Pell's Junk Run.** Collect 3 Iron Scrap (rig drones drop it about a third of the time, warders about half) and bring it to Pell. She builds a bomb on the spot and **joins the party**.
+- **Uniques** are named foes that appear only when you do something unusual. See [Side content](side-content.md#the-four-uniques-).
+- Walk into the crater's ring and press A to descend.
 
 ### 3. I. The Gates of Hades
 
 A hall cut by no human hands, molten rock along both sides, firelight on bronze at the far end.
 
-1. **Enemy groups** wander in plain sight. Touching one starts a battle. Three groups guard the hall: two rig drones near the entrance, three unclean spirits further in, and a drone, spirit and drone group before the gates. Each one fought is experience for the boss. Defeated groups stay defeated.
-2. **The waystone** (left of the path, near the start). Press A to pray: full HP and Vigor, **Resolve +10**, **Prayer +40**. The first time, the party finds **TOBIN V.** freshly scratched into the stone. You can pray as often as you like, and Prayer carries into your next battle, so pray right before the boss.
+1. **Random encounters.** The hall has no visible enemies. Fights begin as you walk, at the highest rate in the game, in drones, spirits, inquisitors, locusts and the odd Veteran or Leader (see [Random encounters](bestiary.md#random-encounters-)). The waystone camp, the entrance and the ground right before the gates are safe. Each fight is experience for the boss and a chance at loot.
+2. **The waystone** (left of the path, near the start). Press A to pray: full HP and Vigor, **Resolve +10**, **Prayer +40**. The first time, the party finds **TOBIN V.** freshly scratched into the stone. You can pray as often as you like, and Prayer carries into your next battle, so pray right before the boss. The first prayer also unlocks the **waystone in Bethabara** as a way back down.
 3. **The Concord bulkhead.** It opens only to a Resolve check of **50 or more**. You start at 60, so it opens unless you have lost battles (each defeat costs Resolve 10). If it holds, pray at the waystone and try again.
 4. **The gates and the Porter.** Walk up to the gates. A seraph unfolds out of the light and offers to carry the swallowed back up if you kneel. Ilka and Rhys refuse, and the fight begins.
 
@@ -70,6 +82,12 @@ Gall tears out of the harness and flees up the crane line. **Twelve of the swall
 - **Hannah**, Bram's mother, is now in town. Talk to her and to Bram.
 - **Ezra** gets up off his knees.
 - A reunion scene plays.
+
+**The return route.** Once the Porter is beaten, praying at the waystone in the Gates also offers **Return to Bethabara**, so you need not walk back. In Bethabara, the waystone by the north gate now reads **Descend to the Gates** and takes you straight down again.
+
+**Tamsin.** The quest **Tamsin's Trail** begins when the Porter falls. Her camp is in the north woods of the world map (the minimap marks it with a gold star). She asks you to hunt the **jackal pack's leader** in the eastern scrub, east of the stream. A Leader jackal with two more jackals stands there, visible, so you can walk up to it. Beat it, return to Tamsin's camp, and she **joins the party**.
+
+**Inn scenes.** Rest at Hosea's inn after Pell or Tamsin joins and a short Fellowship scene plays for each (Pell's first), each one once. See [Characters](characters.md#pell-and-tamsin-in-the-slice-).
 
 That is the end of the slice. The end card counts your rescued and your time.
 

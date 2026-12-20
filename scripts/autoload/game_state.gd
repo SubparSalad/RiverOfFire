@@ -118,6 +118,11 @@ var resolve := 60
 ## Harvest [G], after Gal 6:7 [S]: the hidden good-and-evil score, -100
 ## (Babylon) to +100 (the Way). Never shown to the player outside the debug room.
 var harvest := 0
+## The story act (style guide, "Characters wear the journey"): 0 Prelude and
+## Opening, 1 Act I, 2 Act II, 3 Act III (the seven realms), 4 Act IV. The slice
+## is the start of Act III: Bethabara is where the lead rests before the Gates
+## (content scope, "Changes the slice needs").
+var act := 3
 ## Affection per pair of party members, "a|b" with the ids sorted, 0 to 100.
 var affection := {}
 ## The debug room (camp menu) is on with the "--debug" command-line argument.
@@ -228,6 +233,7 @@ func new_game() -> void:
 	prayer = 60.0
 	resolve = 60
 	harvest = 0
+	act = 3
 	affection = {"ilka|rhys": 20}
 	swallowed_rescued = 0
 	defeated = {}
@@ -632,6 +638,17 @@ func add_prayer(amount: float) -> void:
 	prayer = clampf(prayer + amount, 0.0, 300.0)
 
 
+## Which act's palette swap the party wears (PixelArt.sheet_for_act).
+## Clean in the Opening, dust and soot by Act II, torn and scorched by Act III.
+## Act III opens on the surface, so the party keeps the road's Act II dust until
+## it first goes down through the Gates (flags.descended); from then on, Life
+## and Sky leave their clothes too, as they leave everything below the Gates.
+func party_look() -> int:
+	if act == 3 and not flags.get("descended", false):
+		return 2
+	return act
+
+
 func change_harvest(amount: int) -> void:
 	harvest = clampi(harvest + amount, -100, 100)
 
@@ -880,7 +897,7 @@ func save_game() -> bool:
 	var d := {
 		"version": 2,
 		"party": party, "party_order": party_order, "prayer": prayer, "resolve": resolve,
-		"harvest": harvest, "affection": affection,
+		"harvest": harvest, "affection": affection, "act": act,
 		"swallowed_rescued": swallowed_rescued, "defeated": defeated, "door_open": door_open,
 		"boss_defeated": boss_defeated, "leader_pos": _v3(leader_pos), "leader_id": leader_id,
 		"denarii": denarii, "inventory": inventory, "location": location,
@@ -911,6 +928,7 @@ func load_game() -> bool:
 	prayer = float(d.get("prayer", prayer))
 	resolve = int(d.get("resolve", resolve))
 	harvest = int(d.get("harvest", 0))
+	act = clampi(int(d.get("act", 3)), 0, 4)
 	var aff: Dictionary = d.get("affection", {})
 	for k: String in aff:
 		affection[k] = int(aff[k])

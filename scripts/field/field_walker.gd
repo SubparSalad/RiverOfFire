@@ -52,7 +52,8 @@ func setup(id: String, lead: bool, leader_body: CharacterBody3D = null, slot: in
 		collision_mask = 0
 	sprite = SpriteRig.new()
 	add_child(sprite)
-	sprite.setup(PixelArt.sheet(id))
+	sprite.setup(PixelArt.sheet_for_act(id, GameState.party_look()))
+	add_to_group("party_walker")
 	sprite.play(PixelArt.FRONT_WALK.slice(0, 1))
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(1.0, 0.78, 0.5)
@@ -61,6 +62,11 @@ func setup(id: String, lead: bool, leader_body: CharacterBody3D = null, slot: in
 	lamp.position = Vector3(0.4, 1.8, 0.6)
 	add_child(lamp)
 
+
+
+## Re-read the party's look for the act (the debug room's act picker).
+func refresh_look() -> void:
+	sprite.set_albedo(PixelArt.sheet_for_act(member_id, GameState.party_look()))
 
 func _physics_process(delta: float) -> void:
 	var move := Vector3.ZERO
