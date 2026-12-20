@@ -85,6 +85,7 @@ const SCRIPTS := [
 	"res://scripts/data/res/place_data.gd",
 	"res://scripts/data/places.gd",
 	"res://scripts/ui/flame_cursor.gd",
+	"res://scripts/ui/objective_marker.gd",
 ]
 
 var failures: Array[String] = []
@@ -115,6 +116,7 @@ func _ready() -> void:
 	await _test_world_map()
 	await _test_world_streaming()
 	await _test_field()
+	await _test_objective_marker()
 	_test_gear_and_crafting()
 	_test_skills()
 	await _test_quests_and_recruits()
@@ -466,6 +468,7 @@ func _test_content_links() -> void:
 		if pl["fellowship"] != "" and Content.fellowship(pl["fellowship"]).is_empty():
 			bad.append("%s: Fellowship place %s" % [id, pl["fellowship"]])
 	check(bad.is_empty(), "every town and dungeon stands in its region and names a known area, quest, shop, townsfolk and Fellowship place (bad: %s)" % [bad])
+	_check_objective_target_links()
 
 
 func _test_scripts_load() -> void:
@@ -1320,6 +1323,220 @@ func _test_field() -> void:
 	_check_minimap(field, 3)
 	field.queue_free()
 	await get_tree().process_frame
+
+
+## [content links] for the objective marker: every quest stage target names
+## a known place, quest spot, region, townsperson or scene point, and a quest
+## with targets has one for each stage.
+func _check_objective_target_links() -> void:
+	const Quests := preload("res://scripts/data/quests.gd")
+	const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+	var bad: Array[String] = []
+	for qid: String in Quests.QUESTS:
+		var q: Dictionary = Quests.QUESTS[qid]
+		var targets: Array = q.get("targets", [])
+		if not targets.is_empty() and targets.size() != (q["stages"] as Array).size():
+			bad.append("%s: %d targets for %d stages" % [qid, targets.size(), (q["stages"] as Array).size()])
+		for t: String in targets:
+			if not ObjectiveMarker.is_known(t) or (t != "" and ObjectiveMarker.location_of(t) == ""):
+				bad.append("%s: %s" % [qid, t])
+	for sid: String in ObjectiveMarker.SPOTS:
+		if not ObjectiveMarker.LOCATIONS.has(ObjectiveMarker.SPOTS[sid]):
+			bad.append("spot %s: scene %s" % [sid, ObjectiveMarker.SPOTS[sid]])
+	check(bad.is_empty(), "every quest stage target names a known place, spot, region or townsperson (bad: %s)" % [bad])
+	check(not ObjectiveMarker.is_known("place:nowhere") and not ObjectiveMarker.is_known("spot:nowhere") and not ObjectiveMarker.is_known("npc:bethabara/nobody")
+		and not ObjectiveMarker.is_known("region:nowhere") and not ObjectiveMarker.is_known("pos:town:x,1") and ObjectiveMarker.is_known("pos:gates:-4.5,33"),
+		"an unknown stage target fails the link check")
+
+
+## Objective marker (Phase 1 roadmap): each quest stage names where it sends
+## the party, and each scene turns that into a point: the place on the world
+## map (or the pass toward it), the person or the north gate in town, the
+## spot or the way out in the Gates. The minimap marks it with a gold
+## diamond; on screen a diamond floats over it, or pins to the screen edge.
+func _test_objective_marker() -> void:
+	print("[objective marker]")
+	const Quests := preload("res://scripts/data/quests.gd")
+	const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+	const FieldScript := preload("res://scripts/field/field.gd")
+	for qid: String in ["expedition", "the_seal"]:
+		var targets: Array = Quests.QUESTS[qid].get("targets", [])
+		check(targets.size() == (Quests.QUESTS[qid]["stages"] as Array).size() and not targets.has(""),
+			"every stage of the Main quest %s says where it sends the party (%s)" % [qid, targets])
+	GameState.new_game()
+	check(GameState.objective_quest() == "expedition" and GameState.current_target() == "npc:bethabara/hosea",
+		"a new game's objective points at Hosea's inn (%s)" % GameState.current_target())
+	# The world map: the inn stage points at Bethabara, the crater stage at the crater.
+	GameState.world_pos = Vector3.ZERO
+	var world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var t: Variant = world.objective_target()
+	check(t is Vector3 and _om_flat(t).is_equal_approx(_om_flat(Places.PLACES["bethabara"]["map_pos"])),
+		"on the world map, a townsperson's target points at their town (%s)" % [t])
+	GameState.quest_set("expedition", 1)
+	check(GameState.current_target() == "place:gates", "the expedition's second stage sends the party to the crater (%s)" % GameState.current_target())
+	t = world.objective_target()
+	check(t is Vector3 and _om_flat(t).is_equal_approx(_om_flat(Places.PLACES["gates"]["map_pos"])) and _om_flat(t).is_equal_approx(_om_flat(WorldScript.CRATER_POS)),
+		"the world map resolves the crater stage to the crater's map position (%s)" % [t])
+	check(t is Vector3 and absf(_om_v3(t).y - world.height(_om_v3(t).x, _om_v3(t).z)) < 0.05, "the target stands on the ground")
+	check(world._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective" and _om_flat(m[0]).is_equal_approx(_om_flat(WorldScript.CRATER_POS))),
+		"the world minimap marks the crater with the objective diamond")
+	var map_spots: Dictionary = world.objective_spots()
+	var spots_ok := true
+	for sid: String in ObjectiveMarker.SPOTS:
+		if (ObjectiveMarker.SPOTS[sid] == "world") != map_spots.has(sid):
+			spots_ok = false
+	check(spots_ok and map_spots.size() == 3, "the world map places every world quest spot (%s)" % [map_spots.keys()])
+	var marker = _om_marker_in(world)
+	check(marker != null, "the world map has an objective marker")
+	if marker != null:
+		await _om_frames(3)
+		var vr: Rect2 = marker.get_viewport_rect()
+		check(marker.visible and marker.state["visible"] and vr.has_point(marker.state["pos"]),
+			"the marker shows on screen on the world map (%s)" % [marker.state])
+		check(String(marker.distance_label.text).ends_with(" m") and float(marker.state["metres"]) > 10.0,
+			"the marker gives the distance in metres (%s)" % marker.distance_label.text)
+		var cam: Camera3D = world.camera
+		var behind := cam.global_position + cam.global_transform.basis.z * 30.0 + Vector3(12, 0, 0)
+		var pin: Dictionary = ObjectiveMarker.place_on_screen(cam, behind, marker.pin_area())
+		check(cam.is_position_behind(behind) and pin["edge"] and marker.pin_area().grow(0.5).has_point(pin["pos"]) and vr.has_point(pin["pos"]),
+			"a target behind the camera pins the marker inside the screen edge (%s)" % [pin])
+		var ahead := cam.global_position - cam.global_transform.basis.z * 30.0
+		var mid: Dictionary = ObjectiveMarker.place_on_screen(cam, ahead, marker.pin_area())
+		check(not mid["edge"] and _om_v2(mid["pos"]).distance_to(vr.get_center()) < 4.0, "a target straight ahead floats in the middle of the screen (%s)" % [mid])
+		GameState.dialogue_active = true
+		await _om_frames(2)
+		check(not marker.visible, "the marker hides during dialogue")
+		GameState.dialogue_active = false
+		world.menu.open()
+		await _om_frames(2)
+		check(not marker.visible, "the marker hides while the camp menu is open")
+		world.menu.close()
+		await _om_frames(2)
+		check(marker.visible, "the marker comes back when the menu closes")
+	world.queue_free()
+	await get_tree().process_frame
+	# From the Lake the crater lies behind the cliffs: the marker points at the pass home.
+	GameState.world_pos = Vector3(-24, 0, -146)
+	world = WorldScene.instantiate()
+	add_child(world)
+	await wait(0.3)
+	var pass_pt := Vector3.INF
+	for ps: Array in world.terrain.passes_of(world.region):
+		if ps[1] == "dry_river":
+			pass_pt = ps[0]
+	t = world.objective_target()
+	check(world.region == "lake" and t is Vector3 and _om_flat(t).is_equal_approx(_om_flat(pass_pt)),
+		"from the Lake, the crater stage points at the pass into the valley (%s, %s)" % [world.region, t])
+	world.queue_free()
+	await get_tree().process_frame
+	# Town: the inn stage points at Hosea; a target beyond the walls at the north gate.
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	t = town.objective_target()
+	check(t is Vector3 and _om_flat(t).distance_to(_om_flat(town.people["hosea"].global_position)) < 0.01, "in town, the inn stage points at Hosea (%s)" % [t])
+	GameState.quest_set("expedition", 1)
+	t = town.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, TownScript.EXIT_Z)), "in town, a target outside resolves to the north gate (%s)" % [t])
+	check(town._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective"), "the town minimap marks the way out")
+	GameState.flags["waystone_seen"] = true
+	t = town.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(TownScript.WAYSTONE), "once the town waystone leads down, a target in the Gates points at it (%s)" % [t])
+	GameState.flags.erase("waystone_seen")
+	var tm = _om_marker_in(town)
+	await _om_frames(3)
+	check(tm != null and tm.visible, "the marker shows in town")
+	GameState.quest_complete("expedition")
+	await _om_frames(3)
+	check(GameState.objective_quest() == "" and GameState.current_target() == "", "with no unfinished Main quest there is no target")
+	check(town.objective_target() == null and tm != null and not tm.visible, "with no unfinished Main quest the marker is hidden")
+	check(not town._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective"), "...and the minimap shows no objective")
+	town.queue_free()
+	await get_tree().process_frame
+	# The Gates: the waystone, then the door, then the gates; the way out for a target above ground.
+	GameState.new_game()
+	for f: String in ["intro", "banter_drones", "banter_swallowed"]:
+		GameState.flags[f] = true
+	var field = FieldScene.instantiate()
+	add_child(field)
+	await wait(0.3)
+	for e in field.enemies:
+		e.queue_free()
+	field.enemies.clear()
+	check(GameState.current_target() == "spot:sealed_door", "in the Gates the objective is the sealed door (%s)" % GameState.current_target())
+	var gate_spots: Dictionary = field.objective_spots()
+	var gates_ok := true
+	for sid: String in ObjectiveMarker.SPOTS:
+		if (ObjectiveMarker.SPOTS[sid] == "gates") != gate_spots.has(sid):
+			gates_ok = false
+	check(gates_ok, "the Gates place every quest spot inside them (%s)" % [gate_spots.keys()])
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(GameState.WAYSTONE_POS), "the marker points at the waystone until the party has prayed there (%s)" % [t])
+	GameState.flags["waystone_seen"] = true
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, FieldScript.DOOR_Z)), "...then at the sealed door (%s)" % [t])
+	GameState.quest_set("the_seal", 1)
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, FieldScript.GATES_Z)), "holding the gates points at the gates (%s)" % [t])
+	GameState.quest_set("the_seal", 2)
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(Vector3(0, 0, FieldScript.EXIT_Z)), "a target above ground points at the way out (%s)" % [t])
+	field.leader.position = Vector3(0, 0, -10)
+	field.leader.seed_trail(Vector3(0, 0, 1))
+	field._place_camera(true)
+	await _om_frames(3)
+	var fm = _om_marker_in(field)
+	check(fm != null, "the Gates have an objective marker")
+	check(field.camera.is_position_behind(Vector3(0, ObjectiveMarker.LIFT, FieldScript.EXIT_Z)), "the way out is behind the field camera")
+	if fm != null:
+		var fr: Rect2 = fm.get_viewport_rect()
+		check(fm.visible and fm.state["edge"] and fm.pin_area().grow(0.5).has_point(fm.state["pos"]) and _om_v2(fm.state["pos"]).y > fr.size.y * 0.5,
+			"a target behind the camera pins the marker to the bottom of the screen (%s)" % [fm.state])
+	check(field._minimap_markers().any(func(m: Array) -> bool: return m[2] == "objective"), "the Gates minimap marks the way out")
+	GameState.boss_defeated = true
+	t = field.objective_target()
+	check(t is Vector3 and _om_v3(t).is_equal_approx(GameState.WAYSTONE_POS), "after the Porter, the way home is the waystone's return route (%s)" % [t])
+	GameState.boss_defeated = false
+	field.queue_free()
+	await get_tree().process_frame
+
+
+func _om_marker_in(scene: Node) -> Node:
+	var found: Array = get_tree().get_nodes_in_group("objective_marker").filter(func(n: Node) -> bool: return scene.is_ancestor_of(n))
+	if found.size() != 1:
+		return null
+	var n: Node = found[0]
+	return n
+
+
+func _om_frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+
+func _om_flat(v: Variant) -> Vector2:
+	if v is Vector3:
+		var p: Vector3 = v
+		return Vector2(p.x, p.z)
+	return Vector2.INF
+
+
+func _om_v3(v: Variant) -> Vector3:
+	if v is Vector3:
+		var out: Vector3 = v
+		return out
+	return Vector3.INF
+
+
+func _om_v2(v: Variant) -> Vector2:
+	if v is Vector2:
+		var out: Vector2 = v
+		return out
+	return Vector2.INF
 
 
 func _test_gear_and_crafting() -> void:

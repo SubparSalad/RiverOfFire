@@ -8,6 +8,7 @@ id = "tamsins_trail"
 title = "Tamsin's Trail"
 kind = "optional"
 stages = PackedStringArray("A huntress has made camp in the north woods. Find her.", "Hunt the jackal pack's leader in the eastern scrub.", "Return to Tamsin's camp.")
+targets = PackedStringArray("spot:tamsin", "spot:pack_leader", "spot:tamsin")
 desc = "Tamsin Reed tracks what has been taking Bethabara's goats since the gates were opened. [G] Recruits Tamsin."
 order = 5
 source = "[G]"

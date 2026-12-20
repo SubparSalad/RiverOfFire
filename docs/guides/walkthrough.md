@@ -12,6 +12,8 @@ Expected time: 30 to 45 minutes. Party: **Rhys Kade** (level 12, Concord phase-b
 
 The prologue cards explain the setup: seven days ago the ground opened under Harrowmere and 412 people went down alive. Tobin, Ilka's little brother, is one of them.
 
+If you lose the thread at any point, follow the **objective marker**: the gold diamond on screen and on the minimap points where the current Main quest sends you (Hosea's inn first, then the north gate, the crater, the waystone, the sealed door and the gates), with the distance in metres.
+
 Talk to everyone. Nobody is required, but each one helps:
 
 | Who | Where | Why talk to them |

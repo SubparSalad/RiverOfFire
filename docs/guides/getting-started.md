@@ -78,7 +78,8 @@ The party's clothes wear the journey. In the slice they start in the dust and so
 |---|---|---|
 | Area banner | Centre, on arrival | The place name between two thin gold rules |
 | Objective line | Top left, under the place name, in town, on the world map and in the Gates | What to do next: the current stage of the first unfinished Main quest |
-| Minimap | Top right corner | A live top-down view, north up, with your leader's arrow in the middle. Gold stars mark people with a quest for you, quest spots and Uniques; doors mark exits. Press **M** or **Back / View** to hide or show it |
+| Objective marker | Over the place it points at, or pinned to the screen edge | Where the objective line sends you: a gold diamond ◆ floats over the spot with the distance in metres under it. When the spot is out of view, the diamond sits at the edge of the screen with a pointer toward it. In town it points at the person you need, or at the way out (the north gate, or the waystone once it leads down to the Gates); in the Gates at the waystone, the sealed door and the gates, or at the way out; on the world map at the place itself, or at the pass when it lies in the next region. It hides during dialogue and while the camp menu is open |
+| Minimap | Top right corner | A live top-down view, north up, with your leader's arrow in the middle. Gold stars mark people with a quest for you, quest spots and Uniques; doors mark exits; a gold diamond with a pulsing ring marks where the objective sends you. Press **M** or **Back / View** to hide or show it |
 | Chatter bubbles | Over heads | The party trade a short line now and then while you explore, and townsfolk mutter as you pass. They never appear during dialogue or menus. Nothing depends on them |
 | Portraits | Dialogue box and menus | A painted bust of whoever is speaking, and a face and full portrait for each member on the camp menu |
 

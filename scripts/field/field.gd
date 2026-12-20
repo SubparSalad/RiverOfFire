@@ -20,6 +20,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
 const Places := preload("res://scripts/data/places.gd")
+const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
 
 ## This dungeon's file (data/places/gates.tres): its name, encounter area and
 ## chatter place.
@@ -458,6 +459,9 @@ func _build_hud() -> void:
 	_hud.add_child(mm)
 	mm.setup(leader, 48.0)
 	mm.markers_fn = _minimap_markers
+	var marker := ObjectiveMarker.new()
+	_hud.add_child(marker)
+	marker.setup(self, leader)
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup(PLACE.get("chatter", "gates"), leader, _walkers, {})
@@ -480,7 +484,35 @@ func _minimap_markers() -> Array:
 	for e in enemies:
 		if is_instance_valid(e):
 			out.append([(e as Node3D).global_position, Color(0.9, 0.25, 0.2), "dot"])
+	var goal: Variant = objective_target()
+	if goal is Vector3:
+		out.append([goal, UiTheme.GOLD, "objective"])
 	return out
+
+
+## The objective marker's point in the Gates (scripts/ui/objective_marker.gd):
+## the waystone, the sealed door or the gates the objective names (the
+## waystone first while the party has not prayed there: the door answers to
+## Resolve), or the way out toward a target above ground: the waystone once
+## its return route is open after the Porter, else the entrance. null when
+## there is no target, or it is the Gates themselves.
+func objective_target() -> Variant:
+	var target := GameState.current_target()
+	if target == "":
+		return null
+	var here: Variant = ObjectiveMarker.in_place(target, "gates", objective_spots())
+	if here is Vector3:
+		if target == "spot:sealed_door" and not GameState.flags.get("waystone_seen", false):
+			return GameState.WAYSTONE_POS
+		return here
+	if not ObjectiveMarker.is_elsewhere(target, "gates"):
+		return null
+	return GameState.WAYSTONE_POS if GameState.boss_defeated else Vector3(0, 0, EXIT_Z)
+
+
+## The spots a stage target can name in the Gates ("spot:<id>"), id -> position.
+func objective_spots() -> Dictionary:
+	return {"waystone": GameState.WAYSTONE_POS, "sealed_door": Vector3(0, 0, DOOR_Z), "gates": Vector3(0, 0, GATES_Z)}
 
 
 func _update_hud() -> void:

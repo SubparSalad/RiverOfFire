@@ -18,6 +18,7 @@ const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
 const Content := preload("res://scripts/data/content.gd")
 const Places := preload("res://scripts/data/places.gd")
+const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
 
 ## This town's file (data/places/bethabara.tres): its name, townsfolk, shop,
 ## inn price, Fellowship scenes and chatter place.
@@ -781,6 +782,38 @@ func _minimap_markers() -> Array:
 		out.append([n.global_position, col, "star" if quest else "dot"])
 	out.append([Vector3(0, 0, EXIT_Z), Color(0.55, 0.8, 0.95), "door"])
 	out.append([WAYSTONE, Color(0.65, 0.8, 1.0), "dot"])
+	var goal: Variant = objective_target()
+	if goal is Vector3:
+		out.append([goal, UiTheme.GOLD, "objective"])
+	return out
+
+
+## The objective marker's point in town (scripts/ui/objective_marker.gd):
+## the townsperson the objective names, or the way out toward a target
+## beyond the walls: the waystone, once it leads down to the Gates, for a
+## target there, and the north gate for everything else. null when there is
+## no target, or it is the town itself.
+func objective_target() -> Variant:
+	var target := GameState.current_target()
+	if target == "":
+		return null
+	var here: Variant = ObjectiveMarker.in_place(target, "town", objective_spots())
+	if here is Vector3:
+		return here
+	if not ObjectiveMarker.is_elsewhere(target, "town"):
+		return null
+	if ObjectiveMarker.location_of(target) == "gates" and GameState.flags.get("waystone_seen", false):
+		return WAYSTONE
+	return Vector3(0, 0, EXIT_Z)
+
+
+## Who a stage target can name in town ("npc:<town>/<id>"), id -> where they
+## stand now.
+func objective_spots() -> Dictionary:
+	var out := {}
+	for id: String in people:
+		if is_instance_valid(people[id]):
+			out[id] = (people[id] as Node3D).global_position
 	return out
 
 
@@ -804,6 +837,9 @@ func _build_hud() -> void:
 	_hud.add_child(mm)
 	mm.setup(leader, 56.0)
 	mm.markers_fn = _minimap_markers
+	var marker := ObjectiveMarker.new()
+	_hud.add_child(marker)
+	marker.setup(self, leader)
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup(PLACE.get("chatter", "town"), leader, _walkers, people)

@@ -137,6 +137,22 @@ func _ready() -> void:
 	world._place_camera(true)
 	await _settle(1.5)
 	await _shot("world_crater")
+	# The objective marker on the expedition's crater stage: a gold diamond
+	# floating over the crater with the distance, then pinned to the screen
+	# edge from Bethabara's gate, where the crater is out of view.
+	var expedition_stage: int = GameState.quests["expedition"]["stage"]
+	GameState.quests["expedition"]["stage"] = 1
+	world.leader.position = Vector3(22, 0, -20)
+	world.leader.seed_trail(Vector3(0, 0, 1))
+	world._place_camera(true)
+	await _settle(1.2)
+	await _shot("world_objective")
+	world.leader.position = Vector3(-30, 0, 18)
+	world.leader.seed_trail(Vector3(0, 0, 1))
+	world._place_camera(true)
+	await _settle(1.0)
+	await _shot("world_objective_edge")
+	GameState.quests["expedition"]["stage"] = expedition_stage
 	world.queue_free()
 	await get_tree().process_frame
 	# After the Porter: Tamsin's camp in the north woods.

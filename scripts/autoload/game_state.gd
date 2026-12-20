@@ -623,6 +623,33 @@ func current_objective() -> String:
 	return ""
 
 
+## The quest the objective line and the objective marker follow: the first
+## unfinished Main quest, or "".
+func objective_quest() -> String:
+	for qid: String in Quests.QUESTS:
+		if Quests.QUESTS[qid]["kind"] == "main" and quests.has(qid) and not quest_done(qid):
+			return qid
+	return ""
+
+
+## Where a quest's current stage sends the party: its stage target in
+## data/quests/ ("place:gates", "spot:ewe", ...), or "" (objective marker).
+func quest_target(id: String) -> String:
+	if not Quests.QUESTS.has(id) or not quests.has(id) or quest_done(id):
+		return ""
+	var t: Array = Quests.QUESTS[id].get("targets", [])
+	var i := quest_stage(id)
+	return String(t[i]) if i >= 0 and i < t.size() else ""
+
+
+## Where the current objective sends the party: the objective quest's stage
+## target, or "" when there is none. Each scene's objective_target() turns it
+## into a point (scripts/ui/objective_marker.gd).
+func current_target() -> String:
+	var q := objective_quest()
+	return quest_target(q) if q != "" else ""
+
+
 ## A small objective line for a field HUD, kept up to date (objective marker).
 func objective_label() -> Label:
 	var l := UiTheme.label("", 24, UiTheme.PARCHMENT)
