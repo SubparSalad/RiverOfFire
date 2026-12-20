@@ -2973,8 +2973,8 @@ func _test_pixel_font() -> void:
 	hud._refresh_menu()
 	check(rows[0].text.begins_with(hud.MARK) and rows[0].get_theme_color("font_color") == UiT.GOLD_LEAF
 		and not rows[1].text.begins_with(hud.MARK), "the defeat menu marks the choice with a diamond in gold leaf")
-	for l in rows:
-		l.free()
+	for rl in rows:
+		rl.free()
 	hud._menu_rows.clear()
 	battle.popup_number(battle.boss, "123!", PF.CRIT)
 	battle.popup_number(battle.party_member("rhys"), "+45", PF.HEAL)
