@@ -108,6 +108,14 @@ func _ready() -> void:
 	get_tree().call_group("party_walker", "refresh_look")
 	await _settle(0.3)
 	await _shot("town_party_scorched")
+	# The menu after the descent: faces and the Status bust wear Act III too,
+	# and the flame cursor marks the selected page.
+	town.menu.open()
+	town.menu._show_page("Status", false)
+	await _settle(0.4)
+	await _shot("camp_status_scorched")
+	town.menu.close()
+	await _settle(0.2)
 	GameState.flags.erase("descended")
 	town.queue_free()
 	await get_tree().process_frame

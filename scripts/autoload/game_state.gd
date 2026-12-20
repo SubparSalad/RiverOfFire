@@ -12,6 +12,7 @@ const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
 const Encounters := preload("res://scripts/data/encounters.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
+const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
 
 const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
@@ -216,6 +217,7 @@ func _ready() -> void:
 	debug_mode = OS.get_cmdline_user_args().has("--debug") or OS.get_cmdline_args().has("--debug")
 	get_tree().root.theme = UiTheme.theme()
 	_build_ui()
+	add_child(FlameCursor.new())
 	new_game()
 
 
