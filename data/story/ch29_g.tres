@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch29_g"
+title = "29(g) HEAVEN OPENED"
+chapter = "script/act4/29-the-gathering-field.md"
+steps = [{
+"say": [["", "The sky opens. Not torn, like the war in heaven. Opened, like a door. Light pours down on the Gathering Field, the colour of the light at the Angel's wall, the colour sunlight was before the smoke, and it is brighter than anything."], ["", "Every army on the field stops."], ["", "And in the opening: a white horse. On it, a rider. The camera never shows his face clearly. His eyes are as a flame of fire. On his head, many crowns. He is clothed in a garment dipped in blood."], ["", "Behind him, the armies of heaven, on white horses, in fine linen, white and clean. Out of his mouth goes a sharp sword. On his garment and on his thigh, a name written."]]
+}, {
+"cards": ["~\"And I saw heaven opened, and behold a white horse; and he that sat upon him was called Faithful and True.\"\nRevelation 19:11 (KJV)"]
+}, {
+"cards": ["KING OF KINGS, AND LORD OF LORDS.\nRevelation 19:16"]
+}, {
+"say": [["", "The party has no part in what follows. There is no battle input. The camera shows the party, small, at the foot of the ridge, in front of the rescued."]]
+}, {
+"choice": "What does the lead do?",
+"options": ["Kneel.", "Stand guard over the rescued."],
+"effects": [{
+
+}, {
+
+}],
+"store": "ch29_g_choice1"
+}, {
+"say": [["", "The seven kings, in their seraph rigs, rise to meet him with the kings of the earth and their armies. They do not reach him. Their light goes out. All of it. At once. The rigs fall from the sky."], ["", "The armies of the whole earth fall on the plain, slain by the sword that goes out of his mouth. It is fast, and terrible, and silent, and the camera does not linger: it is far away, and the light is too bright to see detail."], ["", "The Beast: the vast shape from over Aurelion, from the empty lair, comes up out of the earth in the middle of the plain to make war, and is taken. Just taken, the way a man takes a dog by the collar."], ["", "And on the plain, Ilsabet, on her knees beside the broken Image, is taken with it."], ["Rhys", "MUM..."], ["", "The camera does not show where they go. It shows Rhys's face. Then it shows, very far away, at the edge of the world, a light, blue and gold, flaring once: the lake of fire, which was empty. It is not empty now."]]
+}, {
+"cards": ["~\"These both were cast alive into a lake of fire burning with brimstone.\"\nRevelation 19:20 (KJV)"]
+}, {
+"say": [["", "Silence on the Gathering Field. Rhys is on his knees. He isn't crying. He's past it. Ilka kneels beside him and puts her arms round him and doesn't say anything. Amos stands over both of them like a wall."]]
+}]
+order = 29006
+source = "Generated from script/act4/29-the-gathering-field.md by tools/script_to_story.py. Sources: [S] Rev 16:13-16 (three unclean spirits like frogs gather the kings of the earth to Armageddon) · [S] Rev 17:14 (these shall make war with the Lamb, and the Lamb shall overcome them) · [S] Rev 13:14-15 (the image that speaks) · [S] Matt 4:8-10 (all the kingdoms of the world; \"Get thee hence, Satan\"; the mountain parallel for Rhys's refusal) · [S] Rev 14:9-11 (whoever receives the mark) · [S] Rev 19:11-21 (heaven opened, a white horse, Faithful and True; the beast and the false prophet taken and cast alive into the lake; the armies slain) · [S] Rev 20:1-3 (an angel with the key of the bottomless pit and a great chain binds the dragon and shuts and seals the pit) · [S] John 2:1-10 (a wedding, a side story) · [G] Megiddo's Edge, Ilsabet's final offer as staged, the Image's fight, Hesper's breath, Ys and the Image, the governor, the party's guard over the rescued"

@@ -89,6 +89,8 @@ const SCRIPTS := [
 	"res://scripts/data/res/ending_data.gd",
 	"res://scripts/data/res/ending_tier_data.gd",
 	"res://scripts/data/endings.gd",
+	"res://scripts/data/story.gd",
+	"res://scripts/data/res/story_data.gd",
 	"res://scripts/ui/ending_viewer.gd",
 	"res://scripts/ui/objective_marker.gd",
 ]
@@ -117,6 +119,7 @@ func _ready() -> void:
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_endings()
+	await _test_story()
 	await _test_dialogue_flow()
 	await _test_town()
 	await _test_town_layout()
@@ -1089,6 +1092,73 @@ func _test_endings() -> void:
 ## Content scope, quality of life: hold to fast-forward, press to skip a
 ## scene (never a choice, never the effects after it), and quest toasts that
 ## never print over the camp menu.
+## Story scenes as data (data/story/, from script/ by tools/script_to_story.py):
+## every scene of chapter 29 and every ending loads, every condition parses
+## and runs for both leads, every line has a speaker and text the body font
+## can set, and a scene plays to the end through the dialogue box with its
+## LEAD lines and choice effects.
+func _test_story() -> void:
+	print("[story]")
+	const Story := preload("res://scripts/data/story.gd")
+	const Endings := preload("res://scripts/data/endings.gd")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	var missing: Array[String] = []
+	for sid in ["ch29_a", "ch29_b", "ch29_c", "ch29_d", "ch29_e", "ch29_f", "ch29_g", "ch29_h", "ch30_layer_4_the_last_image"]:
+		if not Story.SCENES.has(sid):
+			missing.append(sid)
+	for eid: String in Endings.ENDINGS:
+		if not Story.SCENES.has("ch30_" + eid):
+			missing.append("ch30_" + eid)
+	check(missing.is_empty(), "every scene of chapter 29, every ending and the last image load from data/story/ (missing: %s)" % [missing])
+	var body: Font = UiT.font("regular")
+	var bad: Array[String] = []
+	var states := [
+		{"lead": "rhys", "resolve": 0, "rescued": 412, "harvest": 100, "flags": {"tobin_found": true}, "party": ["rhys", "ilka", "ys"], "names": {}},
+		{"lead": "ilka", "resolve": 60, "rescued": 10, "harvest": -80, "flags": {}, "party": ["ilka"], "names": {}},
+	]
+	for sid: String in Story.SCENES:
+		for st: Dictionary in Story.SCENES[sid]["steps"]:
+			var conds: Array = [String(st.get("when", ""))] + Array(st.get("option_when", []))
+			for c: String in conds:
+				if c != "" and Story.parse(c) == null:
+					bad.append("%s: %s" % [sid, c])
+			var text := ""
+			for l: Array in st.get("say", []):
+				if l.size() < 2 or String(l[1]) == "":
+					bad.append("%s: empty line" % sid)
+				else:
+					text += String(l[0]) + String(l[1])
+			for c: String in st.get("cards", []):
+				text += c
+			if st.has("choice") and (st["options"] as Array).size() != (st["effects"] as Array).size():
+				bad.append("%s: options and effects differ" % sid)
+			for i in text.length():
+				var code := text.unicode_at(i)
+				if code >= 0x20 and not body.has_char(code):
+					bad.append("%s: glyph %x" % [sid, code])
+					break
+	check(bad.is_empty(), "every story step's condition parses, every line has text, every choice has its effects, and the body font sets it all (bad: %s)" % [bad.slice(0, 6)])
+	check(Story.holds('lead == "ilka" and not flag("tobin_found")', states[1]) and not Story.holds('lead == "ilka" and not flag("tobin_found")', states[0])
+		and Story.holds("resolve <= 0", states[0]) and Story.holds('in_party("ys")', states[0]) and not Story.holds('in_party("ys")', states[1]),
+		"story conditions read the lead, flags, Resolve and the party")
+	check(Story.steps_for("ch29_c", states[0]).size() != Story.steps_for("ch29_c", states[1]).size(),
+		"the offer plays differently for each lead and Resolve")
+	check(Story.speaker("LEAD", {"lead": "ilka", "names": {"ilka": "Ilka Venn"}}) == "Ilka" and Story.text("The CO-LEAD waits for the LEAD.", {"lead": "rhys", "names": {}}) == "The Ilka waits for the Rhys.",
+		"LEAD and CO-LEAD become the leads' names")
+	# Play the offer to the end in the dialogue box (auto-advance picks the
+	# first option shown): at Resolve 0 that is Take the mark.
+	var keep := [GameState.resolve, GameState.flags.duplicate()]
+	GameState.resolve = 0
+	var stopped: String = await Story.play("ch29_c")
+	check(stopped == "" and GameState.flags.get("lead_marked", false) and int(GameState.flags.get("ch29_c_choice1", -1)) == 0,
+		"the offer plays through the dialogue box, and taking the Mark sets the flag the endings read")
+	GameState.resolve = 60
+	var at: String = await Story.play("ch29_e")
+	check(at.contains("Image of the Beast") and GameState.flags.has("story_resume_ch29_e"), "a scene stops at its [BATTLE] and says which fight (%s)" % at)
+	GameState.resolve = keep[0]
+	GameState.flags = keep[1]
+
+
 func _test_dialogue_flow() -> void:
 	print("[dialogue flow]")
 	GameState.new_game()

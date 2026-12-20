@@ -1,0 +1,18 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch29_h"
+title = "29(h) THE KEY AND THE CHAIN"
+chapter = "script/act4/29-the-gathering-field.md"
+steps = [{
+"say": [["", "Later. The plain is quiet. The light from heaven is softer. Smoke still rises, far off, from the Dry River, from the scar, from the shaft. An angel comes down out of heaven. He looks like a man."], ["", "He holds a key, plain iron, and a great chain over his shoulder."], ["", "He walks past the party, close. He looks at them. He nods, once, the way a soldier nods to other soldiers."], ["The Angel with the Key", "Do not be afraid. Well done."], ["", "He walks on, toward the south, toward the Dry River, toward the shaft."], ["", "Far off, at the scar, the dragon: the red dragon, seven heads, ten horns, the thing Michael threw down, cornered at the lip of the shaft. The angel takes hold of it. Lays hold on the dragon, that old serpent. Binds it with the chain."], ["", "Casts it into the bottomless pit. Shuts it up. Sets a seal on it."], ["", "The smoke over the Cradle stops rising. It thins. It clears. For the first time since the night the star fell, the sun comes out over the Cradle. Real sun. Gold. On the plain, on the ridge, on Megiddo's Edge, on the faces of the rescued."]]
+}, {
+"cards": ["~\"And he laid hold on the dragon, that old serpent, which is the Devil, and Satan, and bound him a thousand years, and cast him into the bottomless pit, and shut him up, and set a seal upon him.\"\nRevelation 20:2-3 (KJV)"]
+}, {
+"say": [["", "The thing the party could not do is done."], ["Ys", "Ilka Venn. Ensign. The sun."], ["Ilka", "I see it."], ["Amos", "\"Well done,\" he said. He said it to us."]]
+}]
+order = 29007
+source = "Generated from script/act4/29-the-gathering-field.md by tools/script_to_story.py. Sources: [S] Rev 16:13-16 (three unclean spirits like frogs gather the kings of the earth to Armageddon) · [S] Rev 17:14 (these shall make war with the Lamb, and the Lamb shall overcome them) · [S] Rev 13:14-15 (the image that speaks) · [S] Matt 4:8-10 (all the kingdoms of the world; \"Get thee hence, Satan\"; the mountain parallel for Rhys's refusal) · [S] Rev 14:9-11 (whoever receives the mark) · [S] Rev 19:11-21 (heaven opened, a white horse, Faithful and True; the beast and the false prophet taken and cast alive into the lake; the armies slain) · [S] Rev 20:1-3 (an angel with the key of the bottomless pit and a great chain binds the dragon and shuts and seals the pit) · [S] John 2:1-10 (a wedding, a side story) · [G] Megiddo's Edge, Ilsabet's final offer as staged, the Image's fight, Hesper's breath, Ys and the Image, the governor, the party's guard over the rescued"

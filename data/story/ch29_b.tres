@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch29_b"
+title = "29(b) MEGIDDO'S EDGE"
+chapter = "script/act4/29-the-gathering-field.md"
+steps = [{
+"say": [["", "The last town before the plain: a walled farming town of the Way on the ridge, full to bursting with refugees, all unmarked, all waiting. The last full shop and inn in the game."], ["", "Megiddo's Edge is the only town in Act IV. Its shop sells the best gear in the game. Side stories: The Wedding at Megiddo's Edge and The Last Ledger Match. Everyone you rescued who went up to Ashgate is here too."], ["Hanna", "I followed you. Everyone did. Ashgate's empty. It's a good floor, this. I've swept worse."], ["Joss", "I'm doing the gate's hinges. I don't know what else to do. Bring them out again, will you? I'll hold it open."], ["Bram", "Mam says if you go down there I'm not allowed to watch. I'm going to watch."]]
+}, {
+"say": [["", "At the inn, the whole of Harrowmere: all 412, crammed into the yard, eating Hosea's soup (he followed too). When the party comes in, they stand up. Every one of them. Nobody says anything. They just stand."]],
+"when": "(rescued >= 412)"
+}]
+order = 29001
+source = "Generated from script/act4/29-the-gathering-field.md by tools/script_to_story.py. Sources: [S] Rev 16:13-16 (three unclean spirits like frogs gather the kings of the earth to Armageddon) · [S] Rev 17:14 (these shall make war with the Lamb, and the Lamb shall overcome them) · [S] Rev 13:14-15 (the image that speaks) · [S] Matt 4:8-10 (all the kingdoms of the world; \"Get thee hence, Satan\"; the mountain parallel for Rhys's refusal) · [S] Rev 14:9-11 (whoever receives the mark) · [S] Rev 19:11-21 (heaven opened, a white horse, Faithful and True; the beast and the false prophet taken and cast alive into the lake; the armies slain) · [S] Rev 20:1-3 (an angel with the key of the bottomless pit and a great chain binds the dragon and shuts and seals the pit) · [S] John 2:1-10 (a wedding, a side story) · [G] Megiddo's Edge, Ilsabet's final offer as staged, the Image's fight, Hesper's breath, Ys and the Image, the governor, the party's guard over the rescued"

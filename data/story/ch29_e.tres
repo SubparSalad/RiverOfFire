@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch29_e"
+title = "29(e) THE IMAGE OF THE BEAST"
+chapter = "script/act4/29-the-gathering-field.md"
+steps = [{
+"say": [["", "The pens are open. The captives are streaming up the ridge. The Image turns its faceless head toward the party. It lowers its hands. It steps down from its plinth, sixty metres tall."], ["", "Ilsabet stands on its shoulder, her hand on its head, pouring light into it."], ["The Image", "I SEE YOU. YOU WILL NOT BOW. THEN YOU WILL NOT LIVE."], ["Ys", "It is the Concord's machine. So am I. I will take the front."], ["The Image", "Machine. We are kin. Bow, and you will be given breath. You will be worshipped as I am."], ["Ys", "I have reviewed the offer. I was made to serve. Being worshipped is outside my function. Also, outside yours."]]
+}, {
+"say": [["Ys", "Ensign. Ilka Venn. The Stones gave me twelve access codes. The Image has a governor. A limit the Concord put on it, so it would not frighten its own builders. I can remove it."]],
+"when": "(flag(\"stones_all\") and in_party(\"ys\"))"
+}, {
+"choice": "Strip the Image's governor?",
+"options": ["Yes.", "No."],
+"effects": [{
+"set": {
+"governor_stripped": true
+}
+}, {
+
+}],
+"store": "ch29_e_choice1",
+"when": "(flag(\"stones_all\") and in_party(\"ys\"))"
+}, {
+"battle": "Final boss: the Image of the Beast, with Ilsabet Kade empowering it. Ilsabet calls fire from heaven onto the field and heals the Image while she stands on it. Breaking the Image's hands and knees brings Ilsabet within reach. Every captive still on the plain is a target; shield them."
+}, {
+"say": [["", "Whenever the Image charges its kill order, a giant voice swells, and then, just before it fires, a pause. A single breath. Every time."], ["", "Hesper's breath. The Image hesitates before every kill order. Use the pause."], ["Hesper", "There it is. My breath. I put a conscience in a god, Rhys. A small one. Hit it now."]],
+"when": "(in_party(\"hesper\") or flag(\"hesper_notes\"))"
+}, {
+"say": [["Ilsabet", "Rhys! Stop! You'll get hurt!"], ["Rhys", "I know, Mum!"], ["Amos", "Behind me! All of you! I've got you!"], ["Ilka", "It's going to speak! Shield the pens!"], ["The Image", "I AM GIVEN BREATH. I AM GIVEN BREATH. I AM..."]]
+}]
+order = 29004
+source = "Generated from script/act4/29-the-gathering-field.md by tools/script_to_story.py. Sources: [S] Rev 16:13-16 (three unclean spirits like frogs gather the kings of the earth to Armageddon) · [S] Rev 17:14 (these shall make war with the Lamb, and the Lamb shall overcome them) · [S] Rev 13:14-15 (the image that speaks) · [S] Matt 4:8-10 (all the kingdoms of the world; \"Get thee hence, Satan\"; the mountain parallel for Rhys's refusal) · [S] Rev 14:9-11 (whoever receives the mark) · [S] Rev 19:11-21 (heaven opened, a white horse, Faithful and True; the beast and the false prophet taken and cast alive into the lake; the armies slain) · [S] Rev 20:1-3 (an angel with the key of the bottomless pit and a great chain binds the dragon and shuts and seals the pit) · [S] John 2:1-10 (a wedding, a side story) · [G] Megiddo's Edge, Ilsabet's final offer as staged, the Image's fight, Hesper's breath, Ys and the Image, the governor, the party's guard over the rescued"

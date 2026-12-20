@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch29_d"
+title = "29(d) THE GATHERING FIELD · THE BATTLE OF THE PENS"
+chapter = "script/act4/29-the-gathering-field.md"
+steps = [{
+"say": [["", "The party goes back up the ridge. The armies move. The coronation begins: the Image lifts its hands, and the pens at its feet begin to move toward the temple on conveyors."], ["", "The party comes down the ridge at a run with everyone who will follow from Megiddo's Edge."], ["", "Shield the captives. Open the pens and get the captives up the ridge to Megiddo's Edge while the armies close in. Every captive who reaches the ridge counts. Allies of the Way, the rescued of Harrowmere, can be called into the fight for one action each."], ["Amos", "OUT! Up the ridge! To the town! RUN!"], ["", "Concord legions, the seven kings' armies and the Marked come at them. The fight across the plain is long. Juno or Hesper, if Marked, are fought here."]]
+}, {
+"say": [["", "The children's pen, at the very foot of the Image. Ilka reaches it. Inside: a boy of ten, filthy, with a wooden sheep round his neck."], ["Tobin", "...Ilka?"], ["", "Ilka tears the door off with her hands. She doesn't speak. She just picks him up and runs for the ridge with him on her shoulders."], ["", "Tobin Venn is rescued. (He counts toward the rescued total, but not toward \"300 before the last realm.\")"]],
+"when": "(not flag(\"tobin_found\") and flag(\"children_pen_broken\"))"
+}, {
+"say": [["", "The children's pen, at the very foot of the Image. Ilka reaches it. The door hangs open. The pen is empty. Scratched into the bottom bar, fresh: TOBIN V."], ["", "Ilka stands there for one breath. Then she turns and goes on, toward the Image. She doesn't speak."]],
+"when": "(not flag(\"tobin_found\") and not flag(\"children_pen_broken\"))"
+}]
+order = 29003
+source = "Generated from script/act4/29-the-gathering-field.md by tools/script_to_story.py. Sources: [S] Rev 16:13-16 (three unclean spirits like frogs gather the kings of the earth to Armageddon) · [S] Rev 17:14 (these shall make war with the Lamb, and the Lamb shall overcome them) · [S] Rev 13:14-15 (the image that speaks) · [S] Matt 4:8-10 (all the kingdoms of the world; \"Get thee hence, Satan\"; the mountain parallel for Rhys's refusal) · [S] Rev 14:9-11 (whoever receives the mark) · [S] Rev 19:11-21 (heaven opened, a white horse, Faithful and True; the beast and the false prophet taken and cast alive into the lake; the armies slain) · [S] Rev 20:1-3 (an angel with the key of the bottomless pit and a great chain binds the dragon and shuts and seals the pit) · [S] John 2:1-10 (a wedding, a side story) · [G] Megiddo's Edge, Ilsabet's final offer as staged, the Image's fight, Hesper's breath, Ys and the Image, the governor, the party's guard over the rescued"

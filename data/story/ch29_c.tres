@@ -1,0 +1,71 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch29_c"
+title = "29(c) THE PLAIN · THE OFFER"
+chapter = "script/act4/29-the-gathering-field.md"
+steps = [{
+"say": [["", "The party goes down onto the plain under a white flag, at Ilsabet's invitation: a herald brought it to Megiddo's Edge. A pavilion at the foot of the Image. Inside, ILSABET, alone, in white, the lamb's horns of light around her head."], ["", "She is making tea."], ["Ilsabet", "You came. Sit down. All of you. You're the big one from Harrowmere. With the crook. You told me about the Shut Place."], ["Amos", "I did. You didn't listen."], ["Ilsabet", "No. I'm listening now."], ["", "She looks at Ilka. A long look."], ["Ilsabet", "And you. You laughed at me, when I was walking straight at the sheep."], ["Ilka", "...The shiny coat."], ["Ilsabet", "I kept it. Twelve years. I don't know why. Everything else I gave away."], ["Ilsabet", "Twelve years, Rhys. I built a world where no one has to be afraid of the dark. Take this and it's yours. All of it. And me."], ["Rhys", "You don't build a world over a pit and call it safe."], ["Ilsabet", "Then you'll die with them."], ["Rhys", "Maybe. Come out with me. Please. There's still a door."]]
+}, {
+"say": [["Rhys", "I found your message. In your room."]],
+"when": "(flag(\"secret_message_never_sent\"))"
+}, {
+"say": [["Rhys", "\"You promised you'd be home before my birthday. You don't break promises.\" \"Come home.\""]],
+"when": "((flag(\"secret_message_never_sent\"))) and (flag(\"message_version\") == \"promise\")"
+}, {
+"say": [["Rhys", "\"You said it was never because I wasn't worth coming home for.\" \"Then come home.\""]],
+"when": "((flag(\"secret_message_never_sent\"))) and (flag(\"message_version\") == \"apology\")"
+}, {
+"say": [["Rhys", "\"You told me to stay away from the Decarchy. You told me to be good. Be kind.\" \"I listened, Mum. Now you listen.\""]],
+"when": "((flag(\"secret_message_never_sent\"))) and (flag(\"message_version\") == \"warning\")"
+}, {
+"say": [["Ilka", "You climbed down the bank for our ewe when nobody asked you to. That was you. That's still you. Come out."]],
+"when": "(flag(\"secret_carved_sheep\"))"
+}, {
+"say": [["", "She almost takes his hand. Then the Image speaks through her mouth, and her voice is not hers."], ["The Image", "THE DECENT THING IS TO LEAVE THEM ALONE."], ["", "Ilsabet's own words, from the Prelude, in the Image's voice, twisted. She stands. Her face is calm again, and the horns of light brighten."], ["Ilsabet", "I'm sorry, love. Rest is so close."], ["", "Ilsabet turns to the lead. On Rhys's route that is Rhys again; on Ilka's route it is Ilka."]]
+}, {
+"say": [["Ilsabet", "One more time, Rhys. Last time. The Concord. The mark. Me. Please."]],
+"when": "(lead == \"rhys\")"
+}, {
+"say": [["Ilsabet", "And you, little shepherd. You lost a brother. I know where every unmarked child on this field is. Take the mark, and I'll have him brought to you within the hour. Whatever your God won't do, I will."]],
+"when": "(lead == \"ilka\" and not flag(\"tobin_found\"))"
+}, {
+"say": [["Ilsabet", "And you, little shepherd. You got your brother back. Good. Your mother, though. Take the mark, and I'll give you the one thing that pit wouldn't. Whatever your God won't do, I will."]],
+"when": "(lead == \"ilka\" and flag(\"tobin_found\"))"
+}, {
+"choice": "The offer. (Second Death branch.)",
+"options": ["Take the mark.", "Refuse."],
+"effects": [{
+"set": {
+"lead_marked": true
+}
+}, {
+
+}],
+"store": "ch29_c_choice1",
+"when": "(resolve <= 0)"
+}, {
+"choice": "The offer.",
+"options": ["Refuse."],
+"effects": [{
+
+}],
+"store": "ch29_c_choice2",
+"when": "(not (resolve <= 0))"
+}, {
+"say": [["LEAD", "\"Get thee hence.\" \"That's the only scripture I know by heart that isn't Ilka's.\" \"I love you, Mum. No.\""]],
+"when": "(lead == \"rhys\")"
+}, {
+"say": [["LEAD", "\"If God won't fix it, I will? No. I tried that. In the dark. No.\""]],
+"when": "(lead == \"ilka\")"
+}, {
+"say": [["Ilsabet", "Then it's war."], ["", "Any companion whose Resolve is 0 faces the Mark here, one last time, in front of Ilsabet. One scripted line each. If they take it, they cross the pavilion and stand behind her, and they fight on her side."]]
+}, {
+"say": [["", "Behind Ilsabet, in the pavilion's shadow: the one who took it. Juno in Marked legion armour, or Hesper at a console wired into the Image. They don't speak. They will be fought."]],
+"when": "(flag(\"marked_juno\") or flag(\"marked_hesper\"))"
+}]
+order = 29002
+source = "Generated from script/act4/29-the-gathering-field.md by tools/script_to_story.py. Sources: [S] Rev 16:13-16 (three unclean spirits like frogs gather the kings of the earth to Armageddon) · [S] Rev 17:14 (these shall make war with the Lamb, and the Lamb shall overcome them) · [S] Rev 13:14-15 (the image that speaks) · [S] Matt 4:8-10 (all the kingdoms of the world; \"Get thee hence, Satan\"; the mountain parallel for Rhys's refusal) · [S] Rev 14:9-11 (whoever receives the mark) · [S] Rev 19:11-21 (heaven opened, a white horse, Faithful and True; the beast and the false prophet taken and cast alive into the lake; the armies slain) · [S] Rev 20:1-3 (an angel with the key of the bottomless pit and a great chain binds the dragon and shuts and seals the pit) · [S] John 2:1-10 (a wedding, a side story) · [G] Megiddo's Edge, Ilsabet's final offer as staged, the Image's fight, Hesper's breath, Ys and the Image, the governor, the party's guard over the rescued"

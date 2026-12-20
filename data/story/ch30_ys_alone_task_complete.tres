@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch30_ys_alone_task_complete"
+title = "Ys alone · Task complete"
+chapter = "script/endings/30-endings.md"
+steps = [{
+"say": [["", "The town gate of Harrowmere, at dusk. The last of the rescued walks through. Ys watches them go in. Ys's lens dims. Ys folds its four legs and settles beside the gate, powering down. One line, recorded."], ["Ys", "Task complete."]]
+}]
+order = 30018
+source = "Generated from script/endings/30-endings.md by tools/script_to_story.py. Sources: [S] Rev 21:1-4 (a new heaven and a new earth; the holy city; \"God shall wipe away all tears from their eyes; and there shall be no more death\") · [S] John 18:9 (of them which thou gavest me have I lost none) · [S] 1 Cor 3:15 (saved; yet so as by fire) · [S] Rev 14:9-11, 20:14-15 (the mark; the second death) · [S] Matt 20:1-16 and Luke 23:40-43 (the eleventh hour; the criminal on the cross) · [S] Rev 17:12-14, 19:19-21 (one hour with the beast) · [S] Ps 88, Ps 30:5, 30:11 (Ilka's wedding reading) · [S] 1 Thess 4:13-17 (the hope of the resurrection) · [S] Matt 22:30 (in the resurrection they neither marry) · [S] Mark 5:19-20 (Grael tells everyone) · [S] Matt 25:40 (the Book of Deeds) · [T] the millennium of Rev 20:4-6 is read in very different ways; the epilogues happen \"afterward\" without choosing one · [G] every ending scene and card"

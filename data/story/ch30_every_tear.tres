@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/story_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "ch30_every_tear"
+title = "Every Tear"
+chapter = "script/endings/30-endings.md"
+steps = [{
+"say": [["", "Secret. The Way. Harvest +100. All 412 rescued, no companion Marked, all four hidden sets found, every secret Fellowship scene seen."], ["", "Harrowmere, rebuilt, a year on. Spring. The river is back: not the trickle of the Opening, not the mud of Act I. Wide and slow and green between banks of reeds, with herons. The Dry River is the Euphrates again."], ["", "The extended epilogue: a scene for every character, every rescued townsperson, every rival. It plays as a walk through the town on the evening of the Harvest Festival, the lead going from door to door."], ["Widow Ada", "Rope's shorter every month. That's how you know the river's back."], ["Farmer Joel", "Ninety-one days of rain since spring. I counted."], ["Farmer Joel's Wife", "He counts everything."], ["Hanna", "Lamp lit. Walk slow. I don't lose anything anymore. I've got nothing left to find. Isn't it wonderful?"], ["Bram and Hannah", "We fed the goats!"], ["Maren", "I bring water to the new houses. Everyone's still thirsty from down there. I don't think they'll ever stop being thirsty."], ["Joss", "I don't dream about the gates anymore. I dream about hinges now. Good ones. Gates that open."], ["", "The seven angels unaware, if all were helped: seven strangers at the edge of the festival, plain, dusty, smiling, who are not there when the lead looks again."], ["", "Teacher Selah, if all gold standards: at the festival table, eating, telling Amos he's still holding his cup wrong."], ["", "Every companion's paired or solo epilogue plays in turn. See Layer 3."], ["", "The walk ends at the edge of the town, by the river, at dusk. The whole town behind the lead, lit. The lead looks at the water."]]
+}, {
+"cards": ["~\"And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.\"\nRevelation 21:4 (KJV)"]
+}]
+order = 30000
+source = "Generated from script/endings/30-endings.md by tools/script_to_story.py. Sources: [S] Rev 21:1-4 (a new heaven and a new earth; the holy city; \"God shall wipe away all tears from their eyes; and there shall be no more death\") · [S] John 18:9 (of them which thou gavest me have I lost none) · [S] 1 Cor 3:15 (saved; yet so as by fire) · [S] Rev 14:9-11, 20:14-15 (the mark; the second death) · [S] Matt 20:1-16 and Luke 23:40-43 (the eleventh hour; the criminal on the cross) · [S] Rev 17:12-14, 19:19-21 (one hour with the beast) · [S] Ps 88, Ps 30:5, 30:11 (Ilka's wedding reading) · [S] 1 Thess 4:13-17 (the hope of the resurrection) · [S] Matt 22:30 (in the resurrection they neither marry) · [S] Mark 5:19-20 (Grael tells everyone) · [S] Matt 25:40 (the Book of Deeds) · [T] the millennium of Rev 20:4-6 is read in very different ways; the epilogues happen \"afterward\" without choosing one · [G] every ending scene and card"
