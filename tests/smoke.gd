@@ -118,6 +118,7 @@ func _ready() -> void:
 	await _test_camp_menu()
 	await _test_endings()
 	await _test_dialogue_flow()
+	await _test_button_prompts()
 	await _test_town()
 	await _test_town_layout()
 	await _test_recruit_fellowship()
@@ -1084,6 +1085,59 @@ func _test_endings() -> void:
 	GameState.debug_mode = false
 	GameState.new_game()
 	await get_tree().process_frame
+
+
+## Rule 4: prompts name the device last used, in that pad's own labels, read
+## from the InputMap (so a rebinding shows), and on-screen hints follow a
+## device change.
+func _test_button_prompts() -> void:
+	print("[button prompts]")
+	var BP := preload("res://scripts/ui/button_prompts.gd")
+	check(BP.family_from("Xbox Series Controller", 0x045e) == "xbox", "an Xbox pad reads as xbox")
+	check(BP.family_from("PS5 Controller", 0) == "playstation" and BP.family_from("Wireless Controller", 0x054c) == "playstation", "a DualSense or a Sony vendor id reads as playstation")
+	check(BP.family_from("Nintendo Switch Pro Controller", 0) == "nintendo", "a Switch Pro pad reads as nintendo")
+	check(BP.family_from("Steam Deck", 0x28de) == "deck", "the Steam Deck reads as deck")
+	check(BP.family_from("USB Gamepad", 0x0079) == "xbox", "an unknown pad falls back to Xbox labels")
+	var was_pad: bool = GameState.using_pad
+	var was_family: String = GameState.pad_family
+	var hint := Label.new()
+	add_child(hint)
+	GameState.live_hint(hint, func() -> String: return GameState.btn("attack"))
+	GameState._set_device(true, "xbox")
+	check(GameState.btn("attack") == "(A)" and GameState.btn("menu") == "(Menu)" and GameState.btn("art_1") == "(LB)", "Xbox labels: (A), (Menu), (LB)")
+	check(GameState.btn("flee") == "Hold (View)", "a hold prompt keeps Hold outside the button")
+	check(GameState.btn("switch") == "(RT + LB / RB)", "the switch hint names the trigger and both shoulders")
+	check(hint.text == "(A)", "a live hint shows the pad label")
+	GameState._set_device(true, "playstation")
+	check(GameState.btn("attack") == "(Cross)" and GameState.btn("backstep") == "(Circle)" and GameState.btn("art_2") == "(R1)" and GameState.btn("menu") == "(Options)", "PlayStation labels: Cross, Circle, R1, Options")
+	check(hint.text == "(Cross)", "a live hint follows a change of pad family")
+	GameState._set_device(true, "nintendo")
+	check(GameState.btn("attack") == "(B)" and GameState.btn("backstep") == "(A)", "Nintendo labels name the bottom button B")
+	GameState._set_device(false, "nintendo")
+	check(GameState.btn("attack") == "J" and GameState.btn("interact") == "E / Enter", "keyboard labels: J, E / Enter")
+	check(hint.text == "J", "a live hint follows a change back to the keyboard")
+	# Every hint name resolves on every device.
+	for hn: String in GameState.BUTTONS:
+		var names: Array = [GameState.btn(hn)]
+		for fam: String in BP.FAMILIES:
+			GameState._set_device(true, fam)
+			names.append(GameState.btn(hn))
+		GameState._set_device(false, "xbox")
+		var joined: String = " | ".join(PackedStringArray(names))
+		check(not joined.contains("?"), "hint %s resolves on keyboard and every pad: %s" % [hn, joined])
+	# A rebinding shows at once.
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_H
+	var old: Array = InputMap.action_get_events("attack")
+	InputMap.action_erase_events("attack")
+	InputMap.action_add_event("attack", ev)
+	check(GameState.btn("attack") == "H", "a rebound key shows in the prompt")
+	InputMap.action_erase_events("attack")
+	for e: InputEvent in old:
+		InputMap.action_add_event("attack", e)
+	hint.queue_free()
+	await get_tree().process_frame
+	GameState._set_device(was_pad, was_family)
 
 
 ## Content scope, quality of life: hold to fast-forward, press to skip a

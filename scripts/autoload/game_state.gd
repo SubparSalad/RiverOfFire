@@ -6,6 +6,9 @@ extends Node
 
 signal dialogue_finished
 signal choice_made(index: int)
+## The player moved between keyboard and pad, or to a pad of another family:
+## every button prompt should be read again (see live_hint()).
+signal input_device_changed
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
@@ -14,6 +17,7 @@ const Encounters := preload("res://scripts/data/encounters.gd")
 const Content := preload("res://scripts/data/content.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
+const ButtonPrompts := preload("res://scripts/ui/button_prompts.gd")
 
 const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
@@ -187,7 +191,15 @@ var settings := {
 
 ## True after the last input came from a gamepad; button hints follow it.
 var using_pad := false
+## Which pad's labels prompts use: xbox, playstation, nintendo or deck
+## (ButtonPrompts.FAMILIES).
+var pad_family := "xbox"
+## [Control, Callable] pairs that live_hint() keeps current.
+var _live_hints: Array = []
 
+## Every hint name a prompt may ask btn() for. Prompts are read live from the
+## InputMap (ButtonPrompts), so a rebound key shows at once; these are the
+## defaults, kept for tests and as a record of the layout.
 const BUTTONS := {
 	"interact": ["E", "(A)"], "attack": ["J", "(A)"], "backstep": ["K", "(B)"],
 	"prayer_ring": ["Space", "(X)"], "art_1": ["U", "(LB)"], "art_2": ["I", "(RB)"],
@@ -247,7 +259,11 @@ var _card_layer: Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	using_pad = Input.get_connected_joypads().size() > 0
+	var pads := Input.get_connected_joypads()
+	using_pad = pads.size() > 0
+	if using_pad:
+		pad_family = ButtonPrompts.family_of(pads[0])
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	load_settings()
 	debug_mode = OS.get_cmdline_user_args().has("--debug") or OS.get_cmdline_args().has("--debug")
 	get_tree().root.theme = UiTheme.theme()
@@ -1636,28 +1652,53 @@ func is_transitioning() -> bool:
 	return _transitioning
 
 
-## The key or pad button for an action, matching the last device used.
+## The key or pad button for an action or hint name, matching the last
+## device used and its current binding.
 func btn(action: String) -> String:
-	var pair: Array = BUTTONS.get(action, ["?", "?"])
-	return pair[1] if using_pad else pair[0]
+	return ButtonPrompts.label(action, using_pad, pad_family)
+
+
+## Sets a Label's or Button's text from make() now and again whenever the
+## player changes device, for prompts that stay on screen.
+func live_hint(node: Control, make: Callable) -> void:
+	node.set("text", make.call())
+	_live_hints.append([node, make])
+
+
+func _set_device(pad: bool, family: String) -> void:
+	if pad == using_pad and (not pad or family == pad_family):
+		return
+	using_pad = pad
+	if pad:
+		pad_family = family
+	if _dlg_hint:
+		_dlg_hint.text = _continue_hint()
+		_dlg_qol.text = dialogue_hints()
+	var keep: Array = []
+	for pair: Array in _live_hints:
+		if is_instance_valid(pair[0]):
+			(pair[0] as Control).set("text", (pair[1] as Callable).call())
+			keep.append(pair)
+	_live_hints = keep
+	input_device_changed.emit()
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	var pads := Input.get_connected_joypads()
+	if pads.is_empty():
+		_set_device(false, pad_family)
 
 
 func _input(event: InputEvent) -> void:
 	var motion := event as InputEventJoypadMotion
 	if event is InputEventJoypadButton or (motion != null and absf(motion.axis_value) > 0.5):
-		if not using_pad:
-			using_pad = true
-			_dlg_hint.text = _continue_hint()
-			_dlg_qol.text = dialogue_hints()
+		_set_device(true, ButtonPrompts.family_of(event.device))
 	elif event is InputEventKey or event is InputEventMouseButton:
-		if using_pad:
-			using_pad = false
-			_dlg_hint.text = _continue_hint()
-			_dlg_qol.text = dialogue_hints()
+		_set_device(false, pad_family)
 
 
 func _continue_hint() -> String:
-	return "(A)" if using_pad else "E / Enter"
+	return btn("interact")
 
 
 func _unhandled_input(event: InputEvent) -> void:

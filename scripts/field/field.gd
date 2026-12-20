@@ -470,7 +470,10 @@ func _build_hud() -> void:
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup(PLACE.get("chatter", "gates"), leader, _walkers, {})
-	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
+	var hint := UiTheme.label("", 24, UiTheme.DIM)
+	hint.name = "ControlsHint"
+	GameState.live_hint(hint, func() -> String:
+		return "%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")])
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
@@ -560,7 +563,9 @@ func _show_end_card() -> void:
 	bg.color = Color(0, 0, 0, 0)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_hud.add_child(bg)
-	var l := UiTheme.label("End of the vertical slice\n\nThe gates of Hades did not prevail.\n\nPress %s to return to Bethabara" % ("(A)" if GameState.using_pad else "Enter"), 44)
+	var l := UiTheme.label("", 44)
+	GameState.live_hint(l, func() -> String:
+		return "End of the vertical slice\n\nThe gates of Hades did not prevail.\n\nPress %s to return to Bethabara" % GameState.btn("confirm"))
 	l.set_anchors_preset(Control.PRESET_FULL_RECT)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

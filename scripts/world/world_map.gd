@@ -756,7 +756,10 @@ func _build_hud() -> void:
 	var chatter := Chatter.new()
 	add_child(chatter)
 	chatter.setup("world", leader, _walkers, {})
-	var hint := UiTheme.label("%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")], 24, UiTheme.DIM)
+	var hint := UiTheme.label("", 24, UiTheme.DIM)
+	hint.name = "ControlsHint"
+	GameState.live_hint(hint, func() -> String:
+		return "%s  Camp menu     %s  Map" % [GameState.btn("menu"), GameState.btn("minimap")])
 	hint.anchor_left = 0.0
 	hint.anchor_right = 0.98
 	hint.anchor_top = 0.95
