@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "sabbath_stone"
+name = "Sabbath Stone"
+slot = "charm"
+user = ""
+tier = "unique"
+price = 0
+stats = {"faith": 6, "prayer_gain": 0.25}
+desc = "Dropped by The One Who Waited. Prayer fills 25% faster. [G]"
+order = 21
+source = "[G]"

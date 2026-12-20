@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "oxhide_shield"
+name = "Oxhide Shield"
+slot = "shield"
+user = ""
+tier = "fine"
+price = 220
+stats = {"def": 5, "faith": 2}
+desc = "Oiled hide on a frame; it puts out flaming darts (Eph 6:16). [S] reference"
+order = 17
+source = "[G] after [S] Eph 6:16"

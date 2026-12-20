@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "wicker_buckler"
+name = "Wicker Buckler"
+slot = "shield"
+user = ""
+tier = "common"
+price = 30
+stats = {"def": 2}
+desc = "Light. Better than nothing."
+order = 16
+source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

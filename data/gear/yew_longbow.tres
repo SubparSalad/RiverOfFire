@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "yew_longbow"
+name = "Yew Longbow"
+slot = "weapon"
+user = "tamsin"
+tier = "fine"
+price = 280
+stats = {"atk": 7}
+desc = "A heavier draw. Arrows fly further and land harder. [G]"
+order = 7
+source = "[G]"

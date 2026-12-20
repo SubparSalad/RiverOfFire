@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pedometer_charm"
+name = "Pedometer Charm"
+slot = "charm"
+user = ""
+tier = "unique"
+price = 0
+stats = {"encounter_rate": 0.5}
+desc = "Dropped by Tally. Random encounters come half as often. [G]"
+order = 22
+source = "[G]"

@@ -54,6 +54,16 @@ const SCRIPTS := [
 	"res://scripts/ui/minimap.gd",
 	"res://scripts/ui/chatter.gd",
 	"res://scripts/data/chatter.gd",
+	"res://scripts/data/content.gd",
+	"res://scripts/data/res/item_data.gd",
+	"res://scripts/data/res/npc_data.gd",
+	"res://scripts/data/res/shop_data.gd",
+	"res://scripts/data/res/gear_data.gd",
+	"res://scripts/data/res/ammo_data.gd",
+	"res://scripts/data/res/material_data.gd",
+	"res://scripts/data/res/recipe_data.gd",
+	"res://scripts/data/res/quest_data.gd",
+	"res://scripts/ui/flame_cursor.gd",
 ]
 
 var failures: Array[String] = []
@@ -146,7 +156,7 @@ func _test_content() -> void:
 			if r == null or r.get_script() == null or id != f.get_basename() \
 					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
 				bad.append(d.path_join(f))
-	check(files >= 12 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	check(files >= 68 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
 	var expected := {
 		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
 		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
@@ -170,6 +180,32 @@ func _test_content() -> void:
 	check(shop != null and String(shop.get("title")) == "Lydia's Stall" and stock.size() == 4 and stocked,
 		"Lydia's stall stocks four known items from its file")
 	check(Content.load_dir("res://data/nowhere").is_empty() and Content.shop("nowhere") == null, "missing content is empty, not an error")
+	# Gear, ammo, materials, recipes and quests: same ids, same order, same fields.
+	const Quests := preload("res://scripts/data/quests.gd")
+	var orders := {
+		"gear": [Gear.GEAR.keys(), ["phase_blade", "tempered_blade", "shepherds_staff", "olive_staff", "almond_rod", "reed_bow", "yew_longbow", "scrap_satchel", "rig_satchel", "rope_girdle", "leather_girdle", "quilted_jerkin", "scale_coat", "sandals", "pilgrim_boots", "wicker_buckler", "oxhide_shield", "felt_cap", "bronze_helm", "olive_token", "sabbath_stone", "pedometer_charm", "humility_band", "patience_band"]],
+		"ammo": [Gear.AMMO.keys(), ["river_stone", "flint_stone", "iron_stone", "reed_arrow", "barbed_arrow", "fire_arrow", "scrap_bomb", "powder_bomb"]],
+		"materials": [Gear.MATERIALS.keys(), ["iron_scrap", "jackal_hide", "reed_bundle", "flint", "locust_wing", "ash_cloth"]],
+		"recipes": [Gear.RECIPES.keys(), ["barbed_arrows", "fire_arrows", "flint_stones", "iron_shot", "powder_kegs", "leather_girdle", "pilgrim_boots", "bronze_helm", "almond_rod"]],
+		"quests": [Quests.QUESTS.keys(), ["expedition", "the_seal", "lost_ewe", "pells_junk_run", "tamsins_trail"]],
+		"uniques": [Quests.UNIQUE_QUESTS.keys(), ["u_waited", "u_tally", "u_again", "u_grinder"]],
+	}
+	for k: String in orders:
+		check(orders[k][0] == orders[k][1], "%s load from their files in the old order (%d)" % [k, (orders[k][0] as Array).size()])
+	check(Gear.GEAR.get("olive_staff", {}) == {"name": "Olivewood Staff", "slot": "weapon", "user": "ilka", "tier": "fine", "atk": 5, "faith": 4,
+		"price": 240, "desc": "Hard, oily, grown on the slopes above Bethabara. [G]"}, "a gear file keeps every field and stat")
+	check(Gear.GEAR.get("phase_blade", {}).get("atk", -1) == 0 and not Gear.GEAR.get("rope_girdle", {}).has("user"),
+		"zero stats survive and shared gear has no user")
+	check(is_equal_approx(float(Gear.GEAR.get("sabbath_stone", {}).get("prayer_gain", 0.0)), 0.25), "float stats survive")
+	check(Gear.AMMO.get("river_stone", {}) == {"name": "River Stones", "user": "ilka", "infinite": true, "power": 1.0, "ward": 1.0,
+		"desc": "Smooth stones from the brook (1 Sam 17:40). [S] reference"}, "an ammo file keeps its fields, with no price when infinite")
+	check(Gear.RECIPES.get("almond_rod", {}) == {"craft": "Smithing", "makes": ["almond_rod", 1], "needs": {"ash_cloth": 2, "locust_wing": 2, "iron_scrap": 2}},
+		"a recipe file keeps craft, product and needs")
+	var ewe: Dictionary = Quests.QUESTS.get("lost_ewe", {})
+	check(ewe.get("kind", "") == "optional" and ewe.get("stages", []) is Array and (ewe.get("stages", []) as Array).size() == 2,
+		"a quest file gives its stages as an Array")
+	check(Quests.UNIQUE_QUESTS.get("u_tally", {}) == {"title": "Tally", "hint": "Something counts every step taken outside the walls."},
+		"a Unique's log entry keeps title and hint")
 
 
 func _test_scripts_load() -> void:

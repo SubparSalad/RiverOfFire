@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/quest_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lost_ewe"
+title = "The Lost Ewe"
+kind = "optional"
+stages = PackedStringArray("Find the ewe that strayed from Bram's flock, somewhere along the stream.", "Bring the ewe home to Bram.")
+desc = "Leave the ninety-nine and go after the one (Luke 15:4-6) [S]. Bram's flock is [G]."
+order = 3
+source = "[G] after [S] Luke 15:4-6"

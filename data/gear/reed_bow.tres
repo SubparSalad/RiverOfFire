@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "reed_bow"
+name = "Hunter's Bow"
+slot = "weapon"
+user = "tamsin"
+tier = "common"
+price = 0
+stats = {"atk": 0}
+desc = "Tamsin's own. Rewrapped more times than she can count. [G]"
+order = 6
+source = "[G]"

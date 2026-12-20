@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "almond_rod"
+name = "Almond Rod"
+slot = "weapon"
+user = "ilka"
+tier = "masterwork"
+price = 0
+stats = {"atk": 9, "faith": 10}
+desc = "A rod that once budded overnight, as Aaron's did (Num 17:8). [S] reference, [G] item"
+order = 5
+source = "[G] after [S] Num 17:8"

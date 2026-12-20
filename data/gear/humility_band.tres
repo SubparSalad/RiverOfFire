@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "humility_band"
+name = "Humility Band"
+slot = "charm"
+user = ""
+tier = "unique"
+price = 0
+stats = {"atk": 8, "def": 8, "exp_rate": 0.5}
+desc = "Dropped by The Grinder. Half EXP; Attack and Defense +8. [G]"
+order = 23
+source = "[G]"

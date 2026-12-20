@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "phase_blade"
+name = "Phase-Blade"
+slot = "weapon"
+user = "rhys"
+tier = "common"
+price = 0
+stats = {"atk": 0}
+desc = "Concord issue. Hums when drawn. [G]"
+order = 1
+source = "[G]"

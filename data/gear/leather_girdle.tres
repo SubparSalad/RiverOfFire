@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "leather_girdle"
+name = "Leather Girdle"
+slot = "belt"
+user = ""
+tier = "fine"
+price = 120
+stats = {"def": 3, "hp": 20}
+desc = "Jackal hide, double-stitched."
+order = 11
+source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

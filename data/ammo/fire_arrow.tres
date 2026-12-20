@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/ammo_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "fire_arrow"
+name = "Fire Arrows"
+user = "tamsin"
+infinite = false
+power = 1.2
+ward = 1.0
+effect = "burn"
+price = 4
+desc = "Oil-soaked heads. Sets the target burning for 3 s. [G]"
+order = 6
+source = "[G]"

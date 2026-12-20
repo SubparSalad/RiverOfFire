@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "rope_girdle"
+name = "Rope Girdle"
+slot = "belt"
+user = ""
+tier = "common"
+price = 20
+stats = {"def": 1}
+desc = "Plain and honest."
+order = 10
+source = "[G] a piece for the Armor of God slots, Eph 6:14-17 [S]"

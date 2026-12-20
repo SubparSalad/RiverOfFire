@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/gear_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "pilgrim_boots"
+name = "Pilgrim Boots"
+slot = "shoes"
+user = ""
+tier = "fine"
+price = 140
+stats = {"def": 2, "speed": 0.3}
+desc = "Ready feet (Eph 6:15). Faster on the move. [S] reference"
+order = 15
+source = "[G] after [S] Eph 6:15"

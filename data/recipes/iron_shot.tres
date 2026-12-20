@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/recipe_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "iron_shot"
+craft = "Smithing"
+makes = "iron_stone"
+count = 20
+needs = {"iron_scrap": 2}
+order = 4
+source = "[G] crafting (content scope, Bezalel's craft, Ex 31:2-5 [S])"

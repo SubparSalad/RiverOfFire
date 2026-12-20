@@ -5,6 +5,12 @@ extends RefCounted
 ##   data/items/<id>.tres          ItemData   -> items(), the GameState.ITEMS table
 ##   data/npcs/<town>/<id>.tres    NpcData    -> npcs(town), a town's PEOPLE table
 ##   data/shops/<id>.tres          ShopData   -> shop(id)
+##   data/gear/<id>.tres           GearData   -> gear(), Gear.GEAR
+##   data/ammo/<id>.tres           AmmoData   -> ammo(), Gear.AMMO
+##   data/materials/<id>.tres      MaterialData -> materials(), Gear.MATERIALS
+##   data/recipes/<id>.tres        RecipeData -> recipes(), Gear.RECIPES
+##   data/quests/<id>.tres         QuestData  -> quests(), Quests.QUESTS
+##   data/quests/uniques/<id>.tres QuestData  -> unique_quests(), Quests.UNIQUE_QUESTS
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -36,12 +42,41 @@ static func _by_order(list: Array[Resource]) -> Array[Resource]:
 	return sorted
 
 
-## id -> {name, desc, price, and hp / vigor / revive}, in menu order.
-static func items() -> Dictionary:
+## Every file in data/<folder>/ as id -> to_dict(), in order.
+static func table(folder: String) -> Dictionary:
 	var out := {}
-	for r: Resource in _by_order(load_dir(ROOT.path_join("items"))):
+	for r: Resource in _by_order(load_dir(ROOT.path_join(folder))):
 		out[String(r.get("id"))] = r.call("to_dict")
 	return out
+
+
+## id -> {name, desc, price, and hp / vigor / revive}, in menu order.
+static func items() -> Dictionary:
+	return table("items")
+
+
+static func gear() -> Dictionary:
+	return table("gear")
+
+
+static func ammo() -> Dictionary:
+	return table("ammo")
+
+
+static func materials() -> Dictionary:
+	return table("materials")
+
+
+static func recipes() -> Dictionary:
+	return table("recipes")
+
+
+static func quests() -> Dictionary:
+	return table("quests")
+
+
+static func unique_quests() -> Dictionary:
+	return table("quests/uniques")
 
 
 ## id -> [sheet, name, position, persona] for one town, in spawn order.
