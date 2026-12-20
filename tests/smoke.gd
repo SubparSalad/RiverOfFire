@@ -70,6 +70,7 @@ func _ready() -> void:
 	_test_input_map()
 	_test_pixel_art()
 	_test_portraits()
+	_test_ui_frames()
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_town()
@@ -161,6 +162,84 @@ func _test_pixel_art() -> void:
 			"npc_child", "npc_deserter", "npc_hannah", "npc_kneeler"]:
 		var s := PixelArt.sheet(id)
 		check(s.has("albedo") and s["albedo"] is Texture2D, "sheet " + id)
+
+
+func _test_ui_frames() -> void:
+	print("[ui frames]")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	# Style guide, UI style: Ash 1 panels at 90 percent in black wrought-iron
+	# frames with a thin Bronze 3 border; gold leaf only on the selection.
+	var panel: Image = UiT.frame_image("panel")
+	var mid := panel.get_width() / 2
+	var edge: Color = panel.get_pixel(0, mid)
+	var iron_lum := 0.0
+	for x in range(1, 7):
+		iron_lum += panel.get_pixel(x, mid).get_luminance() / 6.0
+	var centre: Color = panel.get_pixel(mid, mid)
+	check(UiT.frame("panel") is StyleBoxTexture, "panel frame is a painted nine-patch")
+	check(edge.get_luminance() < 0.08 and iron_lum < 0.25, "panel has a dark wrought-iron border")
+	var bronze_line := false
+	for x in range(1, 16):
+		var lc: Color = panel.get_pixel(x, mid)
+		if maxf(absf(lc.r - UiT.BRONZE_3.r), maxf(absf(lc.g - UiT.BRONZE_3.g), absf(lc.b - UiT.BRONZE_3.b))) < 0.07:
+			bronze_line = true
+	check(bronze_line, "panel has a thin Bronze 3 inked border inside the iron")
+	check(absf(centre.a - UiT.PANEL_ALPHA) < 0.02 and centre.get_luminance() < 0.1, "panel centre is dark Ash at 90 percent")
+	var gold := func(img: Image) -> int:
+		var count := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				var c: Color = img.get_pixel(x, y)
+				for g: Color in [UiT.HOLY_3, UiT.HOLY_4, UiT.HOLY_5]:
+					if maxf(absf(c.r - g.r), maxf(absf(c.g - g.g), absf(c.b - g.b))) < 0.025:
+						count += 1
+						break
+		return count
+	for k: String in ["panel", "plate", "slot", "button", "button_hot", "button_disabled", "parchment"]:
+		check(gold.call(UiT.frame_image(k)) == 0, "no gold leaf on idle frame '%s'" % k)
+	check(gold.call(UiT.frame_image("button_focus")) > 40, "focused button wears gold leaf")
+	check(gold.call(UiT.frame_image("button_pressed")) > 40, "pressed button wears gold leaf")
+	var th: Theme = UiT.theme()
+	var normal: StyleBox = th.get_stylebox("normal", "Button")
+	var focus: StyleBox = th.get_stylebox("focus", "Button")
+	var hover: StyleBox = th.get_stylebox("hover", "Button")
+	check(focus != normal and focus != hover and focus == UiT.frame("button_focus"), "theme focus style differs from normal and hover")
+	check(normal == UiT.frame("button") and hover == UiT.frame("button_hot"), "theme idle and hover styles are iron")
+	# Legibility: text colours against the panel centre composited over a
+	# near-white scene (worst case for 90 percent opacity), WCAG >= 4.5.
+	var over_black: Color = UiT.PANEL_FILL
+	var over_light: Color = UiT.PANEL_FILL.lerp(UiT.HOLY_5, 1.0 - UiT.PANEL_ALPHA)
+	for pair: Array in [["PARCHMENT", UiT.PARCHMENT], ["GOLD", UiT.GOLD], ["EMBER", UiT.EMBER], ["SKY", UiT.SKY]]:
+		var col: Color = pair[1]
+		check(UiT.contrast(col, over_light) >= 4.5, "%s text reads on a panel (%.1f:1)" % [pair[0], UiT.contrast(col, over_light)])
+	check(UiT.contrast(UiT.DIM, over_black) >= 4.5, "DIM hint text reads on a panel (%.1f:1)" % UiT.contrast(UiT.DIM, over_black))
+	for k: String in UiT.SPEAKERS:
+		var sc: Color = UiT.SPEAKERS[k]
+		check(UiT.contrast(sc, over_black) >= 4.5, "speaker colour for %s reads on a panel" % k)
+	var page: Image = UiT.frame_image("parchment")
+	var paper: Color = page.get_pixel(page.get_width() / 2, page.get_height() / 2)
+	check(paper.get_luminance() > 0.6 and UiT.contrast(UiT.INK, paper) >= 4.5, "parchment reading surface takes dark ink (%.1f:1)" % UiT.contrast(UiT.INK, paper))
+	# Every UI colour is a master-palette step (style guide palette table).
+	var pal: Array[Color] = []
+	for h: String in ["0F1A0E", "233B1C", "3E6B2C", "6E9E3E", "B5D36B", "1B2A44", "2F4C78", "4F7BB0", "86B2DB", "CFE6F5",
+			"0E0D0F", "1F1C1F", "37322F", "5A524A", "8A7F72", "3B2E25", "6B5543", "9C8468", "C7B08E", "E8DCC0",
+			"1E0708", "3E0E10", "6B1A17", "9A2A20", "C4492F", "3A1404", "7A2C06", "C2560D", "EE8A25", "FFD27A",
+			"20170C", "4A361A", "7D5E2D", "B08A45", "DDBE7A", "1D1C06", "45420E", "7C7419", "B9AE2D", "EAE278",
+			"08141C", "12303F", "1F5D70", "3FA3B5", "B8F1F5", "2A2410", "5E5226", "A8954F", "E6D9A0", "FFFBEA"]:
+		pal.append(Color.html(h))
+	var off: Array[String] = []
+	var named := {"PARCHMENT": UiT.PARCHMENT, "GOLD": UiT.GOLD, "EMBER": UiT.EMBER, "BLOOD": UiT.BLOOD, "DIM": UiT.DIM, "SKY": UiT.SKY, "INK": UiT.INK, "GOLD_LEAF": UiT.GOLD_LEAF}
+	for k: String in UiT.SPEAKERS:
+		named[k] = UiT.SPEAKERS[k]
+	for k: String in named:
+		var c: Color = named[k]
+		var hit := false
+		for p: Color in pal:
+			if c.is_equal_approx(p):
+				hit = true
+		if not hit:
+			off.append(k)
+	check(off.is_empty(), "UI colours are master-palette steps %s" % str(off))
 
 
 func _test_items_and_saves() -> void:

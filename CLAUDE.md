@@ -140,6 +140,10 @@ tests/               smoke test, screenshot renderer
 - The code palette is 64 colours (10 ramps x 6 + 4). The style guide now
   specifies 50 colours (10 ramps x 5, including Life and Sky). Migrate
   `PALETTE_HEX` in `pixel_art.gd` and the palette test together.
-- UI frames are stone and bronze; the style guide asks for parchment panels in
-  wrought-iron frames with gold leaf only on the selection.
+- UI frames (`scripts/ui/ui_theme.gd`) follow the style guide: Ash 1 panels
+  at 90 percent with a Bronze 3 inked border and olive corners in riveted
+  wrought iron, gold leaf only on focus and pressed, a "parchment" frame with
+  INK text for reading surfaces. Still missing: the small flame cursor on the
+  selection, and the Garamond body and Uncial display fonts (Liberation Serif
+  stands in).
 - Party sprites do not yet get a palette swap per act.
