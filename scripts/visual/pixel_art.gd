@@ -7,7 +7,7 @@ extends RefCounted
 ## Every part is painted with three nested tones (shadow rim, base, highlight
 ## toward the upper left) and writes a "pillow" height, which becomes a
 ## per-part normal map: torches light an arm separately from the coat behind
-## it. A selective dark outline and the 64-colour master palette finish it.
+## it. A selective dark outline and the 50-colour master palette finish it.
 ##
 ## Glowing parts (Rhys's arc blade, a drone's eye, a spirit's eyes, the
 ## Porter's lenses) also go into an emission texture.
@@ -27,21 +27,24 @@ const CELL_H := 96
 ## Metres per sprite pixel for party members: a 78 px character is ~1.9 m.
 const PIXEL_SIZE := 0.024
 
-## Master palette: ten ramps of six steps (stone, skin, dark hair, rust,
-## navy, crimson, linen, gold, violet, teal) plus outline, bone white, arc
-## cyan and lamp gold. Every sprite is snapped to it after drawing.
+## Master palette (docs/style-guide.md, "Global palette"): ten ramps of five
+## steps, dark to light, 50 colours. Every sprite is snapped to it after
+## drawing. Life and Sky belong to the living world (the Prelude); they never
+## appear below the Gates of Hades except across the Great Chasm. Pure
+## #FFFFFF is reserved (true angels' eyes, the Rider's light) and is not here.
+const RAMP_NAMES := ["life", "sky", "ash", "bone", "blood", "ember", "bronze", "sulfur", "concord", "holy"]
+const RAMP_STEPS := 5
 const PALETTE_HEX := [
-	"110F11", "3D3937", "635D58", "878077", "AAA195", "CCC1B2",
-	"4C2319", "764E3E", "9A745E", "BD977D", "DEB99A", "FFDBB7",
-	"0F0C11", "241E23", "372D32", "493B40", "5A494E", "6B565B",
-	"33110A", "5F321D", "864F2D", "AB6A3D", "CF844C", "F29E5B",
-	"0A0C1E", "252E4A", "3D4C71", "546895", "6A83B8", "7F9EDB",
-	"230507", "541A17", "7E2D25", "A63F33", "CC503F", "F2604C",
-	"281C11", "564735", "7D6D53", "A39170", "C7B48C", "EAD6A8",
-	"2D1C07", "5F4821", "896F37", "B1944C", "D8B861", "FFDB75",
-	"0F0716", "30233D", "4D3C5F", "69537F", "84699E", "9E7FBC",
-	"051419", "29494E", "48767B", "65A2A7", "82CBD1", "9EF4F9",
-	"120A0E", "FFF6E0", "9FF8FF", "FFE08A",
+	"0F1A0E", "233B1C", "3E6B2C", "6E9E3E", "B5D36B", # Life
+	"1B2A44", "2F4C78", "4F7BB0", "86B2DB", "CFE6F5", # Sky
+	"0E0D0F", "1F1C1F", "37322F", "5A524A", "8A7F72", # Ash
+	"3B2E25", "6B5543", "9C8468", "C7B08E", "E8DCC0", # Bone
+	"1E0708", "3E0E10", "6B1A17", "9A2A20", "C4492F", # Blood
+	"3A1404", "7A2C06", "C2560D", "EE8A25", "FFD27A", # Ember
+	"20170C", "4A361A", "7D5E2D", "B08A45", "DDBE7A", # Bronze
+	"1D1C06", "45420E", "7C7419", "B9AE2D", "EAE278", # Sulfur
+	"08141C", "12303F", "1F5D70", "3FA3B5", "B8F1F5", # Concord
+	"2A2410", "5E5226", "A8954F", "E6D9A0", "FFFBEA", # Holy
 ]
 static var _palette: PackedColorArray
 
@@ -180,6 +183,110 @@ static func quantize(img: Image) -> void:
 				cache[key] = best
 			var q: Color = cache[key]
 			img.set_pixel(x, y, Color(q.r, q.g, q.b, c.a))
+
+
+## Colour of one palette step: ramp is a name from RAMP_NAMES, step 0 (dark)
+## to 4 (light).
+static func ramp_color(ramp_name: String, step: int) -> Color:
+	var r: int = RAMP_NAMES.find(ramp_name)
+	assert(r >= 0, "PixelArt: unknown ramp '%s'" % ramp_name)
+	return palette()[r * RAMP_STEPS + clampi(step, 0, RAMP_STEPS - 1)]
+
+
+## The five colours of one ramp, dark to light.
+static func ramp(ramp_name: String) -> PackedColorArray:
+	var out := PackedColorArray()
+	for i in RAMP_STEPS:
+		out.append(ramp_color(ramp_name, i))
+	return out
+
+
+# --- palette swap per act ----------------------------------------------------------
+
+## "Characters wear the journey" (style guide, "The descent"): party sprites
+## get a palette swap per act, same frames, new colours: clean in the
+## Opening, dust and soot by Act II, torn and scorched by Act III. [G]
+##
+## Each act maps a source ramp to [target ramp, step shift, highest step];
+## step s becomes clampi(s + shift, 0, highest). Ramps an act leaves out keep
+## their colours. Every target is a palette colour, so swapped sheets stay on
+## the master palette. Act 0 (Prelude and Opening) and any act without an
+## entry is the base sheet. The choices below are the game's own [G]:
+##   Act I   smoke dims the sun (Rev 9:2) [S]: the brightest greens, blues
+##           and golds lose their top step; the green is still there.
+##   Act II  dust and soot: green cloth goes Sulfur-olive, blues and linen
+##           grey down a step, nothing keeps its brightest step.
+##   Act III below the Gates no Life or Sky survives: green and blue cloth
+##           turns to Ash, skin and linen are sooted a step darker, gold trim
+##           tarnishes to Bronze, everything else a step darker. Ember (fire
+##           glints) and Concord (Rhys's arc blade) keep their colours.
+##   Act IV  the Gathering: still torn and scorched (no Life or Sky, Ash and
+##           Bronze), but Holy and Bone come back to full light for the
+##           heavens opening.
+const ACT_SWAPS := {
+	1: {
+		"life": ["life", 0, 3], "sky": ["sky", 0, 3], "holy": ["holy", 0, 3],
+	},
+	2: {
+		"life": ["sulfur", 0, 3], "sky": ["sky", -1, 3], "bone": ["bone", 0, 3],
+		"holy": ["holy", 0, 3], "blood": ["blood", 0, 3], "bronze": ["bronze", 0, 3],
+	},
+	3: {
+		"life": ["ash", -1, 4], "sky": ["ash", 0, 4], "ash": ["ash", -1, 4],
+		"bone": ["bone", -1, 3], "blood": ["blood", -1, 4], "bronze": ["bronze", -1, 4],
+		"sulfur": ["sulfur", -1, 4], "holy": ["bronze", 0, 4],
+	},
+	4: {
+		"life": ["ash", -1, 4], "sky": ["ash", 0, 4], "ash": ["ash", -1, 4],
+		"blood": ["blood", -1, 4], "bronze": ["bronze", -1, 4], "sulfur": ["sulfur", -1, 4],
+	},
+}
+static var _act_cache := {}
+
+
+## Palette colour (rgba32 with full alpha) -> palette colour for one act.
+static func act_color_map(act: int) -> Dictionary:
+	var out := {}
+	var swaps: Dictionary = ACT_SWAPS.get(act, {})
+	for src: String in swaps:
+		var r: int = RAMP_NAMES.find(src)
+		var rule: Array = swaps[src]
+		var target: String = rule[0]
+		var shift: int = rule[1]
+		var top: int = rule[2]
+		for s in RAMP_STEPS:
+			var from: Color = palette()[r * RAMP_STEPS + s]
+			out[from.to_rgba32() | 0xFF] = ramp_color(target, clampi(s + shift, 0, top))
+	return out
+
+
+## A member's sheet recoloured for an act (1 to 4; anything else is the base
+## sheet). Same keys and frames as sheet(id); only "albedo" and "image"
+## change. Built once per (id, act).
+static func sheet_for_act(id: String, act: int) -> Dictionary:
+	var base := sheet(id)
+	if not ACT_SWAPS.has(act):
+		return base
+	var key: String = "%s@%d" % [id, act]
+	if _act_cache.has(key):
+		return _act_cache[key]
+	var cmap := act_color_map(act)
+	var src: Image = base["image"]
+	var img: Image = src.duplicate()
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a <= 0.01:
+				continue
+			var k := c.to_rgba32() | 0xFF
+			if cmap.has(k):
+				var q: Color = cmap[k]
+				img.set_pixel(x, y, Color(q.r, q.g, q.b, c.a))
+	var result: Dictionary = base.duplicate()
+	result["albedo"] = ImageTexture.create_from_image(img)
+	result["image"] = img
+	_act_cache[key] = result
+	return result
 
 
 # --- painter ------------------------------------------------------------------------
