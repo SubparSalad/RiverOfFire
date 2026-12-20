@@ -21,6 +21,7 @@ const Minimap := preload("res://scripts/ui/minimap.gd")
 const Chatter := preload("res://scripts/ui/chatter.gd")
 const Places := preload("res://scripts/data/places.gd")
 const ObjectiveMarker := preload("res://scripts/ui/objective_marker.gd")
+const SideStories := preload("res://scripts/data/side_stories.gd")
 
 ## This dungeon's file (data/places/gates.tres): its name, encounter area and
 ## chatter place.
@@ -61,6 +62,7 @@ func _ready() -> void:
 	GameState.quest_complete("expedition")
 	if not GameState.boss_defeated:
 		GameState.quest_start("the_seal")
+	SideStories.open_due(GameState, "gates")
 	_build_world()
 	_spawn_party()
 	_spawn_enemies()
@@ -308,6 +310,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif near == "door":
 			get_viewport().set_input_as_handled()
 			_try_door()
+		elif near.begins_with("story:"):
+			get_viewport().set_input_as_handled()
+			_busy = true
+			await SideStories.play(GameState, near.substr(6))
+			_busy = false
 
 
 func _nearby_interaction() -> String:
@@ -316,7 +323,8 @@ func _nearby_interaction() -> String:
 		return "waystone"
 	if not GameState.door_open and absf(p.z - DOOR_Z) < 2.6:
 		return "door"
-	return ""
+	var story := SideStories.near(GameState, "gates", p)
+	return "story:" + story if story != "" else ""
 
 
 # --- events ---------------------------------------------------------------------
@@ -356,6 +364,7 @@ func _pray() -> void:
 	await GameState.say(lines)
 	GameState.restore_party()
 	GameState.change_resolve(10)
+	SideStories.open_due(GameState, "gates")
 	await _offer_return_route()
 	GameState.add_prayer(40)
 	if not GameState.is_transitioning():
@@ -492,6 +501,9 @@ func _minimap_markers() -> Array:
 	for e in enemies:
 		if is_instance_valid(e):
 			out.append([(e as Node3D).global_position, Color(0.9, 0.25, 0.2), "dot"])
+	var stories := SideStories.spots(GameState, "gates")
+	for id: String in stories:
+		out.append([stories[id]["pos"], UiTheme.GOLD, "star"])
 	var goal: Variant = objective_target()
 	if goal is Vector3:
 		out.append([goal, UiTheme.GOLD, "objective"])
@@ -537,8 +549,11 @@ func _update_hud() -> void:
 			_prompt.text = "%s  Pray at the waystone" % GameState.btn("interact")
 		"door":
 			_prompt.text = "%s  Stand firm  (Resolve check)" % GameState.btn("interact")
-		_:
+		"":
 			_prompt.text = ""
+		_:
+			var s: Dictionary = SideStories.spots(GameState, "gates").get(near.substr(6), {})
+			_prompt.text = "%s  %s" % [GameState.btn("interact"), s.get("prompt", "Look closer")]
 
 
 func _area_card(text: String) -> void:
