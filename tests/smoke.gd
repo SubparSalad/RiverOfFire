@@ -2676,6 +2676,9 @@ func _test_recruits_in_battle() -> void:
 	battle.phase = "test"
 	tamsin.target = battle.enemies[0]
 	tamsin.set_state("idle")
+	# Her AI may already have shot while the battle opened; a fresh draw is
+	# what this checks, so the shot cooldown starts clear.
+	tamsin._cooldowns["sling"] = 0.0
 	tamsin.start_attack()
 	check(tamsin.state == "shoot", "Tamsin draws her bow")
 	for i in 12:

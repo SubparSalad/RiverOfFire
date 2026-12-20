@@ -115,6 +115,7 @@ Everything a player needs, from the first battle to the last secret. Each guide 
 | [Characters](docs/guides/characters.md) | The two leads, eleven companions, and the recruit choices |
 | [Arts and gifts](docs/guides/arts-and-gifts.md) | Every Art and gift, costs, cooldowns and uses |
 | [Items and equipment](docs/guides/items.md) | Consumables, the Armor of God, key items, prices |
+| [Codex and achievements](docs/guides/codex-and-achievements.md) | The in-game codex tabs and every achievement |
 | [Bestiary](docs/guides/bestiary.md) | Every enemy and boss, stats and weaknesses |
 | [Crafting (Bezalel's Craft)](docs/guides/crafting/README.md) | Skills, specialties, super specialties, and a guide per craft |
 | [Secrets](docs/guides/secrets.md) | Hidden scenes, collectibles, secret recipes and endings (spoilers) |

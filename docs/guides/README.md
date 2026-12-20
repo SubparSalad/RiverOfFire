@@ -26,6 +26,7 @@ Numbers that change in a tuning pass are listed in the [patch notes](../../CHANG
 - [Strategy guide](strategy.md): Stand Firm, Ward and Break, the Prayer economy, and how to beat the Porter
 - [Party tactics](tactics.md): every AI tactic, formations, quick orders, Called to Aid
 - [Arts and gifts](arts-and-gifts.md): every move, its cost and cooldown
+- [Codex and achievements](codex-and-achievements.md): the in-game codex, its bestiary, and every Deed
 - [Bestiary](bestiary.md): enemies, families and tiers, random encounters, the four Uniques, kings and the Anakim
 
 ### People and things

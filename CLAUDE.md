@@ -172,6 +172,8 @@ content; `scripts/data/content.gd` loads every file in a folder.
 | `data/endings/` | `scripts/data/res/ending_data.gd` | `Endings.ENDINGS` (the ten named lead endings: path, lead, Harvest and rescue ranges, flags required and forbidden, no companion Marked, summary, KJV card, last image; `Endings.pick()` takes the first match by `priority`) |
 | `data/ending_tiers/` | `scripts/data/res/ending_tier_data.gd` | `Endings.TIERS` (the rescue tiers: A Remnant, The Gathered, Not One Lost; `Endings.rescue_tier()`) |
 | `data/waystones/` | `scripts/data/res/waystone_data.gd` | `Waystones.WAYSTONES` (fast travel: name, scene, position, region for world map stones, arrival offset; world map stones are raised by their region's builder as `Waystone_<id>`, and `GameState.waystones` keeps which are attuned) |
+| `data/codex/` | `scripts/data/res/codex_data.gd` | `Codex.ENTRIES` (the camp menu's Codex page: characters, places, lore, scripture; each entry's `unlock` is a rule from `scripts/data/unlocks.gd`; the Bestiary tab is read from `data/enemies/`, opened by `flags.beaten_<kind>`) |
+| `data/achievements/` | `scripts/data/res/achievement_data.gd` | `Achievements.ACHIEVEMENTS` (the Codex page's Deeds tab; earned ids live in `user://achievements.cfg`, not the save; `GameState.check_achievements()` runs once a second) |
 | `data/town_layouts/` | `scripts/data/res/town_layout_data.gd` | `town.gd`'s `LAYOUT` through `Content.town_layout(id)` (sky, sun, ground, buildings with the inn's role and keeper, props with the shop's, walls, gates, lamps, trees, grass, exits; `_build_world()` builds whatever it lists, pieces named after their `id` or kind and number) |
 
 The tables keep their old names and shapes (`static var` in `gear.gd`,
