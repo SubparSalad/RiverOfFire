@@ -14,6 +14,7 @@ const Encounters := preload("res://scripts/data/encounters.gd")
 const Content := preload("res://scripts/data/content.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
+const Emotes := preload("res://scripts/visual/emotes.gd")
 
 const TITLE_SCENE := "res://scenes/main.tscn"
 const TOWN_SCENE := "res://scenes/town.tscn"
@@ -205,6 +206,8 @@ var dialogue_log: Array = []
 const LOG_MAX := 200
 ## True while a menu that owns input is open (camp menu, shop).
 var menu_open := false
+## True while a Cutscene runs: the player cannot move or open menus.
+var cutscene_active := false
 
 ## Fast-forward and skip (content scope, quality of life). Holding
 ## fast_forward shows each line whole and moves on after a read pause of
@@ -238,6 +241,8 @@ var _dlg_hint: Label
 var _dlg_qol: Label
 var _dlg_choices: HBoxContainer
 var _dlg_portrait: TextureRect
+## The emote balloon on the portrait's top corner (a say() line's third element).
+var _dlg_emote: TextureRect
 var _dlg_gap: Control
 var _dlg_waiting := false
 var _dlg_closed_ms := 0
@@ -1397,8 +1402,9 @@ func say(lines: Array) -> void:
 		var line: Array = lines[i]
 		var speaker: String = line[0]
 		var text := String(line[1])
+		var emote: String = String(line[2]) if line.size() > 2 else ""
 		_log_line(speaker, text)
-		var asked: bool = await _show_line(speaker, text)
+		var asked: bool = await _show_line(speaker, text, emote)
 		while asked:
 			var skip: bool = await _confirm_skip()
 			if skip:
@@ -1407,7 +1413,7 @@ func say(lines: Array) -> void:
 				_skipped_frame = Engine.get_process_frames()
 				i = lines.size()
 				break
-			asked = await _show_line(speaker, text)
+			asked = await _show_line(speaker, text, emote)
 		i += 1
 	_dlg_can_skip = false
 	_dlg_panel.visible = false
@@ -1423,11 +1429,12 @@ func _log_line(speaker: String, text: String) -> void:
 
 ## Shows one line and waits for the player, or for fast-forward. Returns true
 ## when the player pressed skip_scene instead.
-func _show_line(speaker: String, text: String) -> bool:
+func _show_line(speaker: String, text: String, emote: String = "") -> bool:
 	_dlg_plate.visible = speaker != ""
 	_dlg_speaker.text = speaker
 	_dlg_speaker.add_theme_color_override("font_color", UiTheme.speaker_color(speaker))
 	_show_portrait(speaker)
+	show_portrait_emote(emote)
 	_dlg_text.text = text
 	var narration := speaker == ""
 	_dlg_text.add_theme_font_override("font", UiTheme.font("italic" if narration else "regular"))
@@ -1520,6 +1527,35 @@ func _show_portrait(speaker: String) -> void:
 		create_tween().tween_property(_dlg_portrait, "modulate:a", 1.0, 0.18)
 
 
+## Pops an emote balloon ("!", "sweat", "[heart]"...; Emotes.NAMES) on the
+## portrait's top corner; "" or an unknown name clears it. Anger and sweat
+## shake, the rest bob once.
+func show_portrait_emote(emote: String) -> void:
+	var tex: Texture2D = Emotes.texture(emote)
+	_dlg_emote.texture = tex
+	_dlg_emote.visible = tex != null and _dlg_portrait.visible
+	if not _dlg_emote.visible:
+		return
+	_dlg_emote.scale = Vector2.ONE * 0.2
+	var t := create_tween()
+	t.tween_property(_dlg_emote, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var x0 := _dlg_emote.position.x
+	if Emotes.normalize(emote) in ["anger", "sweat"]:
+		t.tween_property(_dlg_emote, "position:x", x0 + 6.0, 0.05)
+		t.tween_property(_dlg_emote, "position:x", x0 - 6.0, 0.05)
+		t.tween_property(_dlg_emote, "position:x", x0, 0.05)
+
+
+## The emote showing on the portrait now ("" when none), for tests.
+func dialogue_portrait_emote() -> String:
+	if not _dlg_emote.visible or _dlg_emote.texture == null:
+		return ""
+	for e: String in Emotes.NAMES:
+		if Emotes.texture(e) == _dlg_emote.texture:
+			return e
+	return ""
+
+
 ## The name of the portrait showing now ("" when none), for tests.
 func dialogue_portrait_speaker() -> String:
 	return _dlg_speaker.text if _dlg_portrait.visible else ""
@@ -1534,6 +1570,7 @@ func choose(question: String, options: Array, speaker: String = "") -> int:
 	_dlg_plate.visible = speaker != ""
 	_dlg_speaker.text = speaker
 	_show_portrait(speaker)
+	show_portrait_emote("")
 	_dlg_text.text = question
 	_dlg_text.visible_ratio = 1.0
 	_dlg_hint.visible = false
@@ -1629,7 +1666,7 @@ func story_cards(cards: Array) -> void:
 
 ## True when the field may accept an interact press.
 func can_interact() -> bool:
-	return not dialogue_active and not _transitioning and not menu_open and Time.get_ticks_msec() - _dlg_closed_ms > 300
+	return not dialogue_active and not cutscene_active and not _transitioning and not menu_open and Time.get_ticks_msec() - _dlg_closed_ms > 300
 
 
 func is_transitioning() -> bool:
@@ -1764,6 +1801,17 @@ func _build_ui() -> void:
 	_dlg_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_dlg_portrait.visible = false
 	_ui.add_child(_dlg_portrait)
+	# 20x20 balloon at 3x, over the portrait's top right, above its head.
+	_dlg_emote = TextureRect.new()
+	_dlg_emote.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_dlg_emote.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_dlg_emote.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_dlg_emote.size = Vector2(60, 60)
+	_dlg_emote.position = Vector2(206, 24)
+	_dlg_emote.pivot_offset = Vector2(12, 60)
+	_dlg_emote.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dlg_emote.visible = false
+	_dlg_portrait.add_child(_dlg_emote)
 	_dlg_panel.visibility_changed.connect(func() -> void:
 		if not _dlg_panel.visible:
 			_dlg_plate.visible = false

@@ -198,6 +198,9 @@ scripts/world/       world map host (world_map.gd), the shared height field and
                      builder per region in regions/
 scripts/field/       dungeon field, party walker, field enemies
 scripts/battle/      battle manager, combatant, party AI, enemies, the Porter
+scripts/cutscene/    Cutscene (camera, staging, fades, letterbox, emotes; one
+                     API for code or data steps, see script/README.md) and the
+                     sprite it spawns for staged actors (stage_actor.gd)
 scripts/ui/          theme, pixel font, flame cursor, camp menu, battle HUD,
                      Prayer ring, minimap, chatter bubbles, ending card viewer
                      (debug room), objective marker (each scene's
@@ -210,7 +213,8 @@ data/                items, gear, ammo, materials, recipes, skills, specialties,
                      the Porter's numbers, townsfolk, shops, world map regions
                      and their dressings, towns and dungeons, town layouts,
                      endings and rescue tiers, waystones as .tres files
-scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), fx,
+scripts/visual/      pixel_art (sprites), portraits (dialogue and menu busts), emotes
+                     (balloons), fx,
                      sprite_rig, env_builder, seraph_veil
 shaders/             sprite, triplanar surfaces, rock, lava, flame
 docs/design/         design documents

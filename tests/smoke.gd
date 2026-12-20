@@ -21,6 +21,8 @@ const Gear := preload("res://scripts/data/gear.gd")
 const EnemyFighter := preload("res://scripts/battle/enemy_fighter.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const ChatterData := preload("res://scripts/data/chatter.gd")
+const CutsceneScript := preload("res://scripts/cutscene/cutscene.gd")
+const Emotes := preload("res://scripts/visual/emotes.gd")
 
 const SCRIPTS := [
 	"res://scripts/main.gd",
@@ -48,6 +50,9 @@ const SCRIPTS := [
 	"res://scripts/autoload/ai_dialogue.gd",
 	"res://scripts/town/town.gd",
 	"res://scripts/town/npc.gd",
+	"res://scripts/cutscene/cutscene.gd",
+	"res://scripts/cutscene/stage_actor.gd",
+	"res://scripts/visual/emotes.gd",
 	"res://scripts/world/world_map.gd",
 	"res://scripts/world/world_terrain.gd",
 	"res://scripts/world/world_streamer.gd",
@@ -120,6 +125,7 @@ func _ready() -> void:
 	await _test_dialogue_flow()
 	await _test_town()
 	await _test_town_layout()
+	await _test_cutscene()
 	await _test_recruit_fellowship()
 	await _test_world_map()
 	await _test_world_streaming()
@@ -1420,6 +1426,100 @@ func _test_town_layout() -> void:
 ## Each town layout lays out a place that names it back; the keepers it names
 ## live in that town, each exit passes a gate of the layout and opens a known
 ## scene, and every piece is a kind the town builder knows.
+func _test_cutscene() -> void:
+	print("[cutscene]")
+	var pal := {}
+	for c: Color in PixelArt.palette():
+		pal[c.to_rgba32() | 0xFF] = true
+	for e: String in Emotes.NAMES:
+		var img: Image = Emotes.image(e)
+		var off := 0
+		var opaque := 0
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a > 0.01:
+					opaque += 1
+					if not pal.has(c.to_rgba32() | 0xFF):
+						off += 1
+		check(img.get_width() == Emotes.SIZE and opaque > 150 and off == 0, "emote [%s] is painted on the master palette (%d off)" % [e, off])
+	check(Emotes.normalize("[!]") == "!" and Emotes.normalize("Sweat") == "sweat" and Emotes.normalize("[wink]") == "", "script emote marks read as emotes, unknown ones do not")
+
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.3)
+	var game_cam: Camera3D = get_viewport().get_camera_3d()
+	var cs = CutsceneScript.begin(town)
+	check(GameState.cutscene_active and not GameState.can_interact(), "a cutscene locks play input")
+	await wait(0.45)
+	check(cs.letterboxed(), "the letterbox slides in")
+	var rhys: Node3D = cs.actor("Rhys")
+	check(rhys == town.leader, "a cutscene finds the leader by speaker name")
+	check(cs.actor("Elder Miriam") == town.people.get("miriam") and cs.actor("miriam") == town.people.get("miriam"), "a cutscene finds townsfolk by name and id")
+	var to: Vector3 = rhys.global_position + Vector3(1.5, 0, -2.0)
+	await cs.walk("Rhys", to, 6.0)
+	var off_by: float = Vector2(rhys.global_position.x - to.x, rhys.global_position.z - to.z).length()
+	check(off_by < 0.05 and rhys.staged, "walk() takes an actor to its mark (%.2f m off)" % off_by)
+	cs.face("Rhys", Vector3(0, 0, 1))
+	check(rhys._facing == "front", "face() turns a walker")
+	var gall: Node3D = cs.spawn("Gall", "gall", to + Vector3(0, 0, -3), Vector3(0, 0, 1))
+	check(cs.actor("Gall") == gall and town.is_ancestor_of(gall), "spawn() stages someone not standing there")
+	cs.emote("Rhys", "!")
+	await get_tree().process_frame
+	check(rhys.get_node_or_null("Emote") is Sprite3D, "an emote balloon pops over the speaker")
+	await cs.focus("Gall", 0.3)
+	var shot: Camera3D = cs.shot
+	check(shot != null and get_viewport().get_camera_3d() == shot, "focus() takes the shot")
+	var look: Vector3 = -shot.global_transform.basis.z
+	var want: Vector3 = (gall.global_position + Vector3(0, CutsceneScript.FOCUS_LOOK_HEIGHT, 0) - shot.global_position).normalized()
+	check(look.dot(want) > 0.99, "focus() frames the actor (%.3f)" % look.dot(want))
+	await cs.shake(0.2, 0.2)
+	await wait(1.2)
+	check(rhys.get_node_or_null("Emote") == null, "the emote balloon goes away")
+
+	GameState.auto_advance = false
+	cs.say([["Rhys", "Something moved down there.", "sweat"]])
+	await get_tree().process_frame
+	check(GameState.dialogue_portrait_emote() == "sweat", "a say() line's emote pops on the portrait")
+	await _end_dialogue()
+	GameState.say([["Ilka", "A line with no emote."]])
+	await get_tree().process_frame
+	check(GameState.dialogue_portrait_emote() == "", "the next line clears the portrait emote")
+	await _end_dialogue()
+	GameState.auto_advance = true
+
+	var ilka: Node3D = cs.actor("ilka")
+	var ilka_to: Vector3 = ilka.global_position + Vector3(-1.0, 0, 0)
+	var t0 := Time.get_ticks_msec()
+	await cs.run([
+		["walk&", "ilka", ilka_to, 4.0],
+		["place", "Gall", to + Vector3(2, 0, -3)],
+		["emote&", "Gall", "anger", 0.3],
+		["join"],
+		["camera", to + Vector3(0, 4, 6), to, 0.2],
+	])
+	var ilka_off: float = Vector2(ilka.global_position.x - ilka_to.x, ilka.global_position.z - ilka_to.z).length()
+	check(ilka_off < 0.05 and Time.get_ticks_msec() - t0 >= 200, "run(): \"&\" steps run alongside and join waits for them")
+	await cs.end(0.2)
+	await get_tree().process_frame
+	check(not GameState.cutscene_active and not rhys.staged and not ilka.staged, "end() hands the actors back to play")
+	check(not is_instance_valid(gall), "end() removes the actors it spawned")
+	check(get_viewport().get_camera_3d() == game_cam, "end() gives the shot back to the scene's camera")
+	await wait(0.4)
+	check(GameState.can_interact(), "play input returns after the cutscene")
+
+	await CutsceneScript.play(town, [
+		["fade_out", 0.1], ["place", "Rhys", to + Vector3(0, 0, 1)], ["fade_in", 0.1],
+		["say", [["Ilka", "Bethabara.", "note"]]],
+		["cards", ["Act III"]],
+	], false)
+	check(not GameState.cutscene_active and GameState._fade.color.a < 0.01, "Cutscene.play() runs a scene written as data")
+	town.queue_free()
+	await get_tree().process_frame
+
+
 func _check_town_layout_links() -> void:
 	const Content := preload("res://scripts/data/content.gd")
 	var bad: Array[String] = []

@@ -37,6 +37,8 @@ The game is built for a controller. Labels are Xbox / Steam Deck, with PlayStati
 
 The bottom left of the dialogue box shows both buttons while a line waits; **Skip** appears only where the scene can be skipped. Fast-forward also turns the prologue's story cards. Neither ever answers a question for you: fast-forward stops at every choice, and a skip ends at the next one. Skipped lines still go to the camp menu's **Log** page, and everything the scene gives you (a quest, an item, a new companion, a step in the story) still happens.
 
+Story scenes are staged: black bars close in at the top and bottom, the camera moves on its own and characters walk to their marks. You cannot move until the bars lift. Small balloons pop over someone's head or on the corner of their portrait to show what they feel: **!** surprise, **?** puzzlement, **...** silence, a drop of sweat, a heart, a note of music, or anger.
+
 ### In battle
 
 | Action | Controller | Keyboard | Notes |

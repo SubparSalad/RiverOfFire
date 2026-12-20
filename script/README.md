@@ -97,6 +97,31 @@ blocks.
 | 36 | [More Side Stories](side/36-more-side-stories.md) | All | The harvest towns, Ebenhold's walls, Vesper, the Valley of Dry Bones, Adullam |
 | 37 | [Slice Recruits](side/37-slice-recruits.md) | Slice only (Act III debug-start) | Pell's Junk Run and Tamsin's Trail, the build's way in for Pell (Chapter 04 in the full game) and Tamsin (Chapter 12), and their inn Fellowship scenes |
 
+## Staging a scene in the build
+
+Stage directions become calls on the cutscene API,
+`scripts/cutscene/cutscene.gd` (`Cutscene`). A scene is code (await each
+call) or data (`Cutscene.play(scene, steps)`, each step `[command, args...]`):
+
+| Script mark | Cutscene step |
+| --- | --- |
+| *(She walks to the well.)* | `["walk", "Ilka", Vector3(x, 0, z)]`, or `["walk&", ...]` to move while the next step runs, then `["join"]` |
+| *(He turns to her.)* | `["face", "Rhys", "Ilka"]` |
+| *(Offscreen, she is already at the gate.)* | `["place", "Ilka", Vector3(...)]` |
+| A camera direction: *(close on Miriam)*, *(pull back)* | `["focus", "Elder Miriam", time, yaw, distance]`, `["camera", at, look_at, time]`, `["pan", by, time]`, `["shake", strength, time]` |
+| *(Fade to black.)* / *(A flash of white.)* | `["fade_out", time]`, `["fade_in", time]`, `["flash", Color(1, 1, 1)]` |
+| `[!]` and the other emotes, as a direction | `["emote", "Ilka", "!"]`, a balloon over her head |
+| `**ILKA:** [...] Line.` | `["say", [["Ilka", "Line.", "..."]]]`: the third element pops the emote on her portrait |
+| `> **CHOICE**` | `["choose", question, options, speaker]` |
+| `[CARD]` | `["cards", ["Act III · The Descent"]]` |
+| Someone not standing there in play (a king, an angel) | `["spawn", "Gall", "gall", Vector3(...)]`; spawned actors leave at the end |
+
+Actors are named by the speaker name the script uses ("Elder Miriam"), a
+member id, a townsfolk id or a node name. The cutscene locks play input,
+slides a letterbox in, flies its own camera from where the play camera was and
+eases back to it at the end. The smoke test's `[cutscene]` section shows
+every step working.
+
 ## Checking the script
 
 `tools/lint_script.py` runs in CI on every push. It checks that every chapter has
