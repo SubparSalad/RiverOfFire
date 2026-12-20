@@ -43,14 +43,14 @@ The slice is one complete loop, from the title screen to a king fight and back h
 | **Title screen** | New Game, Continue from the save, Options, Quit |
 | **The surface** | A green, living world: wind-swayed grass and wildflowers, oak copses, a painted cloud sky |
 | **Bethabara** | A walled town of the Way on the Dry River. Talk to six townsfolk, shop at Lydia's stall, rest and save at Hosea's inn (with a Fellowship scene the first night) |
-| **World map** | Walk the Dry River country between Bethabara and Harrowmere Crater, with the Concord's sky city on the horizon, and through its passes to the Lake and the Wilderness of Tombs. Regions stream in as you near them and change their look with the act |
+| **World map** | Walk the Dry River country between Bethabara and Harrowmere Crater, with the Concord's sky city on the horizon, and through its passes to the Lake and the Wilderness of Tombs. Regions stream in as you near them and change their look with the act. Pilgrim's waystones in each region, in Bethabara and at the Gates carry the party between them once attuned |
 | **The Gates of Hades** | A cavern under the Dry River: visible enemy groups, a waystone, a Concord bulkhead that opens only to Resolve |
 | **Real-time battle** | 3-hit chains, Arts on the shoulders, Stand Firm (perfect-timing counter), Ward and Break, the shared Prayer meter and the Prayer ring, seven AI tactics |
 | **King: Taddeus Gall, the Porter** | A three-phase boss in seraph disguise. Discernment strips his Radiance; the party must stop him shutting the gates |
 | **Camp menu** | Items, Equip, Craft, Quests, Log, Status (Armor of God slots), Tactics, Gifts and Arts, Options, Save |
 | **Encounters and loot** | Random encounters by terrain with ambush and first strike, enemy families and Veteran and Leader tiers, four Uniques, gear in the Armor of God slots, sling stones, arrows and bombs, crafting at camp |
-| **Quests and recruits** | A quest log with main and optional quests; Pell and Tamsin can join the party |
-| **Presentation** | Painted portraits in dialogue and menus, a party HUD, a minimap, field chatter bubbles, area banners and a dialogue log |
+| **Quests and recruits** | A quest log with main and optional quests, and a gold objective marker on screen and on the minimap; Pell and Tamsin can join the party |
+| **Presentation** | Painted portraits in dialogue and menus, a party HUD with a chunky pixel font for numbers, a minimap, field chatter bubbles, area banners, a dialogue log, and hold-to-fast-forward and scene skip in dialogue |
 | **Optional AI dialogue** | Off by default. With an Anthropic API key, townsfolk and party banter are written live in character, with written fallbacks for every scene |
 
 See [the walkthrough](docs/guides/walkthrough.md) for a step-by-step route through the slice.
@@ -197,7 +197,7 @@ Start with [`CLAUDE.md`](CLAUDE.md) before changing anything: it holds the fixed
 | Phase | Delivers | Status |
 |---|---|---|
 | Slice | Bethabara, world map, the Gates of Hades, the Porter | ✅ Playable (0.4.0) |
-| 1. Foundations | Content as data files, story flags and quests, Harvest and affection in saves, debug room, skills and crafting as data, a streaming world map dressed by act | 🔨 In progress |
+| 1. Foundations | Content as data files, story flags and quests, Harvest and affection in saves, debug room with an ending viewer, skills and crafting as data, a streaming world map dressed by act, waystone fast travel, an objective marker | ✅ Done |
 | 2. Prelude, Opening, Act I | About 13 hours: the *Daystar*, Harrowmere, the Lake, the Tombs | 🗺️ Planned |
 | 3. Act II | Aurelion and Vesper, the Mark economy, the three recruit forks | 🗺️ Planned |
 | 4. Act III | The seven realms and their kings, the 412 swallowed | 🗺️ Planned |
