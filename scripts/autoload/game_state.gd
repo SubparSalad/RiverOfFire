@@ -1535,9 +1535,11 @@ func _read_save(slot: int) -> Variant:
 	for p: String in [path, path + ".bak"]:
 		if not FileAccess.file_exists(p):
 			continue
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
-		if parsed is Dictionary:
-			return parsed
+		# JSON.new().parse() reports a broken file by its return value, without
+		# logging an engine error (a cut-off write is expected, not a bug).
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(p)) == OK and json.data is Dictionary:
+			return json.data
 	return null
 
 
