@@ -74,6 +74,7 @@ func _ready() -> void:
 	_test_portraits()
 	_test_ui_frames()
 	await _test_flame_cursor()
+	_test_fonts()
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_town()
@@ -287,6 +288,61 @@ func _test_flame_cursor() -> void:
 	check(not flame.visible, "the flame hides when nothing is selected")
 	layer.queue_free()
 	await get_tree().process_frame
+
+
+## Style guide, Typography: EB Garamond for body text, Uncial Antiqua for
+## titles and realm names, and every character the game writes has a glyph.
+func _test_fonts() -> void:
+	print("[fonts]")
+	const UiT := preload("res://scripts/ui/ui_theme.gd")
+	var body: Font = UiT.font("regular")
+	var bold: Font = UiT.font("bold")
+	var display: Font = UiT.font("display")
+	check(body is FontVariation and (body as FontVariation).base_font.resource_path.ends_with("EBGaramond-VariableFont_wght.ttf"),
+		"body text is EB Garamond")
+	check(bold is FontVariation and int((bold as FontVariation).variation_opentype.get("wght", 0)) == UiT.WEIGHT_BOLD,
+		"bold is EB Garamond at weight %d" % UiT.WEIGHT_BOLD)
+	var italic := UiT.font("italic") as FontVariation
+	check(italic != null and italic.base_font.resource_path.ends_with("EBGaramond-Italic-VariableFont_wght.ttf"),
+		"italic is EB Garamond Italic")
+	check(display.resource_path.ends_with("UncialAntiqua-Regular.ttf"), "titles use Uncial Antiqua")
+	var t := UiT.title_label("The Gates of Hades", 72)
+	check(t.get_theme_font("font") == display, "title labels use the display face")
+	var l := UiT.label("Barley Loaf", 24)
+	check(l.get_theme_font("font") == body and l.get_theme_font_size("font_size") >= 24,
+		"body labels use EB Garamond, never under 24 px in the 1080p layout (%d)" % l.get_theme_font_size("font_size"))
+	t.free()
+	l.free()
+	# Every character in the game's string literals must have a body glyph,
+	# so no menu shows an empty box.
+	var re := RegEx.new()
+	re.compile("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	var missing := {}
+	var files := 0
+	var dirs: Array[String] = ["res://scripts"]
+	while not dirs.is_empty():
+		var d: String = dirs.pop_back()
+		for sub in DirAccess.get_directories_at(d):
+			dirs.append(d.path_join(sub))
+		for f in DirAccess.get_files_at(d):
+			if not f.ends_with(".gd"):
+				continue
+			files += 1
+			var src := FileAccess.get_file_as_string(d.path_join(f))
+			for m in re.search_all(src):
+				var lit: String = m.get_string(1)
+				for i in lit.length():
+					var code := lit.unicode_at(i)
+					if code >= 0x20 and code != 0x7F and not body.has_char(code):
+						missing[String.chr(code)] = f
+	check(files > 20 and missing.is_empty(), "EB Garamond has every character in %d scripts (missing: %s)" % [files, missing])
+	for title: String in ["REQUIEM", "THE  TEN  KINGS", "Bethabara", "Valley of the Dry River", "The Gates of Hades",
+			"Lydia's Stall", "Gifts & Arts", "Status  ·  Rhys Kade", "Use Barley Loaf on..."]:
+		var ok := true
+		for i in title.length():
+			if not display.has_char(title.unicode_at(i)):
+				ok = false
+		check(ok, "Uncial Antiqua can set \"%s\"" % title)
 
 
 func _test_ui_frames() -> void:

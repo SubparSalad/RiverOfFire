@@ -162,7 +162,7 @@ Both need the Godot 4.7.2 export templates (Editor → Manage Export Templates).
 │   ├── ui/                             theme, camp menu, battle HUD, Prayer ring, minimap
 │   └── visual/                         procedural pixel art, portraits, sprite rig, set dressing
 ├── shaders/                            sprites, triplanar stone and bronze, rock, lava, flame
-├── assets/fonts/                       Liberation Serif (SIL Open Font License)
+├── assets/fonts/                       EB Garamond and Uncial Antiqua (SIL Open Font License)
 ├── tests/                              headless smoke test, screenshot renderer
 ├── docs/
 │   ├── design/                         design documents (story, combat, style, scope, tuning)
@@ -210,7 +210,7 @@ Details are in the [content scope's build roadmap](docs/design/content-scope.md#
 
 - Design, direction and story: **d** ([@SubparSalad](https://github.com/SubparSalad)).
 - Built with [Godot Engine](https://godotengine.org) (MIT).
-- Font: Liberation Serif, SIL Open Font License ([`assets/fonts/LICENSE.txt`](assets/fonts/LICENSE.txt)).
+- Fonts: EB Garamond (The EB Garamond Project Authors) and Uncial Antiqua (Astigmatic), both under the SIL Open Font License ([`assets/fonts/LICENSE.txt`](assets/fonts/LICENSE.txt)).
 - Scripture quotations follow the ESV and KJV wording cited in the story bible.
 - *Requiem* borrows the structure of classic action JRPGs and the mood of gothic action RPGs, never another game's names, characters, art, music or fonts.
 

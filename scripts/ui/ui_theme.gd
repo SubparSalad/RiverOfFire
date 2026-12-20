@@ -11,9 +11,19 @@ extends RefCounted
 ## before final art exists; swap the textures and the rest of the UI follows.
 ## All shapes are original: no other game's frames, fonts or icons.
 
-const FONT_BOLD := "res://assets/fonts/LiberationSerif-Bold.ttf"
-const FONT_REGULAR := "res://assets/fonts/LiberationSerif-Regular.ttf"
-const FONT_ITALIC := "res://assets/fonts/LiberationSerif-Italic.ttf"
+# Style guide, Typography: a readable serif for body text and an Uncial face
+# for titles and realm names, both under the SIL Open Font License
+# (assets/fonts/LICENSE.txt). Blackletter is never used for body text.
+const FONT_BODY := "res://assets/fonts/EBGaramond-VariableFont_wght.ttf"
+const FONT_BODY_ITALIC := "res://assets/fonts/EBGaramond-Italic-VariableFont_wght.ttf"
+const FONT_DISPLAY := "res://assets/fonts/UncialAntiqua-Regular.ttf"
+## Weights on EB Garamond's wght axis (400 to 800).
+const WEIGHT_REGULAR := 400
+const WEIGHT_BOLD := 600
+## EB Garamond sets about 6 percent smaller than a common text serif (width
+## and x-height), so body sizes are drawn 6 percent larger: layouts keep their
+## widths and text stays legible at 800p. Display sizes are used as given.
+const TEXT_SCALE := 1.06
 
 # Master palette steps the UI draws from (docs/design/style-guide.md, palette table).
 const ASH_1 := Color("#0E0D0F")
@@ -69,15 +79,27 @@ static var _images := {}
 static var _theme: Theme
 
 
+## "regular", "bold" and "italic" are EB Garamond; "display" is Uncial
+## Antiqua, for titles and realm names only.
 static func font(kind: String = "bold") -> Font:
 	if _fonts.has(kind):
 		return _fonts[kind]
-	var path: String = {"bold": FONT_BOLD, "regular": FONT_REGULAR, "italic": FONT_ITALIC}.get(kind, FONT_BOLD)
+	var path: String = {"italic": FONT_BODY_ITALIC, "display": FONT_DISPLAY}.get(kind, FONT_BODY)
 	var f: Font = load(path) if ResourceLoader.exists(path) else null
 	if f == null:
 		f = ThemeDB.fallback_font
+	elif kind != "display":
+		var v := FontVariation.new()
+		v.base_font = f
+		v.variation_opentype = {"wght": WEIGHT_BOLD if kind == "bold" else WEIGHT_REGULAR}
+		f = v
 	_fonts[kind] = f
 	return f
+
+
+## A body font size from the 1080p layout, scaled for EB Garamond.
+static func px(size: int) -> int:
+	return roundi(size * TEXT_SCALE)
 
 
 ## A whole Theme for menus: buttons, panels, labels, text fields, bars.
@@ -86,7 +108,7 @@ static func theme() -> Theme:
 		return _theme
 	var t := Theme.new()
 	t.default_font = font("regular")
-	t.default_font_size = 30
+	t.default_font_size = px(30)
 	t.set_stylebox("panel", "PanelContainer", frame("panel"))
 	t.set_stylebox("panel", "Panel", frame("panel"))
 	t.set_stylebox("normal", "Button", frame("button"))
@@ -96,7 +118,7 @@ static func theme() -> Theme:
 	t.set_stylebox("hover_pressed", "Button", frame("button_pressed"))
 	t.set_stylebox("focus", "Button", frame("button_focus"))
 	t.set_font("font", "Button", font("bold"))
-	t.set_font_size("font_size", "Button", 30)
+	t.set_font_size("font_size", "Button", px(30))
 	t.set_color("font_color", "Button", PARCHMENT)
 	t.set_color("font_hover_color", "Button", BONE_5)
 	t.set_color("font_focus_color", "Button", HOLY_5)
@@ -289,6 +311,8 @@ static func _olive_corners(img: Image, o: int) -> void:
 static func label(text: String, size: int = 30, color: Color = PARCHMENT, kind: String = "regular") -> Label:
 	# Steam Deck legibility (style guide): nothing under 16 px at 800p,
 	# which is 24 px in the 1080p layout.
+	if kind != "display":
+		size = px(size)
 	size = maxi(size, 24)
 	var l := Label.new()
 	l.text = text
@@ -301,7 +325,7 @@ static func label(text: String, size: int = 30, color: Color = PARCHMENT, kind: 
 
 
 static func title_label(text: String, size: int = 64, color: Color = GOLD) -> Label:
-	var l := label(text, size, color, "bold")
+	var l := label(text, size, color, "display")
 	l.add_theme_constant_override("outline_size", maxi(6, size / 5))
 	l.add_theme_color_override("font_shadow_color", Color(BLOOD_2, 0.7))
 	l.add_theme_constant_override("shadow_offset_y", 3)
@@ -348,7 +372,7 @@ static func _gradient_texture(fill: Color) -> GradientTexture2D:
 static func button(text: String, size: int = 30) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", size)
+	b.add_theme_font_size_override("font_size", px(size))
 	b.focus_mode = Control.FOCUS_ALL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	return b

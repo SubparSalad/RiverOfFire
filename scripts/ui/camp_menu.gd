@@ -508,7 +508,7 @@ func _page_quests() -> void:
 				continue
 			any = true
 			var done := GameState.quest_done(qid)
-			var b := UiTheme.button(("✓  " if done else "◆  ") + q["title"], 26)
+			var b := UiTheme.button(("◆  " if done else "◇  ") + q["title"], 26)
 			if done:
 				b.modulate = Color(1, 1, 1, 0.55)
 			b.focus_entered.connect(func() -> void: _info.text = q["desc"])
@@ -522,7 +522,7 @@ func _page_quests() -> void:
 				any = true
 				var done: bool = GameState.uniques[uid] == "defeated"
 				var u: Dictionary = Quests.UNIQUE_QUESTS[uid]
-				var b := UiTheme.button(("✓  " if done else "★  ") + u["title"], 26)
+				var b := UiTheme.button(("◆  " if done else "◇  ") + u["title"], 26)
 				b.add_theme_color_override("font_color", Gear.TIERS["unique"]["color"])
 				b.focus_entered.connect(func() -> void: _info.text = u["hint"])
 				_content.add_child(b)
@@ -553,7 +553,7 @@ func _page_log() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.text = (speaker + ":  " if speaker != "" else "") + String(line[1])
-		b.add_theme_font_size_override("font_size", 24)
+		b.add_theme_font_size_override("font_size", UiTheme.px(24))
 		b.add_theme_font_override("font", UiTheme.font("italic" if speaker == "" else "regular"))
 		b.add_theme_color_override("font_color", UiTheme.speaker_color(speaker) if speaker != "" else UiTheme.DIM)
 		b.add_theme_color_override("font_focus_color", UiTheme.GOLD)
@@ -745,7 +745,7 @@ func _page_options() -> void:
 	key.placeholder_text = "sk-ant-..."
 	key.text = s["api_key"]
 	key.custom_minimum_size = Vector2(620, 50)
-	key.add_theme_font_size_override("font_size", 26)
+	key.add_theme_font_size_override("font_size", UiTheme.px(26))
 	key.focus_mode = Control.FOCUS_ALL
 	key.text_changed.connect(func(t: String) -> void:
 		s["api_key"] = t.strip_edges()
