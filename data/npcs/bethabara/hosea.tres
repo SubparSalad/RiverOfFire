@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "hosea"
+sheet = "npc_innkeeper"
+name = "Hosea"
+position = Vector3(-10.5, 0, -3.5)
+persona = "Hosea, Bethabara's innkeeper. Big, warm, grumbles while giving away soup to refugees for free. Makes jokes about Rhys's Concord manners. Rents beds for ten denarii."
+order = 2
+source = "[G] innkeeper of Bethabara"

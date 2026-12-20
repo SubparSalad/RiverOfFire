@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bread"
+name = "Barley Loaf"
+desc = "Restores 160 HP to one ally."
+price = 12
+hp = 160
+order = 1
+source = "[G] after the barley loaves of John 6:9 [S]"

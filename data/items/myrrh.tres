@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/item_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "myrrh"
+name = "Myrrh"
+desc = "Raises a fallen ally with half their HP."
+price = 90
+revive = 0.5
+order = 4
+source = "[S] Matt 2:11, John 19:39; raising the fallen is [G]"

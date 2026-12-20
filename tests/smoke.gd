@@ -67,6 +67,7 @@ func _ready() -> void:
 	GameState.encounters_enabled = false
 	await get_tree().process_frame
 	_test_scripts_load()
+	_test_content()
 	_test_input_map()
 	_test_pixel_art()
 	_test_act_palette_swap()
@@ -123,6 +124,53 @@ func wait_until(cond: Callable, timeout: float) -> bool:
 
 
 # --- tests ------------------------------------------------------------------------
+
+## Content scope, Phase 1: items, townsfolk and shops are resource files under
+## res://data, and the game reads them exactly as it read the old tables.
+func _test_content() -> void:
+	print("[content files]")
+	const Content := preload("res://scripts/data/content.gd")
+	var files := 0
+	var bad: Array[String] = []
+	var dirs: Array[String] = [Content.ROOT]
+	while not dirs.is_empty():
+		var d: String = dirs.pop_back()
+		for f in ResourceLoader.list_directory(d):
+			if f.ends_with("/"):
+				dirs.append(d.path_join(f.trim_suffix("/")))
+				continue
+			files += 1
+			var r := load(d.path_join(f))
+			var id: String = String(r.get("id")) if r != null else ""
+			var src: String = String(r.get("source")) if r != null else ""
+			if r == null or r.get_script() == null or id != f.get_basename() \
+					or not (src.contains("[S]") or src.contains("[T]") or src.contains("[G]")):
+				bad.append(d.path_join(f))
+	check(files >= 12 and bad.is_empty(), "%d content files load, each id matches its file and carries a source tag (bad: %s)" % [files, bad])
+	var expected := {
+		"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
+		"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
+		"oil": {"name": "Lamp Oil", "desc": "Restores 40 Vigor or Battery.", "price": 25, "vigor": 40},
+		"myrrh": {"name": "Myrrh", "desc": "Raises a fallen ally with half their HP.", "price": 90, "revive": 0.5},
+	}
+	check(GameState.ITEMS == expected and GameState.ITEMS.keys() == expected.keys(),
+		"the item files give the same items, numbers and menu order as before (%s)" % [GameState.ITEMS.keys()])
+	var people := Content.npcs("bethabara")
+	check(people.keys() == ["miriam", "hosea", "lydia", "bram", "joss", "pell", "ezra"], "Bethabara's townsfolk load in spawn order (%s)" % [people.keys()])
+	var miriam: Array = people.get("miriam", [])
+	var mpos: Vector3 = miriam[2] if miriam.size() == 4 else Vector3.INF
+	check(miriam.size() == 4 and miriam[0] == "npc_elder" and miriam[1] == "Elder Miriam"
+		and mpos.is_equal_approx(Vector3(11, 0, -6)) and String(miriam[3]).begins_with("Elder Miriam"),
+		"a townsperson file keeps sheet, name, place and persona")
+	var shop := Content.shop("lydia")
+	var stock: PackedStringArray = shop.get("stock") if shop else PackedStringArray()
+	var stocked := true
+	for iid in stock:
+		stocked = stocked and GameState.ITEMS.has(iid)
+	check(shop != null and String(shop.get("title")) == "Lydia's Stall" and stock.size() == 4 and stocked,
+		"Lydia's stall stocks four known items from its file")
+	check(Content.load_dir("res://data/nowhere").is_empty() and Content.shop("nowhere") == null, "missing content is empty, not an error")
+
 
 func _test_scripts_load() -> void:
 	print("[scripts]")

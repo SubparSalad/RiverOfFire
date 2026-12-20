@@ -11,6 +11,7 @@ const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const Gear := preload("res://scripts/data/gear.gd")
 const Quests := preload("res://scripts/data/quests.gd")
 const Encounters := preload("res://scripts/data/encounters.gd")
+const Content := preload("res://scripts/data/content.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const FlameCursor := preload("res://scripts/ui/flame_cursor.gd")
 
@@ -37,13 +38,9 @@ const WAYSTONE_POS := Vector3(-4.5, 0, 33.0)
 const START_POS := Vector3(0, 0, 40.0)
 const TOWN_START := Vector3(0, 0, 8.0)
 
-## Items (classic action JRPG consumables, renamed for the setting).
-const ITEMS := {
-	"bread": {"name": "Barley Loaf", "desc": "Restores 160 HP to one ally.", "price": 12, "hp": 160},
-	"balm": {"name": "Balm of Gilead", "desc": "Restores 450 HP to one ally.", "price": 40, "hp": 450},
-	"oil": {"name": "Lamp Oil", "desc": "Restores 40 Vigor or Battery.", "price": 25, "vigor": 40},
-	"myrrh": {"name": "Myrrh", "desc": "Raises a fallen ally with half their HP.", "price": 90, "revive": 0.5},
-}
+## Items: id -> {name, desc, price, hp / vigor / revive}, loaded from the
+## resource files in res://data/items/ (one ItemData per file).
+var ITEMS: Dictionary = Content.items()
 
 ## Party tactics: how an AI-driven member fights (the genre's classic strategy menu).
 const TACTICS := {

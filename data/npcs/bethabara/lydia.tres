@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "lydia"
+sheet = "npc_merchant"
+name = "Lydia"
+position = Vector3(-2, 0, -12.5)
+persona = "Lydia, a seller of purple cloth who also trades bread, lamp oil and medicine at the market. Shrewd, generous, a believer. Has a sharp eye for a bargain and for liars."
+order = 3
+source = "[G] a dye-seller named for Lydia of Thyatira, Acts 16:14 [S]"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/npc_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "bram"
+sheet = "npc_child"
+name = "Bram"
+position = Vector3(3.2, 0, 2.6)
+persona = "Bram, a boy of nine from one of Harrowmere's outlying farms. His mother Hannah, who wears a red shawl, was at the Harrowmere market when the ground opened. He has been feeding the family goats alone. Brave, hopeful, frightened underneath."
+order = 4
+source = "[G] a boy of Harrowmere's farms; his mother Hannah is among the swallowed [G]"
