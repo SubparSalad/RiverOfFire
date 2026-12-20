@@ -1,11 +1,21 @@
 extends Control
 ## Title screen: the Gates of Hades in firelight behind a gothic menu.
-## New Game, Continue (when a save exists), Options, Quit.
+## New Game, Continue (when a save exists), Options, Quit. New Game first asks
+## whose story to follow (the lead: Rhys or Ilka).
 
 const UiTheme := preload("res://scripts/ui/ui_theme.gd")
 const EnvBuilder := preload("res://scripts/visual/env_builder.gd")
 const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const SeraphVeil := preload("res://scripts/visual/seraph_veil.gd")
+const Portraits := preload("res://scripts/visual/portraits.gd")
+
+## The lead choice, word for word from the Prelude's last choice
+## (script/00-prelude.md, 0(l), "Whose story do you follow?"). [G]
+const LEAD_PROMPT := "Whose story do you follow?"
+const LEAD_CHOICES := [
+	["rhys", "Rhys Kade", "Ensign, Concord flagship Daystar. Nineteen."],
+	["ilka", "Ilka Venn", "Shepherd's daughter, Harrowmere. Eighteen."],
+]
 
 var _busy := false
 var _cam: Camera3D
@@ -13,6 +23,10 @@ var _time := 0.0
 var _menu: VBoxContainer
 var _options: CampMenu
 var _first: Button
+var _panel: PanelContainer
+var _new_btn: Button
+var _lead_panel: PanelContainer
+var _lead_hint: Label
 
 
 func _ready() -> void:
@@ -42,11 +56,13 @@ func _ready() -> void:
 	panel.anchor_top = 0.52
 	panel.anchor_bottom = 0.86
 	add_child(panel)
+	_panel = panel
 	_menu = VBoxContainer.new()
 	_menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu.add_theme_constant_override("separation", 12)
 	panel.add_child(_menu)
 	_first = _add_button("New Game", _new_game)
+	_new_btn = _first
 	var cont := _add_button("Continue", _continue)
 	cont.disabled = not GameState.has_save()
 	if GameState.has_save():
@@ -64,6 +80,8 @@ func _ready() -> void:
 	foot.anchor_bottom = 0.99
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(foot)
+
+	_build_lead_choice()
 
 	_options = CampMenu.new()
 	add_child(_options)
@@ -83,9 +101,95 @@ func _add_button(text: String, cb: Callable) -> Button:
 func _new_game() -> void:
 	if _busy:
 		return
+	Sfx.play("tick")
+	show_lead_choice()
+
+
+## New Game's lead choice: the two leads side by side, a portrait, a name to
+## press and the script's one line about each. Left and right move between
+## them, confirm starts the game as that lead, cancel goes back to the menu.
+func show_lead_choice() -> void:
+	_panel.visible = false
+	_lead_panel.visible = true
+	_lead_hint.text = "%s  Choose          %s  Back" % [GameState.btn("confirm"), GameState.btn("cancel")]
+	(_lead_panel.find_child("Pick_rhys", true, false) as Button).grab_focus()
+
+
+## Back from the lead choice to the title menu.
+func hide_lead_choice() -> void:
+	_lead_panel.visible = false
+	_panel.visible = true
+	_new_btn.grab_focus()
+
+
+func lead_choice_open() -> bool:
+	return _lead_panel.visible
+
+
+func _build_lead_choice() -> void:
+	_lead_panel = PanelContainer.new()
+	_lead_panel.name = "LeadChoice"
+	_lead_panel.anchor_left = 0.25
+	_lead_panel.anchor_right = 0.75
+	_lead_panel.anchor_top = 0.42
+	_lead_panel.anchor_bottom = 0.92
+	_lead_panel.visible = false
+	add_child(_lead_panel)
+	var vb := VBoxContainer.new()
+	vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	vb.add_theme_constant_override("separation", 14)
+	_lead_panel.add_child(vb)
+	var ask := UiTheme.label(LEAD_PROMPT, 36, UiTheme.GOLD)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(ask)
+	var row := HBoxContainer.new()
+	row.name = "Leads"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 48)
+	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(row)
+	for c: Array in LEAD_CHOICES:
+		var id: String = c[0]
+		var col := VBoxContainer.new()
+		col.name = "Lead_" + id
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 8)
+		row.add_child(col)
+		var face := TextureRect.new()
+		face.texture = Portraits.portrait(id)
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		face.custom_minimum_size = Vector2(0, 220)
+		face.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		col.add_child(face)
+		var b := UiTheme.button(String(c[1]), 36)
+		b.name = "Pick_" + id
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.pressed.connect(_pick_lead.bind(id))
+		b.focus_entered.connect(func() -> void: Sfx.play("tick", 1.0, -10.0))
+		col.add_child(b)
+		var about := UiTheme.label(String(c[2]), 26, UiTheme.PARCHMENT)
+		about.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(about)
+	_lead_hint = UiTheme.label("", 24, UiTheme.DIM)
+	_lead_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(_lead_hint)
+
+
+func _pick_lead(id: String) -> void:
+	if _busy:
+		return
 	_busy = true
 	Sfx.play("bell")
-	GameState.start_game()
+	GameState.start_game_as(id)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _lead_panel != null and _lead_panel.visible and not _busy and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		hide_lead_choice()
 
 
 func _continue() -> void:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "07e2"
+chapter = "07"
+heading = "7(e2)"
+title = "THE LAKE ROAD · THE INQUISITOR (Doran, first meeting)"
+place = "The Lake Road"
+route = ""
+steps = [{"direction": "On the road back from the farmhouse. A Concord armoured skimmer blocks the road. Six warders. In front of them, a tall man in a long black inquisitor's coat with a silver ledger-ring at the collar, a spear across his back, a face like a closed door. DORAN VASK."},
+{"line": ["Doran", "Amos Orrick. Elder of the Way, Harrowmere. Ilka Venn, reader. And a Concord deserter, and a stolen ship's brain. I've been sent to bring in agitators of the Way while the Cradle is in crisis. You've been sheltering the unregistered from Concord relief. You've been telling people this is in a book."], "emote": "", "notes": ["beat", "he unslings the spear", "beat"]},
+{"line": ["Amos", "It is in a book."], "emote": ""},
+{"line": ["Doran", "That's what makes it sedition. Come quietly and I'll see you fed."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "Who sent you?"], "emote": ""},
+{"line": ["Doran", "The Concord sent me. The Concord is order. Without order, the weak die first. I've seen it. I won't see it again."], "emote": "", "notes": ["beat"]},
+{"battle": "Doran Vask, Inquisitor (first of three fights). He fights with a spear, fast and precise. The fight ends when he kneels.", "name": "Doran Vask, Inquisitor"},
+{"line": ["Doran", "Finish it."], "emote": "", "notes": ["on one knee, bleeding, furious with himself"]},
+{"choice": {"prompt": "Doran is beaten.", "options": [{"text": "Spare him", "effects": [{"flag": "doran_spared_1"}, {"harvest": 3}], "steps": [{"line": ["LEAD", "Go home, Inquisitor."], "emote": ""}, {"line": ["Doran", "I'll find you again."], "emote": ""}, {"line": ["Amos", "We'll be easy to find. We're the ones feeding people."], "emote": ""}], "result": "sets doran_spared_1 · Harvest +3", "raw": "**Spare him.** \"Go home, Inquisitor.\" → sets `doran_spared_1` · Harvest +3 · **DORAN:** \"I'll find you again.\" **AMOS:** \"We'll be easy to find. We're the ones feeding people.\"", "number": 1}, {"text": "Kill him", "effects": [{"harvest": -5}], "steps": [], "result": "Harvest −5 · Doran's hidden recruitment is lost for this run · he does not appear again", "raw": "**Kill him.** → Harvest −5 · Doran's hidden recruitment is lost for this run · he does not appear again", "number": 2}]}},
+{"direction": "If spared, he leaves with his warders. He looks back once."},
+{"codex": "Doran Vask. Concord inquisitor. \"Breathing out threatenings and slaughter.\"", "name": "Doran Vask", "tags": "[S] Acts 9:1"}]
+post = []
+next = ""
+order = 706
+source = "[S] Rev 9:3-10 (the locusts: their look, their command, five months) · [S] Rev 9:6 (men seek death and do not find it) · [S] Luke 15:4 (the Hundredth Sheep is first heard) · [G] the Concord broadcast, the Lake family, the \"Stung\" status, the montage"

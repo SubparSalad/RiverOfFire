@@ -1,0 +1,19 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "10d"
+chapter = "10"
+heading = "10(d)"
+title = "END OF ACT I"
+place = ""
+route = ""
+steps = [{"card": "End of Act I · The Star That Fell"},
+{"card": "Rescued: 0 / 412."},
+{"direction": "Over the card, faint, the sound of a lamb bleating somewhere on the slope. It stops."}]
+post = []
+next = "11"
+order = 1004
+source = "[S] Rev 22:8-9 (the angel refuses worship: \"See thou do it not: for I am thy fellowservant... worship God\") · [S] Luke 1:13, 1:30, 2:10 (angels' first words, \"Fear not\") · [S] Heb 13:2 (angels unawares) · [S] Acts 8:26 (an angel tells Philip which road to take) · [S] 1 John 4:1 (test the spirits) · [G] the scene's setting, the angel's plain clothes and broken wall"

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00d"
+chapter = "00"
+heading = "0(d)"
+title = "THE COUNCIL CHAMBER · CLOSED SESSION"
+place = "The Council Chamber"
+route = ""
+steps = [{"direction": "A round room of white stone and gold. Ten high chairs in a ring. Nine are filled. The tenth is empty, and a little higher than the others. A small desk sits outside the ring, where a thin young man in an aide's grey takes notes. That is AURELIAN MORROW. He never speaks in this scene, and the camera never stops on him."},
+{"direction": "The magnates of the DECARCHY: CASSIUS VEND, Treasurer, smiling, heavy-ringed; AELIS CORVE, Director of the medical guilds, kind-eyed; DAMARIS HOLT, in purple; IGNATIUS CORR, Minister of Energy, sleeves rolled; HALLORAN CRANE, who sits very straight and says little; TADDEUS GALL, Warden of Prisons; SEREN VALLOUX, soft-voiced; LUCAN RUSK, in field armour; YSOLDE MARR, with a stack of old books. Behind Ilsabet stands her first officer, Commodore OREN HALVARD."},
+{"line": ["Vend", "Marshal. Happy Concord Day. We won't keep you from your boy long."], "emote": ""},
+{"line": ["Ilsabet", "You've already kept me from my boy, Treasurer. Let's make it worth it."], "emote": ""},
+{"line": ["Vend", "There she is. The Marshal likes plain speech. So: the Wellspring."], "emote": "", "notes": ["delighted", "to the room"]},
+{"direction": "A holo-map of the Cradle unfolds over the ring. A river, green and blue, runs through a basin. A point under the river glows."},
+{"line": ["Corr", "Twelve years of surveys, Marshal. There is a source under the Cradle. Pressure, heat, something we don't have a word for yet. We tap its edge, and every world in the Concord runs on it. No more fuel wars. No more cold winters on the rim."], "emote": ""},
+{"line": ["Ilsabet", "Something you don't have a word for. Under a quarantined world."], "emote": ""},
+{"line": ["Marr", "The ancients on the Cradle had words for it. They are not useful words. Superstition is only data that was badly recorded."], "emote": "", "notes": ["she taps her books"]},
+{"line": ["Ilsabet", "And you want me to go and look at it."], "emote": ""},
+{"line": ["Holt", "We want you to lead the survey. You have the people's trust. When the Marshal says a thing is safe, the Concord sleeps."], "emote": ""},
+{"line": ["Ilsabet", "And when the Marshal says it isn't?"], "emote": ""},
+{"direction": "A pause. Nobody answers. CORVE smiles gently instead."},
+{"line": ["Corve", "Think of the hospitals, Marshal. Power is medicine. Every child on the rim who dies of cold is a child the Wellspring will save."], "emote": ""},
+{"line": ["Vend", "And one more thing, while we're all friends. The ledger-mark."], "emote": ""},
+{"direction": "A small sigil turns in the air: a ring with a line through it, made of numbers."},
+{"line": ["Vend", "One mark, one ledger, every purchase on every world traceable. No more fraud. No more smuggling. No more poverty hidden in the cracks. A person with the mark can always buy bread. Always."], "emote": ""},
+{"line": ["Ilsabet", "And a person without it?"], "emote": ""},
+{"line": ["Vend", "Why would anyone go without it?"], "emote": "", "notes": ["laughing"]},
+{"line": ["Gall", "The seal under the river is old work, Marshal. Very old. Our engineers can tap its edge. But to reach the source itself, it will have to be opened."], "emote": ""},
+{"line": ["Ilsabet", "Opened by whom?"], "emote": ""},
+{"line": ["Valloux", "By someone the Cradle would let in. Someone kind."], "emote": "", "notes": ["softly"]},
+{"line": ["Ilsabet", "The Cradle is under quarantine. Those people chose to stay behind when the rest of us left. They have nothing. We have everything. The decent thing is to leave them alone."], "emote": "", "notes": ["beat"]},
+{"direction": "The room goes very quiet. CRANE looks at the empty tenth chair. RUSK smiles for the first time."},
+{"direction": "Outside the ring, MORROW writes one short line. The camera does not show it."},
+{"line": ["Vend", "Of course. Of course. That's why it has to be you, Ilsabet. You'll be gentle with them."], "emote": ""},
+{"line": ["Halvard", "Ils. Take the survey. If anyone's going to be gentle down there, I'd rather it was you."], "emote": "", "notes": ["quietly, behind her"]},
+{"line": ["Ilsabet", "A survey. Nothing opened without my word."], "emote": "", "notes": ["to the room"]},
+{"line": ["Crane", "Our patron will be pleased."], "emote": "", "notes": ["his only line"]},
+{"line": ["Ilsabet", "Your patron?"], "emote": ""},
+{"line": ["Vend", "A figure of speech, Marshal. Every house in the Concord has a patron. Ours has promised each of us a kingdom, if we work hard."], "emote": "", "notes": ["he laughs; so do the others, a moment late"]},
+{"line": ["Ilsabet", "Whose seat is that? The empty one."], "emote": ""},
+{"line": ["Vend", "It's kept for the fleet. It could be yours, one day."], "emote": ""},
+{"direction": "Ilsabet looks at it for a moment too long."},
+{"codex": "The Decarchy. A private council of ten great houses of the Concord. Its tenth seat has been empty for as long as anyone can remember.", "name": "The Decarchy", "tags": "[G]"}]
+post = []
+next = ""
+order = 4
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

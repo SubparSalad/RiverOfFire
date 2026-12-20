@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "09d"
+chapter = "09"
+heading = "9(d)"
+title = "THE WELLSPRING RIG (DUNGEON 5)"
+place = ""
+route = ""
+steps = [{"direction": "The Concord rig at the scar, reoccupied: Concord marines, warders and drones, all bathed in seraph light from above. The rig has been rebuilt into something like a tower, cables running up into the sky toward the nearest seraph. Smoke vents from the shaft darken the screen in waves."},
+{"system": "Smoke. When the vents open, the screen goes dark. Keep the lamp lit. Some paths can only be seen by lamplight.", "name": "Smoke"},
+{"line": ["Ys", "The cables go up to the seraph overhead. It is not standing in the sky. It is being projected from a ship in high orbit, and the rig is the ground anchor. It is very good work. It is the best projector work I have ever seen. It is still a projector."], "emote": "", "notes": ["beat"]},
+{"line": ["Rhys", "Concord marines. Real ones. That's the Halcyon's company. Admiral Halvard's flagship."], "emote": "", "notes": ["he sees a patch"]},
+{"direction": "Warders, drones and marines fight the party up the rig. A marine sergeant recognises Rhys's uniform."},
+{"line": ["Marine Sergeant", "Ensign? You're Daystar. You're supposed to be dead."], "emote": ""},
+{"line": ["Rhys", "I was told the ship was secondary."], "emote": ""},
+{"line": ["Marine Sergeant", "...Get out of here, Ensign. I didn't see you."], "emote": "", "notes": ["beat; he lowers his rifle a little"]},
+{"choice": {"prompt": "The sergeant lowers his rifle.", "options": [{"text": "\"Thank you.\" Go past him.", "effects": [{"harvest": 2}], "steps": [], "result": "Harvest +2 · the sergeant reappears in Act II at the Aurelion checkpoint and lets Juno know Rhys is honest", "raw": "\"Thank you.\" Go past him. → Harvest +2 · the sergeant reappears in Act II at the Aurelion checkpoint and lets Juno know Rhys is honest", "number": 1}, {"text": "Knock him out. \"Sorry. I can't have you report us.\"", "effects": [{"harvest": -1}], "steps": [{"line": ["Ys", "That was efficient, Ensign. It was also unkind."], "emote": ""}], "result": "Harvest −1", "raw": "Knock him out. \"Sorry. I can't have you report us.\" → Harvest −1 · Ys: \"That was efficient, Ensign. It was also unkind.\"", "number": 2}]}},
+{"direction": "At the top of the rig, the control deck. The RIG OVERSEER, a Concord engineer in a pressure rig wired into the projector array, turns from his consoles."},
+{"line": ["Rig Overseer", "Don't touch anything! Do you know what this is? This is the greatest work of art ever made by human hands! Ten seraphs, flown live, every feather rendered!"], "emote": ""},
+{"line": ["Ilka", "They have the wrong number of wings showing."], "emote": ""},
+{"line": ["Rig Overseer", "They have six!"], "emote": "", "notes": ["offended"]},
+{"line": ["Ilka", "Showing. The real ones cover their faces."], "emote": ""},
+{"line": ["Rig Overseer", "Nobody's ever seen a real one!"], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "Somebody did. He wrote it down."], "emote": ""},
+{"battle": "Boss: the Rig Overseer (story dungeon 5, part 1).", "name": "Boss: the Rig Overseer"}]
+post = []
+next = ""
+order = 904
+source = "[S] 2 Cor 11:14 (Satan masquerades as an angel of light) · [S] Isa 6:2 (true seraphs cover their faces with two wings) · [S] 2 Thess 2:9 (signs and lying wonders) · [S] Rev 9:5 (the five months end on their own) · [S] Gen 3:24 (the flaming sword at Eden, stolen by Halvard's projection) · [S] 1 John 4:1 (try the spirits) · [G] the seraph projections, the Sword of Dawn, the Rig Overseer, the unwinnable fight, Ezra's neighbour"

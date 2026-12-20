@@ -1,0 +1,44 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "04e"
+chapter = "04"
+heading = "4(e)"
+title = "THE SHEEPFOLD · AFTER"
+place = "The Sheepfold"
+route = ""
+steps = [{"direction": "The party, on the slope. The girl Calder saved, MAREN, six, clings to Amos's leg. Ilka walks down to where the square was and stands on flat earth."},
+{"line": ["Ilka", "He was right there. He was right there. He called me."], "emote": "", "notes": ["she kneels and puts both hands on the ground"]},
+{"line": ["Rhys", "Ilka..."], "emote": "", "notes": ["he follows her down, and stops a few steps away"]},
+{"line": ["Ilka", "Don't. Tobin. Tobin, can you hear me? TOBIN!"], "emote": "", "notes": ["she digs at the dirt with her fingers", "she digs"]},
+{"direction": "The ground is warm. It hums very faintly. Far below, so faint the player might miss it, a sound that could be voices."},
+{"line": ["Ys", "Ilka Venn. I am detecting movement. Below. A great deal of it. Heartbeats."], "emote": "", "notes": ["very quietly"]},
+{"line": ["Ilka", "What?"], "emote": "", "notes": ["she stops"]},
+{"line": ["Ys", "I cannot count them precisely through this much earth. But there are many. And they are beating. They are alive."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "Alive."], "emote": "", "notes": ["she sits back on her heels"]},
+{"line": ["Amos", "\"And the earth opened her mouth, and swallowed them up, and their houses.\" They went down alive. That's how it's written. Alive."], "emote": "", "notes": ["coming down the slope, slow", "beat", "beat"]},
+{"line": ["Rhys", "That's from your book?"], "emote": ""},
+{"line": ["Amos", "Numbers. Sixteen."], "emote": ""},
+{"line": ["Ilka", "Korah was a rebel, Amos. Korah stood against Moses. That was judgment. What did Tobin do? What did Widow Ada do? She left her bucket on the rope!"], "emote": "", "notes": ["turning on him, furious"]},
+{"line": ["Amos", "Nothing. They did nothing. This isn't that."], "emote": "", "notes": ["he doesn't argue"]},
+{"line": ["Ilka", "Then what is it?"], "emote": ""},
+{"line": ["Amos", "I don't know. I don't know, girl."], "emote": "", "notes": ["he sits down in the dirt beside her, heavily"]},
+{"direction": "A long silence. The lead can wait, or speak."},
+{"choice": {"prompt": "At the closed ground:", "options": [{"text": "Sit down beside them. Say nothing.", "effects": [{"affection": ["ilka", "lead", 5]}, {"affection": ["amos", "lead", 3]}, {"resolve": 5, "who": "ilka"}], "steps": [], "result": "Ilka Affection +5 · Amos Affection +3 · Ilka Resolve +5", "raw": "Sit down beside them. Say nothing. → Ilka Affection +5 · Amos Affection +3 · Ilka Resolve +5", "number": 1}, {"text": "We'll get them out.", "effects": [{"affection": ["ilka", "lead", 3]}, {"flag": "promise_not_one_lost"}], "steps": [{"line": ["Ilka", "Don't promise me that. ...Promise me that."], "emote": "", "notes": ["beat"]}], "result": "Ilka Affection +3 · sets promise_not_one_lost", "raw": "\"We'll get them out.\" → **ILKA:** \"Don't promise me that.\" *(beat)* \"...Promise me that.\" · Ilka Affection +3 · sets `promise_not_one_lost`", "number": 2}, {"text": "How far down are they, Ys?", "effects": [{"affection": ["ys", "lead", 2]}], "steps": [{"line": ["Ys", "Farther than this ground is deep. The shaft is not the only way down anymore."], "emote": ""}], "result": "Ys Affection +2", "raw": "\"How far down are they, Ys?\" → **YS:** \"Farther than this ground is deep. The shaft is not the only way down anymore.\" · Ys Affection +2", "number": 3}]}},
+{"direction": "Amos cries, without sound. Ilka looks at him, surprised."},
+{"line": ["Ilka", "You never cry."], "emote": ""},
+{"line": ["Amos", "\"Jesus wept.\" Shortest verse in the book. Your mother used to say it's short so nobody has an excuse not to learn it."], "emote": "", "notes": ["he wipes his face"]},
+{"if": "party:pell", "text": "If Pell", "steps": [{"line": ["Pell", "Calder was going to finish the tune. He said he was nearly ready. He told me. He didn't tell anyone else."], "emote": "", "notes": ["sitting apart, taking apart a lamp very carefully, very fast"]}]},
+{"if": "party:calder", "text": "If Calder", "steps": [{"line": ["Calder", "She said she'd build something. She will. She's twelve. She'll build something stupid and brave down there, and she'll be waiting for us to see it."], "emote": "", "notes": ["holding the clockwork bird; he speaks, his voice rough from a year unused", "beat"]}]},
+{"codex": "The Swallowed. On a market morning, the ground opened under Harrowmere and took the town into the earth: 412 people, counted from the chapel register, the market tallies and the farm rolls. They went down alive. Rescued: 0 / 412.", "name": "The Swallowed", "tags": "[S] Num 16:31-33 for the image · [G] the event"},
+{"direction": "Ilka stands. She takes her sling off her wrist and winds it tight."},
+{"line": ["Ilka", "Ashgate. The rig people ran to Ashgate. They knew this was coming. Someone there knows how deep this goes."], "emote": ""},
+{"line": ["Amos", "It's dark, girl."], "emote": ""},
+{"line": ["Ilka", "It's been dark for two days. Count your people. That's what the man in sackcloth said. Count your people."], "emote": "", "notes": ["she walks", "beat"]}]
+post = []
+next = "05"
+order = 405
+source = "[S] Num 16:31-33 (the earth opens its mouth and swallows people alive; the game borrows the image, not the reason: [G]) · [S] John 11:35 (the shortest verse, Amos's answer) · [G] Harrowmere's swallowing, the 412, the Pell or Calder choice, the market day"

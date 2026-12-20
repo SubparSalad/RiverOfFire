@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "02d"
+chapter = "02"
+heading = "2(d)"
+title = "HARROWMERE CHAPEL · THE READING"
+place = "Harrowmere Chapel"
+route = "ilka"
+steps = [{"direction": "Plain stone, benches, a single window. The town's congregation, eighty-odd people from the houses round the square (the farm families come in on market days), fills it. A copied Bible lies open on a lectern. Amos stands beside it. Tobin sits on the front bench swinging his feet. Calder sits at the back with his harp across his knees."},
+{"line": ["Amos", "Ilka Venn will read. Tobin Venn will stop kicking the bench."], "emote": ""},
+{"direction": "Ilka goes up. She finds the ribbon."},
+{"line": ["Ilka", "Psalm forty-six. \"God is our refuge and strength, a very present help in trouble. Therefore will not we fear, though the earth be removed, and though the mountains be carried into the midst of the sea.\""], "emote": "", "notes": ["she reads, clear and steady"]},
+{"direction": "As she reads \"though the earth be removed,\" the floor gives the smallest tremor. Dust sifts from the roof beam. Nobody moves. Ilka pauses, then reads on."},
+{"line": ["Ilka", "\"Though the waters thereof roar and be troubled, though the mountains shake with the swelling thereof.\" ...That's where we stop."], "emote": "", "notes": ["continuing, a little slower", "she looks up"]},
+{"line": ["Amos", "It's not where the psalm stops."], "emote": ""},
+{"line": ["Ilka", "It's where I stop. The floor moved."], "emote": ""},
+{"direction": "Nervous laughter. Amos laughs loudest."},
+{"line": ["Amos", "The floor moves every time the Concord drills, girl. If God stopped his psalms for every tremor, he'd never get a word in. Go home. Eat. Rest. That's an order from the elders."], "emote": "", "notes": ["to the room"]}]
+post = []
+next = ""
+order = 204
+source = "[S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk"

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06a_c"
+chapter = "06"
+heading = "6A(c)"
+title = "THE TOMBS · THE MAN"
+place = "The Tombs"
+route = "ilka"
+steps = [{"direction": "A wide tomb open to the brown sky. A man crouches on a stone, naked except for rags, his skin scarred from cutting himself on rocks, iron cuffs on his wrists with broken links hanging from them. His hair is long and grey with dust. That is GRAEL. When he sees the party, he runs at them, then stops halfway and falls to his knees, shaking."},
+{"line": ["Grael", "What have we to do with thee, shepherd girl? Torment us not. We know whose name you carry. We adjure thee. Torment us not."], "emote": "", "notes": ["but the voice is not his, it is many voices at once", "it laughs"]},
+{"line": ["Ilka", "What is your name?"], "emote": "", "notes": ["stepping forward, hands shaking"]},
+{"line": ["Grael", "My name is Legion: for we are many. And we have been busy. Did you hear us? Did you hear us calling them down? Four hundred and twelve. Ada with her bucket. Joel who counts. And the boy. The little one with the wooden sheep. He called for you all the way down. ILKA. ILKA. We heard him."], "emote": "", "notes": ["the voices", "laughing, then a scream"]},
+{"direction": "Ilka flinches as if struck."},
+{"line": ["Amos", "Don't listen to it, girl."], "emote": "", "notes": ["stepping beside her"]},
+{"line": ["Grael", "Listen, old man. They're alive. They're walking. Down and down. The Porter keeps the door. The Quiet Saint keeps the dark. They'll all be given, when the hour comes. Every one. As a gift."], "emote": "", "notes": ["the voices"]},
+{"line": ["Rhys", "Given to who?"], "emote": ""},
+{"line": ["Grael", "Oh, the Concord boy. You'll find out. Your mother knows."], "emote": "", "notes": ["the voices, delighted"]},
+{"direction": "Rhys goes white."},
+{"line": ["Grael", "Don't send us out of the country. Don't send us into the deep. Send us into the swine. There. The Concord's pigs. Let us go into them."], "emote": "", "notes": ["the voices, pleading now, wheedling"]},
+{"direction": "Ilka looks at Amos. Amos nods. Ilka speaks, and her voice does not shake."},
+{"line": ["Ilka", "In the name of Jesus Christ, come out of the man."], "emote": ""},
+{"direction": "A wind from nowhere. Every chain in the hills rattles at once. Then silence. Down on the plain, the pig herd screams, all two thousand at once, and runs. They run over the edge of the bluff into the smoke of the dry river below. The sound stops. Grael slumps on the stone."},
+{"direction": "Silence. A long one."},
+{"line": ["Grael", "...Hello."], "emote": "", "notes": ["his own voice, small, hoarse"]},
+{"codex": "Memorial: the swine cliff.", "name": "Memorial: the swine cliff", "tags": "[S] Mark 5:13"}]
+post = []
+next = ""
+order = 603
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

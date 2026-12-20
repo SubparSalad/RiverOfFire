@@ -1,0 +1,32 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "02b"
+chapter = "02"
+heading = "2(b)"
+title = "HARROWMERE · THE SHEEPFOLD"
+place = "Harrowmere"
+route = "ilka"
+steps = [{"direction": "The fold on the slope. Below it, where the river used to be: a wide bed of cracked mud, with a brown channel no wider than a cart winding down the middle. The old jetty stands in dust, three metres above the water."},
+{"line": ["Ilka", "Good morning, ladies. No work today. Just water."], "emote": "", "notes": ["to the sheep"]},
+{"line": ["Amos", "Watering on the Sabbath, Ilka Venn? I'll have to report you to the elders."], "emote": "", "notes": ["arriving, booming"]},
+{"line": ["Ilka", "You are the elders, Amos."], "emote": ""},
+{"line": ["Amos", "Then I've reported you. Shameful."], "emote": ""},
+{"line": ["Ilka", "\"Doth not each one of you on the sabbath loose his ox or his ass from the stall, and lead him away to watering?\""], "emote": "", "notes": ["not looking up"]},
+{"line": ["Amos", "Luke thirteen. She can't sing and she can't cook, but she can quote."], "emote": "", "notes": ["delighted"]},
+{"line": ["Ilka", "I can cook."], "emote": ""},
+{"line": ["Amos", "You can burn things very evenly. Forty years I've watched that river, girl. When I was Tobin's age, you couldn't see across it. Herons. Reeds over your head. My father fished from that jetty."], "emote": "", "notes": ["he leans on the fold wall and looks at the river"]},
+{"line": ["Ilka", "You tell me this every Sabbath."], "emote": ""},
+{"line": ["Amos", "I'll tell you till it comes back. The Concord dig downriver. Twelve years they've been drilling at the Shut Place, and twelve years the river's gone down. Nobody in Aurelion thinks that's worth a letter."], "emote": "", "notes": ["quieter"]},
+{"line": ["Ilka", "Then write them a letter."], "emote": ""},
+{"line": ["Amos", "I did. Seven. Come to chapel. You're reading."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "I read last week."], "emote": ""},
+{"line": ["Amos", "And you'll read next week. You're the only one of us who doesn't mumble."], "emote": ""},
+{"system": "Shepherd's Count, tier 2, is open at the fold any day but the Sabbath.", "name": "Shepherd's Count"}]
+post = [["Amos", "Chapel, Ilka. Bring your brother. Wash his face first."]]
+next = ""
+order = 202
+source = "[S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk"

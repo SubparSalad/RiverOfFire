@@ -1,0 +1,41 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00b"
+chapter = "00"
+heading = "0(b)"
+title = "AURELION · THE KADE APARTMENT · MORNING OF CONCORD DAY"
+place = "Aurelion"
+route = ""
+steps = [{"direction": "A tower apartment high in Aurelion. Through the glass wall: a city of white spires around a ring of gardens, airships with banners, and far below, the blue curve of a planet that is not Earth. Fireworks pop in daylight. A child's toy holo-ball hums against the wall."},
+{"direction": "ILSABET KADE, forties, in a dress uniform with the jacket unbuttoned, is trying to braid her own hair one-handed and losing. RHYS, seven, in pyjamas, bounces a glowing ball off the wall."},
+{"line": ["Rhys (age 7)", "Mum. Mum. Mum. You said after breakfast."], "emote": ""},
+{"line": ["Ilsabet", "I said after my breakfast. You ate mine."], "emote": ""},
+{"line": ["Rhys (age 7)", "It was going cold. That's waste. The Charter says waste is a crime."], "emote": ""},
+{"line": ["Ilsabet", "The Charter says no such thing. Who taught you that?"], "emote": "", "notes": ["laughing"]},
+{"line": ["Rhys (age 7)", "Uncle Oren."], "emote": ""},
+{"line": ["Ilsabet", "Uncle Oren is a terrible influence. Fine. One game. First to seven."], "emote": "", "notes": ["she gives up on the braid"]},
+{"system": "Starball. Bounce the ball off the wall and past Rhys's paddle. Hit the glowing panels for bonus points.", "name": "Starball"},
+{"battle": "Mini-game: Starball, Ilsabet vs Rhys (age 7). The game is tuned so Rhys wins if the player is not careful.", "name": "Mini-game: Starball, Ilsabet vs Rhys"},
+{"if": "?If Ilsabet wins", "text": "If Ilsabet wins", "steps": [{"line": ["Rhys (age 7)", "You let me get six. That means you let me."], "emote": ""}, {"line": ["Ilsabet", "I never let anyone win. Write that down. It's my only rule."], "emote": ""}]},
+{"if": "?If Rhys wins", "text": "If Rhys wins", "steps": [{"line": ["Rhys (age 7)", "I beat the Fleet Marshal! I beat the Fleet Marshal!"], "emote": "!"}, {"line": ["Ilsabet", "Tell no one. My reputation won't survive it."], "emote": ""}]},
+{"direction": "The wall panel saves the score. A small crown icon sits beside \"RHYS\". This screen is seen again in Act II, ruined."},
+{"line": ["Rhys (age 7)", "Are you going on the ship again?"], "emote": ""},
+{"line": ["Ilsabet", "A short trip. Down to the Cradle."], "emote": ""},
+{"line": ["Rhys (age 7)", "The quarantine planet? With the old people who write with feathers?"], "emote": ""},
+{"line": ["Ilsabet", "They write with ink, and they're not old, they're poor. That's different. I'll be home before your birthday."], "emote": "", "notes": ["beat"]},
+{"line": ["Rhys (age 7)", "Promise."], "emote": ""},
+{"line": ["Ilsabet", "I promise."], "emote": "", "notes": ["she kneels to his height"]},
+{"choice": {"prompt": "What does Ilsabet give Rhys before she goes?", "options": [{"text": "Her fleet pin. \"Look after it. I'll want it back.\"", "effects": [{"flag": "gift_pin"}], "steps": [], "result": "sets Prelude flag gift_pin (Rhys wears it in the Opening)", "raw": "Her fleet pin. \"Look after it. I'll want it back.\" → sets Prelude flag `gift_pin` (Rhys wears it in the Opening)", "number": 1}, {"text": "A story about the Cradle. \"There's a river down there that's older than the Concord.\"", "effects": [{"flag": "gift_story"}], "steps": [], "result": "sets gift_story (Rhys quotes it in the Opening)", "raw": "A story about the Cradle. \"There's a river down there that's older than the Concord.\" → sets `gift_story` (Rhys quotes it in the Opening)", "number": 2}, {"text": "Nothing. A long hug.", "effects": [{"flag": "gift_hug"}], "steps": [], "result": "sets gift_hug (Rhys remembers \"she smelled like engine oil\")", "raw": "Nothing. A long hug. → sets `gift_hug` (Rhys remembers \"she smelled like engine oil\")", "number": 3}]}},
+{"direction": "A chime. A message panel opens on the wall: COUNCIL SUMMONS · MARSHAL KADE · CLOSED SESSION."},
+{"line": ["Ilsabet", "On Concord Day. Of course. Go and find your Aunt Hesper. She's taking you to the fireworks."], "emote": "", "notes": ["to Rhys"]},
+{"line": ["Rhys (age 7)", "She'll correct my grammar the whole time."], "emote": ""},
+{"line": ["Ilsabet", "Then you'll come back speaking beautifully."], "emote": ""},
+{"direction": "She leaves. Rhys bounces the ball once, off the screen with his crown on it."}]
+post = []
+next = ""
+order = 2
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

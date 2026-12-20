@@ -91,6 +91,8 @@ const SCRIPTS := [
 	"res://scripts/data/endings.gd",
 	"res://scripts/ui/ending_viewer.gd",
 	"res://scripts/ui/objective_marker.gd",
+	"res://scripts/data/res/scene_data.gd",
+	"res://scripts/story/scene_runner.gd",
 ]
 
 var failures: Array[String] = []
@@ -118,6 +120,7 @@ func _ready() -> void:
 	await _test_camp_menu()
 	await _test_endings()
 	await _test_dialogue_flow()
+	await _test_scenes()
 	await _test_town()
 	await _test_town_layout()
 	await _test_recruit_fellowship()
@@ -1251,6 +1254,284 @@ func _test_dialogue_flow() -> void:
 	GameState.auto_advance = true
 	GameState.new_game()
 	await get_tree().process_frame
+
+
+## The game script in the game (content scope, Phase 2): every sub-scene of
+## chapters 00 to 10 is a data/scenes/ file made by tools/script_to_scenes.py,
+## the scene runner plays them (LEAD, routes, conditions, choices and their
+## effects, cards), and the lead is chosen on New Game, saved and loaded.
+func _test_scenes() -> void:
+	print("[scenes]")
+	const Content := preload("res://scripts/data/content.gd")
+	const SceneRunner := preload("res://scripts/story/scene_runner.gd")
+	const TitleScene := preload("res://scenes/main.tscn")
+	GameState.new_game()
+	GameState.auto_advance = true
+	var scenes := Content.scenes()
+	var files := 0
+	for fname in ResourceLoader.list_directory("res://data/scenes"):
+		if not fname.ends_with("/"):
+			files += 1
+	var empty: Array[String] = []
+	for sid: String in scenes:
+		var sc: Dictionary = scenes[sid]
+		if (sc.get("steps", []) as Array).is_empty() or String(sc.get("title", "")) == "" or String(sc.get("chapter", "")) == "":
+			empty.append(sid)
+	check(files > 0 and scenes.size() == files and empty.is_empty(),
+		"every scene file loads, with a chapter, a title and steps (%d of %d; empty: %s)" % [scenes.size(), files, empty])
+	var in_script := _script_scene_headings(0, 10)
+	var made := 0
+	for sid: String in scenes:
+		var ch := String(scenes[sid]["chapter"]).to_int()
+		if ch >= 0 and ch <= 10:
+			made += 1
+	check(in_script > 0 and made == in_script,
+		"chapters 00 to 10 have one scene file per sub-scene heading (%d files, %d headings)" % [made, in_script])
+	var ids: Array = scenes.keys()
+	check(ids[0] == "00a" and ids.has("04c") and ids.has("06a_c") and ids.has("06c") and ids.has("07e2") and ids[-1] == "10d",
+		"scenes load in story order, named after their headings (%s ... %s)" % [ids[0], ids[-1]])
+	# Every step has a shape the runner knows, every condition a kind (or the
+	# '?' of one it skips), every option a label, every arrow a target.
+	var bad: Array[String] = []
+	for sid: String in scenes:
+		var sc: Dictionary = scenes[sid]
+		_check_scene_steps(sid, sc["steps"], bad)
+		var nxt := String(sc["next"])
+		if nxt != "" and not (nxt.is_valid_int() or scenes.has(nxt)):
+			bad.append("%s: next %s" % [sid, nxt])
+	check(bad.is_empty(), "every scene step, condition, option and arrow is one the runner knows (bad: %s)" % [bad.slice(0, 6)])
+	var routes_ok := true
+	for sid: String in scenes:
+		var r := String(scenes[sid]["route"])
+		if (sid.begins_with("01") or sid.begins_with("06b_")) and r != "rhys":
+			routes_ok = false
+		if (sid.begins_with("02") or sid.begins_with("06a_")) and r != "ilka":
+			routes_ok = false
+	check(routes_ok and String(scenes["04c"]["route"]) == "" and String(scenes["06c"]["route"]) == "",
+		"route-only chapters and parts keep their route (01 and 6B Rhys, 02 and 6A Ilka)")
+	var first: Array = (scenes["02a"]["steps"] as Array)[1]["line"]
+	check(first == ["Tobin", "Ilka. Ilka. Ilka. It's Sabbath. You said on Sabbath we could have the honey."],
+		"a scene's line keeps the script's words, without stage directions or emphasis (%s)" % [first])
+
+	# The lead.
+	check(GameState.lead == "rhys" and GameState.lead_name() == "Rhys" and GameState.co_lead() == "ilka" and GameState.co_lead_name() == "Ilka",
+		"a new game's lead is Rhys, co-lead Ilka")
+	GameState.new_game_as("ilka")
+	check(GameState.lead == "ilka" and GameState.leader_id == "ilka" and GameState.party_order[0] == "ilka"
+		and GameState.lead_name() == "Ilka" and GameState.co_lead() == "rhys" and GameState.ending_state()["lead"] == "ilka",
+		"a new game as Ilka: she leads, walks first, and the endings read her (%s)" % [GameState.party_order])
+	GameState.set_lead("nobody")
+	check(GameState.lead == "ilka", "only Rhys or Ilka can be the lead")
+	check(GameState.save_game(), "a save with Ilka as the lead writes")
+	GameState.new_game()
+	check(GameState.load_game() and GameState.lead == "ilka", "the lead comes back from a save")
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	old.erase("lead")
+	var f := FileAccess.open(GameState.SAVE_PATH, FileAccess.WRITE)
+	f.store_string(JSON.stringify(old, "\t"))
+	f.close()
+	check(GameState.load_game() and GameState.lead == "rhys", "a save from before the lead choice loads as Rhys")
+
+	# A crafted scene: LEAD, a route block each way, an unknown condition, a
+	# card, a choice with a route-only option, effects, {If option 2}, a fight.
+	GameState.new_game()
+	var mini := {"id": "test", "title": "A crafted scene", "steps": [
+		{"line": ["LEAD", "First line."], "emote": ""},
+		{"direction": "She drops the bucket."},
+		{"if": "route:ilka", "text": "Ilka route", "steps": [{"line": ["Ilka", "Only on her route."], "emote": ""}]},
+		{"if": "route:rhys", "text": "Rhys route", "steps": [{"line": ["CO-LEAD", "Only on his route."], "emote": "!"}]},
+		{"if": "?If the moon is hollow", "text": "If the moon is hollow", "steps": [{"line": ["Teo", "Never said."], "emote": ""}]},
+		{"card": "\"And I saw a star fall from heaven unto the earth.\" · Revelation 9:1 (KJV)"},
+		{"choice": {"prompt": "Pick one.", "options": [
+			{"route": "ilka", "text": "Ilka only.", "effects": [{"harvest": -50}], "steps": [], "number": 1},
+			{"text": "Help them.", "effects": [{"affection": ["amos", "lead", 3]}, {"affection": ["co_lead", "lead", 4]}, {"harvest": 2},
+				{"flag": "scene_test_flag"}, {"harvest": 7, "if": "route:ilka"}], "steps": [{"line": ["Amos", "Good."], "emote": ""}], "number": 2},
+		]}},
+		{"if": "choice:2", "text": "If option 2", "steps": [{"line": ["LEAD", "Last line."], "emote": ""}]},
+		{"battle": "Warder ×2", "name": "Warder ×2"},
+		{"system": "A system message."},
+	]}
+	var aff0 := GameState.affection_of("rhys", "ilka")
+	var runner := SceneRunner.new()
+	var fights: Array = []
+	runner.battle.connect(func(fight: String, _text: String, enemies: Array) -> void: fights.append("%s: %s" % [fight, ", ".join(PackedStringArray(enemies))]))
+	await runner.play_scene(mini)
+	var said: Array = runner.lines.map(func(l: Array) -> String: return "%s: %s" % [l[0], l[1]])
+	check(said == ["Rhys: First line.", "Ilka: Only on his route.", "Amos: Good.", "Rhys: Last line.", ": A system message."],
+		"a scene plays its lines in order, LEAD and CO-LEAD named, the Ilka block and an unknown condition skipped (%s)" % [said])
+	var logged: Array = GameState.dialogue_log.slice(-5).map(func(l: Array) -> String: return String(l[1]))
+	check(logged == ["First line.", "Only on his route.", "Good.", "Last line.", "A system message."],
+		"the scene's lines go through the dialogue box and into the log (%s)" % [logged])
+	check(runner.cards == ["~\"And I saw a star fall from heaven unto the earth.\"\nRevelation 9:1 (KJV)"],
+		"a [CARD] shows as a story card, a quoted verse as a verse card (%s)" % [runner.cards])
+	check(runner.choices == [2] and GameState.harvest == 2 and GameState.affection_of("amos", "rhys") == 3
+		and GameState.affection_of("rhys", "ilka") == aff0 + 4 and GameState.flags.get("scene_test_flag", false),
+		"on Rhys's route the choice offers its open option; its Harvest, affection and flag apply, not the Ilka-only ones (Harvest %d)" % GameState.harvest)
+	check(runner.trace.has("direction: She drops the bucket.") and runner.trace.has("skip: {Ilka route}")
+		and SceneRunner.last_trace == runner.trace, "stage directions and skipped blocks are kept for the debug room, not shown")
+	check(fights == ["Warder ×2: warder, warder"], "a [BATTLE] is signalled with its formation when its enemies exist (%s)" % [fights])
+	GameState.new_game_as("ilka")
+	var runner2 := SceneRunner.new()
+	await runner2.play_scene(mini)
+	check(runner2.lines.size() >= 2 and runner2.lines[0] == ["Ilka", "First line."] and runner2.lines[1] == ["Ilka", "Only on her route."]
+		and runner2.choices == [1] and GameState.harvest == -50 and not runner2.trace.has("line: Ilka: Last line."),
+		"on Ilka's route LEAD is Ilka, her block plays, and her option is offered (%s)" % [runner2.choices])
+
+	# Real scenes from the script, end to end.
+	GameState.new_game()
+	var r3 := SceneRunner.new()
+	var played: bool = await r3.play("02a")
+	check(played and r3.lines.size() >= 10 and r3.lines[0][0] == "Tobin" and not GameState.dialogue_active,
+		"scene 02a (the Venn house) plays end to end (%d lines)" % r3.lines.size())
+	var r4 := SceneRunner.new()
+	await r4.play("04d")
+	check(GameState.party.has("pell") and GameState.flags.get("joined_pell", false) and r4.trace.has("skip: {If Calder}")
+		and r4.lines.has(["Pell", "CALDER! Calder, I can build something, I can build a rope..."]),
+		"scene 04d's choice pulls Pell out: she joins, her block plays and Calder's is skipped")
+	var r5 := SceneRunner.new()
+	var none: bool = await r5.play("no_such_scene")
+	check(not none, "an unknown scene id plays nothing")
+	GameState.new_game()
+	var r6 := SceneRunner.new()
+	await r6.play("00l")
+	check(GameState.lead == "rhys" and GameState.flags.get("message_promise", false) and r6.cards.size() == 2,
+		"the Prelude's last scene: the first message and the first lead are taken, its two cards shown")
+
+	# Long options wrap and share the row (the script's choices run long).
+	GameState.auto_advance = false
+	_choose_into_flag("Rhys looks into the shaft.", ["It's a natural formation. There's an explanation.", "I don't know what that is.", "Say nothing. Step back from the edge."])
+	await get_tree().process_frame
+	var opts := _choice_buttons()
+	check(opts.size() == 3 and opts[0].autowrap_mode != TextServer.AUTOWRAP_OFF and opts[0].size_flags_horizontal == Control.SIZE_EXPAND_FILL,
+		"long choice options wrap and share the dialogue box's row")
+	if opts.size() == 3:
+		opts[1].pressed.emit()
+	await wait_until(func() -> bool: return GameState.flags.has("scene_test_pick"), 2.0)
+	check(int(GameState.flags.get("scene_test_pick", 0)) == 2, "a wrapped option is picked like any other")
+	GameState.auto_advance = true
+
+	# The title's lead choice.
+	var title = TitleScene.instantiate()
+	add_child(title)
+	await get_tree().process_frame
+	title._new_game()
+	await get_tree().process_frame
+	var focus := get_viewport().gui_get_focus_owner()
+	var picks: Array = title.find_children("Pick_*", "Button", true, false)
+	check(title.lead_choice_open() and picks.size() == 2 and focus != null and String(focus.name) == "Pick_rhys"
+		and (focus as Button).text == "Rhys Kade", "New Game asks whose story to follow, Rhys and Ilka side by side, Rhys focused")
+	_push_action("ui_cancel")
+	await get_tree().process_frame
+	focus = get_viewport().gui_get_focus_owner()
+	check(not title.lead_choice_open() and focus != null and (focus as Button).text == "New Game", "cancel goes back to the title menu")
+	title.queue_free()
+	await get_tree().process_frame
+
+	# The debug room: the Lead toggle and the Play scene list.
+	GameState.new_game()
+	GameState.debug_mode = true
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	menu._show_page("Debug", false)
+	await get_tree().process_frame
+	var lt: Button = menu.find_child("LeadToggle", true, false)
+	if lt:
+		lt.pressed.emit()
+	check(lt != null and GameState.lead == "ilka" and lt.text.contains("Ilka"), "the debug room switches the lead (%s)" % (lt.text if lt else "no button"))
+	var listed := menu.find_children("Scene_*", "Button", true, false)
+	check(listed.size() == scenes.size() and menu.find_child("Scene_04c", true, false) != null,
+		"the debug room lists every scene to play (%d)" % listed.size())
+	var b02: Button = menu.find_child("Scene_02b", true, false)
+	if b02:
+		b02.pressed.emit()
+	await get_tree().process_frame
+	check(not menu.is_open() and menu._scene_runner != null, "a scene button closes the menu and plays the scene")
+	await wait_until(func() -> bool: return menu._scene_runner == null, 10.0)
+	check(menu._scene_runner == null and GameState.dialogue_log[-1][1] == "Shepherd's Count, tier 2, is open at the fold any day but the Sabbath.",
+		"the debug room plays scene 02b to its last line (%s)" % [GameState.dialogue_log[-1]])
+	menu.queue_free()
+	GameState.debug_mode = false
+	GameState.new_game()
+	await get_tree().process_frame
+
+
+## How many scenes the script's chapters from..to hold: every "## 4(c)"
+## sub-scene heading, and every "# 6C" part that is a scene in itself.
+func _script_scene_headings(from: int, to: int) -> int:
+	var sub := RegEx.create_from_string("^## \\d+[A-Z]?\\([a-z]\\d?\\) ")
+	var part := RegEx.create_from_string("^# \\d+[A-Z] · ")
+	var n := 0
+	var dirs: Array[String] = ["res://script"]
+	while not dirs.is_empty():
+		var d: String = dirs.pop_back()
+		var da := DirAccess.open(d)
+		if da == null:
+			continue
+		for sub_dir: String in da.get_directories():
+			dirs.append(d.path_join(sub_dir))
+		for fname: String in da.get_files():
+			if not fname.ends_with(".md") or not fname.substr(0, 2).is_valid_int():
+				continue
+			var ch := fname.substr(0, 2).to_int()
+			if ch < from or ch > to:
+				continue
+			var pending := false
+			for l: String in FileAccess.get_file_as_string(d.path_join(fname)).split("\n"):
+				var t := l.strip_edges()
+				if sub.search(l) != null:
+					n += 1
+					pending = false
+				elif part.search(l) != null:
+					pending = true
+				elif pending and t != "" and t != "---":
+					if not t.begins_with("#"):
+						n += 1
+					pending = false
+	return n
+
+
+func _check_scene_steps(sid: String, steps: Array, bad: Array[String]) -> void:
+	const KINDS := ["line", "direction", "card", "choice", "if", "battle", "item", "party", "codex", "system", "craft", "split", "regroup"]
+	const EFFECTS := ["affection", "harvest", "resolve", "flag", "join", "recipe", "chapter", "lead"]
+	for s: Variant in steps:
+		var st: Dictionary = s
+		var kind := ""
+		for k: String in KINDS:
+			if st.has(k):
+				kind = k
+				break
+		if kind == "":
+			bad.append("%s: step %s" % [sid, st.keys()])
+		elif kind == "line" and ((st["line"] as Array).size() != 2 or String(st["line"][1]) == ""):
+			bad.append("%s: line %s" % [sid, st["line"]])
+		elif kind == "if":
+			var cond := String(st["if"])
+			if not (cond.begins_with("?") or cond.get_slice(":", 0) in ["route", "flag", "party", "choice"]):
+				bad.append("%s: condition %s" % [sid, cond])
+			_check_scene_steps(sid, st["steps"], bad)
+		elif kind == "choice":
+			var options: Array = st["choice"]["options"]
+			if options.is_empty():
+				bad.append("%s: a choice with no options" % sid)
+			for o: Variant in options:
+				var opt: Dictionary = o
+				if String(opt.get("text", "")) == "":
+					bad.append("%s: an option with no label" % sid)
+				for e: Variant in opt.get("effects", []):
+					var known := false
+					for k: String in EFFECTS:
+						if (e as Dictionary).has(k):
+							known = true
+					if not known:
+						bad.append("%s: effect %s" % [sid, e])
+				_check_scene_steps(sid, opt.get("steps", []), bad)
+
+
+func _choose_into_flag(question: String, options: Array) -> void:
+	var pick := await GameState.choose(question, options)
+	GameState.flags["scene_test_pick"] = pick + 1
 
 
 func _push_action(action: String) -> void:

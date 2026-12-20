@@ -8,10 +8,21 @@ From the **title screen**:
 
 | Option | What it does |
 |---|---|
-| New Game | Starts in Bethabara on the evening before the descent |
+| New Game | Asks whose story you follow, then starts in Bethabara on the evening before the descent |
 | Continue | Loads your save (one slot) |
 | Options | Graphics preset, retro filter, volume, AI dialogue |
 | Quit | Exits to the desktop |
+
+### Choosing your lead ✅
+
+New Game first asks **Whose story do you follow?** Pick with left and right and confirm with A [Cross] (Enter); B [Circle] (Esc) goes back to the title.
+
+| Lead | Who they are |
+|---|---|
+| **Rhys Kade** | Ensign, Concord flagship *Daystar*. Nineteen. |
+| **Ilka Venn** | Shepherd's daughter, Harrowmere. Eighteen. |
+
+The game is written for both: in the script your lead is the **lead** and the other one the **co-lead**, and some scenes play differently on each route. Your lead walks at the front, stands first in the party, and is the one the endings follow. The choice is kept in your save. Both still travel together in the slice.
 
 ## Controls ✅
 

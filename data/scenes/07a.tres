@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "07a"
+chapter = "07"
+heading = "7(a)"
+title = "ASHGATE · THE SMOKE OPENS"
+place = "Ashgate"
+route = ""
+steps = [{"direction": "The smoke above the shaft breaks into a swarm. At first it looks like smoke still. Then the shapes come closer, and the camera, slow and steady, lets the player see them clearly. Nobody in the scene can look away either."},
+{"direction": "Each locust is the size of a horse, and shaped like a war-horse dressed for battle. On each head, something like a crown of gold. Under the crown, a human face, calm. Long hair, like a woman's, streaming. When the mouths open, the teeth are a lion's. Their chests are plated, like iron. Their wings roar like chariots, many chariots, horses running to war. Behind each one, a scorpion's tail, curled."},
+{"line": ["Ilka", "\"And the shapes of the locusts were like unto horses prepared unto battle; and on their heads were as it were crowns like gold, and their faces were as the faces of men.\""], "emote": "", "notes": ["very quietly, as if she cannot help it"]},
+{"line": ["Amos", "Everyone in the sheds! INSIDE! Children first!"], "emote": "", "notes": ["raising his shield"]},
+{"direction": "The swarm comes down on Ashgate. The roar is deafening. The party fights in the open to cover the camp while people run for the sheds."},
+{"battle": "Locust ×4 (cannot be killed in Act I: they withdraw after taking damage). The fight ends when every Ashgate NPC is inside.", "name": "Locust ×4"},
+{"direction": "A locust drives its tail into Amos's shoulder. He goes down on one knee and gets up again. Another stings Ilka's arm. She doesn't scream; she sits down very suddenly. One stings Rhys. He makes a noise he will later deny."},
+{"direction": "Then they lift off. They pass over the camp and on, west, east, north, south. Below them, the grass on the bluff, thin as it is, is untouched. Not a blade bent."},
+{"line": ["Ys", "They did not touch the grass. They did not touch the fig tree by the well. I watched. They avoided every living green thing. They went only for people."], "emote": "", "notes": ["the only one not stung"]},
+{"system": "Stung. Locust stings do not kill. They torment. A stung character moves slower and loses Resolve while walking the world map. The pain passes in time, or with Balm of Gilead.", "name": "Stung"}]
+post = []
+next = ""
+order = 701
+source = "[S] Rev 9:3-10 (the locusts: their look, their command, five months) · [S] Rev 9:6 (men seek death and do not find it) · [S] Luke 15:4 (the Hundredth Sheep is first heard) · [G] the Concord broadcast, the Lake family, the \"Stung\" status, the montage"

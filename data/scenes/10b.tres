@@ -1,0 +1,53 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "10b"
+chapter = "10"
+heading = "10(b)"
+title = "THE BROKEN WALL"
+place = ""
+route = ""
+steps = [{"direction": "Ilka walks along the fold wall. It's dark, and quiet. At the end of the wall, where it has fallen into a heap, a man is sitting on the stones. He is in plain, dusty clothes, like a traveller. He has a walking stick across his knees. He looks like anyone."},
+{"line": ["Ilka", "...Hello? Are you from Ashgate?"], "emote": "", "notes": ["stopping"]},
+{"line": ["The Angel", "No."], "emote": ""},
+{"line": ["Ilka", "Are you hurt? There's a fire, if you're cold. We don't have much..."], "emote": ""},
+{"line": ["The Angel", "I'm not cold."], "emote": ""},
+{"direction": "She comes closer. Something about him makes her slow down. Not fear exactly. The way you slow down near a very deep well."},
+{"line": ["Ilka", "Who are you?"], "emote": ""},
+{"direction": "He stands. He is not tall. Nothing about him glows. But the grass round his feet is very still, and the noise of the night has stopped: no wind, no insects, no far-off bleat. Ilka's legs give way, and she drops to her knees in front of him and bows to the ground."},
+{"line": ["The Angel", "Do not be afraid. Get up. Don't do that. I am a fellow servant with you. Worship God."], "emote": ""},
+{"direction": "Ilka doesn't move. She can't."},
+{"line": ["The Angel", "Get up, Ilka."], "emote": "", "notes": ["kneeling, so he is level with her; gently, firmly"]},
+{"direction": "She gets up onto her knees. He gets up. She stays kneeling, but upright, looking at him."},
+{"line": ["Ilka", "Then what were they? The ten. In the sky."], "emote": "", "notes": ["shaking"]},
+{"line": ["The Angel", "Test them, and you will know."], "emote": ""},
+{"line": ["Ilka", "I did test them. Their wings are wrong. They wanted us to kneel."], "emote": ""},
+{"line": ["The Angel", "Yes."], "emote": ""},
+{"line": ["Ilka", "So they're... what? Concord? Demons? Both?"], "emote": ""},
+{"line": ["The Angel", "You stopped kneeling when I told you to. They will never tell you to."], "emote": "", "notes": ["he doesn't answer that"]},
+{"line": ["Ilka", "Tobin. My brother. The town. Are they..."], "emote": "", "notes": ["beat"]},
+{"line": ["The Angel", "Alive."], "emote": ""},
+{"line": ["Ilka", "Where?"], "emote": "", "notes": ["her breath goes out of her"]},
+{"line": ["The Angel", "Down. You cannot go down yet. Go up first. Go to the city. Learn who the ten are. Then go down."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "Up? To the Concord?"], "emote": ""},
+{"line": ["The Angel", "Yes."], "emote": ""},
+{"line": ["Ilka", "Why? Why not now? He's down there."], "emote": ""},
+{"line": ["The Angel", "Because you would not come back up."], "emote": "", "notes": ["he looks at her for a long moment, and it is not unkind"]},
+{"direction": "Ilka has no answer."},
+{"line": ["The Angel", "Take the Concord boy. Take the old soldier. Take the machine. The machine is not nothing."], "emote": "", "notes": ["beat"]},
+{"line": ["Ilka", "What about the one who..."], "emote": "", "notes": ["she means Pell or Calder"]},
+{"if": "party:pell", "text": "If Pell", "steps": [{"line": ["The Angel", "The girl too. She asks good questions. Let her."], "emote": ""}]},
+{"if": "party:calder", "text": "If Calder", "steps": [{"line": ["The Angel", "The singer too. He will sing again. Not yet."], "emote": ""}]},
+{"line": ["Ilka", "Will we get them all out? All four hundred and twelve?"], "emote": "", "notes": ["beat"]},
+{"line": ["The Angel", "That is not mine to tell you."], "emote": ""},
+{"line": ["Ilka", "Then what is yours to tell me?"], "emote": ""},
+{"line": ["The Angel", "Do not be afraid."], "emote": ""},
+{"direction": "He picks up his walking stick. He turns, and walks away along the fold wall. After three steps the light comes, just for a moment: not wings, not fire, just light, the colour that sunlight was before the smoke, and it is so bright that the whole slope is lit like noon. Then it is dark. He is gone. The insects start again."},
+{"codex": "The Angel at the Wall. He looked like anyone. He would not be worshipped.", "name": "The Angel at the Wall", "tags": "[S] Rev 22:8-9 · [S] Heb 13:2"}]
+post = []
+next = ""
+order = 1002
+source = "[S] Rev 22:8-9 (the angel refuses worship: \"See thou do it not: for I am thy fellowservant... worship God\") · [S] Luke 1:13, 1:30, 2:10 (angels' first words, \"Fear not\") · [S] Heb 13:2 (angels unawares) · [S] Acts 8:26 (an angel tells Philip which road to take) · [S] 1 John 4:1 (test the spirits) · [G] the scene's setting, the angel's plain clothes and broken wall"

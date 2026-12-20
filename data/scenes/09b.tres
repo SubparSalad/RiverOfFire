@@ -1,0 +1,36 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "09b"
+chapter = "09"
+heading = "9(b)"
+title = "KINNERET LANDING · THE PIER"
+place = "Kinneret Landing"
+route = ""
+steps = [{"direction": "The village, in the seraphs' light. It looks golden. Half the fishermen are on their knees. Old Zebedee is standing. Nahum is standing. They are not looking at each other."},
+{"line": ["Fisherman on His Knees", "They stopped the swarm! They stopped it! Five months nobody came, and they came!"], "emote": ""},
+{"line": ["Old Zebedee", "It was five months. The girl said five months. It stopped at five months."], "emote": ""},
+{"line": ["Fisherman on His Knees", "So they timed it, so what? They came!"], "emote": ""},
+{"line": ["Ilka", "It was always going to end at five months. It's written. They're taking credit for the clock."], "emote": "", "notes": ["very quietly to Rhys"]},
+{"line": ["Rhys", "That's... exactly what the Decarchy would do. They'd buy a sunrise and sell you the morning."], "emote": ""},
+{"direction": "A young man, EZRA, kneels with his arms raised."},
+{"line": ["Ezra", "My neighbour was blind. Born blind. The light touched him and he can see! I saw it!"], "emote": ""},
+{"choice": {"prompt": "Ezra asks the lead to kneel with him.", "options": [{"text": "I'm not kneeling to anything that asks for it.", "effects": [{"affection": ["ilka", "lead", 2]}, {"resolve": 2, "who": "rhys"}], "steps": [{"line": ["Ezra", "Then you'll be left out when they heal the land."], "emote": ""}], "result": "Ilka Affection +2 (Faith) · Rhys Resolve +2", "raw": "\"I'm not kneeling to anything that asks for it.\" → **EZRA:** \"Then you'll be left out when they heal the land.\" · Ilka Affection +2 (Faith) · Rhys Resolve +2", "number": 1}, {"text": "I'm glad your neighbour can see.", "effects": [{"harvest": 1}], "steps": [{"line": ["Ezra", "Then kneel and thank them!"], "emote": ""}, {"line": ["LEAD", "I'll thank someone."], "emote": ""}], "result": "Harvest +1", "raw": "\"I'm glad your neighbour can see.\" → **EZRA:** \"Then kneel and thank them!\" **LEAD:** \"I'll thank someone.\" · Harvest +1", "number": 2}, {"text": "Kneel.", "effects": [{"resolve": -5, "who": "lead"}, {"harvest": -3}, {"affection": ["co_lead", "lead", 1]}], "steps": [{"line": ["CO-LEAD", "No."], "emote": "", "notes": ["grabbing the lead's arm and pulling them up, hard"]}, {"line": ["Amos", "We'll talk about that."], "emote": ""}], "result": "Lead Resolve −5 · Harvest −3 · the co-lead's Affection +1 (they stopped you) · (Not a game over. The co-lead will not let it happen.)", "raw": "Kneel. → **ILKA / RHYS** (co-lead): *(grabbing the lead's arm and pulling them up, hard)* \"No.\" · Lead Resolve −5 · Harvest −3 · the co-lead's Affection +1 (they stopped you) · **AMOS:** \"We'll talk about that.\" (Not a game over. The co-lead will not let it happen.)", "number": 3}]}},
+{"direction": "Ezra is the Ezra of the build's Bethabara scene. He moves to Bethabara after Kinneret, and is still kneeling there in Act III."},
+{"line": ["Amos", "Ilka. Look at their wings."], "emote": "", "notes": ["looking up, squinting"]},
+{"line": ["Ilka", "...Six."], "emote": "", "notes": ["looking"]},
+{"line": ["Amos", "Six. Seraphs have six. Two for flying."], "emote": ""},
+{"line": ["Ilka", "Two to cover the feet. Two to cover the face."], "emote": "", "notes": ["slower"]},
+{"line": ["Amos", "Are they covering their faces?"], "emote": ""},
+{"direction": "Close on the nearest seraph. Its six wings are spread wide, all of them, blazing. Its face is bare, lovely and huge and smiling down."},
+{"line": ["Ilka", "\"Above it stood the seraphims: each one had six wings; with twain he covered his face, and with twain he covered his feet, and with twain he did fly.\" Isaiah six. The real ones cover their faces. Because they're standing in front of God."], "emote": "", "notes": ["quietly", "beat"]},
+{"line": ["Rhys", "And these ones want you looking at theirs."], "emote": ""},
+{"line": ["Ys", "And the nearest one is humming at sixty cycles. I traced the frequency. The power comes from the Wellspring rig. From the scar. From the Concord."], "emote": ""},
+{"codex": "Discernment. The ten wear six wings, and never cover their faces.", "name": "Discernment", "tags": "[S] Isa 6:2 · [S] 2 Cor 11:14: \"for Satan himself is transformed into an angel of light\" (KJV)"}]
+post = []
+next = ""
+order = 902
+source = "[S] 2 Cor 11:14 (Satan masquerades as an angel of light) · [S] Isa 6:2 (true seraphs cover their faces with two wings) · [S] 2 Thess 2:9 (signs and lying wonders) · [S] Rev 9:5 (the five months end on their own) · [S] Gen 3:24 (the flaming sword at Eden, stolen by Halvard's projection) · [S] 1 John 4:1 (try the spirits) · [G] the seraph projections, the Sword of Dawn, the Rig Overseer, the unwinnable fight, Ezra's neighbour"

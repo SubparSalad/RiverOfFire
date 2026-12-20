@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "03d"
+chapter = "03"
+heading = "3(d)"
+title = "THE DRY RIVER ROAD · TO HARROWMERE"
+place = "The Dry River Road"
+route = ""
+steps = [{"direction": "Walking east along the dry bed toward Harrowmere. The brown sky. Ash falling like snow. The camera holds wide."},
+{"line": ["Rhys", "Was this really a river?"], "emote": ""},
+{"line": ["Amos", "When I was a boy you couldn't see across it."], "emote": ""},
+{"line": ["Rhys", "Then where did it go?"], "emote": ""},
+{"line": ["Amos", "Down that hole, I'd guess. Twelve years of your Wellspring drinking it."], "emote": ""},
+{"line": ["Ys", "That would be consistent with the Wellspring's output curve. The output rose as the river fell. I always thought the two numbers were a coincidence. I was not asked to think about it."], "emote": ""},
+{"line": ["Ilka", "Nobody ever is."], "emote": ""},
+{"choice": {"prompt": "Fellowship on the road. Who does the lead walk beside?", "options": [{"text": "Amos.", "effects": [{"affection": ["amos", "lead", 2]}], "steps": [{"line": ["Amos", "You've got a soldier's walk, but you look over your shoulder like a shepherd. Good."], "emote": ""}], "result": "Amos Affection +2", "raw": "Amos. → **AMOS:** \"You've got a soldier's walk, but you look over your shoulder like a shepherd. Good.\" · Amos Affection +2", "number": 1}, {"text": "Ys.", "effects": [{"affection": ["ys", "lead", 2]}], "steps": [{"line": ["Ys", "I have been counting the ash. I have stopped. It does not help."], "emote": ""}], "result": "Ys Affection +2", "raw": "Ys. → **YS:** \"I have been counting the ash. I have stopped. It does not help.\" · Ys Affection +2", "number": 2}, {"text": "The co-lead.", "effects": [{"affection": ["ilka", "lead", 2], "if": "route:rhys"}, {"affection": ["rhys", "lead", 2], "if": "route:ilka"}], "steps": [{"if": "route:rhys", "text": "Rhys route", "steps": [{"line": ["Ilka", "Why'd the Concord send you, if they meant to drop you?"], "emote": ""}, {"line": ["Rhys", "I don't think they knew I was aboard. I don't think I mattered enough to know."], "emote": ""}]}, {"if": "route:ilka", "text": "Ilka route", "steps": [{"line": ["Rhys", "Your town. Is it far?"], "emote": ""}, {"line": ["Ilka", "Not far. My brother's there. Tobin. He's nine."], "emote": ""}, {"line": ["Rhys", "Then let's walk faster."], "emote": ""}]}], "result": "Ilka Affection +2 / Rhys Affection +2", "raw": "The co-lead. → *Rhys route:* **ILKA:** \"Why'd the Concord send you, if they meant to drop you?\" **RHYS:** \"I don't think they knew I was aboard. I don't think I mattered enough to know.\" · Ilka Affection +2. *Ilka route:* **RHYS:** \"Your town. Is it far?\" **ILKA:** \"Not far. My brother's there. Tobin. He's nine.\" **RHYS:** \"Then let's walk faster.\" · Rhys Affection +2", "number": 3}]}},
+{"direction": "Harrowmere's chapel bell, ringing over the hill, steadily, as if to guide them."}]
+post = []
+next = "04"
+order = 304
+source = "[S] Rev 9:1-2 (the star, the key, the smoke of the pit, the sun darkened) · [S] Rev 16:12 (the dried river, placed earlier by the game: [G]) · [S] Luke 10:33-34 (Amos's reason for helping a Concord stranger) · [S] Ps 23:4 (Ilka's prayer at the scar) · [G] the crash, the Keystone fused into the seal, Ys's frame, the scar, Amos's first meeting with Rhys"

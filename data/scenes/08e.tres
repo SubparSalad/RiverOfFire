@@ -1,0 +1,24 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "08e"
+chapter = "08"
+heading = "8(e)"
+title = "KINNERET LANDING · THE SERAPHS DESCEND"
+place = "Kinneret Landing"
+route = ""
+steps = [{"direction": "Later the same night. The party on the ridge above the Landing, ready to move on. The locust swarms are thinner now; it is the end of the fifth month."},
+{"direction": "A light in the sky. Then ten lights. They come down out of the brown smoke in a ring, slowly, burning gold. As they descend they unfold: wings, six on each, bright as the sun used to be. A sound like a choir comes with them, from every direction at once."},
+{"direction": "Everywhere on the world map, people stop and look up. In Kinneret Landing, fishermen fall to their knees on the pier. Nahum stands, blanket round him, and does not kneel."},
+{"line": ["Ilka", "Angels."], "emote": "", "notes": ["on her feet"]},
+{"line": ["Rhys", "...Help from above."], "emote": "", "notes": ["on his feet, hand on his blade"]},
+{"line": ["Ys", "They are bright in every wavelength I can see. They are bright in some I cannot. One of them is humming at sixty cycles."], "emote": "", "notes": ["beat"]},
+{"line": ["Rhys", "That's... the Concord power standard."], "emote": ""},
+{"line": ["Ys", "Yes."], "emote": ""}]
+post = []
+next = "09"
+order = 805
+source = "[S] Acts 19:13-16 (the sons of Sceva: \"Jesus I know, and Paul I know; but who are ye?\", adapted so the spirit names Ilka) · [S] Acts 16:18 (casting out in the name of Jesus Christ) · [S] Mark 9:24 (\"help thou mine unbelief\") · [G] the drowned chapel, the fisherman Nahum, Rhys's attempt"

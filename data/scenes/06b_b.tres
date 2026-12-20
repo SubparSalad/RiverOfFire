@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "06b_b"
+chapter = "06"
+heading = "6B(b)"
+title = "THE WRECK · THE ENSIGN'S CREW (DUNGEON 3)"
+place = "The Wreck"
+route = "rhys"
+steps = [{"direction": "Side quest The Ensign's Crew: nine survivors are hiding in the wreck, or eight if Rhys left the crewman in Chapter 01. Each one is a short scene."},
+{"line": ["Survivor (Medic)", "Kade? Kade! You got a pod? Of course you got a pod. You read the evacuation manual."], "emote": ""},
+{"line": ["Survivor (Cook)", "I've been keeping the cold store shut. There's food for a month. I didn't know if anyone was coming. I just kept it shut."], "emote": ""},
+{"line": ["Survivor (Lt. Ferro)", "Name. Rank. ...Kade. You're four minutes late. Sallow's dead. He stayed on the bridge. He held the bridge to the end."], "emote": "", "notes": ["pinned in the tactical bay, leg broken, gun raised", "she sees him", "she lowers the gun and starts laughing, and then she is crying"]},
+{"if": "?If Rhys saved the crewman in Chapter 01", "text": "If Rhys saved the crewman in Chapter 01", "steps": [{"line": ["Survivor (Crewman Pellam)", "Kade. You came back for me in the corridor. You stopped. Nobody stops. I'd follow you into a hole in the ground, mate."], "emote": "", "notes": ["beat"]}]},
+{"direction": "The survivors go to Ashgate with an escort of Ashgate farmers. Each rescue adds a tent."}]
+post = []
+next = ""
+order = 607
+source = "[S] Mark 5:1-20 (the man of the tombs, Legion, the swine, \"go home to thy friends\") · [S] Num 13:22, 33 (Ahiman, the sons of Anak) · [S] Acts 16:18 (the command \"in the name of Jesus Christ\") · [G] Grael, his eleven years, the Concord pig farm, the *Daystar* wreck, the nine survivors, the saboteur unit, Hesper's cipher"

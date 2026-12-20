@@ -1,0 +1,29 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "08b"
+chapter = "08"
+heading = "8(b)"
+title = "THE DROWNED CHAPEL"
+place = ""
+route = ""
+steps = [{"direction": "Rhys alone. Player-controlled. A short walk through a ruined chapel: benches upturned, the floor slick with mud, a font full of black water. Things move at the edges of the lamplight. At the altar end, a man squats on the altar stone: NAHUM, grey-bearded, in fisherman's clothes, eyes wrong."},
+{"line": ["Nahum", "There he is. The Marshal's boy. All alone. Where's your shepherd girl?"], "emote": "", "notes": ["the voices"]},
+{"line": ["Rhys", "What do you know about my mother?"], "emote": ""},
+{"line": ["Nahum", "Everything. She was so tired, Rhys. She worked so hard. And somebody offered her rest. Would you like rest?"], "emote": "", "notes": ["the voices, warmly", "he tilts his head"]},
+{"line": ["Rhys", "Where is she?"], "emote": ""},
+{"line": ["Nahum", "Come closer and I'll whisper."], "emote": ""},
+{"direction": "Rhys raises his blade. The man laughs. Every bench in the chapel slides two metres toward Rhys at once, screeching. Rhys is cornered against the font."},
+{"battle": "The fight cannot be won. Rhys's attacks pass through the darkness around Nahum. After 30 seconds, or when Rhys's HP drops to half, the scene continues.", "name": "The fight cannot be won"},
+{"direction": "Rhys, backed against the font, breathing hard. He remembers. He's heard Ilka say it. He straightens up, and says it like a password."},
+{"line": ["Rhys", "Right. In the name of Jesus, whom Ilka preaches, I command you to go."], "emote": ""},
+{"direction": "The thing in Nahum stops. It tilts its head. For a moment it looks almost curious."},
+{"line": ["The Spirit", "Jesus I know. The shepherd girl I recognize. But who are you?"], "emote": "", "notes": ["it leans close, very close"]},
+{"direction": "It throws him. Rhys goes through the chapel's side wall, through old stone, out into the mud, and lies there among the rubble."}]
+post = []
+next = ""
+order = 802
+source = "[S] Acts 19:13-16 (the sons of Sceva: \"Jesus I know, and Paul I know; but who are ye?\", adapted so the spirit names Ilka) · [S] Acts 16:18 (casting out in the name of Jesus Christ) · [S] Mark 9:24 (\"help thou mine unbelief\") · [G] the drowned chapel, the fisherman Nahum, Rhys's attempt"

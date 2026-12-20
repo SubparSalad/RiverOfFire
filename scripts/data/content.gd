@@ -27,6 +27,8 @@ extends RefCounted
 ##   data/ending_tiers/<id>.tres   EndingTierData -> ending_tiers(), Endings.TIERS (rescue tiers)
 ##   data/waystones/<id>.tres      WaystoneData -> waystones(), Waystones.WAYSTONES (fast travel)
 ##   data/town_layouts/<id>.tres   TownLayoutData -> town_layout(id), a town's buildings, props, walls, lights and exits
+##   data/scenes/<id>.tres         SceneData  -> scenes(), scene(id): the game script's scenes, made from
+##                                 script/ by tools/script_to_scenes.py (never edited by hand)
 ##
 ## Adding a file adds the content; no code changes. Lists use
 ## ResourceLoader.list_directory, which also works in exported builds where
@@ -147,6 +149,19 @@ static func town_layouts() -> Dictionary:
 ## One town's layout (the place file's `layout`), or {} when there is none.
 static func town_layout(id: String) -> Dictionary:
 	var path := ROOT.path_join("town_layouts").path_join(id + ".tres")
+	if id == "" or not ResourceLoader.exists(path):
+		return {}
+	return load(path).call("to_dict")
+
+
+## Every scene of the game script, in story order: id -> SceneData.to_dict().
+static func scenes() -> Dictionary:
+	return table("scenes")
+
+
+## One scene ("04c"), or {} when there is none.
+static func scene(id: String) -> Dictionary:
+	var path := ROOT.path_join("scenes").path_join(id + ".tres")
 	if id == "" or not ResourceLoader.exists(path):
 		return {}
 	return load(path).call("to_dict")

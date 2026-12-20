@@ -32,6 +32,10 @@ func _ready() -> void:
 	add_child(title)
 	await _settle(2.5)
 	await _shot("title")
+	# New Game's lead choice: Rhys and Ilka side by side.
+	title.show_lead_choice()
+	await _settle(0.5)
+	await _shot("title_lead")
 	title.queue_free()
 	await get_tree().process_frame
 
@@ -83,6 +87,12 @@ func _ready() -> void:
 	town.menu._show_page("Debug", false)
 	await _settle(0.3)
 	await _shot("camp_debug")
+	# The debug room's script preview: the Lead button and the Play scene list.
+	var scene_btn: Button = town.menu.find_child("Scene_00a", true, false)
+	if scene_btn:
+		scene_btn.grab_focus()
+	await _settle(0.5)
+	await _shot("debug_scene")
 	# The debug room's ending viewer: The Gathered's card, past Tobin's 300.
 	GameState.swallowed_rescued = 312
 	GameState.change_affection("rhys", "ilka", 60)
@@ -105,6 +115,12 @@ func _ready() -> void:
 	await _shot("town_dialogue_ilka")
 	GameState._dlg_waiting = false
 	GameState.dialogue_finished.emit()
+	await get_tree().process_frame
+	# A choice from the game script (scene 03b): long options wrap and share the row.
+	GameState.choose("Rhys looks into the shaft.", ["It's a natural formation. There's an explanation.", "I don't know what that is.", "Say nothing. Step back from the edge."])
+	await _settle(0.6)
+	await _shot("scene_choice")
+	GameState.choice_made.emit(0)
 	await get_tree().process_frame
 	# A scene long enough to skip (the arrival in Bethabara): the fast-forward
 	# and Skip hints sit under the line, the continue button at the right.

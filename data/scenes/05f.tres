@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "05f"
+chapter = "05"
+heading = "5(f)"
+title = "KINNERET LANDING · THE FIVE LOAVES"
+place = "Kinneret Landing"
+route = ""
+steps = [{"direction": "Evening, as far as anyone can tell. On the shore, a crowd of refugees, two hundred or so, sits on the mud. The village has nothing to feed them. A boy of about ten stands at the edge of the crowd with a basket."},
+{"line": ["Ari", "I've got five barley loaves and two fish. My mum packed them. It's not much."], "emote": "", "notes": ["to the lead"]},
+{"line": ["Amos", "\"There is a lad here, which hath five barley loaves, and two small fishes: but what are they among so many?\""], "emote": "", "notes": ["very quietly, to himself"]},
+{"line": ["Ari", "What?"], "emote": ""},
+{"line": ["Amos", "Nothing. Something Andrew said once."], "emote": ""},
+{"choice": {"prompt": "The boy offers his basket for the crowd.", "options": [{"text": "Take it and start handing it out. Trust it.", "effects": [{"harvest": 5}, {"affection": ["amos", "lead", 3]}, {"recipe": "Loaves and Fishes"}], "steps": [], "result": "the basket feeds the crowd (the scene does not explain how; the bread keeps being enough, and nobody says a word about it) · Harvest +5 · Amos Affection +3 · Recipe learned: Loaves and Fishes (Cooking)", "raw": "Take it and start handing it out. Trust it. → the basket feeds the crowd (the scene does not explain how; the bread keeps being enough, and nobody says a word about it) · Harvest +5 · Amos Affection +3 · Recipe learned: **Loaves and Fishes** (Cooking)", "number": 1}, {"text": "Keep it. You'll need it.", "effects": [], "steps": [{"line": ["Ari", "Okay."], "emote": ""}], "result": "The crowd goes hungry. Nothing else happens. · no change", "raw": "\"Keep it. You'll need it.\" → **ARI:** \"Okay.\" The crowd goes hungry. Nothing else happens. · no change", "number": 2}, {"text": "Buy food from the village for the crowd (200 denarii).", "effects": [{"harvest": 2}], "steps": [], "result": "the crowd eats. · Harvest +2", "raw": "Buy food from the village for the crowd (200 denarii). → the crowd eats. · Harvest +2", "number": 3}]}},
+{"if": "choice:1", "text": "If option 1", "steps": [{"direction": "Twelve baskets of scraps are gathered afterwards. Ys counts them."}, {"line": ["Ys", "Twelve baskets of fragments. I counted the loaves as they went out. I lost count at three hundred. I do not lose count."], "emote": ""}, {"line": ["Ari", "...That's more than I had."], "emote": "", "notes": ["staring into the nearest basket"]}, {"line": ["Rhys", "What happened?"], "emote": ""}, {"line": ["Ilka", "I don't know. Yes I do."], "emote": "", "notes": ["watching the crowd eat; for the first time since Harrowmere, almost smiling", "beat"]}, {"item": "Twelve Baskets (a stack of twelve meals, one-time).", "name": "Twelve Baskets"}]}]
+post = []
+next = ""
+order = 506
+source = "[S] Luke 15:8-9 (Widow Hanna's coins) · [S] Exod 17:6 (water from the rock) · [S] Mark 1:19 (mending nets) · [S] John 6:9 (five barley loaves and two small fishes) · [S] 1 Sam 19:18-20 (Naioth, Samuel's school) · [G] Ashgate, Widow Hanna, Joss, Maren, Kinneret Landing, Old Zebedee, the boy Ari, Teacher Selah"

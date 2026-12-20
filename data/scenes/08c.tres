@@ -1,0 +1,25 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "08c"
+chapter = "08"
+heading = "8(c)"
+title = "THE DROWNED CHAPEL · OUTSIDE"
+place = "The Drowned Chapel"
+route = ""
+steps = [{"direction": "Ilka arrives at a run, Amos behind. She drops to her knees and drags Rhys out of the rubble by his collar."},
+{"line": ["Ilka", "You can't borrow it. It isn't a password."], "emote": ""},
+{"line": ["Rhys", "Noted. Very much noted."], "emote": "", "notes": ["he coughs up mud"]},
+{"line": ["Amos", "Stay here, boy. Ys, sit on him."], "emote": "", "notes": ["he looks at Rhys, then at the chapel"]},
+{"line": ["Ys", "I am sitting on him."], "emote": "", "notes": ["stepping onto Rhys's chest"]},
+{"direction": "Ilka and Amos walk into the chapel. The camera stays outside with Rhys and Ys. We hear it, not see it."},
+{"line": ["Ilka", "Nahum. Nahum, I know you're in there. I command thee in the name of Jesus Christ to come out of him."], "emote": "", "notes": ["inside, steady", "beat"]},
+{"direction": "A howl. A rush of cold wind out of every window and through the hole in the wall. The torches on the pier gutter and come back. Then a man's voice, his own voice, weeping."},
+{"line": ["Nahum", "...Ilka Venn? Miriam's girl? What... where's my boat?"], "emote": "", "notes": ["inside"]}]
+post = []
+next = ""
+order = 803
+source = "[S] Acts 19:13-16 (the sons of Sceva: \"Jesus I know, and Paul I know; but who are ye?\", adapted so the spirit names Ilka) · [S] Acts 16:18 (casting out in the name of Jesus Christ) · [S] Mark 9:24 (\"help thou mine unbelief\") · [G] the drowned chapel, the fisherman Nahum, Rhys's attempt"

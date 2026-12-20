@@ -1,0 +1,40 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "01c"
+chapter = "01"
+heading = "1(c)"
+title = "THE DAYSTAR · BRIDGE"
+place = "The Daystar"
+route = "rhys"
+steps = [{"direction": "A wide bridge. Through the forward glass: a blue-white world under cloud. The Cradle. CAPTAIN IMRE SALLOW, sixties, calm, in the chair. LIEUTENANT NADIA FERRO, thirties, sharp, at the tactical station."},
+{"line": ["Ferro", "Kade. You're late."], "emote": ""},
+{"line": ["Rhys", "Four minutes, Lieutenant. A rounding error."], "emote": ""},
+{"line": ["Ferro", "Round yourself to the comms board and keep your mouth shut."], "emote": ""},
+{"line": ["Sallow", "Ease off, Nadia. Ensign. Do you know what we're carrying?"], "emote": "", "notes": ["to Rhys"]},
+{"line": ["Rhys", "The Keystone, sir. A deep-tap coupling for the Wellspring rig."], "emote": ""},
+{"line": ["Sallow", "That's what the manifest says. Do you know who signed the manifest?"], "emote": "", "notes": ["beat"]},
+{"line": ["Rhys", "No, sir."], "emote": ""},
+{"line": ["Sallow", "Nine members of the Decarchy and Admiral Halvard. Ten signatures on one crate. I've hauled royal weddings with less paper. Your mother found that rig, you know. Twelve years ago."], "emote": "", "notes": ["he looks at the world below"]},
+{"line": ["Rhys", "I know, sir."], "emote": ""},
+{"line": ["Sallow", "Of course you do. That's not why I asked for you on this run, Kade. I asked because you read the manuals. All of them. Nobody reads the manuals."], "emote": "", "notes": ["kindly"]},
+{"line": ["Ferro", "He reads them out loud, sir."], "emote": ""},
+{"line": ["Ys", "Captain, I have a discrepancy. Cargo bay three reports an access at oh-five-fifty by a warder detail. Warders have no listed duty in cargo bay three."], "emote": ""},
+{"line": ["Sallow", "Warders. Prison detail. What are they doing on my ship?"], "emote": ""},
+{"line": ["Ferro", "Admiralty sent them at the dock, sir. \"Keystone security.\" Orders from the Warden's office."], "emote": ""},
+{"line": ["Sallow", "Gall's people. Ys, lock bay three."], "emote": "", "notes": ["beat", "quietly"]},
+{"line": ["Ys", "Bay three does not accept my lock, Captain. My access to bay three has been... ...removed."], "emote": "", "notes": ["a pause, the first time Ys has paused"]},
+{"direction": "A thud deep in the ship. The lights flicker. The deck tilts very slightly."},
+{"line": ["Ys", "Explosion, engineering, frame forty. A second. Frame forty-two. Main drive is off-line. Attitude control is off-line. We are... descending."], "emote": ""},
+{"line": ["Sallow", "Ferro, emergency thrust. Kade, open a channel to the Admiralty."], "emote": ""},
+{"line": ["Rhys", "No carrier, sir. Someone's jamming from inside the ship."], "emote": "", "notes": ["at the board"]},
+{"line": ["Sallow", "Then we do it the old way. Kade, Tolliver: get to engineering. Get me any thrust. If we can't steer, we come down on top of a town."], "emote": ""},
+{"line": ["Rhys", "Sir."], "emote": ""},
+{"line": ["Sallow", "And Kade. Read the manual on the way."], "emote": "", "notes": ["beat"]}]
+post = []
+next = ""
+order = 103
+source = "[S] Rev 9:1 (a star falls from heaven and is given the key to the Abyss) · [S] Isa 14:12 (the name *Daystar*; reading that verse as Satan is [T]) · [G] the *Daystar*, the Keystone, Captain Sallow, Dace, Lt. Ferro, Ys as the ship intelligence, the warder saboteurs"

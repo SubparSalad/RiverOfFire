@@ -1,0 +1,35 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "00g"
+chapter = "00"
+heading = "0(g)"
+title = "HARROWMERE · TWELVE YEARS BEFORE"
+place = "Harrowmere"
+route = ""
+steps = [{"direction": "Harrowmere, green and whole: stone houses, a chapel with a bell, a well with a plank roof, sheepfolds on the slope down to the river. Market day. The townsfolk stop and stare at the Concord uniforms. Nobody runs. Nobody smiles either."},
+{"direction": "AMOS ORRICK, forty-two, broad, with a militia captain's belt and a shepherd's crook, walks out to meet them."},
+{"line": ["Amos", "That's close enough, Concord."], "emote": ""},
+{"line": ["Ilsabet", "Fleet Marshal Ilsabet Kade. We mean no harm. I have a wounded man."], "emote": ""},
+{"line": ["Amos", "Your harm's not usually meant. It just arrives. ...That's a wolf. Miriam! Miriam, there's a Concord boy bleeding on the road!"], "emote": "", "notes": ["he looks at Teo's leg"]},
+{"direction": "MIRIAM VENN, the town healer, thirties, sleeves rolled, comes out of a house wiping her hands. Behind her skirt: ILKA, six, with a stick taller than she is."},
+{"line": ["Miriam", "Bring him in. Not you, Amos, you'll frighten him. Him, and you. The rest of you can wait by the well and be stared at."], "emote": "", "notes": ["to Ilsabet"]},
+{"line": ["Ilsabet", "Thank you."], "emote": ""},
+{"line": ["Miriam", "Thank me if he keeps the leg."], "emote": ""},
+{"direction": "Inside. Herbs drying. A copied book open on the table, handwritten, with a ribbon. Miriam works on Teo's leg. ILKA stares at Ilsabet's uniform."},
+{"line": ["Ilka (age 6)", "Why is your coat shiny?"], "emote": ""},
+{"line": ["Ilsabet", "So people can see me coming."], "emote": ""},
+{"line": ["Ilka (age 6)", "Wolves can see you coming too."], "emote": ""},
+{"line": ["Ilsabet", "That's a very good point."], "emote": "", "notes": ["beat"]},
+{"line": ["Miriam", "Ilka, the ewe. Go and look again."], "emote": ""},
+{"line": ["Ilka (age 6)", "I looked. She's gone. She's the one with the black ear."], "emote": ""},
+{"line": ["Miriam", "Then look somewhere you haven't. We've a ewe missing since the morning. My husband's up on the high pasture with the rest. I need an hour with this."], "emote": "", "notes": ["to Ilsabet", "she nods at the leg"]},
+{"line": ["Ilsabet", "Then I'll help your girl look."], "emote": ""},
+{"line": ["Miriam", "Mind the river bank. It's soft."], "emote": "", "notes": ["surprised, then not"]}]
+post = []
+next = ""
+order = 7
+source = "[S] Matt 11:28 (the voice at the seal counterfeits \"I will give you rest\") · [S] Luke 15:4 (Ilka's ewe) · [S] Rev 18:11-13 (Aurelion's markets) · [S] Dan 7:8 (the little horn, only foreshadowed: Morrow takes the minutes) · [G] the Concord, Aurelion, Concord Day, the Decarchy, Ilsabet, Halvard, Morrow, Starball, Shepherd's Count, the Wellspring survey, the carved sheep, the three messages"

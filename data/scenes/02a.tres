@@ -1,0 +1,30 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "02a"
+chapter = "02"
+heading = "2(a)"
+title = "HARROWMERE · THE VENN HOUSE · SABBATH MORNING"
+place = "Harrowmere"
+route = "ilka"
+steps = [{"direction": "Grey dawn. A stone cottage with one room and a loft. Rain hasn't come in a long time: the light is dusty. ILKA VENN, eighteen, sleeps in her clothes with a sling wrapped round her wrist. A small boy lands on her."},
+{"line": ["Tobin", "Ilka. Ilka. Ilka. It's Sabbath. You said on Sabbath we could have the honey."], "emote": ""},
+{"line": ["Ilka", "I said on Sabbath if there was honey."], "emote": "", "notes": ["muffled"]},
+{"line": ["Tobin", "Is there?"], "emote": ""},
+{"line": ["Ilka", "There's a spoon of it. I hid it from you. Which means you've found it."], "emote": "", "notes": ["she sits up"]},
+{"line": ["Tobin", "I only smelled it."], "emote": "", "notes": ["with dignity"]},
+{"direction": "TOBIN VENN, nine. A wooden sheep hangs from a string round his neck, badly carved, one ear blacked with charcoal."},
+{"line": ["Tobin", "Is Mam's book still on the shelf?"], "emote": ""},
+{"line": ["Ilka", "Where else would it go?"], "emote": ""},
+{"line": ["Tobin", "I dreamed it fell in a hole."], "emote": ""},
+{"line": ["Ilka", "Then we'll put it on a higher shelf."], "emote": "", "notes": ["beat"]},
+{"system": "Talk to people with the action button. Ilka's house has a jar on the top shelf. Examine it."},
+{"direction": "An Empty Jar sits behind the flour crock."},
+{"item": "Empty Jar (1 / 24). \"Borrow not a few.\" Collect them for something later.", "name": "Empty Jar", "tags": "[S] 2 Kgs 4:3"}]
+post = []
+next = ""
+order = 201
+source = "[S] Exod 20:8-10 (the Sabbath) · [S] Luke 13:15 (watering animals on the Sabbath) · [S] Ps 46:1-3 (the chapel reading) · [S] Rev 11:3 (two witnesses in sackcloth) · [S] Matt 3:2 and Rev 14:7 (what the Witnesses preach) · [S] Rev 16:12 (the drying river, moved earlier by the game: [G]) · [S] Rev 9:1 (the star falls) · [G] Harrowmere, Tobin, Pell, Calder, the Sling Gallery, the townsfolk"

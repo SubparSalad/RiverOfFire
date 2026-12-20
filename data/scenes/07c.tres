@@ -1,0 +1,23 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "07c"
+chapter = "07"
+heading = "7(c)"
+title = "ASHGATE · YS AND THE BROADCAST"
+place = "Ashgate"
+route = ""
+steps = [{"direction": "Night. Ys has climbed onto the fuel tank and plugged into a dead Concord antenna. It projects a flickering broadcast on the shed wall. A Concord news anchor, perfect teeth."},
+{"line": ["Concord Anchor", "...an infestation on the quarantined world, the Cradle. Concord scientists say the swarm is a natural phenomenon, possibly linked to the regrettable loss of the Daystar. The Concord has no plans to break the quarantine. But help is coming. The Decarchy has assured us: the Cradle will not be abandoned. Help is coming from above."], "emote": "", "notes": ["she smiles"]},
+{"line": ["Rhys", "Help is coming from above. \"Possibly linked to the regrettable loss.\""], "emote": "", "notes": ["beat"]},
+{"line": ["Ys", "The phrase \"regrettable loss\" has been used in Concord broadcasts four hundred and eleven times in the last ten years. It is used when someone with a seat in the Decarchy has done something."], "emote": ""},
+{"line": ["Ilka", "What does \"help from above\" mean?"], "emote": ""},
+{"line": ["Rhys", "I don't know. Nothing good, if they're the ones offering it."], "emote": "", "notes": ["beat"]},
+{"codex": "The Concord's broadcast. \"Help is coming from above.\"", "name": "The Concord's broadcast", "tags": "[G]"}]
+post = []
+next = ""
+order = 703
+source = "[S] Rev 9:3-10 (the locusts: their look, their command, five months) · [S] Rev 9:6 (men seek death and do not find it) · [S] Luke 15:4 (the Hundredth Sheep is first heard) · [G] the Concord broadcast, the Lake family, the \"Stung\" status, the montage"

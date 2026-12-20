@@ -1,0 +1,27 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "08a"
+chapter = "08"
+heading = "8(a)"
+title = "KINNERET LANDING · THE SHORE · NIGHT"
+place = "Kinneret Landing"
+route = ""
+steps = [{"direction": "The Landing at night. Torches on the pier. Three fishermen lie on the mud, soaked, bruised, alive. Villagers stand around them. Out on the lake, on a spit of rock, the old chapel stands half in the water, its roof gone. The lake came up to it once; now it is the lake that has gone, and the chapel stands in mud. A light flickers inside."},
+{"line": ["Old Zebedee", "That's Nahum in there. Fished this lake forty years. Never said a cruel word in his life. Then the swarm came. Now listen to him."], "emote": "", "notes": ["he looks at the bruised men"]},
+{"direction": "From the chapel, a voice carries over the water. A man's voice, but too many in it."},
+{"line": ["The Voice in the Chapel", "Rhys. Ensign. Little boy with the manual. Come and read to me."], "emote": ""},
+{"line": ["Amos", "Don't."], "emote": ""},
+{"line": ["Ilka", "These men need a healer first. Rhys, help me lift him..."], "emote": ""},
+{"line": ["Rhys", "It knows my name."], "emote": "", "notes": ["staring at the chapel"]},
+{"line": ["Ilka", "It knows everyone's name. That's what they do. Help me."], "emote": ""},
+{"direction": "Rhys helps. Then, while Ilka and Amos are bent over the injured men, the camera holds on Rhys, alone at the end of the pier, looking at the light."},
+{"line": ["The Voice in the Chapel", "Your mother kneels now. Did you know? Come and I'll tell you where."], "emote": ""},
+{"direction": "Rhys walks out across the mud."}]
+post = []
+next = ""
+order = 801
+source = "[S] Acts 19:13-16 (the sons of Sceva: \"Jesus I know, and Paul I know; but who are ye?\", adapted so the spirit names Ilka) · [S] Acts 16:18 (casting out in the name of Jesus Christ) · [S] Mark 9:24 (\"help thou mine unbelief\") · [G] the drowned chapel, the fisherman Nahum, Rhys's attempt"

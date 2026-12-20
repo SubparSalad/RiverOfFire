@@ -1,0 +1,28 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "04c"
+chapter = "04"
+heading = "4(c)"
+title = "HARROWMERE · MARKET MORNING (STILL DARK)"
+place = "Harrowmere"
+route = ""
+steps = [{"direction": "Morning by the clock. Dark by the sky. The market sets up anyway: stalls with lanterns, sheep in pens. The farm families are out. The party walks through."},
+{"line": ["Tobin", "Ilka, can I go to Pell's? She's going to put Ys's battery in a lamp."], "emote": ""},
+{"line": ["Ys", "I have not agreed."], "emote": ""},
+{"line": ["Pell", "You will!"], "emote": "", "notes": ["shouting from behind the smithy"]},
+{"line": ["Ilka", "Go on. Stay by the smithy. Don't touch anything that bites."], "emote": ""},
+{"direction": "Tobin runs off toward the square. The camera stays with him a moment longer than it needs to."},
+{"direction": "A rumble. The stalls shiver. A pot falls."},
+{"line": ["Amos", "Concord drilling."], "emote": ""},
+{"line": ["Rhys", "There's nobody left at the rig. They all ran."], "emote": ""},
+{"direction": "A second rumble, longer. The well's plank roof cracks. Sheep scream in their pens. A line opens in the dirt of the market square, thin as a thread, running straight through the middle of the town."},
+{"line": ["Ys", "The ground is separating along a line that goes from the well to the chapel. It is widening. Everyone should run. I am saying this loudly. EVERYONE SHOULD RUN."], "emote": "", "notes": ["beat"]},
+{"direction": "The line opens."}]
+post = []
+next = ""
+order = 403
+source = "[S] Num 16:31-33 (the earth opens its mouth and swallows people alive; the game borrows the image, not the reason: [G]) · [S] John 11:35 (the shortest verse, Amos's answer) · [G] Harrowmere's swallowing, the 412, the Pell or Calder choice, the market day"

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/scene_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "05g"
+chapter = "05"
+heading = "5(g)"
+title = "KINNERET LANDING · THE INN · FELLOWSHIP"
+place = "Kinneret Landing"
+route = ""
+steps = [{"direction": "The Landing's inn, the Net and Lantern: one room, a fire, fish stew. The party splits up. This is the first Fellowship scene the player controls."},
+{"system": "Fellowship. In towns and at campfires, the party splits up. Walk around and find two-person scenes. What you say changes Affection and Resolve.", "name": "Fellowship"},
+{"split": true},
+{"line": ["Amos", "I'm going to sit by that fire and pretend I'm not old."], "emote": ""},
+{"line": ["Ys", "I will inspect the boats. I find boats calming. They are honest about whether they float."], "emote": ""},
+{"if": "party:pell", "text": "If Pell", "steps": [{"line": ["Pell", "I'm going to build a fish-finder. Don't ask how. I don't know yet."], "emote": ""}]},
+{"if": "party:calder", "text": "If Calder", "steps": [{"line": ["Calder", "I'll be outside. It's quiet out there. I want to hear if I can still sing."], "emote": "", "notes": ["beat"]}]},
+{"direction": "Scenes in this town are written out in Fellowship Scenes: F-01 \"Elbows out\" (Rhys and Ilka), F-02 \"The thing about boats\" (Ys), F-03 \"Ninety-nine\" (Amos), F-04 \"The bird with ambitions\" (Pell) or F-05 \"Can you still sing?\" (Calder)."},
+{"regroup": true},
+{"line": ["Amos", "Right. Morning, or what passes for it. Where now?"], "emote": ""},
+{"if": "route:ilka", "text": "Ilka route", "steps": [{"line": ["Ilka", "The Tombs. There's a man there. The farm folk say he screams at night, and since the ground opened he's been screaming names. Harrowmere names."], "emote": ""}, {"line": ["Amos", "Grael. The man of the tombs. Nobody goes there."], "emote": "", "notes": ["beat"]}, {"line": ["Ilka", "Then nobody's asked him what he heard."], "emote": ""}]},
+{"if": "route:rhys", "text": "Rhys route", "steps": [{"line": ["Rhys", "The Daystar. The wreck. Ys says some of the crew might have lived. If anyone knows who sent those warders, it's in the ship's logs."], "emote": ""}, {"line": ["Ys", "Some of my memory is still in the ship. I would like it back."], "emote": ""}]}]
+post = []
+next = "06"
+order = 507
+source = "[S] Luke 15:8-9 (Widow Hanna's coins) · [S] Exod 17:6 (water from the rock) · [S] Mark 1:19 (mending nets) · [S] John 6:9 (five barley loaves and two small fishes) · [S] 1 Sam 19:18-20 (Naioth, Samuel's school) · [G] Ashgate, Widow Hanna, Joss, Maren, Kinneret Landing, Old Zebedee, the boy Ari, Teacher Selah"

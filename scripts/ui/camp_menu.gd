@@ -19,6 +19,8 @@ const Quests := preload("res://scripts/data/quests.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const Endings := preload("res://scripts/data/endings.gd")
 const EndingViewer := preload("res://scripts/ui/ending_viewer.gd")
+const SceneRunner := preload("res://scripts/story/scene_runner.gd")
+const Content := preload("res://scripts/data/content.gd")
 
 signal closed
 
@@ -38,6 +40,8 @@ var _page := ""
 var _status_member := 0
 var _options_only := false
 var _last_command: Button
+## The game script's scene the debug room is playing now (kept while it plays).
+var _scene_runner: RefCounted
 
 
 func _ready() -> void:
@@ -735,6 +739,8 @@ func _page_debug() -> void:
 	add.call("Fight the Porter", func(_b: Button) -> void:
 		close()
 		GameState.start_battle("boss_gall", Vector3.ZERO))
+	# Last, as the longest list: the game script's scenes.
+	_debug_scenes(list, add)
 
 
 ## The debug room's endings (roadmap phase 1: an ending viewer, so every
@@ -775,6 +781,42 @@ func _debug_endings(list: VBoxContainer, add: Callable) -> void:
 	for c in list.get_children():
 		if c is Button:
 			(c as Button).pressed.connect(update)
+
+
+## The debug room's script preview (content scope, Phase 2: the script in
+## the game): the lead, and every scene made from the game script, each a
+## button that closes the menu and plays it where the party stands. Scenes
+## play on the run's own state, so their choices change Harvest, affection
+## and flags as they would in the story. `add` is the debug page's button maker.
+func _debug_scenes(list: VBoxContainer, add: Callable) -> void:
+	list.add_child(UiTheme.label("The game script", 26, UiTheme.GOLD, "bold"))
+	var lead_text := func() -> String:
+		return "Lead:   %s   (co-lead %s)" % [GameState.lead_name(), GameState.co_lead_name()]
+	var lb: Button = add.call(lead_text.call(), func(b: Button) -> void:
+		GameState.set_lead(GameState.co_lead())
+		b.text = lead_text.call())
+	lb.name = "LeadToggle"
+	var head := UiTheme.label("Play a scene", 24, UiTheme.DIM)
+	head.name = "PlaySceneList"
+	list.add_child(head)
+	var scenes := Content.scenes()
+	for sid: String in scenes:
+		var sc: Dictionary = scenes[sid]
+		var route := String(sc.get("route", ""))
+		var only := ("   (%s route)" % route.capitalize()) if route != "" else ""
+		var b: Button = add.call("%s   %s%s" % [sid, String(sc.get("title", "")), only], func(_b: Button) -> void:
+			close()
+			play_scene(sid))
+		b.name = "Scene_" + sid
+
+
+## Plays scene `id` of the game script where the party stands (the debug room).
+func play_scene(id: String) -> void:
+	var runner := SceneRunner.new()
+	_scene_runner = runner
+	await runner.play(id)
+	if _scene_runner == runner:
+		_scene_runner = null
 
 
 ## Opens the ending card viewer for ending `id` over the menu, with the
