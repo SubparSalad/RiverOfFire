@@ -106,6 +106,20 @@ func _ready() -> void:
 	GameState._dlg_waiting = false
 	GameState.dialogue_finished.emit()
 	await get_tree().process_frame
+	# A scene long enough to skip (the arrival in Bethabara): the fast-forward
+	# and Skip hints sit under the line, the continue button at the right.
+	GameState.say([
+		["Ilka", "Bethabara. Smell that? Bread and fig trees. Half of Harrowmere's farm folk are sleeping in its barns."],
+		["Rhys", "It's green. I didn't think anything on the Cradle was still green."],
+		["Ilka", "The locusts didn't touch it. \"Not any green thing.\" ...It's the last place before the crater. Everyone who's run from the dark has run here."],
+		["Rhys", "Then someone here has seen the crater up close. We ask before we climb down into it."],
+	])
+	await _settle(0.8)
+	await _shot("dialogue_hints")
+	GameState.auto_advance = true
+	GameState._dlg_waiting = false
+	GameState.dialogue_finished.emit()
+	await _settle(0.4)
 	GameState.auto_advance = true
 	var chat = town.get_node("Chatter")
 	chat.bubble(town.leader, "Fig trees. I'd forgotten what they smell like.", Color(1.0, 0.75, 0.55))

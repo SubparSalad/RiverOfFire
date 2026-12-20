@@ -194,6 +194,7 @@ const BUTTONS := {
 	"switch": ["Q / E", "RT + LB/RB"], "target": ["F / R", "R-stick / R3"],
 	"move": ["WASD", "Stick"], "confirm": ["J / Enter", "(A)"], "cancel": ["K / Esc", "(B)"],
 	"menu": ["Tab / Esc", "(Start)"], "flee": ["Hold L", "Hold (Back)"], "minimap": ["M", "(Back)"],
+	"fast_forward": ["Ctrl", "(RB)"], "skip_scene": ["Backspace", "(Back)"],
 }
 
 ## Tests set this so dialogue advances by itself.
@@ -205,6 +206,28 @@ const LOG_MAX := 200
 ## True while a menu that owns input is open (camp menu, shop).
 var menu_open := false
 
+## Fast-forward and skip (content scope, quality of life). Holding
+## fast_forward shows each line whole and moves on after a read pause of
+## FF_PAUSE + FF_PER_CHAR per character; a choice still waits for the player.
+## A say() of SKIP_MIN_LINES lines or more is a scene skip_scene can skip.
+const FF_PAUSE := 0.25
+const FF_PER_CHAR := 0.01
+const SKIP_MIN_LINES := 4
+var _ff_time := 0.0
+var _ff_len := 0
+var _dlg_can_skip := false
+var _skip_asked := false
+## The frame a skip was confirmed in. A say() that the caller chains on in the
+## same frame (no fade or wait between) is part of the same scene: its lines
+## go to the log unseen too.
+var _skipped_frame := -1
+## The typewriter tween of the line showing. Revealing a line early kills it:
+## a running tween sets visible_ratio again on its next step.
+var _dlg_tween: Tween
+## Quest toasts wait (hidden, their clocks stopped) while a menu is open.
+var _toasts_held := false
+const TOAST_STEP := 52
+
 var _ui: CanvasLayer
 var _fade: ColorRect
 var _dlg_panel: PanelContainer
@@ -212,6 +235,7 @@ var _dlg_plate: PanelContainer
 var _dlg_speaker: Label
 var _dlg_text: Label
 var _dlg_hint: Label
+var _dlg_qol: Label
 var _dlg_choices: HBoxContainer
 var _dlg_portrait: TextureRect
 var _dlg_gap: Control
@@ -240,6 +264,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not get_tree().paused:
 		play_time += delta
+	_fast_forward_step(delta)
+	_hold_toasts()
 
 
 func new_game() -> void:
@@ -706,8 +732,12 @@ func _quest_toast(text: String) -> void:
 	l.add_to_group("quest_toast")
 	l.anchor_left = 0.0
 	l.anchor_right = 1.0
-	l.offset_top = 90
-	l.offset_bottom = 140
+	# Toasts that arrive together (a boss win updates two quests) stack
+	# downward instead of printing over each other.
+	var slot := _free_toast_slot()
+	l.set_meta("slot", slot)
+	l.offset_top = 90 + TOAST_STEP * slot
+	l.offset_bottom = 140 + TOAST_STEP * slot
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ui.add_child(l)
 	Sfx.play("bell", 1.3, -8.0)
@@ -715,6 +745,45 @@ func _quest_toast(text: String) -> void:
 	t.tween_interval(2.4)
 	t.tween_property(l, "modulate:a", 0.0, 0.8)
 	t.tween_callback(l.queue_free)
+	l.set_meta("tween", t)
+	if menu_open:
+		_hold_toasts()
+		_hold_toast(l, true)
+
+
+## The first stacking slot no live toast is using (0 is the top one).
+func _free_toast_slot() -> int:
+	var used := {}
+	for n: Node in get_tree().get_nodes_in_group("quest_toast"):
+		if not n.is_queued_for_deletion():
+			used[int(n.get_meta("slot", 0))] = true
+	var s := 0
+	while used.has(s):
+		s += 1
+	return s
+
+
+## The camp menu's party panel sits where toasts print, so while a menu is
+## open every toast hides and its clock stops; it plays out in full once the
+## menu closes.
+func _hold_toasts() -> void:
+	if menu_open == _toasts_held:
+		return
+	_toasts_held = menu_open
+	for n: Node in get_tree().get_nodes_in_group("quest_toast"):
+		_hold_toast(n as Control, menu_open)
+
+
+func _hold_toast(l: Control, hold: bool) -> void:
+	if l == null or l.is_queued_for_deletion():
+		return
+	l.visible = not hold
+	var t: Tween = l.get_meta("tween", null)
+	if t != null and t.is_valid():
+		if hold:
+			t.pause()
+		else:
+			t.play()
 
 
 # --- random encounters -----------------------------------------------------------
@@ -1309,35 +1378,132 @@ func save_settings() -> void:
 
 ## Shows lines one at a time. Each line is [speaker, text]; an empty speaker
 ## is narration. Await this to continue after the player reads them.
+##
+## A say() of SKIP_MIN_LINES lines or more can be skipped (skip_scene, then
+## "Skip" on the prompt): the lines left go into the log unseen and say()
+## returns as if they were read, so whatever the caller does next (flags,
+## quests, items) still runs; a say() it chains on at once is skipped too. A
+## choose() after it is never skipped.
 func say(lines: Array) -> void:
+	if Engine.get_process_frames() == _skipped_frame:
+		for unseen: Array in lines:
+			_log_line(String(unseen[0]), String(unseen[1]))
+		return
 	dialogue_active = true
 	_dlg_panel.visible = true
-	for line: Array in lines:
+	_dlg_can_skip = lines.size() >= SKIP_MIN_LINES
+	var i := 0
+	while i < lines.size():
+		var line: Array = lines[i]
 		var speaker: String = line[0]
-		dialogue_log.append([speaker, String(line[1])])
-		if dialogue_log.size() > LOG_MAX:
-			dialogue_log.pop_front()
-		_dlg_plate.visible = speaker != ""
-		_dlg_speaker.text = speaker
-		_dlg_speaker.add_theme_color_override("font_color", UiTheme.speaker_color(speaker))
-		_show_portrait(speaker)
-		_dlg_text.text = line[1]
-		var narration := speaker == ""
-		_dlg_text.add_theme_font_override("font", UiTheme.font("italic" if narration else "regular"))
-		_dlg_text.add_theme_color_override("font_color", Color(0.8, 0.76, 0.68) if narration else UiTheme.PARCHMENT)
-		_dlg_text.visible_ratio = 0.0
-		var t := create_tween()
-		t.tween_property(_dlg_text, "visible_ratio", 1.0, clampf(_dlg_text.text.length() * 0.018, 0.2, 1.6))
-		_dlg_waiting = true
-		if auto_advance:
-			await get_tree().create_timer(0.05).timeout
-			_dlg_waiting = false
-		else:
-			await dialogue_finished
-		t.kill()
+		var text := String(line[1])
+		_log_line(speaker, text)
+		var asked: bool = await _show_line(speaker, text)
+		while asked:
+			var skip: bool = await _confirm_skip()
+			if skip:
+				for rest: Array in lines.slice(i + 1):
+					_log_line(String(rest[0]), String(rest[1]))
+				_skipped_frame = Engine.get_process_frames()
+				i = lines.size()
+				break
+			asked = await _show_line(speaker, text)
+		i += 1
+	_dlg_can_skip = false
 	_dlg_panel.visible = false
 	dialogue_active = false
 	_dlg_closed_ms = Time.get_ticks_msec()
+
+
+func _log_line(speaker: String, text: String) -> void:
+	dialogue_log.append([speaker, text])
+	if dialogue_log.size() > LOG_MAX:
+		dialogue_log.pop_front()
+
+
+## Shows one line and waits for the player, or for fast-forward. Returns true
+## when the player pressed skip_scene instead.
+func _show_line(speaker: String, text: String) -> bool:
+	_dlg_plate.visible = speaker != ""
+	_dlg_speaker.text = speaker
+	_dlg_speaker.add_theme_color_override("font_color", UiTheme.speaker_color(speaker))
+	_show_portrait(speaker)
+	_dlg_text.text = text
+	var narration := speaker == ""
+	_dlg_text.add_theme_font_override("font", UiTheme.font("italic" if narration else "regular"))
+	_dlg_text.add_theme_color_override("font_color", Color(0.8, 0.76, 0.68) if narration else UiTheme.PARCHMENT)
+	_dlg_text.visible_ratio = 0.0
+	var t := create_tween()
+	t.tween_property(_dlg_text, "visible_ratio", 1.0, clampf(_dlg_text.text.length() * 0.018, 0.2, 1.6))
+	_dlg_tween = t
+	_ff_time = 0.0
+	_ff_len = text.length()
+	_skip_asked = false
+	_dlg_qol.text = dialogue_hints()
+	_dlg_qol.visible = true
+	_dlg_waiting = true
+	if auto_advance:
+		await get_tree().create_timer(0.05).timeout
+		_dlg_waiting = false
+	else:
+		await dialogue_finished
+	t.kill()
+	_dlg_qol.visible = false
+	var asked := _skip_asked
+	_skip_asked = false
+	return asked
+
+
+## "Skip this scene?" in the dialogue box; "Keep watching" has the focus.
+## Returns true to skip. The box comes back up either way.
+func _confirm_skip() -> bool:
+	var pick := await choose("Skip this scene?", ["Keep watching", "Skip"])
+	dialogue_active = true
+	_dlg_panel.visible = true
+	return pick == 1
+
+
+## The read pause before fast-forward moves on from a line of n characters.
+func fast_forward_pause(n: int) -> float:
+	return FF_PAUSE + FF_PER_CHAR * n
+
+
+func fast_forward_held() -> bool:
+	return InputMap.has_action("fast_forward") and Input.is_action_pressed("fast_forward")
+
+
+## True while the line showing belongs to a conversation that can be skipped.
+func dialogue_can_skip() -> bool:
+	return dialogue_active and _dlg_can_skip
+
+
+## The small hints under a line: fast-forward always, Skip where allowed.
+func dialogue_hints() -> String:
+	var s := "%s  Hold to fast-forward" % btn("fast_forward")
+	if _dlg_can_skip:
+		s += "     %s  Skip" % btn("skip_scene")
+	return s
+
+
+## While fast-forward is held, the line (or story card) waiting for the
+## player shows whole and moves on after its read pause. choose() never sets
+## _dlg_waiting, so a choice is never picked for the player.
+func _fast_forward_step(delta: float) -> void:
+	if not dialogue_active or not _dlg_waiting or not fast_forward_held():
+		return
+	if _dlg_panel.visible and _dlg_text.visible_ratio < 1.0:
+		_reveal_line()
+	_ff_time += delta
+	if _ff_time >= fast_forward_pause(_ff_len):
+		_dlg_waiting = false
+		dialogue_finished.emit()
+
+
+## Shows the whole line at once and stops its typewriter.
+func _reveal_line() -> void:
+	if _dlg_tween != null and _dlg_tween.is_valid():
+		_dlg_tween.kill()
+	_dlg_text.visible_ratio = 1.0
 
 
 ## The speaker's painted portrait stands at the left of the box, classic JRPG style;
@@ -1434,7 +1600,7 @@ func story_cards(cards: Array) -> void:
 	_card_layer.visible = true
 	var lbl: Label = _card_layer.get_node("Text")
 	var hint: Label = _card_layer.get_node("Hint")
-	hint.text = _continue_hint()
+	hint.text = "%s  Hold to fast-forward          %s" % [btn("fast_forward"), _continue_hint()]
 	for card: String in cards:
 		var verse := card.begins_with("~")
 		lbl.text = card.substr(1) if verse else card
@@ -1443,6 +1609,8 @@ func story_cards(cards: Array) -> void:
 		lbl.modulate.a = 0.0
 		var t := create_tween()
 		t.tween_property(lbl, "modulate:a", 1.0, 0.6)
+		_ff_time = 0.0
+		_ff_len = card.length()
 		_dlg_waiting = true
 		if auto_advance:
 			await get_tree().create_timer(0.05).timeout
@@ -1480,10 +1648,12 @@ func _input(event: InputEvent) -> void:
 		if not using_pad:
 			using_pad = true
 			_dlg_hint.text = _continue_hint()
+			_dlg_qol.text = dialogue_hints()
 	elif event is InputEventKey or event is InputEventMouseButton:
 		if using_pad:
 			using_pad = false
 			_dlg_hint.text = _continue_hint()
+			_dlg_qol.text = dialogue_hints()
 
 
 func _continue_hint() -> String:
@@ -1493,10 +1663,16 @@ func _continue_hint() -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if not dialogue_active or not _dlg_waiting:
 		return
+	if _dlg_can_skip and _dlg_panel.visible and event.is_action_pressed("skip_scene"):
+		get_viewport().set_input_as_handled()
+		_skip_asked = true
+		_dlg_waiting = false
+		dialogue_finished.emit()
+		return
 	if event.is_action_pressed("interact") or event.is_action_pressed("attack") or event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		if _dlg_panel.visible and _dlg_text.visible_ratio < 1.0:
-			_dlg_text.visible_ratio = 1.0
+			_reveal_line()
 		else:
 			_dlg_waiting = false
 			dialogue_finished.emit()
@@ -1547,9 +1723,20 @@ func _build_ui() -> void:
 	_dlg_choices.add_theme_constant_override("separation", 24)
 	_dlg_choices.visible = false
 	vb.add_child(_dlg_choices)
+	# The bottom line: fast-forward and skip at the left (only while a line
+	# waits), the continue button at the right.
+	var hint_row := HBoxContainer.new()
+	hint_row.name = "HintRow"
+	vb.add_child(hint_row)
+	_dlg_qol = UiTheme.label("", 24, UiTheme.DIM)
+	_dlg_qol.name = "DialogueHints"
+	_dlg_qol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_dlg_qol.visible = false
+	hint_row.add_child(_dlg_qol)
 	_dlg_hint = UiTheme.label(_continue_hint(), 24, UiTheme.DIM)
 	_dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	vb.add_child(_dlg_hint)
+	_dlg_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_row.add_child(_dlg_hint)
 	# The speaker's name sits on a plate over the frame's top edge.
 	_dlg_plate = PanelContainer.new()
 	_dlg_plate.add_theme_stylebox_override("panel", UiTheme.frame("plate"))

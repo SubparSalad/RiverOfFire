@@ -116,6 +116,7 @@ func _ready() -> void:
 	_test_items_and_saves()
 	await _test_camp_menu()
 	await _test_endings()
+	await _test_dialogue_flow()
 	await _test_town()
 	await _test_recruit_fellowship()
 	await _test_world_map()
@@ -1078,6 +1079,215 @@ func _test_endings() -> void:
 	GameState.debug_mode = false
 	GameState.new_game()
 	await get_tree().process_frame
+
+
+## Content scope, quality of life: hold to fast-forward, press to skip a
+## scene (never a choice, never the effects after it), and quest toasts that
+## never print over the camp menu.
+func _test_dialogue_flow() -> void:
+	print("[dialogue flow]")
+	GameState.new_game()
+	for a: String in ["fast_forward", "skip_scene"]:
+		var keys := 0
+		var pads := 0
+		if InputMap.has_action(a):
+			for ev: InputEvent in InputMap.action_get_events(a):
+				if ev is InputEventKey:
+					keys += 1
+				elif ev is InputEventJoypadButton or ev is InputEventJoypadMotion:
+					pads += 1
+		check(keys >= 1 and pads >= 1 and GameState.BUTTONS.has(a), "action %s has a key and a pad binding and a button hint" % a)
+	GameState.auto_advance = false
+
+	# A press while a line types shows it whole, and it stays whole.
+	GameState.say([["Ilka", "A line long enough that it is still typing when the press comes."]])
+	await get_tree().process_frame
+	var typing: bool = GameState._dlg_text.visible_ratio < 1.0
+	_push_action("interact")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(typing and GameState.dialogue_active and GameState._dlg_text.visible_ratio == 1.0,
+		"a press shows the whole line at once and it stays shown")
+	_push_action("interact")
+	await get_tree().process_frame
+	check(not GameState.dialogue_active, "the next press closes the line")
+
+	# Holding fast-forward plays a short exchange with no other input.
+	var three := [["Ilka", "One."], ["Rhys", "Two, a little longer than one."], ["", "Three."]]
+	var budget := 0.0
+	for l: Array in three:
+		budget += GameState.fast_forward_pause(String(l[1]).length())
+	Input.action_press("fast_forward")
+	var t0 := Time.get_ticks_msec()
+	GameState.say(three)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(GameState.dialogue_active and GameState._dlg_text.visible_ratio == 1.0, "fast-forward shows each line whole at once")
+	check(not GameState.dialogue_can_skip() and GameState._dlg_qol.visible and GameState._dlg_qol.text.contains("Hold to fast-forward")
+		and not GameState._dlg_qol.text.contains("Skip"), "a 3-line exchange hints fast-forward but offers no Skip (%s)" % GameState._dlg_qol.text)
+	var done := await wait_until(func() -> bool: return not GameState.dialogue_active, budget + 1.5)
+	var took := (Time.get_ticks_msec() - t0) / 1000.0
+	Input.action_release("fast_forward")
+	check(done and took < budget + 1.5 and took >= budget * 0.5,
+		"holding fast-forward plays a 3-line exchange alone, a read pause per line (%.2f s, pauses %.2f s)" % [took, budget])
+	check(GameState.dialogue_log.slice(-3) == three, "fast-forwarded lines are in the log")
+
+	# Skip: a short exchange ignores it.
+	GameState.say(three)
+	await get_tree().process_frame
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	check(GameState.dialogue_active and not GameState._dlg_choices.visible and GameState._dlg_text.text == "One.",
+		"skip does nothing in a 3-line exchange")
+	await _end_dialogue()
+
+	# Skip: a scene asks first; Keep watching (the default) brings the same line back.
+	var scene := [["Ilka", "Scene line one."], ["Rhys", "Scene line two."], ["Ilka", "Scene line three."],
+		["Rhys", "Scene line four."], ["", "Scene line five."]]
+	var bread := GameState.item_count("bread")
+	GameState.flags.erase("dialogue_test_after")
+	GameState.flags.erase("dialogue_test_chain")
+	_scene_then_effect(scene)
+	await get_tree().process_frame
+	check(GameState.dialogue_can_skip() and GameState._dlg_qol.text.contains("Skip"), "a 5-line scene offers Skip in its hints (%s)" % GameState._dlg_qol.text)
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var opts := _choice_buttons()
+	check(GameState._dlg_choices.visible and GameState._dlg_text.text == "Skip this scene?" and opts.size() == 2
+		and opts[0].text == "Keep watching" and opts[1].text == "Skip", "skip asks first: Skip this scene? Keep watching / Skip")
+	check(opts.size() == 2 and get_viewport().gui_get_focus_owner() == opts[0], "Keep watching has the focus")
+	if opts.size() == 2:
+		opts[0].pressed.emit()
+	await get_tree().process_frame
+	check(GameState.dialogue_active and not GameState._dlg_choices.visible and GameState._dlg_text.text == "Scene line one."
+		and GameState._dlg_qol.visible, "Keep watching brings the same line back")
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	opts = _choice_buttons()
+	if opts.size() == 2:
+		opts[1].pressed.emit()
+	var ended := await wait_until(func() -> bool: return not GameState.dialogue_active, 1.0)
+	check(ended and GameState.dialogue_log.slice(-scene.size() - 1, -1) == scene, "Skip ends the scene and every line of it is in the log once")
+	check(GameState.flags.get("dialogue_test_after", false) and GameState.item_count("bread") == bread + 1,
+		"the flag and item after a skipped scene still come")
+	check(GameState.flags.get("dialogue_test_chain", false) and GameState.dialogue_log.back() == ["Ilka", "Scene line six, chained on."],
+		"a say() chained on in the same frame is skipped too, its line logged")
+
+	# The skip stops at a choice, and fast-forward never answers one.
+	GameState.flags.erase("dialogue_test_pick")
+	_scene_then_choice(scene)
+	await get_tree().process_frame
+	_push_action("skip_scene")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	opts = _choice_buttons()
+	if opts.size() == 2:
+		opts[1].pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	opts = _choice_buttons()
+	check(GameState.dialogue_active and GameState._dlg_choices.visible and GameState._dlg_text.text == "Go on?" and opts.size() == 2,
+		"the choice after a skipped scene still waits for the player")
+	Input.action_press("fast_forward")
+	await wait(0.8)
+	check(not GameState.flags.has("dialogue_test_pick") and GameState._dlg_choices.visible, "fast-forward never picks a choice")
+	Input.action_release("fast_forward")
+	if opts.size() == 2:
+		opts[1].pressed.emit()
+	await get_tree().process_frame
+	check(int(GameState.flags.get("dialogue_test_pick", 0)) == 2 and not GameState.dialogue_active, "the player's own pick goes through")
+	GameState.flags.erase("dialogue_test_pick")
+	GameState.flags.erase("dialogue_test_after")
+	GameState.flags.erase("dialogue_test_chain")
+
+	# Quest toasts wait while the camp menu is open (its party panel sits where
+	# they print) and play out once it closes; two at once stack.
+	for n: Node in get_tree().get_nodes_in_group("quest_toast"):
+		n.queue_free()
+	await get_tree().process_frame
+	var menu := CampMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	GameState.quest_start("lost_ewe")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var panel_rect: Rect2 = (menu._party_box.get_parent() as Control).get_global_rect()
+	var toasts := _live_toasts()
+	var over := 0
+	for c: Control in toasts:
+		if c.is_visible_in_tree() and c.get_global_rect().intersects(panel_rect):
+			over += 1
+	var held: bool = toasts.size() == 1 and not (toasts[0].get_meta("tween") as Tween).is_running()
+	check(toasts.size() == 1 and over == 0, "no quest toast prints over the camp menu's party panel (%d of %d)" % [over, toasts.size()])
+	check(held, "a toast raised while the menu is open waits, its clock stopped")
+	menu.close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	toasts = _live_toasts()
+	check(toasts.size() == 1 and toasts[0].is_visible_in_tree() and (toasts[0].get_meta("tween") as Tween).is_running(),
+		"the waiting toast plays once the menu closes")
+	GameState.quest_set("lost_ewe", 1)
+	await get_tree().process_frame
+	toasts = _live_toasts()
+	check(toasts.size() == 2 and not toasts[0].get_global_rect().intersects(toasts[1].get_global_rect()),
+		"two toasts at once stack instead of overlapping")
+	for n: Node in get_tree().get_nodes_in_group("quest_toast"):
+		n.queue_free()
+	menu.queue_free()
+	GameState.auto_advance = true
+	GameState.new_game()
+	await get_tree().process_frame
+
+
+func _push_action(action: String) -> void:
+	for pressed: bool in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		get_viewport().push_input(ev)
+
+
+func _choice_buttons() -> Array[Button]:
+	var out: Array[Button] = []
+	for c in GameState._dlg_choices.get_children():
+		if c is Button and not c.is_queued_for_deletion():
+			out.append(c as Button)
+	return out
+
+
+func _live_toasts() -> Array[Control]:
+	var out: Array[Control] = []
+	for n in get_tree().get_nodes_in_group("quest_toast"):
+		if not n.is_queued_for_deletion():
+			out.append(n as Control)
+	return out
+
+
+## Lets a test line run out on its own (auto-advance) and waits for the box to close.
+func _end_dialogue() -> void:
+	GameState.auto_advance = true
+	if GameState._dlg_waiting:
+		GameState._dlg_waiting = false
+		GameState.dialogue_finished.emit()
+	await wait_until(func() -> bool: return not GameState.dialogue_active, 2.0)
+	GameState.auto_advance = false
+
+
+func _scene_then_effect(lines: Array) -> void:
+	await GameState.say(lines)
+	GameState.flags["dialogue_test_after"] = true
+	GameState.add_item("bread")
+	await GameState.say([["Ilka", "Scene line six, chained on."]])
+	GameState.flags["dialogue_test_chain"] = true
+
+
+func _scene_then_choice(lines: Array) -> void:
+	await GameState.say(lines)
+	var pick := await GameState.choose("Go on?", ["Yes", "No"])
+	GameState.flags["dialogue_test_pick"] = pick + 1
 
 
 func _test_town() -> void:

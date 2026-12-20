@@ -10,6 +10,8 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - **Endings in the debug room.** The debug room names the ending your run would reach, sets the rescue count (+50, up to 412) and the flags and Marks the endings read, and opens a parchment card for each of the ten named endings: what happens, its scripture card, the rescue tier, a companion card for each party member and the last image. No ending plays yet.
 - **Waystone fast travel.** Each world map region now has a pilgrim's waystone: on the road out of Bethabara, by the Lake's landing and on the tombs track. Press A beside one to pray and attune it; from any attuned waystone, **Travel** takes the party to another attuned one in an open region, Bethabara's and the Gates' camp included. Attuned waystones show pale blue on the minimap and are kept in saves.
 - **An objective marker.** A gold diamond shows where the objective line sends you: it floats over the spot with the distance in metres, or sits at the screen edge pointing the way when the spot is out of view, and the minimap marks it too. In town it points at the person you need or the way out; in the Gates at the waystone, the door and the gates; on the world map at the place, or the pass into the next region.
+- **Fast-forward in dialogue.** Hold RB [R1] or Ctrl: each line shows whole and moves on after a short read pause. Choices still wait for you. It also turns the prologue's story cards.
+- **Skip a scene.** In a conversation of four lines or more, press Back / View or Backspace and confirm **Skip this scene?** (Keep watching is the default). Skipped lines still go to the Log, and whatever the scene gives (quests, items, companions, story steps) still happens; a skip ends at the next choice. Hints for both sit at the bottom of the dialogue box.
 - The camp menu and the save slot name where the party is: the town, the dungeon, or the world map region (the Lake, the Wilderness of Tombs).
 - **A bigger world map.** Two new regions join the valley of the Dry River: **the Lake**, through a pass in the north wall, and **the Wilderness of Tombs**, through a pass in the east wall, each with its own random encounters. Regions load as you near them and unload behind you, and the region's name shows as you cross.
 - **The world changes with the act.** Each region has a look per act: a full river in the Prelude, the green valley in the slice, a dry bed under a smoke-dark sun with locusts on the horizon in Act I, and dust in Act II. Before Act I only the valley is open. Try it from the debug room's **Act** setting.
@@ -27,6 +29,8 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - **The game script, part 1** in [`script/`](script/README.md): the Prelude, both Openings and Act I (chapters 3 to 10), with continuity notes and a script lint check in CI.
 
 ### Fixed
+- Quest notices no longer print over the camp menu's party panel: one that comes while a menu is open waits and shows once the menu closes, and two at once stack instead of overlapping.
+- A press while a dialogue line is still appearing now shows the whole line. Before, the line went on typing and the press seemed lost.
 - Buttons in menus, the battle HUD and dialogue choices now use the iron frames, gold-leaf selection and EB Garamond. They had fallen back to the engine's plain look, because the game's theme did not reach menus drawn on their own layer.
 
 ### Art and audio
