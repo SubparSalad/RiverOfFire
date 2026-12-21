@@ -32,6 +32,12 @@ tools/           lint_script.py
 README.md, CHANGELOG.md, CONTRIBUTING.md, CLAUDE.md
 ```
 
+Godot's generated `.uid` files (one per script and shader) and `.import`
+files (fonts, the icon) are tracked, as Godot recommends: they keep resource
+ids the same on every machine. A new script or shader gets its `.uid` the
+first time Godot imports the project; commit it if you can run Godot, and
+never hand-write one. `.godot/` stays ignored.
+
 `docs/`, `script/` and `tools/` each hold a `.gdignore`, so Godot does not
 scan them. Moving a file means fixing every relative link to it; the README,
 the guides and the script link to each other.

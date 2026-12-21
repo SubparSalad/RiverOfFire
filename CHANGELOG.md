@@ -31,6 +31,14 @@ Sections in each release: **Added** (new content and systems), **Changed** (tuni
 - **The game script, part 1** in [`script/`](script/README.md): the Prelude, both Openings and Act I (chapters 3 to 10), with continuity notes and a script lint check in CI.
 
 ### Fixed
+- **Levelling up no longer lowers HP.** A member with HP from gear or skills was cut back to their base maximum on every level-up.
+- **A broken save no longer locks the title.** Continue greys out with a note, and New Game still works. Saves are now written to a temporary file and swapped in, so a crash mid-save can't cut the only save short.
+- **Retry no longer farms Resolve and Harvest.** Mercy shown in a lost fight is undone with the rest of the fight.
+- **A foe that catches the party during a talk or prayer** wakes up again a moment later, instead of standing frozen and unbeatable until the map reloads.
+- A Break while the Prayer ring is open no longer overrides the ring's slow time, and Test connection in Options no longer errors if you leave the page while it waits.
+- **The left stick steps a menu once per push.** One flick used to skip through the Prayer ring and the camp menu's party pages, and could flip the defeat menu between Retry and Wake.
+- **Space closes the Prayer ring.** It used to cast the highlighted gift, because Space is also a confirm key.
+- **G cycles the battle target backwards** on keyboard, like the right stick to the left.
 - Quest notices no longer print over the camp menu's party panel: one that comes while a menu is open waits and shows once the menu closes, and two at once stack instead of overlapping.
 - A press while a dialogue line is still appearing now shows the whole line. Before, the line went on typing and the press seemed lost.
 - Buttons in menus, the battle HUD and dialogue choices now use the iron frames, gold-leaf selection and EB Garamond. They had fallen back to the engine's plain look, because the game's theme did not reach menus drawn on their own layer.

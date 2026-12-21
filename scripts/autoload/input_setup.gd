@@ -18,6 +18,7 @@ const KEYS := {
 	"switch_prev": [KEY_Q],
 	"switch_next": [KEY_E],
 	"target_next": [KEY_F],
+	"target_prev": [KEY_G],
 	"target_nearest": [KEY_R],
 	"interact": [KEY_E, KEY_ENTER],
 	"toggle_ps1": [KEY_F2],
@@ -86,6 +87,36 @@ const UI_KEYS := {
 	"ui_left": [KEY_A],
 	"ui_right": [KEY_D],
 }
+
+
+## Frame and event of the last stick push that tap() let through, per stick
+## direction ("device:axis:sign"), so move_down and ui_down on the same stick
+## share one push.
+static var _tap_frame: Dictionary = {}
+static var _tap_event: Dictionary = {}
+
+
+## Like event.is_action_pressed(action) for one-step menu moves, but a stick
+## counts once per push: every analog motion event past the deadzone reads as
+## pressed, so one flick would otherwise step a menu dozens of times. Several
+## handlers (or several actions on the same stick) may ask about the same
+## event; each gets the same answer.
+static func tap(event: InputEvent, action: StringName) -> bool:
+	if not event.is_action_pressed(action):
+		return false
+	var jm := event as InputEventJoypadMotion
+	if jm == null:
+		return true
+	var key := "%d:%d:%d" % [jm.device, jm.axis, signi(int(signf(jm.axis_value)))]
+	var id := event.get_instance_id()
+	if _tap_event.get(key, 0) == id:
+		return true
+	var frame := Engine.get_process_frames()
+	if not Input.is_action_just_pressed(action) or _tap_frame.get(key, -1) == frame:
+		return false
+	_tap_frame[key] = frame
+	_tap_event[key] = id
+	return true
 
 
 func _enter_tree() -> void:

@@ -8,6 +8,8 @@ const CampMenu := preload("res://scripts/ui/camp_menu.gd")
 const SeraphVeil := preload("res://scripts/visual/seraph_veil.gd")
 
 var _busy := false
+var _cont: Button
+var _save_label: Label
 var _cam: Camera3D
 var _time := 0.0
 var _menu: VBoxContainer
@@ -48,12 +50,17 @@ func _ready() -> void:
 	panel.add_child(_menu)
 	_first = _add_button("New Game", _new_game)
 	var cont := _add_button("Continue", _continue)
+	_cont = cont
 	cont.disabled = not GameState.has_save()
 	if GameState.has_save():
-		var sum := UiTheme.label(GameState.save_summary(), 24, UiTheme.DIM)
-		sum.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_menu.add_child(sum)
-		_first = cont
+		var summary := GameState.save_summary()
+		_save_label = UiTheme.label(summary, 24, UiTheme.DIM)
+		_save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_menu.add_child(_save_label)
+		if summary == "":
+			_save_failed()
+		else:
+			_first = cont
 	_add_button("Options", _open_options)
 	_add_button("Quit", func() -> void: get_tree().quit())
 
@@ -93,7 +100,22 @@ func _continue() -> void:
 		return
 	_busy = true
 	Sfx.play("bell")
-	GameState.continue_game()
+	if not await GameState.continue_game():
+		# A broken or unreadable save: say so and keep the title usable.
+		_busy = false
+		Sfx.play("scrape")
+		_save_failed()
+
+
+## The save exists but can't be read (cut short by a crash, or edited by
+## hand): Continue is greyed out and New Game keeps the title usable.
+func _save_failed() -> void:
+	if _cont:
+		_cont.disabled = true
+	if _save_label:
+		_save_label.text = "The saved journey could not be read."
+	if _first and _first != _cont and _first.is_inside_tree():
+		_first.grab_focus()
 
 
 func _open_options() -> void:

@@ -16,6 +16,7 @@ var _index := 0
 var _open := false
 var _slowing := false
 var _opened_ms := 0
+var _closed_frame := -1
 
 
 func setup(b) -> void:
@@ -52,7 +53,9 @@ func is_slowing() -> bool:
 
 
 func open() -> void:
-	if _open:
+	# The press that closed the ring is still "just pressed" for the battle's
+	# _process this frame: don't let it reopen the ring at once.
+	if _open or Engine.get_process_frames() == _closed_frame:
 		return
 	_entries.clear()
 	for f in battle.opponents_of(1):
@@ -89,6 +92,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	_closed_frame = Engine.get_process_frames()
 	_panel.visible = false
 	if battle.get_tree():
 		battle.get_tree().paused = false
@@ -122,9 +126,13 @@ func _input(event: InputEvent) -> void:
 	# Ignore the press that opened the ring.
 	if Time.get_ticks_msec() - _opened_ms < 120:
 		return
-	if event.is_action_pressed("move_up") or event.is_action_pressed("ui_up"):
+	# The ring's own button closes it first: Space is both the keyboard's
+	# prayer_ring and one of Godot's default ui_accept keys.
+	if event.is_action_pressed("prayer_ring"):
+		close()
+	elif InputSetup.tap(event, "move_up") or InputSetup.tap(event, "ui_up"):
 		_index = (_index - 1 + _entries.size()) % _entries.size()
-	elif event.is_action_pressed("move_down") or event.is_action_pressed("ui_down"):
+	elif InputSetup.tap(event, "move_down") or InputSetup.tap(event, "ui_down"):
 		_index = (_index + 1) % _entries.size()
 	elif event.is_action_pressed("attack") or event.is_action_pressed("ui_accept"):
 		var e: Dictionary = _entries[_index]
@@ -135,7 +143,7 @@ func _input(event: InputEvent) -> void:
 			f.cast_gift(e["gift"])
 		else:
 			Sfx.play("scrape", 1.4, -8.0)
-	elif event.is_action_pressed("backstep") or event.is_action_pressed("ui_cancel") or event.is_action_pressed("prayer_ring"):
+	elif event.is_action_pressed("backstep") or event.is_action_pressed("ui_cancel"):
 		close()
 	else:
 		return

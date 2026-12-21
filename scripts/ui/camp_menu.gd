@@ -97,12 +97,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		elif _last_command:
 			_last_command.grab_focus()
-	elif (_page == "Status" or _page == "Equip" or _page == "Skills") and (event.is_action_pressed("ui_right") or event.is_action_pressed("ui_left")):
+	elif (_page == "Status" or _page == "Equip" or _page == "Skills") and (InputSetup.tap(event, "ui_right") or InputSetup.tap(event, "ui_left")):
 		var f := get_viewport().gui_get_focus_owner()
 		if f != null and f.get_parent() == _commands:
 			return
 		var n := GameState.party_order.size()
-		_status_member = (_status_member + (1 if event.is_action_pressed("ui_right") else -1) + n) % n
+		_status_member = (_status_member + (1 if InputSetup.tap(event, "ui_right") else -1) + n) % n
 		_show_page(_page, true)
 		get_viewport().set_input_as_handled()
 
@@ -907,7 +907,10 @@ func _page_options() -> void:
 	var test := UiTheme.button("Test connection", 28)
 	test.pressed.connect(func() -> void:
 		status.text = "Asking..."
-		status.text = await AIDialogue.test_connection())
+		var reply: String = await AIDialogue.test_connection()
+		# The page may have changed or the menu closed while waiting.
+		if is_instance_valid(status):
+			status.text = reply)
 	_content.add_child(test)
 	_content.add_child(status)
 	_content.add_child(UiTheme.label("The key is stored in your settings file on this computer.", 24, UiTheme.DIM))

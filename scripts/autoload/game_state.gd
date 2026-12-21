@@ -926,7 +926,8 @@ func restore_party() -> void:
 func _level_up(m: Dictionary) -> void:
 	m["level"] += 1
 	m["max_hp"] = int(m["max_hp"] * 1.06)
-	m["hp"] = mini(m["hp"] + int(m["max_hp"] * 0.06), m["max_hp"])
+	# Not capped here: callers that know the member's id cap at stats().
+	m["hp"] = int(m["hp"]) + int(m["max_hp"] * 0.06)
 	m["atk"] += 2
 	m["def"] += 1
 
@@ -943,6 +944,8 @@ func award_exp(amount: int) -> Array[String]:
 		while m["exp"] >= need:
 			m["exp"] -= need
 			_level_up(m)
+			# _level_up caps at the base max; gear and skills raise the real one.
+			m["hp"] = mini(int(m["hp"]), int(stats(id)["max_hp"]))
 			need = m["level"] * 40
 			if not ups.has(m["name"]):
 				ups.append(m["name"])
@@ -1034,7 +1037,8 @@ func start_battle(encounter: String, from_pos: Vector3) -> void:
 	if encounter != "random":
 		encounter_opening = "normal"
 	_snapshot = {"party": party.duplicate(true), "prayer": prayer, "leader_id": leader_id, "inventory": inventory.duplicate(),
-		"formation": current_formation.duplicate()}
+		"formation": current_formation.duplicate(), "resolve": resolve, "harvest": harvest,
+		"spared_total": int(flags.get("spared_total", 0))}
 	await change_scene(BATTLE_SCENE, Color(1, 1, 1))
 
 
@@ -1046,6 +1050,10 @@ func retry_battle() -> void:
 		leader_id = _snapshot["leader_id"]
 		inventory = _snapshot["inventory"].duplicate()
 		current_formation = (_snapshot["formation"] as Array).duplicate()
+		# Mercy in a lost fight doesn't count twice: Retry restores it too.
+		resolve = int(_snapshot.get("resolve", resolve))
+		harvest = int(_snapshot.get("harvest", harvest))
+		flags["spared_total"] = int(_snapshot.get("spared_total", flags.get("spared_total", 0)))
 	# "Again" [G]: a Unique that turns up after the third retry of one boss.
 	if ENCOUNTERS.has(current_encounter) and current_encounter.begins_with("boss_"):
 		var key := "retries_" + current_encounter
@@ -1257,11 +1265,15 @@ func save_game() -> bool:
 		"quests": quests, "steps_total": steps_total, "area_fights": area_fights, "uniques": uniques,
 	}
 	d["waystones"] = waystones
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	# Write a temporary file and swap it in, so a crash mid-write can't leave
+	# the only save cut short.
+	var tmp := SAVE_PATH + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(d, "\t"))
-	return true
+	f.close()
+	return DirAccess.rename_absolute(tmp, SAVE_PATH) == OK
 
 
 func load_game() -> bool:
@@ -1326,16 +1338,23 @@ func load_game() -> bool:
 	return true
 
 
-func continue_game() -> void:
-	if load_game():
-		await change_scene(scene_for_location())
+## Returns false when the save could not be read, so the title can recover.
+func continue_game() -> bool:
+	if not load_game():
+		return false
+	await change_scene(scene_for_location())
+	return true
 
 
 func _read_save() -> Variant:
 	if not has_save():
 		return null
 	var text := FileAccess.get_file_as_string(SAVE_PATH)
-	return JSON.parse_string(text)
+	# JSON.new().parse reports a broken file quietly; the title says so.
+	var json := JSON.new()
+	if json.parse(text) != OK:
+		return null
+	return json.data
 
 
 static func _v3(v: Vector3) -> Array:
