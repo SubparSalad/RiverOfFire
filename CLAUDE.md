@@ -222,6 +222,18 @@ tests/               smoke test, screenshot renderer
 
 ## Known gaps against the docs
 
+- The wider cast (`PixelArt.CAST`: the companions, Tobin, Ilsabet, the Prince,
+  the kings' human faces, and `ACT1_FOLK`, the named people of the Prelude,
+  the openings and Act I) has sprites and portraits on the party's rig,
+  checked by `[cast art]` in the smoke test. Use one by id: a sheet
+  (`PixelArt.sheet("amos")`, `sheet = "hanna"` in a `data/npcs/` file) or a
+  speaker name in `Portraits.SPEAKERS`. Cast art is moved off the Life and
+  Sky ramps after quantizing; `"surface": true` keeps Sky for those who never
+  go below the Gates. No cast member but Rhys, Ilka, Pell and Tamsin walks or
+  fights in the slice yet, the kings' seraph forms and 256 px boss sprites
+  are still to come, and none of the cast wears the per-act swap (only
+  `Portraits.PARTY` does).
+
 - UI frames (`scripts/ui/ui_theme.gd`) follow the style guide: Ash 1 panels
   at 90 percent with a Bronze 3 inked border and olive corners in riveted
   wrought iron, gold leaf only on focus and pressed, a "parchment" frame with

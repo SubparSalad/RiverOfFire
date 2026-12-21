@@ -11,6 +11,7 @@ const TownScene := preload("res://scenes/town.tscn")
 const WorldScene := preload("res://scenes/world_map.tscn")
 const PixelArt := preload("res://scripts/visual/pixel_art.gd")
 const TownScript := preload("res://scripts/town/town.gd")
+const Portraits := preload("res://scripts/visual/portraits.gd")
 
 var out_dir := "user://screenshots"
 var prefix := "shot"
@@ -27,6 +28,8 @@ func _ready() -> void:
 	GameState.encounters_enabled = false
 
 	_sprite_sheets()
+	_cast_sprites()
+	_cast_portraits()
 
 	var title = TitleScene.instantiate()
 	add_child(title)
@@ -311,6 +314,53 @@ func _sprite_sheets() -> void:
 	small.resize(960, int(960.0 * out.get_height() / out.get_width()), Image.INTERPOLATE_NEAREST)
 	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.8)
 	print("screenshot sprites -> %s" % path)
+
+
+## The cast (PixelArt.CAST) on one sheet at 2x: for each, facing the camera,
+## facing away, sideways and the strike frame; three characters to a row.
+func _cast_sprites() -> void:
+	var ids: Array = PixelArt.CAST.keys()
+	var per_row := 3
+	var cw := PixelArt.CELL_W
+	var ch := PixelArt.CELL_H
+	var rows := (ids.size() + per_row - 1) / per_row
+	var out := Image.create(cw * 4 * per_row, ch * rows, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0.09, 0.08, 0.1))
+	var frames: Array[Rect2i] = [Rect2i(0, 0, cw, ch), Rect2i(0, ch, cw, ch), Rect2i(0, ch * 2, cw, ch), Rect2i(cw, ch * 3, cw, ch)]
+	for i in ids.size():
+		var img: Image = PixelArt.sheet(ids[i])["image"]
+		img = img.duplicate() as Image
+		img.convert(Image.FORMAT_RGBA8)
+		var at := Vector2i((i % per_row) * cw * 4, (i / per_row) * ch)
+		for f in frames.size():
+			out.blend_rect(img, frames[f], at + Vector2i(f * cw, 0))
+	out.resize(out.get_width() * 2, out.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	var path := "%s/%s_cast_sprites.png" % [out_dir, prefix]
+	out.save_png(path)
+	var small: Image = out.duplicate()
+	small.resize(960, int(960.0 * out.get_height() / out.get_width()), Image.INTERPOLATE_NEAREST)
+	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.8)
+	print("screenshot cast sprites -> %s" % path)
+
+
+## Every cast portrait (companions, Tobin, the villains) in a grid at 2x.
+func _cast_portraits() -> void:
+	var ids: Array = PixelArt.CAST.keys()
+	var cols := 7
+	var rows := (ids.size() + cols - 1) / cols
+	var out := Image.create(Portraits.W * cols, Portraits.H * rows, false, Image.FORMAT_RGBA8)
+	out.fill(Color(0.09, 0.08, 0.1))
+	for i in ids.size():
+		var img: Image = Portraits.portrait(ids[i]).get_image()
+		img.convert(Image.FORMAT_RGBA8)
+		out.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i((i % cols) * Portraits.W, (i / cols) * Portraits.H))
+	out.resize(out.get_width() * 2, out.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	var path := "%s/%s_cast_portraits.png" % [out_dir, prefix]
+	out.save_png(path)
+	var small: Image = out.duplicate()
+	small.resize(960, int(960.0 * out.get_height() / out.get_width()), Image.INTERPOLATE_NEAREST)
+	small.save_jpg(path.replace(".png", "_preview.jpg"), 0.8)
+	print("screenshot cast portraits -> %s" % path)
 
 
 func _settle(seconds: float) -> void:

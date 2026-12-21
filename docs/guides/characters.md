@@ -64,6 +64,8 @@ Each lead recruits the other in the first hour, so both are always in the party.
 
 ## Companions 🗺️
 
+Every companion below, Tobin, and the villains in their human faces already have a sprite and a dialogue portrait in the build, painted in the game's own palette; most of them do not appear in the slice yet.
+
 | Character | Age | Role | Joins | Shaped on | Exclusive with |
 |---|---|---|---|---|---|
 | **Amos Orrick** | 54 | Tank: mace and tower shield | Act I, always | Peter's denial and restoration | None |

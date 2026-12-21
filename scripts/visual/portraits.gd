@@ -23,6 +23,23 @@ const SPEAKERS := {
 	"Elder Miriam": "npc_elder", "Hosea": "npc_innkeeper", "Lydia": "npc_merchant",
 	"Bram": "npc_child", "Joss": "npc_deserter", "Hannah": "npc_hannah", "Ezra": "npc_kneeler",
 	"Widow Ada": "npc_ada", "Taddeus Gall": "gall",
+	# The wider cast (PixelArt.CAST) [G].
+	"Amos": "amos", "Amos Orrick": "amos", "Ys": "ys", "Calder": "calder", "Calder Rook": "calder",
+	"Juno": "juno", "Juno Okafor": "juno", "Sable": "sable", "Sable Whit": "sable",
+	"Veyla": "veyla", "Veyla Mourne": "veyla", "Hesper": "hesper", "Hesper Lyle": "hesper",
+	"Grael": "grael", "Doran": "doran", "Doran Vask": "doran", "Tobin": "tobin",
+	"Ilsabet": "ilsabet", "Ilsabet Kade": "ilsabet", "Morrow": "morrow", "Aurelian Morrow": "morrow",
+	"Halvard": "halvard", "Oren Halvard": "halvard", "Corve": "corve", "Aelis Corve": "corve",
+	"Vend": "vend", "Cassius Vend": "vend", "Valloux": "valloux", "Seren Valloux": "valloux",
+	"Holt": "holt", "Damaris Holt": "holt", "Corr": "corr", "Ignatius Corr": "corr",
+	"Rusk": "rusk", "Lucan Rusk": "rusk", "Marr": "marr", "Ysolde Marr": "marr",
+	"Crane": "crane", "Halloran Crane": "crane", "Gall": "gall",
+	# The Prelude, the openings and Act I (PixelArt.ACT1_FOLK) [G].
+	"Dace": "dace", "Sallow": "sallow", "Captain Sallow": "sallow", "Ferro": "ferro", "Lt. Ferro": "ferro",
+	"Teo": "teo", "Suri": "suri", "First Witness": "witness_1", "Second Witness": "witness_2",
+	"Farmer Joel": "joel", "Hanna": "hanna", "Widow Hanna": "hanna", "Maren": "maren", "Ari": "ari",
+	"Nahum": "nahum", "Old Zebedee": "zebedee", "Zebedee": "zebedee",
+	"Marine Sergeant": "sergeant", "Rig Overseer": "overseer",
 }
 
 ## Extra features per face: age (child / adult / old), hood, goggles,
@@ -41,6 +58,44 @@ const LOOKS := {
 	"npc_kneeler": {"age": "adult"},
 	"npc_ada": {"age": "old", "shawl": true},
 	"gall": {"age": "old", "stubble": true, "scar": true, "collar": true, "broad": true},
+	# The wider cast. More features: beard, crown (the kings' circlet), horns
+	# (a lamb's, Rev 13:11 [S]), visor (Ys's plated head), glyph (the Mark).
+	"amos": {"age": "old", "beard": true, "broad": true},
+	"ys": {"age": "adult", "visor": true, "broad": true},
+	"calder": {"age": "adult", "beard": true, "shawl": true},
+	"juno": {"age": "adult", "collar": true, "broad": true},
+	"sable": {"age": "young", "stubble": true, "collar": true},
+	"veyla": {"age": "young", "hood": true},
+	"hesper": {"age": "old", "collar": true, "goggles": true},
+	"grael": {"age": "adult", "beard": true, "scar": true, "broad": true},
+	"doran": {"age": "adult", "collar": true, "scar": true},
+	"tobin": {"age": "child"},
+	"ilsabet": {"age": "adult", "horns": true, "collar": true},
+	"morrow": {"age": "adult", "crown": true, "collar": true},
+	"halvard": {"age": "old", "beard": true, "crown": true, "collar": true, "broad": true},
+	"corve": {"age": "adult", "crown": true, "glyph": true, "collar": true},
+	"vend": {"age": "adult", "crown": true, "glyph": true, "collar": true},
+	"valloux": {"age": "adult", "crown": true, "hood": true},
+	"holt": {"age": "old", "beard": true, "crown": true, "shawl": true, "broad": true},
+	"corr": {"age": "adult", "beard": true, "crown": true, "goggles": true, "broad": true},
+	"rusk": {"age": "adult", "crown": true, "glyph": true, "scar": true, "collar": true, "broad": true},
+	"marr": {"age": "adult", "crown": true, "shawl": true},
+	"crane": {"age": "old", "crown": true, "glyph": true, "collar": true},
+	"dace": {"age": "young", "collar": true},
+	"sallow": {"age": "old", "collar": true, "shawl": true},
+	"ferro": {"age": "adult", "collar": true},
+	"teo": {"age": "adult", "goggles": true, "stubble": true},
+	"suri": {"age": "young", "collar": true},
+	"witness_1": {"age": "old", "beard": true},
+	"witness_2": {"age": "adult", "beard": true, "hood": true},
+	"joel": {"age": "adult", "stubble": true, "broad": true},
+	"hanna": {"age": "old", "shawl": true},
+	"maren": {"age": "child"},
+	"ari": {"age": "child"},
+	"nahum": {"age": "old", "beard": true},
+	"zebedee": {"age": "old", "beard": true, "shawl": true, "broad": true},
+	"sergeant": {"age": "adult", "collar": true, "stubble": true, "broad": true},
+	"overseer": {"age": "adult", "collar": true, "glyph": true, "goggles": true, "broad": true},
 }
 
 ## Colours for faces that have no sprite of their own.
@@ -138,6 +193,9 @@ static func _base_image(id: String) -> Image:
 	_paint(img, c, look)
 	_outline(img)
 	PixelArt.quantize(img)
+	if PixelArt.CAST.has(id):
+		# Rule 3: the cast keeps off the Life and Sky ramps, like their sprites.
+		PixelArt.exile_living_image(img, bool(PixelArt.CAST[id].get("surface", false)))
 	_cache[key] = img
 	return img
 
@@ -145,6 +203,8 @@ static func _base_image(id: String) -> Image:
 static func _colours(id: String) -> Dictionary:
 	if PixelArt.CHARACTERS.has(id):
 		return PixelArt.CHARACTERS[id]
+	if PixelArt.CAST.has(id):
+		return PixelArt.CAST[id]
 	if PixelArt.NPCS.has(id):
 		return PixelArt.NPCS[id]
 	return EXTRA.get(id, PixelArt.NPCS["npc_innkeeper"])
@@ -234,6 +294,9 @@ static func _paint(img: Image, c: Dictionary, look: Dictionary) -> void:
 	for k: int in [-1, 1]:
 		_shade_ellipse(img, hx + k * (hrx + 1), hy + 4, 4, 7, skin.darkened(0.12), 0.2)
 
+	if look.get("visor", false):
+		_paint_visor(img, c, hx, hy, hrx, hry)
+		return
 	# Eyes, brows, nose, mouth.
 	var ey := hy + (4.0 if child else 2.0)
 	var ex := 10.0 if child else 10.5
@@ -309,6 +372,76 @@ static func _paint(img: Image, c: Dictionary, look: Dictionary) -> void:
 		for k: int in [-1, 1]:
 			_shade_ellipse(img, hx + k * 9, gy, 7, 6, trim.darkened(0.3), 0.1)
 			_shade_ellipse(img, hx + k * 9 - 1, gy - 1, 4.5, 4, trim.lightened(0.2), 0.3)
+	if look.get("beard", false):
+		# A full beard from the cheeks down over the chin, the mouth showing.
+		for y in range(int(my - 6), int(hy + hry + 8)):
+			var v := (y - (my - 6)) / (hy + hry + 8 - (my - 6))
+			var half := hrx * (1.0 - v * 0.55)
+			for x in range(int(hx - half), int(hx + half) + 1):
+				if absf(y - my) < 1.5 and absf(x - hx) < 5:
+					continue
+				_put(img, x, y, _lit(hair, x, y, hx - 8, my, 0.45) * (0.9 + 0.1 * sin(x * 1.7 + y * 0.6)))
+		_line(img, Vector2(hx - 5, my), Vector2(hx + 5, my), skin.darkened(0.42).lerp(Color(0.55, 0.2, 0.2), 0.3), 1)
+	if look.get("glyph", false):
+		# The Mark on the brow, Concord cyan (style guide, "Who glows what color").
+		var gy2 := hy - hry + 13
+		_shade_ellipse(img, hx, gy2, 3, 3, Color8(63, 163, 181), 0.2)
+		_put(img, int(hx), int(gy2), Color8(184, 241, 245))
+	if look.get("crown", false):
+		_paint_circlet(img, c, hx, top + 6, hrx, false)
+	if look.get("horns", false):
+		_paint_circlet(img, c, hx, top + 6, hrx, true)
+
+
+## The kings' circlet (low gold points), or with horns a lamb's two curls.
+static func _paint_circlet(img: Image, c: Dictionary, hx: float, y: float, hrx: float, horns: bool) -> void:
+	var gold: Color = c.get("trim", Color8(221, 190, 122))
+	_line(img, Vector2(hx - hrx - 1, y + 3), Vector2(hx + hrx + 1, y + 3), gold.darkened(0.25), 3)
+	_line(img, Vector2(hx - hrx, y + 2), Vector2(hx + hrx, y + 2), gold, 1)
+	if horns:
+		for k: int in [-1, 1]:
+			for i in 14:
+				var a := float(i) / 13.0 * PI * 1.3
+				var r := 9.0 - i * 0.35
+				var cx := hx + k * (hrx - 2)
+				_shade_ellipse(img, cx + k * sin(a) * r, y - 4 - cos(a) * r * 0.8 + 4, 2.6 - i * 0.08, 2.6 - i * 0.08, gold, 0.3)
+		return
+	for k: int in [-2, -1, 0, 1, 2]:
+		var px := hx + k * 9.0
+		var tall := 7.0 if k == 0 else (5.0 if absi(k) == 1 else 3.0)
+		for dy in int(tall):
+			var half := (tall - dy) * 0.4
+			for x in range(int(px - half), int(px + half) + 1):
+				_put(img, x, int(y + 1 - dy), gold.lightened(0.1) if x < px else gold)
+	_shade_ellipse(img, hx, y - 3, 2, 2, Color8(63, 163, 181), 0.2)
+
+
+## Ys's head: a plated machine face, a dark visor band with a cyan slit.
+static func _paint_visor(img: Image, c: Dictionary, hx: float, hy: float, hrx: float, hry: float) -> void:
+	var plate: Color = c["skin"]
+	var dark := Color8(31, 28, 31)
+	for y in range(int(hy - hry), int(hy + hry) + 1):
+		var v := (y - hy) / hry
+		var half := hrx * (1.0 if v < 0.3 else 1.0 - (v - 0.3) * 0.9)
+		for x in range(int(hx - half), int(hx + half) + 1):
+			var col := _lit(plate, x, y, hx - 8, hy - 14, 0.45)
+			if absi(x - int(hx)) <= 1 and y < hy - 6:
+				col = col.darkened(0.25)
+			_put(img, x, y, col)
+	for y in range(int(hy - 4), int(hy + 7)):
+		for x in range(int(hx - hrx + 2), int(hx + hrx - 1)):
+			_put(img, x, y, dark)
+	var lens: Color = c.get("eyes", Color8(184, 241, 245))
+	_line(img, Vector2(hx - hrx + 6, hy + 1), Vector2(hx + hrx - 6, hy + 1), Color8(63, 163, 181), 3)
+	_line(img, Vector2(hx - 6, hy + 1), Vector2(hx + 6, hy + 1), lens, 1)
+	for k: int in [-1, 1]:
+		for i in 3:
+			_line(img, Vector2(hx + k * 6, hy + 11 + i * 4), Vector2(hx + k * 14, hy + 11 + i * 4), plate.darkened(0.35), 1)
+	# Rivets and an antenna mast.
+	for k: int in [-1, 1]:
+		_shade_ellipse(img, hx + k * (hrx - 4), hy - hry + 8, 1.5, 1.5, plate.lightened(0.3), 0.1)
+	_line(img, Vector2(hx - 14, hy - hry), Vector2(hx - 18, hy - hry - 12), dark, 2)
+	_shade_ellipse(img, hx - 18, hy - hry - 13, 2.5, 2.5, lens, 0.1)
 
 
 ## A colour lit from the upper left of (lx, ly): lighter there, darker away.

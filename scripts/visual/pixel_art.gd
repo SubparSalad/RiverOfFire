@@ -142,7 +142,10 @@ static func sheet(id: String) -> Dictionary:
 		"veil":
 			result = _veil_sheet()
 		_:
-			if id.begins_with("npc_"):
+			if CAST.has(id):
+				result = _character_sheet(CAST[id], float(CAST[id].get("scale", 1.0)))
+				_exile_living(result, bool(CAST[id].get("surface", false)))
+			elif id.begins_with("npc_"):
 				result = _npc_sheet(id)
 			else:
 				push_error("PixelArt: unknown sprite id '%s'" % id)
@@ -632,6 +635,7 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 	# --- far arm (side view, behind the body) -----------------------------------
 	var arm_a := -swing * 0.8
 	var weapon_hand := Vector2.ZERO
+	var off_hand := Vector2.ZERO
 	if side:
 		var s_far := Vector2(neck.x - 2.0, shoulder_y + 1.0)
 		var a_far := arm_a * -1.0
@@ -646,6 +650,7 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 		p.limb(s_far, e_far, 6.5, 5.5, coat.darkened(0.3), -0.2)
 		p.limb(e_far, w_far, 5.5, 5.0, coat.darkened(0.32), -0.2)
 		p.ellipse(w_far.x, w_far.y + 1.0, 2.6, 2.8, skin.darkened(0.25), -0.1)
+		off_hand = w_far
 
 	# --- mantle behind (Ilka's hood and cape) ---------------------------------------
 	if has_mantle and (back or side):
@@ -660,8 +665,9 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 		p.fill(cape, mantle.darkened(0.15), -0.3)
 
 	# --- torso and coat -------------------------------------------------------------
-	var sw := 6.0 if side else 11.5
-	var ww := 5.5 if side else 8.0
+	var bulk: float = s.get("bulk", 1.0)
+	var sw := (6.0 if side else 11.5) * bulk
+	var ww := (5.5 if side else 8.0) * (1.0 + (bulk - 1.0) * 0.6)
 	var coat_len: float = s["coat_len"]
 	var torso := PackedVector2Array([
 		Vector2(neck.x - sw, shoulder_y), Vector2(neck.x + sw, shoulder_y),
@@ -779,6 +785,8 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 			for b in 5:
 				p.ellipse(hx + 9.0 + b * 0.4, hy + 7.0 + b * 4.0, 3.0, 2.6, hair.darkened(0.05 * b), 0.9)
 
+	_head_extras(p, s, hx, hy, facing)
+
 	# --- near arm and weapon ------------------------------------------------------------
 	if side:
 		var sh := Vector2(neck.x + 1.0, shoulder_y + 1.0)
@@ -820,6 +828,8 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 			p.ellipse(wr.x, wr.y + 1.0, 2.8, 3.0, skin if not back else skin.darkened(0.15), 0.5)
 			if k == 1:
 				weapon_hand = wr
+			else:
+				off_hand = wr
 
 	# --- weapon ---------------------------------------------------------------------------
 	if pose == "cast" or s["weapon"] == "none":
@@ -881,6 +891,8 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 		p.dot(bc.x - 1.5, bc.y - 1.5, Color8(150, 160, 170))
 		p.line(bc + Vector2(2, -4), bc + Vector2(4, -7), Color8(140, 110, 70))
 		p.dot(bc.x + 4.0, bc.y - 8.0, Color8(255, 200, 80), 2.5)
+	elif s["weapon"] in CAST_WEAPONS:
+		_cast_weapon(p, s, facing, pose, weapon_hand, off_hand, hip, neck, shoulder_y)
 	else:
 		# The shepherd's crook: a tall staff with a hook at the top.
 		var staff_c: Color = s["staff"]
@@ -904,6 +916,465 @@ static func _humanoid(p: Painter, ox: int, oy: int, s: Dictionary, facing: Strin
 		p.fill(Painter.capsule(tipv, c1, 2.4, 2.4), staff_c, 0.9)
 		p.fill(Painter.capsule(c1, c2, 2.4, 2.4), staff_c, 0.9)
 		p.fill(Painter.capsule(c2, c3, 2.4, 2.2), staff_c, 0.9)
+
+
+# --- the wider cast ----------------------------------------------------------------------
+# Companions, villains in their human forms, and Tobin (story bible, "The
+# recruitable cast", "The Ten Horns", "Above the council"). Every one is the
+# game's own design [G]; the scripture each arc is shaped on is tagged in the
+# story bible. Same paper-doll rig as the party, so any of them can walk a
+# town or stand in a battle. Extra keys over CHARACTERS:
+##   bulk     shoulder width (armour, a heavy frame)
+##   head     "visor" (Ys's maintenance frame), "hood" (mantle over the hair)
+##   beard, crown, horns, glyph (the Mark, Concord cyan on the brow)
+##   shield   colour of a tower shield on the off hand
+##   scale    sprite scale (children)
+##   surface  never goes below the Gates, so the Sky ramp may stay (navy)
+
+## Weapons painted by _cast_weapon().
+const CAST_WEAPONS := ["mace", "drone", "harp", "railgun", "knives", "sickles", "orb", "chains", "spear", "sceptre", "lantern"]
+
+## Companions first, then Tobin, then the council and those above it.
+const CAST := {
+	# Amos Orrick [G]: elder and old militia captain, mace and tower shield.
+	"amos": {"skin": Color8(200, 150, 116), "hair": Color8(138, 127, 114), "hair_long": false, "beard": true,
+		"coat": Color8(90, 74, 52), "coat_len": 16, "under": Color8(125, 94, 45), "trim": Color8(176, 138, 69),
+		"legs": Color8(59, 46, 37), "boots": Color8(31, 28, 31), "mantle": Color(), "belt": Color8(74, 54, 26),
+		"weapon": "mace", "shield": Color8(125, 94, 45), "eyes": Color8(59, 46, 37), "bulk": 1.25},
+	# Ys [G]: the Daystar's ship mind in a salvaged maintenance frame, with a drone.
+	"ys": {"skin": Color8(138, 127, 114), "hair": Color8(90, 82, 74), "hair_long": false, "head": "visor",
+		"coat": Color8(90, 82, 74), "coat_len": 4, "under": Color8(55, 50, 47), "trim": Color8(63, 163, 181),
+		"legs": Color8(55, 50, 47), "boots": Color8(31, 28, 31), "mantle": Color(), "belt": Color8(31, 93, 112),
+		"weapon": "drone", "eyes": Color8(184, 241, 245), "bulk": 1.1},
+	# Calder Rook [G]: the Harrowmere psalmist, harp and sling (1 Sam 16:23 [S]).
+	"calder": {"skin": Color8(214, 170, 136), "hair": Color8(59, 46, 37), "hair_long": false, "beard": true,
+		"coat": Color8(107, 85, 67), "coat_len": 24, "under": Color8(199, 176, 142), "trim": Color8(199, 176, 142),
+		"legs": Color8(59, 46, 37), "boots": Color8(59, 46, 37), "mantle": Color8(124, 116, 25), "belt": Color8(74, 54, 26),
+		"weapon": "harp", "staff": Color8(176, 138, 69), "eyes": Color8(31, 93, 112)},
+	# Juno Okafor [G]: Concord marine captain, railgun and power armour.
+	"juno": {"skin": Color8(110, 72, 48), "hair": Color8(31, 28, 31), "hair_long": false,
+		"coat": Color8(199, 176, 142), "coat_len": 8, "under": Color8(31, 93, 112), "trim": Color8(63, 163, 181),
+		"legs": Color8(90, 82, 74), "boots": Color8(31, 28, 31), "mantle": Color(), "belt": Color8(55, 50, 47),
+		"weapon": "railgun", "eyes": Color8(59, 46, 37), "bulk": 1.3},
+	# Sable Whit [G]: the Mark-forger, twin knives, a coat too fine for the road.
+	"sable": {"skin": Color8(226, 184, 150), "hair": Color8(176, 138, 69), "hair_long": false,
+		"coat": Color8(62, 14, 16), "coat_len": 26, "under": Color8(232, 220, 192), "trim": Color8(221, 190, 122),
+		"legs": Color8(31, 28, 31), "boots": Color8(59, 46, 37), "mantle": Color(), "belt": Color8(125, 94, 45),
+		"weapon": "knives", "eyes": Color8(125, 94, 45)},
+	# Veyla Mourne [G]: the freed oracle (Acts 16:16-18 [S]), twin sickles, hood up.
+	"veyla": {"skin": Color8(232, 196, 166), "hair": Color8(15, 13, 15), "hair_long": true, "head": "hood",
+		"coat": Color8(90, 82, 74), "coat_len": 30, "under": Color8(55, 50, 47), "trim": Color8(156, 132, 104),
+		"legs": Color8(55, 50, 47), "boots": Color8(31, 28, 31), "mantle": Color8(107, 26, 23), "belt": Color8(59, 46, 37),
+		"weapon": "sickles", "eyes": Color8(156, 132, 104)},
+	# Hesper Lyle [G]: Rhys's old tutor, an engineer of the Image; gravity fields.
+	"hesper": {"skin": Color8(214, 170, 136), "hair": Color8(138, 127, 114), "hair_long": false,
+		"coat": Color8(232, 220, 192), "coat_len": 30, "under": Color8(31, 93, 112), "trim": Color8(63, 163, 181),
+		"legs": Color8(55, 50, 47), "boots": Color8(31, 28, 31), "mantle": Color(), "belt": Color8(55, 50, 47),
+		"weapon": "orb", "eyes": Color8(31, 93, 112)},
+	# Grael [G]: the man of the tombs (Mark 5:1-20 [S]), clothed now, broken chains.
+	"grael": {"skin": Color8(199, 160, 120), "hair": Color8(55, 50, 47), "hair_long": true, "beard": true,
+		"coat": Color8(138, 127, 114), "coat_len": 10, "under": Color8(138, 127, 114), "trim": Color8(90, 82, 74),
+		"legs": Color8(90, 82, 74), "boots": Color8(59, 46, 37), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "chains", "eyes": Color8(59, 46, 37), "bulk": 1.15},
+	# Doran Vask [G]: the inquisitor, shaped on Saul (Acts 9:1-19 [S]), a lance.
+	"doran": {"skin": Color8(200, 170, 150), "hair": Color8(31, 28, 31), "hair_long": false,
+		"coat": Color8(31, 28, 31), "coat_len": 30, "under": Color8(55, 50, 47), "trim": Color8(154, 42, 32),
+		"legs": Color8(31, 28, 31), "boots": Color8(14, 13, 15), "mantle": Color8(62, 14, 16), "belt": Color8(154, 42, 32),
+		"weapon": "spear", "staff": Color8(90, 82, 74), "eyes": Color8(59, 46, 37)},
+	# Tobin Venn [G]: Ilka's younger brother, swallowed with Harrowmere.
+	"tobin": {"skin": Color8(222, 172, 132), "hair": Color8(160, 78, 40), "hair_long": false, "scale": 0.75,
+		"coat": Color8(156, 132, 104), "coat_len": 12, "under": Color8(199, 176, 142), "trim": Color8(199, 176, 142),
+		"legs": Color8(107, 85, 67), "boots": Color8(74, 54, 26), "mantle": Color(), "belt": Color8(74, 54, 26),
+		"weapon": "none", "eyes": Color8(125, 94, 45)},
+
+	# Ilsabet Kade [G], the False Prophet (Rev 13:11 [S]): two horns like a lamb.
+	"ilsabet": {"skin": Color8(232, 196, 166), "hair": Color8(232, 220, 192), "hair_long": true, "horns": true,
+		"coat": Color8(232, 220, 192), "coat_len": 36, "under": Color8(232, 220, 192), "trim": Color8(221, 190, 122),
+		"legs": Color8(199, 176, 142), "boots": Color8(176, 138, 69), "mantle": Color8(221, 190, 122), "belt": Color8(221, 190, 122),
+		"weapon": "sceptre", "staff": Color8(221, 190, 122), "eyes": Color8(63, 163, 181)},
+	# Aurelian Morrow [G], the Prince (Rev 13:3 [S]): crowned, crimson and gold.
+	"morrow": {"skin": Color8(226, 184, 150), "hair": Color8(15, 13, 15), "hair_long": false, "crown": true,
+		"coat": Color8(32, 23, 12), "coat_len": 34, "under": Color8(74, 54, 26), "trim": Color8(221, 190, 122),
+		"legs": Color8(14, 13, 15), "boots": Color8(14, 13, 15), "mantle": Color8(107, 26, 23), "belt": Color8(221, 190, 122),
+		"weapon": "none", "eyes": Color8(15, 13, 15)},
+	# Admiral Oren Halvard [G], the Sword of Dawn: the flaming sword is the
+	# stolen image of Eden's cherubim (Gen 3:24 [S]).
+	"halvard": {"skin": Color8(200, 150, 116), "hair": Color8(199, 176, 142), "hair_long": false, "beard": true, "crown": true,
+		"coat": Color8(27, 42, 68), "coat_len": 24, "under": Color8(232, 220, 192), "trim": Color8(221, 190, 122),
+		"legs": Color8(27, 42, 68), "boots": Color8(14, 13, 15), "mantle": Color(), "belt": Color8(74, 54, 26),
+		"weapon": "blade", "blade": Color8(238, 138, 37), "eyes": Color8(47, 76, 120), "bulk": 1.15, "surface": true},
+	# Aelis Corve [G], the Healer of Nations: Concord medical white, Marked.
+	"corve": {"skin": Color8(214, 170, 136), "hair": Color8(107, 85, 67), "hair_long": false, "crown": true, "glyph": true,
+		"coat": Color8(232, 220, 192), "coat_len": 32, "under": Color8(184, 241, 245), "trim": Color8(63, 163, 181),
+		"legs": Color8(138, 127, 114), "boots": Color8(55, 50, 47), "mantle": Color(), "belt": Color8(63, 163, 181),
+		"weapon": "none", "eyes": Color8(31, 93, 112)},
+	# Cassius Vend [G], the Radiant Steward, architect of the Mark.
+	"vend": {"skin": Color8(226, 184, 150), "hair": Color8(59, 46, 37), "hair_long": false, "crown": true, "glyph": true,
+		"coat": Color8(74, 54, 26), "coat_len": 28, "under": Color8(221, 190, 122), "trim": Color8(221, 190, 122),
+		"legs": Color8(32, 23, 12), "boots": Color8(14, 13, 15), "mantle": Color(), "belt": Color8(221, 190, 122),
+		"weapon": "sceptre", "staff": Color8(221, 190, 122), "eyes": Color8(59, 46, 37)},
+	# Seren Valloux [G], the Quiet Saint of Sheol: a pale veil, nothing in her hands.
+	"valloux": {"skin": Color8(232, 196, 166), "hair": Color8(232, 220, 192), "hair_long": true, "head": "hood", "crown": true,
+		"coat": Color8(199, 176, 142), "coat_len": 36, "under": Color8(199, 176, 142), "trim": Color8(232, 220, 192),
+		"legs": Color8(156, 132, 104), "boots": Color8(107, 85, 67), "mantle": Color8(232, 220, 192), "belt": Color8(156, 132, 104),
+		"weapon": "none", "eyes": Color8(138, 127, 114)},
+	# Damaris Holt [G], the Purple King: "purple and fine linen" (Luke 16:19 [S]),
+	# the deepest red the palette holds standing in for purple.
+	"holt": {"skin": Color8(214, 170, 136), "hair": Color8(138, 127, 114), "hair_long": false, "crown": true, "beard": true,
+		"coat": Color8(107, 26, 23), "coat_len": 32, "under": Color8(232, 220, 192), "trim": Color8(221, 190, 122),
+		"legs": Color8(62, 14, 16), "boots": Color8(32, 23, 12), "mantle": Color8(62, 14, 16), "belt": Color8(221, 190, 122),
+		"weapon": "sceptre", "staff": Color8(221, 190, 122), "eyes": Color8(59, 46, 37), "bulk": 1.3},
+	# Ignatius Corr [G], the Furnace-Father: soot, a leather apron, ember trim.
+	"corr": {"skin": Color8(156, 106, 80), "hair": Color8(31, 28, 31), "hair_long": false, "crown": true, "beard": true,
+		"coat": Color8(58, 20, 4), "coat_len": 20, "under": Color8(107, 85, 67), "trim": Color8(194, 86, 13),
+		"legs": Color8(31, 28, 31), "boots": Color8(14, 13, 15), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "lantern", "eyes": Color8(238, 138, 37), "bulk": 1.25},
+	# Lucan Rusk [G], the Swarm-Herald: bio-legion armour, no seal (Rev 9:4 [S]).
+	"rusk": {"skin": Color8(199, 160, 120), "hair": Color8(31, 28, 31), "hair_long": false, "crown": true, "glyph": true,
+		"coat": Color8(69, 66, 14), "coat_len": 12, "under": Color8(29, 28, 6), "trim": Color8(185, 174, 45),
+		"legs": Color8(29, 28, 6), "boots": Color8(14, 13, 15), "mantle": Color(), "belt": Color8(124, 116, 25),
+		"weapon": "spear", "staff": Color8(124, 116, 25), "eyes": Color8(185, 174, 45), "bulk": 1.2},
+	# Ysolde Marr [G], the Unbinder: a field coat and a lamp held to the dark.
+	"marr": {"skin": Color8(222, 172, 132), "hair": Color8(194, 86, 13), "hair_long": true, "crown": true,
+		"coat": Color8(90, 82, 74), "coat_len": 22, "under": Color8(156, 132, 104), "trim": Color8(176, 138, 69),
+		"legs": Color8(59, 46, 37), "boots": Color8(32, 23, 12), "mantle": Color8(59, 46, 37), "belt": Color8(74, 54, 26),
+		"weapon": "lantern", "eyes": Color8(125, 94, 45)},
+	# Halloran Crane [G], the Last Loyal: the Prince's chancellor in black.
+	"crane": {"skin": Color8(200, 170, 150), "hair": Color8(138, 127, 114), "hair_long": false, "crown": true, "glyph": true,
+		"coat": Color8(14, 13, 15), "coat_len": 36, "under": Color8(55, 50, 47), "trim": Color8(63, 163, 181),
+		"legs": Color8(14, 13, 15), "boots": Color8(14, 13, 15), "mantle": Color8(31, 28, 31), "belt": Color8(63, 163, 181),
+		"weapon": "sceptre", "staff": Color8(55, 50, 47), "eyes": Color8(138, 127, 114)},
+
+	# --- people of the Prelude, the openings and Act I (script chapters 00 to 10) ---
+	# Ensign Dace [G]: Rhys's friend on the Daystar, the same uniform and blade.
+	"dace": {"skin": Color8(140, 96, 66), "hair": Color8(31, 28, 31), "hair_long": false, "surface": true,
+		"coat": Color8(52, 66, 112), "coat_len": 21, "under": Color8(214, 208, 196), "trim": Color8(214, 176, 82),
+		"legs": Color8(46, 42, 48), "boots": Color8(28, 24, 28), "mantle": Color(), "belt": Color8(70, 52, 34),
+		"weapon": "blade", "blade": Color8(150, 246, 255), "eyes": Color8(59, 46, 37)},
+	# Captain Imre Sallow [G]: sixties, calm, a greatcoat and a white cloak.
+	"sallow": {"skin": Color8(214, 170, 136), "hair": Color8(232, 220, 192), "hair_long": false, "surface": true,
+		"coat": Color8(27, 42, 68), "coat_len": 32, "under": Color8(27, 42, 68), "trim": Color8(221, 190, 122),
+		"legs": Color8(27, 42, 68), "boots": Color8(14, 13, 15), "mantle": Color8(232, 220, 192), "belt": Color8(221, 190, 122),
+		"weapon": "none", "eyes": Color8(47, 76, 120)},
+	# Lieutenant Nadia Ferro [G]: thirties, sharp, the tactical officer.
+	"ferro": {"skin": Color8(200, 150, 110), "hair": Color8(59, 46, 37), "hair_long": true, "surface": true,
+		"coat": Color8(52, 66, 112), "coat_len": 14, "under": Color8(52, 66, 112), "trim": Color8(214, 176, 82),
+		"legs": Color8(46, 42, 48), "boots": Color8(28, 24, 28), "mantle": Color(), "belt": Color8(70, 52, 34),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Teo Marsh [G]: the survey team's engineer in the Prelude.
+	"teo": {"skin": Color8(226, 184, 150), "hair": Color8(107, 85, 67), "hair_long": false, "surface": true,
+		"coat": Color8(156, 132, 104), "coat_len": 8, "under": Color8(199, 176, 142), "trim": Color8(63, 163, 181),
+		"legs": Color8(90, 82, 74), "boots": Color8(55, 50, 47), "mantle": Color(), "belt": Color8(74, 54, 26),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Suri Adeyemi [G]: the survey team's medic in the Prelude.
+	"suri": {"skin": Color8(110, 72, 48), "hair": Color8(15, 13, 15), "hair_long": true, "surface": true,
+		"coat": Color8(232, 220, 192), "coat_len": 22, "under": Color8(184, 241, 245), "trim": Color8(63, 163, 181),
+		"legs": Color8(138, 127, 114), "boots": Color8(55, 50, 47), "mantle": Color(), "belt": Color8(63, 163, 181),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# The Two Witnesses, clothed in sackcloth (Rev 11:3 [S]); their looks are [G].
+	"witness_1": {"skin": Color8(200, 150, 116), "hair": Color8(138, 127, 114), "hair_long": true, "beard": true,
+		"coat": Color8(90, 82, 74), "coat_len": 36, "under": Color8(90, 82, 74), "trim": Color8(55, 50, 47),
+		"legs": Color8(55, 50, 47), "boots": Color8(107, 85, 67), "mantle": Color(), "belt": Color8(156, 132, 104),
+		"weapon": "crook", "staff": Color8(107, 85, 67), "eyes": Color8(59, 46, 37)},
+	"witness_2": {"skin": Color8(140, 96, 66), "hair": Color8(31, 28, 31), "hair_long": false, "beard": true, "head": "hood",
+		"coat": Color8(55, 50, 47), "coat_len": 36, "under": Color8(55, 50, 47), "trim": Color8(90, 82, 74),
+		"legs": Color8(31, 28, 31), "boots": Color8(107, 85, 67), "mantle": Color8(90, 82, 74), "belt": Color8(156, 132, 104),
+		"weapon": "none", "eyes": Color8(31, 28, 31)},
+	# Farmer Joel of Harrowmere [G].
+	"joel": {"skin": Color8(200, 150, 110), "hair": Color8(107, 85, 67), "hair_long": false,
+		"coat": Color8(125, 94, 45), "coat_len": 14, "under": Color8(199, 176, 142), "trim": Color8(199, 176, 142),
+		"legs": Color8(74, 54, 26), "boots": Color8(59, 46, 37), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(59, 46, 37), "bulk": 1.1},
+	# Widow Hanna of Ashgate [G], who sweeps for her lost coin (Luke 15:8-9 [S]).
+	"hanna": {"skin": Color8(206, 164, 132), "hair": Color8(199, 176, 142), "hair_long": true,
+		"coat": Color8(55, 50, 47), "coat_len": 36, "under": Color8(55, 50, 47), "trim": Color8(138, 127, 114),
+		"legs": Color8(31, 28, 31), "boots": Color8(59, 46, 37), "mantle": Color8(90, 82, 74), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Maren [G]: six, the girl Calder saved.
+	"maren": {"skin": Color8(226, 184, 150), "hair": Color8(59, 46, 37), "hair_long": true, "scale": 0.68,
+		"coat": Color8(156, 132, 104), "coat_len": 22, "under": Color8(156, 132, 104), "trim": Color8(232, 220, 192),
+		"legs": Color8(107, 85, 67), "boots": Color8(74, 54, 26), "mantle": Color(), "belt": Color8(154, 42, 32),
+		"weapon": "none", "eyes": Color8(59, 46, 37)},
+	# Ari [G]: the boy at Kinneret Landing (John 6:9 [S], the lad with the loaves).
+	"ari": {"skin": Color8(200, 150, 110), "hair": Color8(15, 13, 15), "hair_long": false, "scale": 0.78,
+		"coat": Color8(107, 85, 67), "coat_len": 12, "under": Color8(199, 176, 142), "trim": Color8(199, 176, 142),
+		"legs": Color8(59, 46, 37), "boots": Color8(74, 54, 26), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(31, 28, 31)},
+	# Nahum [G]: the grey-bearded fisherman of the drowned chapel.
+	"nahum": {"skin": Color8(200, 150, 116), "hair": Color8(138, 127, 114), "hair_long": false, "beard": true,
+		"coat": Color8(107, 85, 67), "coat_len": 12, "under": Color8(199, 176, 142), "trim": Color8(156, 132, 104),
+		"legs": Color8(90, 82, 74), "boots": Color8(199, 160, 120), "mantle": Color(), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(138, 127, 114)},
+	# Old Zebedee [G] of Kinneret Landing (the name from Mark 1:19-20 [S]).
+	"zebedee": {"skin": Color8(190, 140, 104), "hair": Color8(232, 220, 192), "hair_long": false, "beard": true,
+		"coat": Color8(125, 94, 45), "coat_len": 18, "under": Color8(156, 132, 104), "trim": Color8(199, 176, 142),
+		"legs": Color8(74, 54, 26), "boots": Color8(59, 46, 37), "mantle": Color8(74, 54, 26), "belt": Color8(59, 46, 37),
+		"weapon": "none", "eyes": Color8(59, 46, 37), "bulk": 1.15},
+	# The Marine Sergeant at the rig [G]: Concord armour and a rifle.
+	"sergeant": {"skin": Color8(214, 170, 136), "hair": Color8(107, 85, 67), "hair_long": false,
+		"coat": Color8(138, 127, 114), "coat_len": 8, "under": Color8(55, 50, 47), "trim": Color8(63, 163, 181),
+		"legs": Color8(90, 82, 74), "boots": Color8(31, 28, 31), "mantle": Color(), "belt": Color8(31, 93, 112),
+		"weapon": "railgun", "eyes": Color8(59, 46, 37), "bulk": 1.25},
+	# The Rig Overseer [G]: a Concord engineer in a pressure rig, Marked.
+	"overseer": {"skin": Color8(226, 184, 150), "hair": Color8(59, 46, 37), "hair_long": false, "glyph": true,
+		"coat": Color8(199, 176, 142), "coat_len": 10, "under": Color8(31, 93, 112), "trim": Color8(63, 163, 181),
+		"legs": Color8(138, 127, 114), "boots": Color8(55, 50, 47), "mantle": Color(), "belt": Color8(63, 163, 181),
+		"weapon": "orb", "eyes": Color8(63, 163, 181), "bulk": 1.35},
+}
+
+## Companions in story-bible order; the rest of CAST is Tobin and the villains.
+const COMPANIONS := ["amos", "ys", "calder", "juno", "sable", "veyla", "hesper", "grael", "doran"]
+## The council in its human faces (Gall has his own rig) and those above it.
+const VILLAINS := ["ilsabet", "morrow", "halvard", "corve", "vend", "valloux", "holt", "corr", "rusk", "marr", "crane"]
+## Named people of the Prelude, the two openings and Act I.
+const ACT1_FOLK := ["dace", "sallow", "ferro", "teo", "suri", "witness_1", "witness_2", "joel", "hanna", "maren", "ari",
+	"nahum", "zebedee", "sergeant", "overseer"]
+
+
+## Rule 3 for the cast: shading a Concord teal or a navy can snap to a Life or
+## Sky colour. Moves every such pixel to the nearest colour outside those two
+## ramps. keep_sky leaves Sky alone (the "surface" cast: Halvard, the Daystar's
+## crew, the Prelude's survey team, who never go below the Gates).
+static func _exile_living(sheet_dict: Dictionary, keep_sky: bool) -> void:
+	var img: Image = sheet_dict["image"]
+	exile_living_image(img, keep_sky)
+	sheet_dict["albedo"] = ImageTexture.create_from_image(img)
+
+
+## The same pass on any palette-snapped image (portraits use it too).
+static func exile_living_image(img: Image, keep_sky: bool) -> void:
+	var pal := palette()
+	var banned := RAMP_STEPS if keep_sky else RAMP_STEPS * 2
+	var remap := {}
+	for i in banned:
+		var from := pal[i]
+		var best := pal[RAMP_STEPS * 2]
+		var best_d := INF
+		for j in range(RAMP_STEPS * 2, pal.size()):
+			var q := pal[j]
+			var d := (q.r - from.r) * (q.r - from.r) + (q.g - from.g) * (q.g - from.g) + (q.b - from.b) * (q.b - from.b)
+			if d < best_d:
+				best_d = d
+				best = q
+		remap[from.to_rgba32() | 0xFF] = best
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a <= 0.01:
+				continue
+			var k := c.to_rgba32() | 0xFF
+			if remap.has(k):
+				var q: Color = remap[k]
+				img.set_pixel(x, y, Color(q.r, q.g, q.b, c.a))
+
+
+## Hats, horns, beards and visors over a painted head. (hx, hy) is the head's
+## centre; the head is about 19 x 21 px.
+static func _head_extras(p: Painter, s: Dictionary, hx: float, hy: float, facing: String) -> void:
+	var side := facing == "side"
+	var back := facing == "back"
+	var hair: Color = s["hair"]
+	var trim: Color = s.get("trim", Color8(221, 190, 122))
+	if s.get("beard", false) and not back:
+		var bx := hx + (3.0 if side else 0.0)
+		p.fill(PackedVector2Array([Vector2(bx - 8.0, hy + 3.0), Vector2(bx + 8.0, hy + 3.0), Vector2(bx + 5.0, hy + 11.0),
+			Vector2(bx, hy + 13.0), Vector2(bx - 5.0, hy + 11.0)]), hair.darkened(0.08), 0.75)
+		if not side:
+			p.line(Vector2(hx - 1.5, hy + 6.5), Vector2(hx + 1.5, hy + 6.5), skin_mouth(s))
+	if s.get("head", "") == "visor":
+		# Ys: an angular plated head, a dark visor band and one cyan sensor slit.
+		var plate: Color = s["skin"]
+		p.fill(PackedVector2Array([Vector2(hx - 9.0, hy - 10.0), Vector2(hx + 9.0, hy - 10.0), Vector2(hx + 10.5, hy + 4.0),
+			Vector2(hx + 5.0, hy + 10.0), Vector2(hx - 5.0, hy + 10.0), Vector2(hx - 10.5, hy + 4.0)]), plate, 0.6)
+		if not back:
+			var x0 := hx - (2.0 if side else 8.0)
+			var x1 := hx + (10.0 if side else 8.0)
+			p.fill(PackedVector2Array([Vector2(x0, hy - 2.0), Vector2(x1, hy - 2.0), Vector2(x1, hy + 3.0), Vector2(x0, hy + 3.0)]), Color8(14, 13, 15), 0.7, 0.0)
+			p.line(Vector2(x0 + 2.0, hy), Vector2(x1 - 2.0, hy), s["eyes"], 1.6)
+		# An antenna mast.
+		p.line(Vector2(hx - 6.0, hy - 10.0), Vector2(hx - 8.0, hy - 16.0), s["trim"])
+		p.dot(hx - 8.0, hy - 17.0, s["eyes"], 1.4)
+	if s.get("head", "") == "hood":
+		var m: Color = s["mantle"]
+		var hood := PackedVector2Array([Vector2(hx - 12.0, hy + 8.0), Vector2(hx - 12.5, hy - 5.0), Vector2(hx - 6.0, hy - 13.5),
+			Vector2(hx + 6.0, hy - 13.5), Vector2(hx + 12.5, hy - 5.0), Vector2(hx + 12.0, hy + 8.0),
+			Vector2(hx + 8.5, hy + 6.0), Vector2(hx + 8.5, hy - 5.0), Vector2(hx, hy - 9.0), Vector2(hx - 8.5, hy - 5.0), Vector2(hx - 8.5, hy + 6.0)])
+		if side:
+			hood = PackedVector2Array([Vector2(hx - 12.5, hy + 9.0), Vector2(hx - 12.0, hy - 6.0), Vector2(hx - 4.0, hy - 13.5),
+				Vector2(hx + 6.0, hy - 12.5), Vector2(hx + 9.0, hy - 7.0), Vector2(hx + 2.0, hy - 6.0), Vector2(hx - 3.0, hy + 2.0), Vector2(hx - 4.0, hy + 9.0)])
+		elif back:
+			hood = Painter.ellipse_pts(hx, hy - 0.5, 12.5, 13.0, 14)
+		p.fill(hood, m, 0.8)
+	if s.get("crown", false):
+		# The kings' circlet: a thin gold band with three low points.
+		var cy := hy - 9.0
+		var w := 9.5
+		p.fill(PackedVector2Array([Vector2(hx - w, cy), Vector2(hx + w, cy), Vector2(hx + w, cy + 2.5), Vector2(hx - w, cy + 2.5)]), trim, 0.9, 0.6)
+		for k: int in [-1, 0, 1]:
+			var px := hx + k * 6.0
+			p.fill(PackedVector2Array([Vector2(px - 2.0, cy + 0.5), Vector2(px, cy - 4.0 - (1.0 if k == 0 else 0.0)), Vector2(px + 2.0, cy + 0.5)]), trim, 0.95, 0.4)
+	if s.get("horns", false):
+		# Two small curled horns, like a lamb's (Rev 13:11 [S]), in gold.
+		for k: int in [-1, 1]:
+			if side and k < 0:
+				continue
+			var base := Vector2(hx + k * 6.0 - (3.0 if side else 0.0), hy - 9.5)
+			p.fill(Painter.capsule(base, base + Vector2(k * 4.0, -4.0), 3.2, 2.4), trim, 0.95)
+			p.fill(Painter.capsule(base + Vector2(k * 4.0, -4.0), base + Vector2(k * 6.5, -1.0), 2.4, 1.8), trim.darkened(0.1), 0.95)
+	if s.get("glyph", false) and not back and s.get("head", "") != "visor":
+		# The Mark: a small Concord-cyan glyph on the brow that glows faintly.
+		var gx := hx + (5.0 if side else 0.0)
+		p.dot(gx, hy - 4.0, Color8(184, 241, 245), 1.2)
+		p.dot(gx, hy - 5.0, Color8(63, 163, 181), 0.8)
+
+
+static func skin_mouth(s: Dictionary) -> Color:
+	return (s["skin"] as Color).darkened(0.4)
+
+
+## The cast's weapons. weapon_hand is the near (right) hand, off_hand the far one.
+static func _cast_weapon(p: Painter, s: Dictionary, facing: String, pose: String, hand: Vector2, off: Vector2, hip: Vector2, neck: Vector2, shoulder_y: float) -> void:
+	var side := facing == "side"
+	var back := facing == "back"
+	var z := 0.2 if back else 0.95
+	var iron := Color8(90, 82, 74)
+	var dark := Color8(31, 28, 31)
+	var trim: Color = s.get("trim", Color8(176, 138, 69))
+	var striking := side and pose == "strike"
+	var winding := side and pose == "windup"
+	match s["weapon"]:
+		"mace":
+			# A flanged mace in the hand and a tower shield on the other arm.
+			var dir := Vector2(0.2, -1.0).normalized()
+			if striking:
+				dir = Vector2(1.0, 0.25).normalized()
+			elif winding:
+				dir = Vector2(-0.5, -0.85).normalized()
+			elif not side and not back:
+				dir = Vector2(0.1, 1.0).normalized()
+			var head := hand + dir * 14.0
+			p.fill(Painter.capsule(hand - dir * 2.0, head, 2.4, 2.4), Color8(74, 54, 26), z)
+			p.ellipse(head.x, head.y, 4.5, 4.5, iron, z + 0.05)
+			for a in 4:
+				var v := Vector2.from_angle(a * PI * 0.5 + 0.4) * 5.0
+				p.dot(head.x + v.x, head.y + v.y, iron.lightened(0.2))
+			var sh: Color = s.get("shield", Color8(125, 94, 45))
+			var c := off if off != Vector2.ZERO else hip + Vector2(-12.0, -8.0)
+			var sw := 6.0 if side else 9.0
+			if side:
+				c = Vector2(neck.x + 9.0, shoulder_y + 14.0)
+			var rect := PackedVector2Array([Vector2(c.x - sw, c.y - 16.0), Vector2(c.x + sw, c.y - 16.0),
+				Vector2(c.x + sw, c.y + 12.0), Vector2(c.x, c.y + 17.0), Vector2(c.x - sw, c.y + 12.0)])
+			p.fill(rect, sh, -0.2 if back else 1.1)
+			if not back:
+				p.line(Vector2(c.x, c.y - 14.0), Vector2(c.x, c.y + 14.0), trim)
+				p.line(Vector2(c.x - sw + 2.0, c.y - 4.0), Vector2(c.x + sw - 2.0, c.y - 4.0), trim)
+		"drone":
+			# Ys's cutting drone hovers over the near shoulder, its lens lit.
+			var d := neck + Vector2(14.0, -16.0)
+			if striking:
+				d = hand + Vector2(16.0, -6.0)
+			p.fill(PackedVector2Array([d + Vector2(-6, -2), d + Vector2(0, -5), d + Vector2(6, -2), d + Vector2(4, 3), d + Vector2(-4, 3)]), iron, 1.2)
+			p.ellipse(d.x, d.y, 1.8, 1.8, s["eyes"], 1.3, 0.0, 1.5)
+			p.line(d + Vector2(-8, -4), d + Vector2(-3, -4), dark)
+			p.line(d + Vector2(3, -4), d + Vector2(8, -4), dark)
+			if striking:
+				p.line(d + Vector2(2, 0), d + Vector2(24, 2), s["eyes"], 2.0)
+		"harp":
+			# A small lyre-harp held against the chest.
+			var c := hand + Vector2(-3.0, -8.0)
+			if side:
+				c = neck + Vector2(7.0, 12.0)
+			var wood: Color = s.get("staff", Color8(176, 138, 69))
+			p.fill(Painter.capsule(c + Vector2(-5, 8), c + Vector2(-6, -8), 2.6, 2.2), wood, z)
+			p.fill(Painter.capsule(c + Vector2(-6, -8), c + Vector2(5, -5), 2.4, 2.0), wood, z)
+			p.fill(Painter.capsule(c + Vector2(5, -5), c + Vector2(4, 8), 2.2, 2.6), wood, z)
+			p.fill(Painter.capsule(c + Vector2(-5, 8), c + Vector2(4, 8), 2.4, 2.4), wood.darkened(0.15), z)
+			for k in 3:
+				p.line(c + Vector2(-3 + k * 3, -6 + k), c + Vector2(-3 + k * 3, 7), Color8(232, 220, 192))
+		"railgun":
+			# A long two-handed rail with a cyan coil.
+			var dir := Vector2(1.0, 0.0) if side else Vector2(0.35, -0.9).normalized()
+			if winding:
+				dir = Vector2(0.9, -0.4).normalized()
+			if not side and not back:
+				dir = Vector2(-0.6, -0.8).normalized()
+			var a := hand - dir * 8.0
+			var b := hand + dir * 26.0
+			p.fill(Painter.capsule(a, b, 6.0, 4.0), Color8(199, 176, 142).darkened(0.25), z)
+			p.fill(Painter.capsule(a + dir * 6.0, b - dir * 4.0, 2.0, 1.6), dark, z + 0.05)
+			var coil := hand + dir * 10.0
+			p.ellipse(coil.x, coil.y, 3.0, 3.0, trim, z + 0.1, 0.5, 1.2)
+			if striking:
+				p.line(b, b + dir * 30.0, Color8(184, 241, 245), 2.0)
+		"knives", "sickles":
+			# Two short blades, one in each hand; sickles curve.
+			var steel := Color8(199, 176, 142).lightened(0.2)
+			for i in 2:
+				var h := hand if i == 0 else off
+				if h == Vector2.ZERO:
+					continue
+				var dir := Vector2(0.3, 1.0).normalized()
+				if side:
+					dir = Vector2(1.0, -0.2).normalized() if (striking and i == 0) else Vector2(0.6, -0.6).normalized()
+				var tip := h + dir * (9.0 if s["weapon"] == "knives" else 8.0)
+				p.line(h, h + dir * 2.0, Color8(59, 46, 37))
+				if s["weapon"] == "knives":
+					p.fill(Painter.capsule(h + dir * 2.0, tip, 2.4, 1.0), steel, z if i == 0 else z - 0.4)
+				else:
+					var perp := Vector2(-dir.y, dir.x)
+					p.fill(Painter.capsule(h + dir * 2.0, tip, 2.2, 2.0), steel, z if i == 0 else z - 0.4)
+					p.fill(Painter.capsule(tip, tip + perp * 5.0 - dir * 2.0, 2.0, 1.2), steel, z if i == 0 else z - 0.4)
+		"orb":
+			# Hesper's gravity lens: a dark sphere ringed in cyan, held up.
+			var c := hand + Vector2(2.0, -6.0)
+			if pose == "strike" or pose == "windup":
+				c = hand + Vector2(8.0, -4.0)
+			p.ellipse(c.x, c.y, 4.5, 4.5, Color8(18, 48, 63), z + 0.1, 0.6)
+			p.fill(PackedVector2Array([c + Vector2(-8, -1), c + Vector2(8, -3), c + Vector2(8, -1), c + Vector2(-8, 1)]), trim, z + 0.2, 0.3, 1.2)
+		"chains":
+			# Broken chains trailing from both wrists to the ground.
+			for h: Vector2 in [hand, off]:
+				if h == Vector2.ZERO:
+					continue
+				var end := Vector2(h.x + (6.0 if h == hand else -6.0), hip.y + 30.0)
+				for i in 6:
+					var q := h.lerp(end, (i + 0.5) / 6.0) + Vector2(0, sin(i * 1.3) * 1.5)
+					if i % 2 == 0:
+						p.ellipse(q.x, q.y, 1.8, 2.6, iron, z)
+					else:
+						p.ellipse(q.x, q.y, 2.6, 1.6, iron.darkened(0.15), z)
+				p.fill(Painter.capsule(h + Vector2(-3, -1), h + Vector2(3, -1), 3.0, 3.0), iron.darkened(0.2), z + 0.1)
+		"spear":
+			# A long lance, point up when walking and level when it strikes.
+			var dir := Vector2(0.08, -1.0).normalized()
+			if striking:
+				dir = Vector2(1.0, 0.02).normalized()
+			elif winding:
+				dir = Vector2(0.75, -0.65).normalized()
+			var shaft: Color = s.get("staff", Color8(90, 82, 74))
+			var a := hand - dir * 16.0
+			var b := hand + dir * 28.0
+			p.fill(Painter.capsule(a, b, 2.4, 2.2), shaft, z)
+			var perp := Vector2(-dir.y, dir.x)
+			p.fill(PackedVector2Array([b - perp * 2.6, b + dir * 9.0, b + perp * 2.6]), Color8(199, 176, 142).lightened(0.15), z + 0.05)
+			p.line(b - perp * 3.0 - dir, b + perp * 3.0 - dir, trim)
+		"sceptre":
+			# A short rod of office topped with a gold boss.
+			var rod: Color = s.get("staff", trim)
+			var dir := Vector2(0.15, -1.0).normalized()
+			if striking:
+				dir = Vector2(1.0, -0.3).normalized()
+			var top := hand + dir * 18.0
+			p.fill(Painter.capsule(hand + Vector2(0, 6), top, 2.2, 2.0), rod, z)
+			p.ellipse(top.x, top.y, 3.6, 3.6, trim, z + 0.05, 0.8, 0.5)
+		"lantern":
+			# A caged lamp on a short chain with an ember flame.
+			var c := hand + Vector2(0.0, 8.0)
+			p.line(hand, c - Vector2(0, 4), dark)
+			p.fill(PackedVector2Array([c + Vector2(-4, -4), c + Vector2(4, -4), c + Vector2(4, 4), c + Vector2(-4, 4)]), Color8(74, 54, 26), z)
+			p.ellipse(c.x, c.y, 2.2, 2.6, Color8(255, 210, 122), z + 0.1, 0.4, 2.0)
+			p.line(c + Vector2(-4, 0), c + Vector2(4, 0), dark)
 
 
 # --- town folk ----------------------------------------------------------------------------
