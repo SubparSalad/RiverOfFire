@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_key"
+title = "The Key"
+place = "town"
+members = ["pell", "rhys"]
+requires = ["fellowship_pell_1"]
+forbids = []
+lines = [["Pell", "Stand still. I'm measuring your back."], ["Rhys", "For the key. The clinkwhistle key.", "sweat"], ["Pell", "It has to fit. If it doesn't fit you'll wind up crooked and march into a wall."], ["Rhys", "I've marched into walls before. It didn't need a key."], ["Pell", "Ha! See, you're funny when you're not being a soldier.", "!"], ["Rhys", "...Make it a small one, Pell."], ["Pell", "It's going to be enormous."]]
+order = 30
+source = "[G] skit K-03 \"The Key\" (script/side/38-skits.md)"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "boot_prints"
+title = "Boot Prints"
+place = "world"
+members = ["tamsin", "rhys"]
+requires = []
+forbids = []
+lines = [["Tamsin", "Your boots. Concord issue. Heavy heel, nails in a square."], ["Rhys", "Is that bad?"], ["Tamsin", "It means I can follow you anywhere. So can anyone else."], ["Rhys", "...Should I take them off?", "sweat"], ["Tamsin", "In the ash? You'd last an hour. Walk where I walk. Step in my prints."], ["Rhys", "Then they'll only find one of us."], ["Tamsin", "Now you're learning."]]
+order = 70
+source = "[G] skit K-07 \"Boot Prints\" (script/side/38-skits.md)"

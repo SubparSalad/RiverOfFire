@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "calders_song"
+title = "Calder's Song"
+place = "gates"
+members = ["pell", "ilka"]
+requires = ["intro"]
+forbids = []
+lines = [["Pell", "Calder's down here somewhere. With his harp, I bet. He wouldn't leave it."], ["Ilka", "He'd sooner leave his boots."], ["Pell", "When we find him he owes me a song. The silly one, about the goat on the roof."], ["Ilka", "Pell... he hasn't sung since his wife died.", "..."], ["Pell", "I know. That's why he owes me. I've been saving it up."], ["Ilka", "...Then we'll find him. And you can collect."]]
+order = 110
+source = "[G] skit K-11 \"Calder's Song\" (script/side/38-skits.md)"

@@ -21,6 +21,8 @@ const Gear := preload("res://scripts/data/gear.gd")
 const EnemyFighter := preload("res://scripts/battle/enemy_fighter.gd")
 const Portraits := preload("res://scripts/visual/portraits.gd")
 const ChatterData := preload("res://scripts/data/chatter.gd")
+const Skits := preload("res://scripts/data/skits.gd")
+const SkitPlayer := preload("res://scripts/ui/skit_player.gd")
 
 const SCRIPTS := [
 	"res://scripts/main.gd",
@@ -91,6 +93,10 @@ const SCRIPTS := [
 	"res://scripts/data/endings.gd",
 	"res://scripts/ui/ending_viewer.gd",
 	"res://scripts/ui/objective_marker.gd",
+	"res://scripts/data/res/skit_data.gd",
+	"res://scripts/data/skits.gd",
+	"res://scripts/ui/skit_player.gd",
+	"res://scripts/ui/skit_prompt.gd",
 ]
 
 var failures: Array[String] = []
@@ -121,6 +127,7 @@ func _ready() -> void:
 	await _test_town()
 	await _test_town_layout()
 	await _test_recruit_fellowship()
+	await _test_skits()
 	await _test_world_map()
 	await _test_world_streaming()
 	await _test_waystones()
@@ -495,6 +502,12 @@ func _test_input_map() -> void:
 	for a: String in ["move_left", "move_right", "move_up", "move_down", "attack", "backstep", "prayer_ring", "art_1", "art_2", "interact"]:
 		check(InputMap.has_action(a) and InputMap.action_get_events(a).size() >= 2, "action " + a + " bound to keyboard and pad")
 	check(InputMap.has_action("switch_mod") and InputMap.has_action("target_next"), "RT switch modifier and right-stick targeting exist")
+	var skit_pad := false
+	var skit_key := false
+	for ev: InputEvent in InputMap.action_get_events("skit") if InputMap.has_action("skit") else []:
+		skit_pad = skit_pad or ev is InputEventJoypadButton
+		skit_key = skit_key or ev is InputEventKey
+	check(skit_pad and skit_key, "the Skit button is bound to a pad button and a key")
 
 
 func _test_pixel_art() -> void:
@@ -1493,6 +1506,122 @@ func _test_recruit_fellowship() -> void:
 	await wait(0.3)
 	check(town2._fellowship_scene() == "", "no recruit scene without a recruit in the party")
 	town2.queue_free()
+	await get_tree().process_frame
+
+
+## Skits (data/skits/): optional party chat. The prompt offers one when its
+## conditions hold, never plays it by itself, and the player plays it once.
+func _test_skits() -> void:
+	print("[skits]")
+	check(Skits.SKITS.size() >= 12, "skits load from data/skits/ (%d)" % Skits.SKITS.size())
+	var bad: Array[String] = []
+	for id: String in Skits.SKITS:
+		var sk: Dictionary = Skits.SKITS[id]
+		var names: Array[String] = []
+		for m: String in sk["members"]:
+			if not GameState.MEMBERS.has(m) and not GameState.RECRUITS.has(m):
+				bad.append("%s: member %s" % [id, m])
+			else:
+				var md: Dictionary = GameState.MEMBERS.get(m, GameState.RECRUITS.get(m, {}))
+				names.append(String(md.get("name", "")).split(" ")[0])
+		if not ["", "town", "world", "gates"].has(String(sk["place"])):
+			bad.append("%s: place %s" % [id, sk["place"]])
+		if (sk["lines"] as Array).size() < 2 or String(sk["title"]) == "" or not String(sk["source"]).begins_with("["):
+			bad.append("%s: title, lines or source tag" % id)
+		for line: Array in sk["lines"]:
+			if String(line[0]) != "" and not names.has(String(line[0])):
+				bad.append("%s: speaker %s is not one of its members" % [id, line[0]])
+			if line.size() > 2 and not Skits.EMOTES.has(String(line[2])):
+				bad.append("%s: emote %s" % [id, line[2]])
+	check(bad.is_empty(), "[content links] every skit's members, speakers, place and emotes are known (%s)" % [bad])
+	check(Skits.CUTAWAYS.size() >= 5, "cutaways load from data/cutaways/ (%d)" % Skits.CUTAWAYS.size())
+	bad.clear()
+	for id: String in Skits.CUTAWAYS:
+		var ct: Dictionary = Skits.CUTAWAYS[id]
+		if Skits.SKITS.has(id):
+			bad.append("%s: id also a skit" % id)
+		if String(ct["location"]) == "" or not SkitPlayer.BACKDROPS.has(String(ct["backdrop"])):
+			bad.append("%s: location or backdrop" % id)
+		if not ["", "town", "world", "gates"].has(String(ct["place"])) or not String(ct["source"]).begins_with("["):
+			bad.append("%s: place or source tag" % id)
+		for line: Array in ct["lines"]:
+			if String(line[0]) != "" and Portraits.for_speaker(String(line[0])) == null:
+				bad.append("%s: %s has no portrait" % [id, line[0]])
+			if line.size() > 2 and not Skits.EMOTES.has(String(line[2])):
+				bad.append("%s: emote %s" % [id, line[2]])
+	check(bad.is_empty(), "[content links] every cutaway has a location, a backdrop and a portrait for each speaker (%s)" % [bad])
+	GameState.new_game()
+	GameState.flags["prologue"] = true
+	check(Skits.all_available(GameState, "town").has("green_things") and not Skits.SKITS.keys().slice(0, Skits.SKITS.keys().find("green_things")).any(func(k: String) -> bool: return Skits.can_play(GameState, k, "town")),
+		"arriving in Bethabara offers Green Things first among skits (%s)" % [Skits.all_available(GameState, "town")])
+	check(Skits.available(GameState, "gates") == "", "the Gates offer nothing before entering them")
+	check(not Skits.can_play(GameState, "the_key", "town"), "a skit waits for its members")
+	GameState.recruit("pell")
+	GameState.flags["fellowship_pell_1"] = true
+	check(Skits.can_play(GameState, "the_key", "town"), "Pell's skit opens once she has joined and her inn scene played")
+	check(Skits.can_play(GameState, "counting_steps", "world") and not Skits.can_play(GameState, "counting_steps", "town"), "a skit plays only at its place")
+	GameState.flags["descended"] = true
+	check(not Skits.can_play(GameState, "green_things", "town"), "a skit is missed once a flag it forbids is set")
+	GameState.flags.erase("descended")
+	check(not Skits.condition(GameState, "boss_defeated") and Skits.condition(GameState, "recruited:pell"), "skit conditions read state beyond flags")
+	var town = TownScene.instantiate()
+	add_child(town)
+	await wait(0.6)
+	var prompt = town._hud.get_node_or_null("SkitPrompt")
+	check(prompt != null, "Bethabara has the skit prompt")
+	check(Skits.available(GameState, "town") == "the_goats", "a cutaway is offered before a skit (%s)" % Skits.available(GameState, "town"))
+	check(String(Skits.entry("the_goats")["location"]) != "" and Skits.seen_flag("the_goats") == "cutaway_the_goats", "a cutaway has its own seen flag")
+	if prompt:
+		prompt.refresh()
+		check(prompt.offered == "the_goats" and String(prompt._text.text).begins_with("◆  Meanwhile: The Goats"), "the prompt offers the cutaway as Meanwhile (%s)" % prompt._text.text)
+		await prompt.play_offered()
+		check(GameState.flags.get("cutaway_the_goats", false) and not GameState.flags.has("skit_the_goats"), "playing the cutaway marks it seen")
+		await wait(0.4)
+		prompt.refresh()
+		check(prompt.offered == "green_things" and prompt._plate.visible, "the prompt shows the skit on offer")
+		check(String(prompt._text.text).contains("Green Things") and String(prompt._text.text).contains(GameState.btn("skit")), "the prompt names the skit and its button (%s)" % prompt._text.text)
+		await wait(1.0)
+		check(not GameState.flags.get("skit_green_things", false), "a skit never plays by itself")
+		town._busy = true
+		prompt.refresh()
+		check(prompt.offered == "" and not prompt._plate.visible, "no prompt while the scene is busy")
+		town._busy = false
+		prompt.refresh()
+		await prompt.play_offered()
+		check(GameState.flags.get("skit_green_things", false), "playing the skit marks it seen")
+		check(not GameState.hide_portrait and not GameState.dialogue_active, "the skit ends and the dialogue box gets its portraits back")
+		prompt.refresh()
+		check(prompt.offered != "green_things", "a seen skit is not offered again (%s)" % prompt.offered)
+	# The player: busts for each speaker, the speaker lit, emotes shown.
+	var p = SkitPlayer.new()
+	add_child(p)
+	p.setup("the_bow")
+	check(p.busts.size() == 2 and p.busts.has("Pell") and p.busts.has("Tamsin"), "the skit player stands a bust for each speaker")
+	p._on_line("Pell", "Can I make an arrow that blows up?")
+	check(p.speaking == "Pell" and p.emote == "!" and p._emote_label.visible, "the speaker is lit and the line's emote shows")
+	check((p.busts["Tamsin"] as TextureRect).flip_h and not (p.busts["Pell"] as TextureRect).flip_h, "busts on the right face left")
+	p.queue_free()
+	var c = SkitPlayer.new()
+	add_child(c)
+	c.setup("the_crane_line")
+	check(c.cutaway and c.card != null and c._root.get_node_or_null("Backdrop") != null, "a cutaway opens on a card over a painted backdrop")
+	check(c.busts.has("Taddeus Gall") and c.busts.has("Halloran Crane"), "a cutaway stands busts for people outside the party")
+	c.queue_free()
+	GameState.flags["daystar_fell"] = true
+	check(Skits.can_play(GameState, "the_admirals_report", "world"), "an Act I cutaway opens with its story step")
+	GameState.flags["locusts"] = true
+	check(not Skits.can_play(GameState, "the_admirals_report", "world"), "an Act I cutaway is never offered after its window")
+	GameState.flags.erase("daystar_fell")
+	GameState.flags.erase("locusts")
+	GameState.flags["reunion"] = true
+	check(not Skits.can_play(GameState, "the_goats", "town") and Skits.condition(GameState, "reunion"), "a cutaway ends with its story step")
+	GameState.flags.erase("reunion")
+	GameState.recruit("tamsin")
+	var player_was := GameState.auto_advance
+	await SkitPlayer.play(self, "the_bow")
+	GameState.auto_advance = player_was
+	check(GameState.flags.get("skit_the_bow", false) and get_node_or_null("SkitPlayer") == null, "SkitPlayer.play runs a skit to the end and leaves")
+	town.queue_free()
 	await get_tree().process_frame
 
 

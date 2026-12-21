@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "green_things"
+title = "Green Things"
+place = "town"
+members = ["rhys", "ilka"]
+requires = ["prologue"]
+forbids = ["descended"]
+lines = [["Rhys", "Ilka. What's that tree?"], ["Ilka", "A fig."], ["Rhys", "And that one?"], ["Ilka", "Also a fig. They're all figs, Rhys. It's that kind of town.", "sweat"], ["Rhys", "On the Daystar we had one plant. A fern, in the captain's mess. Nobody was allowed to touch it."], ["Ilka", "What happened to it?"], ["Rhys", "...It fell out of the sky. Same as me.", "..."], ["Ilka", "Then you both landed somewhere green. Eat a fig, Rhys."]]
+order = 10
+source = "[G] skit K-01 \"Green Things\" (script/side/38-skits.md); [G] Bethabara's fig trees (Chapter 21(a)); [S] Rev 9:4 alluded to, not quoted"

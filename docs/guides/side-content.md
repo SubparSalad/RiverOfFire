@@ -38,6 +38,31 @@ The three Act I side stories open on the world map only in Act I. The slice star
 | Again | Retry the same boss three times | Band of Patience (charm) |
 | The Grinder | Win 50 random fights in the valley while 10 levels above it | Humility Band (charm) |
 
+## Skits ✅
+
+Skits are short party conversations you choose to watch. When one is on offer, a plate at the bottom left of the screen says **Skit:** and its title. Press **Y** [Triangle] or **T** to watch it: the speakers' busts stand over the scene and the one talking is lit. Skits never play by themselves, never change the story and each plays once, so there is nothing to lose by walking on. Some are only offered in one place, with a recruit in the party, or until a story step has passed (the two about the green valley end once you go below).
+
+| Where | How many | Notes |
+|---|---|---|
+| Bethabara | 5 | One on arrival, one after the first night at the inn, one with Pell after her inn scene, one with Tamsin, one after you bring the twelve home |
+| The valley | 3 | One before the descent, one each with Pell and Tamsin |
+| The Gates of Hades | 4 | After entering the hall, after reading the waystone, with Pell, and after the Porter |
+| Anywhere | 1 | With both Pell and Tamsin in the party |
+
+## Cutaways ✅
+
+Cutaways are optional scenes that cut away to people the party is not with, at that moment, somewhere else. They are offered on the same plate as skits, which says **Meanwhile:** and the title, and they play with the same button. Each opens on a card naming where it happens. Like skits, they never play by themselves and each plays once. Three of them are only offered until you bring the twelve home, and one only until you reach the gates.
+
+| Cutaway | Offered | Who |
+|---|---|---|
+| The Goats | In Bethabara, until the twelve come home | Bram |
+| The Lamp in the Window | In Bethabara after the first night at the inn, until the twelve come home | Hosea and Lydia |
+| Twice | In Bethabara after you first go below, until the twelve come home | Elder Miriam |
+| The Crane Line | In the Gates, before you reach the gates | The Porter and the Prince's chancellor |
+| Marks on the Wall | Anywhere, after the Porter falls | Tobin and Nell |
+
+Act I has four more, each offered only during its stretch of the story: **The Admiral's Report** (after the *Daystar* falls), **In the Dark** (after Harrowmere is swallowed), **The Inquisitor's Ledger** (after the locusts) and **Try the Spirits** (after the seraphs' sermon).
+
 ## Planned content 🗺️
 
 Nothing below is in the current build yet. In the full game the slice's quests above are joined by the following.

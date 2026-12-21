@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "counting_steps"
+title = "Counting"
+place = "world"
+members = ["pell", "ilka"]
+requires = []
+forbids = []
+lines = [["Pell", "Four hundred and ten. Four hundred and eleven."], ["Ilka", "What are you counting?"], ["Pell", "Steps. From Bethabara's gate. Don't make me lose it, Ilka!", "anger"], ["Ilka", "Why steps?"], ["Pell", "So I know how far home is. If you know how far it is you can always walk it back."], ["Ilka", "...That's a good reason.", "heart"], ["Pell", "Four hundred and... oh, rats."]]
+order = 60
+source = "[G] skit K-06 \"Counting\" (script/side/38-skits.md)"

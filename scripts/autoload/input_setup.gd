@@ -28,6 +28,8 @@ const KEYS := {
 	# skip a scene. Neither key is used anywhere else.
 	"fast_forward": [KEY_CTRL],
 	"skip_scene": [KEY_BACKSPACE],
+	# Watch the skit on offer (party chat). Used nowhere else.
+	"skit": [KEY_T],
 }
 
 const PADS := {
@@ -49,6 +51,7 @@ const PADS := {
 	# and the minimap ignores Back while a conversation is up.
 	"fast_forward": [JOY_BUTTON_RIGHT_SHOULDER],
 	"skip_scene": [JOY_BUTTON_BACK],
+	"skit": [JOY_BUTTON_Y],
 }
 
 ## [axis, direction]. RT is the switch modifier: hold it and press LB / RB.

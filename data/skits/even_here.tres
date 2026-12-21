@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "even_here"
+title = "Even Here"
+place = "gates"
+members = ["ilka", "rhys"]
+requires = ["waystone_seen"]
+forbids = []
+lines = [["Rhys", "Someone carried that stone down here. Before the rig. Before the Concord."], ["Ilka", "Pilgrims. Elder Miriam said they set them on every road. Even this one."], ["Rhys", "Why put a prayer at the gates of hell?"], ["Ilka", "\"Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me.\""], ["Ilka", "It's not there for the gates, Rhys. It's there for whoever has to walk past them."], ["Rhys", "...Then I'm glad they carried it.", "..."]]
+order = 100
+source = "[G] skit K-10 \"Even Here\" (script/side/38-skits.md); [S] Ps 23:4 (KJV, quoted by Ilka); [G] the waystone in the Gates (Chapter 21(j))"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "the_crane_line"
+title = "The Crane Line"
+place = "gates"
+members = []
+requires = ["intro"]
+forbids = ["boss_defeated", "met_porter"]
+lines = [["", "High in the rig over the bronze gates, a man in a harness speaks into a Concord handset. His lamp swings."], ["Taddeus Gall", "Chancellor. There are people in the hall. Living. They came down my crane line."], ["Halloran Crane", "Then shut the gates, Warden. That is what a porter is for."], ["Taddeus Gall", "I've shut them every day for twelve years. They don't stay shut. Something pushes from the other side."], ["Halloran Crane", "The Prince is not interested in what pushes. He is interested in what you keep."], ["Taddeus Gall", "...Understood."], ["", "The handset goes dead. Gall looks down at the gates for a long time, and then at his own hands."]]
+order = 70
+source = "[G] cutaway M-07 \"The Crane Line\" (script/side/39-cutaways.md)"
+location = "The Porter's rig, above the gates"
+backdrop = "below"

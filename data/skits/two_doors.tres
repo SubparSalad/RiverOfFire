@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "two_doors"
+title = "Two Doors"
+place = "town"
+members = ["tamsin", "ilka"]
+requires = ["recruited:tamsin"]
+forbids = []
+lines = [["Tamsin", "The chapel has two doors. The inn has three. The market has none, which is worse."], ["Ilka", "You count the doors?"], ["Tamsin", "Everywhere. Every time."], ["Ilka", "Even here? Nobody's coming for Bethabara, Tamsin.", "?"], ["Tamsin", "Nobody was coming for Reedwater either.", "..."], ["Ilka", "...Then tell me where the doors are. I'll count with you."], ["Tamsin", "Hmph. Two at the chapel. Start there."]]
+order = 40
+source = "[G] skit K-04 \"Two Doors\" (script/side/38-skits.md)"

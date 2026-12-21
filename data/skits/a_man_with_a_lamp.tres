@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "a_man_with_a_lamp"
+title = "A Man with a Lamp"
+place = "gates"
+members = ["rhys", "ilka"]
+requires = ["boss_defeated"]
+forbids = []
+lines = [["Rhys", "I knew him. Gall. Warden of the prisons. He pinned a ribbon on my cadet class."], ["Ilka", "He tried to crush us with a door, Rhys."], ["Rhys", "I know. I'm just... he shook my hand. He had a firm handshake.", "sweat"], ["Ilka", "The seraph in the sky had a lovely voice, too. It's always the ones who look right."], ["Rhys", "...Then how do you tell?"], ["Ilka", "Watch what they want you to kneel to."]]
+order = 120
+source = "[G] skit K-12 \"A Man with a Lamp\" (script/side/38-skits.md)"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/res/skit_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = "red_light"
+title = "Red Light"
+place = "gates"
+members = ["rhys", "ilka"]
+requires = ["intro"]
+forbids = []
+lines = [["Ilka", "You're cooking in that coat."], ["Rhys", "It's rated for vacuum. It's not rated for... this."], ["Ilka", "Then take it off. Nobody down here is checking your rank."], ["Rhys", "It's the last thing I have from the ship.", "..."], ["Ilka", "...All right. Keep it. But I'm wringing you out at the next waystone."], ["Rhys", "That's fair."]]
+order = 90
+source = "[G] skit K-09 \"Red Light\" (script/side/38-skits.md)"
